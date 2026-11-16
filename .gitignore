@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Participant data & model artefacts (never commit)
+data/*
+!data/README.md
+outputs/
+runs/
+wandb/
+mlruns/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Local state & secrets
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Tooling
+.codegraph/
+node_modules/
+.DS_Store

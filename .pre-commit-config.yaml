@@ -1,0 +1,47 @@
+# Local quality gates. Install once per clone:
+#   uvx pre-commit install
+#
+# Commit -> push flow:
+# - pre-commit (this file): build-agents-md regenerates root AGENTS.md and
+#   stages it; ruff, pytest, and the always-run secrets scan gate the commit.
+# - post-commit (scripts/git-hooks/post-commit.sh, install per clone):
+#   re-runs `pre-commit run --all-files` and pushes ONLY on exit 0.
+#   Never `git commit --no-verify`: the post-commit suite would still block
+#   the auto-push, leaving an unpushed commit.
+repos:
+  - repo: local
+    hooks:
+      - id: build-agents-md
+        name: build AGENTS.md (generated)
+        entry: bash -c 'node scripts/build-agents-md.cjs && git add AGENTS.md'
+        language: system
+        files: ^(\.opencode/prompts/|AGENTS\.md$|scripts/build-agents-md\.cjs$)
+        pass_filenames: false
+
+      - id: ruff
+        name: ruff (lint)
+        entry: uv run ruff check .
+        language: system
+        files: ^(src/|tests/|pyproject\.toml)
+        pass_filenames: false
+
+      - id: ruff-format
+        name: ruff format check
+        entry: uv run ruff format --check .
+        language: system
+        files: ^(src/|tests/|pyproject\.toml)
+        pass_filenames: false
+
+      - id: pytest
+        name: pytest
+        entry: uv run pytest
+        language: system
+        files: ^(src/|tests/|pyproject\.toml|uv\.lock$)
+        pass_filenames: false
+
+      # ---------- always-run ----------
+      - id: secrets
+        name: tracked secrets scan (always)
+        entry: node scripts/check-tracked-secrets.cjs
+        language: system
+        pass_filenames: false
