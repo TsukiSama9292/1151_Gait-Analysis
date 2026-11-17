@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Pose ingest 與前處理.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 峰值分離以秒記錄（預設 0.5 s），由 `target_hz` 換算 frames；30 Hz 下為 15 frames；prominence 0.30 × SD；參數進 config
 - [x] 事件規則：每側 ≥3 個峰值、pooled stride intervals ≥4、stride 0.5–2.5 s；不符者標記 `invalid_events`，不進入 cadence
@@ -16,7 +16,7 @@
 - [x] 逐 clip 表攜帶 coordinate frame、signal kind、time origin、來源與網格比例、`stride_outside_periodicity_support`
 - [x] 測試：1.0 Hz 雙側訊號 → 120 ±1 steps/min；非週期雜訊 → `no_periodicity`；stride 超出範圍 → `invalid_events`；事件數不足 → flag；0.5 s 邊界 → 240 steps/min
 - [x] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈
-- [ ] 從乾淨 worktree 重跑，確認 `git_dirty=false`、`passed=true`，commit artefact 與 manifest
+- [x] 從乾淨 worktree 重跑，確認 `git_dirty=false`、`passed=true`，commit artefact 與 manifest
 
 ## 與原 ticket 文字的差異
 
@@ -46,7 +46,9 @@ Pilot 接受 stride 0.5–2.5 s，但 ACF 視窗只到 2.0 s，0.5 Hz 高通也�
 
 ## Parity 結果
 
-正式數字必須來自乾淨 worktree；dirty tree 的結果只寫到 `results/*.failed.json`（已加入 `.gitignore`），不進版控。乾淨重跑後會補上正式 `run_id` 與 commit。
+正式結果來自乾淨 worktree：commit `66d2fd6`、run `20261117T063120257905Z-369e4919-d98b0c`、`git_dirty=false`、`passed=true`。dirty tree 的結果只寫到 `results/*.failed.json`（已加入 `.gitignore`），不進版控。
+
+- 逐 clip 表同時輸出 pooled `n_events` 與 `acf_peak`；被排除的 clip 也有這兩個值，不依賴 pilot 是否提供參考。
 
 - Clip rows：Alphapose 129／Detectron 129／OpenPose 125，與 pilot 完全相同；accepted clip 集合與 pilot 完全相同。
 - 排除：11 個 row，全部為 `no_periodicity`，檔案清單與 pilot 完全相同。
