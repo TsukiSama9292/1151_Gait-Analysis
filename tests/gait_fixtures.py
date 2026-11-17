@@ -70,6 +70,7 @@ def make_clip(
         stride_s=120.0 / cadence if cadence else None,
         cadence_steps_min=cadence,
         target_hz=30.0,
+        analysis_rate_hz=30.0,
         coordinate_frame="image_px_y_down",
         signal_kind="bandpass_zero_phase",
         time_origin="first_pose_sample",

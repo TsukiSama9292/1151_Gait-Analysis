@@ -158,6 +158,55 @@ def load_pose_csv(
     )
 
 
+def slice_pose_sequence(
+    sequence: PoseSequence,
+    start_s: float,
+    end_s: float,
+) -> PoseSequence:
+    """Select source frames inside an absolute-time window.
+
+    The returned sequence keeps the original clip identity in ``source_path``
+    and metadata. The caller records the window separately; this function does
+    not invent a new clip identity. ``missing_frac`` is recomputed because a
+    crop can remove or expose missing frames.
+    """
+
+    if not math.isfinite(start_s) or not math.isfinite(end_s):
+        raise PoseValidationError("window bounds must be finite")
+    if start_s >= end_s:
+        raise PoseValidationError("window start must be before window end")
+
+    mask = (sequence.time_s >= start_s) & (sequence.time_s <= end_s)
+    if int(mask.sum()) < 2:
+        raise PoseValidationError(f"window [{start_s}, {end_s}] contains fewer than two frames")
+
+    values = {column: np.asarray(array)[mask] for column, array in sequence.values.items()}
+    missing_frac = {column: float(np.mean(~np.isfinite(array))) for column, array in values.items()}
+    left = AnkleTrack(
+        x_px=values["LAnkle_x"],
+        y_px=values["LAnkle_y"],
+        confidence=values.get("LAnkle_conf"),
+    )
+    right = AnkleTrack(
+        x_px=values["RAnkle_x"],
+        y_px=values["RAnkle_y"],
+        confidence=values.get("RAnkle_conf"),
+    )
+    return PoseSequence(
+        source_path=sequence.source_path,
+        participant_id=sequence.participant_id,
+        model=sequence.model,
+        camera_position=sequence.camera_position,
+        walking_direction=sequence.walking_direction,
+        trial_index=sequence.trial_index,
+        time_s=sequence.time_s[mask],
+        left=left,
+        right=right,
+        values=values,
+        missing_frac=missing_frac,
+    )
+
+
 def _to_float(frame: pd.DataFrame, column: str) -> np.ndarray:
     try:
         return frame[column].to_numpy(dtype=float)

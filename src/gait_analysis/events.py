@@ -28,7 +28,9 @@ class EventConfig:
     ``peak_min_separation_s`` is converted to grid frames with the target rate
     recorded by the preprocessing stage. At 30 Hz it is 15 frames, matching the
     pilot; a different target rate changes the frame count rather than silently
-    reinterpreting the separation.
+    reinterpreting the separation. On the native-timestamp path the frame
+    conversion is only an initial screen; the final peaks are kept at least
+    ``peak_min_separation_s`` apart in real time.
 
     Absolute event-count windows are deliberately not part of the rule: the
     clip length varies from 3.8 s to 20.8 s, so a fixed count would reject
@@ -162,6 +164,12 @@ class ClipCadence:
     pooled totals cannot be recovered from a missing pilot reference. Storing
     them keeps every row self-describing; ``__post_init__`` rejects a row whose
     pooled value disagrees with its left and right values.
+
+    ``target_hz`` is the configured analysis-grid rate; ``analysis_rate_hz`` is
+    the rate actually used for peak spacing and ACF lag labels. On the main
+    path they are equal. On the native-timestamp sensitivity path ``target_hz``
+    stays at the configured 30 Hz while ``analysis_rate_hz`` is the median
+    source rate.
     """
 
     clip_id: str
@@ -185,6 +193,7 @@ class ClipCadence:
     stride_s: float | None
     cadence_steps_min: float | None
     target_hz: float
+    analysis_rate_hz: float
     coordinate_frame: str
     signal_kind: str
     time_origin: str
@@ -239,9 +248,14 @@ def detect_gait_events(
     interpolate further.
     """
 
-    rate_hz = float(signal.config.target_hz)
-    left = _side_events("left", signal.left_ankle_y_px, signal.time_s, rate_hz, config)
-    right = _side_events("right", signal.right_ankle_y_px, signal.time_s, rate_hz, config)
+    rate_hz = float(signal.analysis_rate_hz)
+    uniform_grid = signal.analysis_grid == "uniform_target_hz"
+    left = _side_events(
+        "left", signal.left_ankle_y_px, signal.time_s, rate_hz, uniform_grid, config
+    )
+    right = _side_events(
+        "right", signal.right_ankle_y_px, signal.time_s, rate_hz, uniform_grid, config
+    )
 
     if min(left.acf_peak, right.acf_peak) < config.acf_min_peak:
         return _rejected(config, left, right, "no_periodicity", None)
@@ -312,6 +326,7 @@ def summarize_clip(signal: PreprocessedSignal, events: GaitEvents) -> ClipCadenc
         stride_s=events.stride_s,
         cadence_steps_min=events.cadence_steps_min,
         target_hz=float(signal.config.target_hz),
+        analysis_rate_hz=float(signal.analysis_rate_hz),
         coordinate_frame=signal.coordinate_frame,
         signal_kind=signal.signal_kind,
         time_origin=signal.time_origin,
@@ -359,23 +374,43 @@ def _side_events(
     values: np.ndarray,
     time_s: np.ndarray,
     rate_hz: float,
+    uniform_grid: bool,
     config: EventConfig,
 ) -> SideEvents:
     y = np.asarray(values, dtype=float)
-    separation_frames = minimum_peak_separation_frames(config, rate_hz)
-    peaks, _ = find_peaks(
-        y,
-        distance=separation_frames,
-        prominence=config.peak_prominence_sd * float(np.std(y)),
-    )
+    prominence = config.peak_prominence_sd * float(np.std(y))
+    if uniform_grid:
+        peaks, _ = find_peaks(
+            y,
+            distance=minimum_peak_separation_frames(config, rate_hz),
+            prominence=prominence,
+        )
+    else:
+        candidates, properties = find_peaks(y, prominence=prominence)
+        peaks = _time_separated_peaks(
+            candidates,
+            np.asarray(properties["prominences"], dtype=float),
+            np.asarray(time_s, dtype=float)[candidates],
+            config.peak_min_separation_s,
+        )
     peak_times = time_s[peaks]
-    # The grid is uniform at ``rate_hz`` by construction, so intervals are
-    # exact frame counts over the nominal rate. Differencing absolute
-    # timestamps turns a 15-frame interval into 0.49999999999999994 when the
-    # recording has a nonzero time origin, which would silently drop it at the
-    # 0.5 s bound.
-    intervals = np.diff(peaks) / rate_hz
-    plausible = (intervals >= config.stride_min_s) & (intervals <= config.stride_max_s)
+    if uniform_grid:
+        # The grid is uniform at ``rate_hz`` by construction, so intervals are
+        # exact frame counts over the nominal rate. Differencing absolute
+        # timestamps turns a 15-frame interval into 0.49999999999999994 when
+        # the recording has a nonzero time origin, which would silently drop
+        # it at the 0.5 s bound.
+        intervals = np.diff(peaks) / rate_hz
+        plausible = (intervals >= config.stride_min_s) & (intervals <= config.stride_max_s)
+    else:
+        # Source timestamps are irregular; consume the real elapsed time. The
+        # small tolerance protects a physical 0.5 s interval from binary
+        # subtraction error without allowing a genuinely short interval.
+        intervals = np.diff(peak_times)
+        tolerance = 1e-9
+        plausible = (intervals >= config.stride_min_s - tolerance) & (
+            intervals <= config.stride_max_s + tolerance
+        )
     return SideEvents(
         side=side,
         peak_indices=peaks,
@@ -386,7 +421,40 @@ def _side_events(
     )
 
 
+def _time_separated_peaks(
+    peaks: np.ndarray,
+    prominences: np.ndarray,
+    peak_times_s: np.ndarray,
+    min_separation_s: float,
+) -> np.ndarray:
+    """Keep the strongest peaks that respect a physical time separation.
+
+    ``find_peaks(distance=...)`` counts array positions, which is exact only on
+    a uniform grid. This greedy selection sorts candidates by prominence,
+    accepts a peak when it is at least ``min_separation_s`` from every accepted
+    peak, and returns the accepted peaks in time order.
+    """
+
+    if peaks.size < 2:
+        return peaks
+    order = np.argsort(-prominences, kind="stable")
+    kept: list[int] = []
+    for index in order:
+        time_s = peak_times_s[index]
+        if all(abs(time_s - peak_times_s[other]) >= min_separation_s - 1e-9 for other in kept):
+            kept.append(int(index))
+    return peaks[np.sort(kept)]
+
+
 def _acf_peak(values: np.ndarray, rate_hz: float, config: EventConfig) -> float:
+    """Largest autocorrelation in the stride lag window.
+
+    On the native-timestamp path ``rate_hz`` is the median source rate and the
+    lag axis is approximate because the samples are not equally spaced. The
+    value is used for the same periodicity screen as the uniform path; the
+    approximation is recorded by the signal kind rather than hidden.
+    """
+
     centred = np.asarray(values, dtype=float) - float(np.mean(values))
     autocorrelation = np.correlate(centred, centred, mode="full")[centred.size - 1 :]
     if autocorrelation.size == 0 or autocorrelation[0] <= 0.0:

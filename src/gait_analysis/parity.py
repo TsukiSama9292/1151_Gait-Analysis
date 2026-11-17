@@ -637,6 +637,10 @@ def load_parity_clips(payload: Mapping[str, Any]) -> tuple[ClipCadence, ...]:
         try:
             data = dict(row["clip"])
             data["features"] = SignalFeatures(**data["features"])
+            # Legacy parity artefacts predate the native-timestamp sensitivity
+            # path; their grid was the configured target grid, so the analysis
+            # rate equals the recorded target rate.
+            data.setdefault("analysis_rate_hz", data.get("target_hz", 30.0))
             clips.append(ClipCadence(**data))
         except (KeyError, TypeError, ValueError) as exc:
             raise StageError("parity", f"malformed parity clip row: {exc}") from exc
