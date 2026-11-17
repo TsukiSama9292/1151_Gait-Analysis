@@ -8,7 +8,7 @@
 > DOI 在 [`references.md`](references.md) 與該頁備忘稿。範圍與未執行項目見
 > [`.scratch/proposal-rewrite/STATUS.md`](../../.scratch/proposal-rewrite/STATUS.md)。
 > 舊版 `簡報_2026-11-18.*`、`講稿_8分鐘.md`、`兩天執行清單.md` 保留為歷史參考，
-> 不再作為本次交付承諾。
+> 不再作為本次交付承諾；現行簡報與 `研究計畫共識書.md` 已同步為三週版。
 
 **題目：** 可靠度感知融合於高齡者影像步態分析：先導結果與三週驗證提案  
 **英文：** Reliability-Aware Fusion for Vision-Based Gait Analysis in Older Adults: Pilot Results and a Three-Week Validation Proposal  
@@ -23,8 +23,8 @@
 
 | 角色 | 建議順序 | 時間 |
 |---|---|---|
-| 評審／老師 | 簡報 PDF → 第 2、10、12、20 頁 → `研究計畫共識書.md` §3 | 10 分鐘 |
-| 組員／排練 | `講稿_8分鐘.md` → `QA預答.md` → `兩天執行清單.md` | 30 分鐘 |
+| 評審／老師 | 簡報 PDF → 第 2、10、12、20 頁 → `研究計畫共識書.md` §3、§6 | 10 分鐘 |
+| 組員／排練 | `先導提案_2026-11-18.pdf` → 第 15 頁備忘稿 → `QA預答.md` | 30 分鐘 |
 | 想重現的人 | `pilot/README.md` → `pilot/MANIFEST.md` → 跑 §5 指令 | 30–60 分鐘 |
 | 只有 3 分鐘 | 第 2 頁（問題）→ 第 10 頁（Xsens）→ 第 12 頁（假設）→ 第 20 頁（結論） | 3 分鐘 |
 

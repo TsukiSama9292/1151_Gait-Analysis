@@ -1,4 +1,9 @@
-"""Build the 20-slide proposal deck.
+"""Build the superseded 20-slide proposal deck.
+
+Historical: this builder and its output are retained for reference only. The
+current three-week pilot deck is built by build_pilot_deck.py. Slide 19 has been
+synced to the three-week validation plan, but the rest of the deck is the older
+research-proposal narrative.
 
 Usage:
     PYTHONPATH=/tmp/opencode/pylibs python3 build_deck.py
@@ -804,14 +809,14 @@ footer(s, 18)
 # 19 — timeline and risks
 # =====================================================================
 s = slide_new("09 / 時程與風險")
-slide_title(s, "12 週，兩個人的最小可行路徑", size=29)
+slide_title(s, "3 週，兩個人的驗證路徑", size=29)
 phases = [
-    ("W1–2", "整理資料與程式", "先導研究程式搬進正式流程、加測試、固定切分"),
-    ("W3–4", "分數校正 + 動作檢查", "P1；用感測器答案做外部檢查"),
-    ("W5–6", "共識可靠度模型", "P2；目標是打敗 median3"),
-    ("W7–8", "光流補位", "P3；只在低可靠度時啟動"),
-    ("W9–10", "正式實驗與統計", "每次留一位驗證、重抽樣估區間"),
-    ("W11–12", "圖表、論文、demo", "可重現包與口試"),
+    ("W1", "掛載 pose root", "TOAGA pose 掛載；stress harness 可跑"),
+    ("W1", "35 條件壓力測試", "時間窗、時移、濾波、峰值、掉幀"),
+    ("W1", "重跑 100%／80%", "G1 ≤ 1.20；G4 ≥ 0.30"),
+    ("W2", "Health&Gait 80 clips", "40 位 × 2 段；中央 80%"),
+    ("W2", "三模型推論與 S3", "S3 不劣於 Detectron"),
+    ("W3", "20 頁定版與 QA", "文件同步、manifest、QA"),
 ]
 for i, (week, name, desc) in enumerate(phases):
     y = 1.98 + i * 0.75
@@ -824,7 +829,7 @@ tx(s, 6.65, 1.95, 5.5, 0.3, "風險與對策", size=10.5, bold=True, color=ORANG
 risks = [
     ("感測器答案只有 11 位", "每次留一位驗證；不做次族群宣稱"),
     ("影片和感測器沒有對時", "只比整體步數與步時間分布"),
-    ("光流遇到遮擋或遠景會失效", "只在需要時啟動；失敗就退回 P2"),
+    ("外部驗證下載不完整", "Day 10 前未完成只報 AlphaPose-only，標記 incomplete"),
 ]
 for i, (a, b) in enumerate(risks):
     y = 2.35 + i * 1.12
@@ -832,7 +837,7 @@ for i, (a, b) in enumerate(risks):
     tx(s, 6.65, y + 0.34, 5.3, 0.55, b, size=10.2, color=MUTED, spacing=1.25)
     rule(s, 6.65, y + 0.92, 5.3, RULE, 0.6)
 tx(s, 0.72, 6.5, 11.8, 0.3,
-   "每兩週一個檢查點：能跑、能重現、能解釋，才往下走。", size=10.5, bold=True, color=TEAL)
+   "每個工作包一個檢查點：能跑、能重現、能解釋，才往下走。", size=10.5, bold=True, color=TEAL)
 footer(s, 19)
 
 
@@ -859,7 +864,7 @@ tx(s, 0.95, 5.47, 11.4, 0.7,
    "如果成功，臨床拿到的不是一個漂亮的數字，而是一個「附帶可信度」的數字。",
    size=15, bold=True, color=WHITE, spacing=1.2)
 tx(s, 0.72, 6.5, 11.8, 0.3,
-   "先導研究已經證明問題存在；接下來是正式實驗。謝謝，歡迎挑戰我們的 H1b。",
+   "先導研究已經證明問題存在；接下來是三週驗證，再進入正式實驗。謝謝，歡迎挑戰我們的 H1b。",
    size=11.5, bold=True, color=TEAL)
 footer(s, 20)
 

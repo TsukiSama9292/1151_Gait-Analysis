@@ -18,6 +18,9 @@
   citations and DOIs are in `docs/proposal-2026-11-18/references.md` and in the
   page-15 speaker notes. The page explicitly separates "prior work says this is
   feasible" from "this pilot proved it".
+- Timeline synced to three weeks: the consensus document, deck, speaker script,
+  and run checklist now use the same W1–W3 validation plan. No active document
+  promises a 12-week build.
 - New figures: `docs/proposal-2026-11-18/pilot/figures/pilot/`.
 - All headline numbers are read from `results/internal.json`; prose numbers are
   guarded by assertions against the same run.
