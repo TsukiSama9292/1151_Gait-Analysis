@@ -8,8 +8,20 @@ and does not provide diagnosis.
 
 ## Status
 
-Scaffolding only: agent workflow, local specs/tickets, and a minimal Python
-package. The vision pipeline will land behind typed stage boundaries.
+Typed pipeline through pose ingest, preprocessing, events/cadence, pilot parity,
+reliability prediction, fusion/abstain, and internal gates. The current pilot is
+a negative/neutral result: reliability predicts error (G4), but P2 does not beat
+Median3 or Detectron and the 80% coverage point is not estimable.
+
+The current public deliverable is the 20-page pilot + three-week proposal deck:
+
+- `docs/proposal-2026-11-18/先導提案_2026-11-18.pptx`
+- `docs/proposal-2026-11-18/先導提案_2026-11-18.pdf`
+- builder: `docs/proposal-2026-11-18/build_pilot_deck.py`
+- scope/status note: `.scratch/proposal-rewrite/STATUS.md`
+
+Stress and external validation are explicitly not executed; see the status note
+before quoting any number.
 
 ## Quick start
 
