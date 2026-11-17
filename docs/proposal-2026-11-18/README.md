@@ -1,9 +1,18 @@
 # 2026-11-18 專題提案｜交付索引
 
-**題目：** 信心度不可信：以可靠度感知融合改善高齡者影像步態分析  
-**英文：** Reliability-Aware Fusion for Vision-Based Gait Analysis in Older Adults  
-**形式：** 8 分鐘提案報告、20 頁、16:9；尚無正式實驗數據，先導研究（Pilot）作為可行性證據。  
-**狀態：** working tree，未 commit；`data/` 未動。
+> **2026-11-17 更新：** 本索引描述的是舊版 20 頁 proposal package。最新的
+> 先導結果與三週驗證提案請看
+> [`先導提案_2026-11-18.pptx`](先導提案_2026-11-18.pptx) 與
+> [`先導提案_2026-11-18.pdf`](先導提案_2026-11-18.pdf)，產生器是
+> [`build_pilot_deck.py`](build_pilot_deck.py)。範圍與未執行項目見
+> [`.scratch/proposal-rewrite/STATUS.md`](../../.scratch/proposal-rewrite/STATUS.md)。
+> 舊版 `簡報_2026-11-18.*`、`講稿_8分鐘.md`、`兩天執行清單.md` 保留為歷史參考，
+> 不再作為本次交付承諾。
+
+**題目：** 可靠度感知融合於高齡者影像步態分析：先導結果與三週驗證提案  
+**英文：** Reliability-Aware Fusion for Vision-Based Gait Analysis in Older Adults: Pilot Results and a Three-Week Validation Proposal  
+**形式：** 20 頁、16:9；先導結果（negative／neutral）＋三週驗證提案。  
+**狀態：** 先導版已 commit（`f29a2d7`）；壓力測試與外部驗證未執行，見 STATUS。
 
 > 一句話：**2D 姿態模型的 confidence 不是誤差機率；我們用跨模型共識、運動學與光流，估計「這一次哪個模型可能錯多少」，再做可靠度加權融合。**
 
