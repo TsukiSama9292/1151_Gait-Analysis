@@ -8,7 +8,10 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
+import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -16,7 +19,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.ticker import FuncFormatter
+from lxml import etree
+from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -380,21 +384,92 @@ def table(slide, rows, x, y, w, col_widths, row_h=0.32, font=10.0,
 
 
 
-def formula(slide, x, y, w, h, parts, size=24, color=TEAL, spacing=1.16):
-    """A formula line with real subscript runs; parts are (text, is_subscript)."""
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = box.text_frame
-    tf.word_wrap = True
-    tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
-    p = tf.paragraphs[0]
-    p.line_spacing = spacing
-    for text, sub in parts:
-        r = p.add_run()
-        r.text = text
-        _set_run(r, size * (0.72 if sub else 1.0), True, color)
-        if sub:
-            r._r.get_or_add_rPr().set("baseline", "-25000")
-    return box
+FORMULA_CACHE = Path(tempfile.gettempdir()) / "gait_formula_cache"
+
+
+def _latex_png(
+    tex: str, color: RGBColor, bg: RGBColor, fontsize: int, dpi: int = 600
+) -> Path:
+    """Render a LaTeX formula to a cached PNG with a matching background."""
+    key = hashlib.sha256(
+        f"{tex}|{color}|{bg}|{fontsize}|{dpi}".encode()
+    ).hexdigest()[:16]
+    out = FORMULA_CACHE / f"{key}.png"
+    if out.exists():
+        return out
+    FORMULA_CACHE.mkdir(parents=True, exist_ok=True)
+    doc = rf"""\documentclass[border=2pt]{{standalone}}
+\usepackage{{amsmath,amssymb}}
+\usepackage{{xcolor}}
+\definecolor{{fg}}{{HTML}}{{{color}}}
+\definecolor{{bg}}{{HTML}}{{{bg}}}
+\begin{{document}}
+\pagecolor{{bg}}
+\color{{fg}}
+\fontsize{{{fontsize}}}{{{fontsize + 6}}}\selectfont
+${tex}$
+\end{{document}}
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        (tmp_path / "formula.tex").write_text(doc, encoding="utf-8")
+        subprocess.run(
+            ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "formula.tex"],
+            cwd=tmp_path,
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.STDOUT,
+        )
+        subprocess.run(
+            [
+                "pdftocairo",
+                "-png",
+                "-singlefile",
+                "-r",
+                str(dpi),
+                "formula.pdf",
+                "formula",
+            ],
+            cwd=tmp_path,
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.STDOUT,
+        )
+        (tmp_path / "formula.png").replace(out)
+    return out
+
+
+def latex_formula(
+    slide,
+    tex: str,
+    x: float,
+    y: float,
+    max_w: float,
+    max_h: float,
+    *,
+    color: RGBColor = INK,
+    bg: RGBColor = PAPER,
+    fontsize: int = 24,
+    dpi: int = 600,
+    align: str = "left",
+) -> tuple[float, float]:
+    """Place a real LaTeX-rendered formula, preserving its natural point size."""
+    path = _latex_png(tex, color, bg, fontsize, dpi)
+    with Image.open(path) as im:
+        px_w, px_h = im.size
+    natural_w = px_w / dpi
+    natural_h = px_h / dpi
+    scale = min(1.0, max_w / natural_w, max_h / natural_h)
+    w, h = natural_w * scale, natural_h * scale
+    if align == "center":
+        left = x + (max_w - w) / 2
+    elif align == "right":
+        left = x + max_w - w
+    else:
+        left = x
+    top = y + (max_h - h) / 2
+    slide.shapes.add_picture(str(path), Inches(left), Inches(top), width=Inches(w))
+    return w, h
 
 
 # ===========================================================================
@@ -503,9 +578,9 @@ footer(s, 3)
 # 04 — disagreement
 # ===========================================================================
 s = slide_new("03 / 先導結果｜模型分歧")
-slide_title(s, "同一批人，三個模型最多差 28.6 步／分")
+slide_title(s, "受試者層級：三個模型最多差 28.6 步／分")
 s.shapes.add_picture(str(HERE / "pilot" / "figures" / "deck" / "fig2_cadence_models.png"),
-                     Inches(0.55), Inches(1.72), width=Inches(6.65))
+                     Inches(0.95), Inches(1.72), width=Inches(5.75))
 for i, (big, label, note) in enumerate([
     ("11.9", "步／分", "clip 層級平均差距（116 段三模型交集）"),
     ("89.2", "步／分", "最差單段：OpenPose 200 vs 其他 111–118"),
@@ -592,7 +667,7 @@ tx(s, 6.95, 4.12, 5.35, 0.95, [
 rect(s, 6.95, 5.22, 5.3, 0.62, fill=ORANGE_LIGHT, line=None)
 tx(s, 7.07, 5.30, 5.0, 0.45, "G2／S1／S2：not estimable", size=11.5, bold=True, color=ORANGE)
 takeaway(s, "coverage shortfall 讓 80% 點估計不可得；主要呈現必須是 coverage–error 曲線。")
-source(s, f"results/internal.json coverage_80 and coverage_curve; run {RUN}. 53/100 retained, primary_coverage=0.53.")
+source(s, f"results/internal.json coverage_80 and coverage_curve; run {RUN}. 58/100 retained; primary set 53/100, primary_coverage=0.53.")
 footer(s, 7)
 
 
@@ -608,7 +683,7 @@ rows = [
     ["P2 優於 Median3", "弱支持", "MAE 差 −0.014；p=1.0"],
     ["P2 達到 G1（≤1.20）", "未支持", "P2 MAE 1.311"],
     ["P2 優於 Detectron", "未支持", "0 勝 10 平 1 敗"],
-    ["80% coverage 可估計", "未支持", "retained 53/100"],
+    ["80% coverage 可估計", "未支持", "primary set 53/100（coverage 0.53）"],
     ["Safety gate（G3）", "未支持", "false-confidence 1/1"],
     ["跨資料集可攜性", "未執行", "Health&Gait 尚未推論"],
 ]
@@ -709,12 +784,27 @@ footer(s, 11)
 # ===========================================================================
 s = slide_new("06 / 方法｜事件與 cadence")
 slide_title(s, "事件與 cadence：只依賴時間，不依賴相機尺度")
-formula(s, 0.95, 1.70, 5.6, 0.6, [("c = 120 / T", 0), ("stride", 1)], size=28)
+latex_formula(
+    s,
+    r"c = 120 / T_{\mathrm{stride}}",
+    0.95,
+    1.70,
+    3.2,
+    0.62,
+    color=INK,
+    fontsize=28,
+)
 tx(s, 0.95, 2.42, 5.6, 0.45, "cadence（steps/min）＝ 120 ÷ 同一側連續事件的時間差中位數（s）", size=9.8, color=MUTED)
-formula(s, 0.95, 3.10, 5.6, 0.5, [
-    ("R(τ) = Σ(y", 0), ("t", 1), (" − ȳ)(y", 0), ("t+τ", 1),
-    (" − ȳ) / Σ(y", 0), ("t", 1), (" − ȳ)²", 0),
-], size=16, color=INK)
+latex_formula(
+    s,
+    r"R(\tau) = \sum_t (y_t - \bar{y})(y_{t+\tau} - \bar{y}) \big/ \sum_t (y_t - \bar{y})^2",
+    0.95,
+    3.10,
+    5.6,
+    0.52,
+    color=INK,
+    fontsize=16,
+)
 tx(s, 0.95, 3.62, 5.6, 0.45, "ACF 在 0.4–2.0 s 的最大值；左右兩側取較小值，低於 0.20 標 no_periodicity。", size=9.8, color=MUTED, spacing=1.25)
 rows = [
     ["符號", "定義", "單位"],
@@ -753,17 +843,47 @@ s = slide_new("06 / 方法｜可靠度")
 slide_title(s, "可靠度模型：四個可觀測特徵，預測這次可能錯多少")
 rows = [
     ["特徵", "定義", "預期方向"],
-    ["跨模型偏差", "|c_m − median(c_others)|", "越高越不可靠"],
+    ["跨模型偏差", "", "越高越不可靠"],
     ["踝關節 confidence", "clip 內踝關節 confidence 平均", "越低越不可靠"],
     ["缺值率", "y 缺失或 confidence < 0.30 的幀比例", "越高越不可靠"],
     ["ACF 週期性", "0.4–2.0 s 的 ACF 最大值", "越低越不可靠"],
 ]
 table(s, rows, 0.72, 1.62, 7.0, [1.75, 3.65, 1.6], row_h=0.55, font=9.2, bold_first_col=True)
-tx(s, 0.72, 4.45, 7.0, 1.15, [
-    "目標：log(|c_m − c_ref| + 1)；預測：σ̂ = exp(ŷ) − 1，下限 0。",
-    "Ridge 閉式解，alpha = 1.0；只用訓練折 mean／SD；LOSO 11 折。",
-    "不加 model ID one-hot；缺失特徵用訓練折中位數填入並標記。",
-], size=9.6, color=INK, spacing=1.35, space_after=3)
+latex_formula(
+    s,
+    r"\lvert c_m - \operatorname{median}(c_{\mathrm{others}}) \rvert",
+    2.54,
+    2.20,
+    3.51,
+    0.49,
+    color=INK,
+    bg=WHITE,
+    fontsize=9.2,
+)
+tx(s, 0.72, 4.50, 0.55, 0.26, "目標：", size=9.6, color=INK)
+latex_formula(
+    s,
+    r"\log\left(\lvert c_m - c_{\mathrm{ref}} \rvert + 1\right)",
+    1.28,
+    4.44,
+    2.7,
+    0.30,
+    color=INK,
+    fontsize=11,
+)
+tx(s, 0.72, 4.82, 0.55, 0.26, "預測：", size=9.6, color=INK)
+latex_formula(
+    s,
+    r"\hat{\sigma} = \max\!\left(\exp(\hat{y}) - 1,\ 0\right)",
+    1.28,
+    4.76,
+    2.9,
+    0.30,
+    color=INK,
+    fontsize=11,
+)
+tx(s, 0.72, 5.14, 7.0, 0.28, "Ridge 閉式解，alpha = 1.0；只用訓練折 mean／SD；LOSO 11 折。", size=9.6, color=INK)
+tx(s, 0.72, 5.44, 7.0, 0.28, "不加 model ID one-hot；缺失特徵用訓練折中位數填入並標記。", size=9.6, color=INK)
 rect(s, 7.95, 1.62, 4.35, 2.2, fill=ORANGE_LIGHT, line=None)
 tx(s, 8.12, 1.75, 4.0, 0.3, "為什麼不用更大模型", size=9.5, bold=True, color=ORANGE)
 tx(s, 8.12, 2.08, 4.0, 0.8,
@@ -788,13 +908,27 @@ footer(s, 13)
 # ===========================================================================
 s = slide_new("06 / 方法｜融合與 abstain")
 slide_title(s, "融合：權重、weighted median、ESS 與共同失效")
-formula(s, 0.85, 1.58, 5.3, 0.55, [
-    ("w", 0), ("m", 1), (" ∝ 1 / (σ̂", 0), ("m", 1), ("² + ε)", 0),
-], size=24)
+latex_formula(
+    s,
+    r"w_m \propto 1 / (\hat{\sigma}_m^2 + \varepsilon)",
+    0.85,
+    1.58,
+    3.2,
+    0.60,
+    color=TEAL,
+    fontsize=24,
+)
 tx(s, 0.85, 2.16, 5.3, 0.4, "ε = 1.0；權重正規化為和 1；weighted median 而非 weighted mean。", size=9.5, color=MUTED, spacing=1.25)
-formula(s, 0.85, 2.74, 5.3, 0.55, [
-    ("ESS = (Σ w", 0), ("m", 1), (")² / Σ w", 0), ("m", 1), ("²", 0),
-], size=22)
+latex_formula(
+    s,
+    r"\mathrm{ESS} = \left(\sum_m w_m\right)^2 \big/ \sum_m w_m^2",
+    0.85,
+    2.74,
+    3.4,
+    0.60,
+    color=TEAL,
+    fontsize=22,
+)
 tx(s, 0.85, 3.30, 5.3, 0.4, "ESS < 2.0 → abstain；100% coverage 只記旗標，80% 才排除。", size=9.5, color=MUTED, spacing=1.25)
 rows = [
     ["符號", "定義", "單位"],
@@ -941,7 +1075,7 @@ tx(s, 8.3, 3.47, 4.2, 1.35,
    "合成訊號可以測程式，不能冒充 TOAGA 的正式壓力測試結果；正式結果必須來自 released pose。",
    size=8.8, color=INK, spacing=1.35)
 tx(s, 8.3, 5.0, 4.2, 0.6,
-   "→ 第 19 頁把這項列為三週 W1 的第一個工作。", size=9.0, bold=True, color=ORANGE, spacing=1.25)
+   "→ 第 20 頁把這項列為三週 W1 的第一個工作。", size=9.0, bold=True, color=ORANGE, spacing=1.25)
 tx(s, 0.72, 4.98, 11.8, 0.3, "執行後會回答", size=9.8, bold=True, color=TEAL)
 for i, label in enumerate(["排名是否翻轉", "哪個擾動最致命", "旗標是否上升"]):
     chip(s, 0.72 + i * 2.55, 5.32, 2.35, 0.48, label, color=TEAL, fill=TEAL_LIGHT, size=9.8)

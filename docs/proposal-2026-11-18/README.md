@@ -39,8 +39,10 @@
 
 | 檔案 | 內容 |
 |---|---|
-| [`簡報_2026-11-18.pptx`](簡報_2026-11-18.pptx) | 20 頁、16:9 原始簡報；由 `build_deck.py` 產生 |
-| [`簡報_2026-11-18.pdf`](簡報_2026-11-18.pdf) | 報告備份；字型與版面固定，建議現場優先開這份 |
+| [`先導提案_2026-11-18.pptx`](先導提案_2026-11-18.pptx) | **現行** 20 頁、16:9；由 `build_pilot_deck.py` 產生 |
+| [`先導提案_2026-11-18.pdf`](先導提案_2026-11-18.pdf) | **現行** 報告備份；公式以 LaTeX 轉圖，建議現場優先開這份 |
+| [`簡報_2026-11-18.pptx`](簡報_2026-11-18.pptx) | **歷史參考**：舊版 20 頁簡報；由 `build_deck.py` 產生 |
+| [`簡報_2026-11-18.pdf`](簡報_2026-11-18.pdf) | **歷史參考**：舊版報告備份 |
 | [`講稿_先導提案_8分鐘.md`](講稿_先導提案_8分鐘.md) | **現行** 20 頁逐頁講稿：一句話、講稿、名詞、動作、轉場、8 分鐘砍法 |
 | [`講稿_8分鐘.md`](講稿_8分鐘.md) | **歷史參考**：舊版 20 頁講稿；不適用於現行先導提案 |
 | [`QA預答.md`](QA預答.md) | 21 題 Q&A、三個必背數字、8 個不能說錯的邊界 |
@@ -64,7 +66,8 @@
 
 | 檔案 | 內容 |
 |---|---|
-| [`build_deck.py`](build_deck.py) | 20 頁簡報產生器；版面、文案、色彩、字型都在此 |
+| [`build_pilot_deck.py`](build_pilot_deck.py) | **現行** 20 頁簡報產生器；LaTeX 公式轉圖、版面、文案、色彩、字型 |
+| [`build_deck.py`](build_deck.py) | **歷史參考**：舊版 20 頁簡報產生器 |
 | [`pilot/analyze.py`](pilot/analyze.py) | 主分析：重採樣、帶通、峰值、受試者聚合、臨床相關 |
 | [`pilot/extra_analysis.py`](pilot/extra_analysis.py) | B0/B1 前處理比較、fusion ceilings |
 | [`pilot/build_xsens.py`](pilot/build_xsens.py) | BVH forward kinematics → 踝高度極小值 → cadence |
@@ -145,19 +148,21 @@ python deck_figs.py      --root "$TOAGA_ROOT" --out figures/deck
 
 ```bash
 cd docs/proposal-2026-11-18
-PYTHONPATH=/path/to/python-libs python3 build_deck.py
+uv run python build_pilot_deck.py
 
 # PDF 備份
-libreoffice --headless --convert-to pdf --outdir . 簡報_2026-11-18.pptx
+libreoffice --headless --convert-to pdf --outdir . 先導提案_2026-11-18.pptx
 ```
 
-簡報圖來自 `pilot/figures/deck/`；若要改圖，先跑 `deck_figs.py`，再跑 `build_deck.py`。
+公式由 `pdflatex` 產生 PDF 後，以 `pdftocairo` 轉成 PNG 再嵌入 PPTX；重建環境需要 TeX Live（`standalone`、`amsmath`）與 poppler-utils。
+
+簡報圖來自 `pilot/figures/deck/`；若要改圖，先跑 `deck_figs.py`，再跑 `build_pilot_deck.py`。
 
 ### 5.3 雜湊檢查
 
 ```bash
 cd docs/proposal-2026-11-18
-sha256sum build_deck.py 簡報_2026-11-18.pptx 簡報_2026-11-18.pdf
+sha256sum build_pilot_deck.py 先導提案_2026-11-18.pptx 先導提案_2026-11-18.pdf
 ```
 
 完整清單見 `pilot/MANIFEST.md`。每次重建簡報或 PDF，請同步更新 manifest 的雜湊。
