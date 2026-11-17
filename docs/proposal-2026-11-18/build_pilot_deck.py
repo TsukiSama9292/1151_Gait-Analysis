@@ -322,6 +322,10 @@ def source(s, text, y=6.78, w=CW, x=M):
     tx(s, x, y, w, 0.22, text, size=8.2, color=MUTED)
 
 
+def notes(s, text):
+    s.notes_slide.notes_text_frame.text = text
+
+
 def arrow(s, x, y, w=0.26, h=0.14, color=RULE):
     shp = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x), Inches(y), Inches(w), Inches(h))
     shp.fill.solid()
@@ -442,11 +446,11 @@ tx(s, 0.90, 4.72, 5.1, 0.9,
 tx(s, 0.72, 5.92, 5.45, 0.45,
    "錯的數字，比沒有數字更危險。", size=15, bold=True, color=ORANGE)
 s.shapes.add_picture(str(HERE / "pilot" / "figures" / "deck" / "fig3_pose_vs_xsens.png"),
-                     Inches(6.55), Inches(1.62), width=Inches(6.05))
-tx(s, 6.55, 6.02, 6.05, 0.4,
+                     Inches(6.68), Inches(1.62), width=Inches(5.75))
+tx(s, 6.68, 6.32, 5.75, 0.4,
    "圖：三個模型的 cadence 對 Xsens 參考值；偏離不是隨機雜訊。",
    size=8.8, color=MUTED)
-source(s, "TOAGA, 14 participants; 11 with usable Xsens. Pilot analysis is exploratory, not a held-out evaluation.")
+source(s, "TOAGA, 14 participants; 11 with usable Xsens. Prior work: Stenum 2021; Michelini 2020; Ng 2020; Studenski 2011. Pilot is exploratory, not a held-out evaluation.")
 footer(s, 2)
 
 
@@ -661,14 +665,14 @@ for i, (num, name, body) in enumerate(stages):
         arrow(s, x + 2.21, 2.48, 0.17, 0.13, RULE)
 rect(s, 0.72, 3.78, 11.85, 0.55, fill=ORANGE_LIGHT, line=None)
 tx(s, 0.88, 3.86, 11.55, 0.4,
-   "P3 光流：只保留 protocol，不在三週內實作，也不進結果表。",
+   "P3 光流：只保留 protocol（Sun 2018; Tang 2019），不在三週內實作，也不進結果表。",
    size=10.5, bold=True, color=ORANGE)
 tx(s, 0.72, 4.62, 5.6, 1.35, [
     "可靠度層不是第四個模型，而是對「既有三個模型」的輸出做品質判斷。",
     "P2 的輸入只有 clip 層級特徵；Xsens 只用於訓練目標與評估，不進 inference。",
 ], size=10.8, color=INK, spacing=1.4, space_after=4)
 takeaway(s, "先把每一個 stage 的輸入、輸出與品質旗標固定，再談融合。")
-source(s, "Spec D13 stage boundaries; src/gait_analysis/{preprocessing,events,reliability,fusion}.py.")
+source(s, "Stage boundaries: Spec D13. Pose models: Cao 2021; Fang 2023; Wu 2019. Event detection: Zeni 2008.")
 footer(s, 10)
 
 
@@ -693,7 +697,7 @@ tx(s, 6.95, 5.12, 5.35, 0.75,
    "缺失比例分開記錄來源影格與 30 Hz 網格分母；不把低取樣率錄影誤判成乾淨。",
    size=9.2, color=MUTED, spacing=1.3)
 takeaway(s, "每一個參數都進 config 與 manifest；沒有隱藏預設值。")
-source(s, "Spec D7; results/pipeline_parity.json clip-level signal features.")
+source(s, "Spec D7; results/pipeline_parity.json. Kinematic event detection follows Zeni 2008 and Ghoussayni 2004.")
 footer(s, 11)
 
 
@@ -726,11 +730,16 @@ tx(s, 7.22, 2.18, 4.9, 3.8, [
     "4. cadence = 120 / median(stride)。",
     "5. 受試者層級取 clip cadence 中位數。",
 ], size=10.2, color=INK, spacing=1.5)
+rule(s, 7.22, 3.72, 4.9, RULE, 0.7)
+tx(s, 7.22, 3.95, 4.9, 0.28, "事件偵測依據（前人研究）", size=9.2, bold=True, color=TEAL)
+tx(s, 7.22, 4.25, 4.9, 0.9,
+   "Zeni 2008 以踝與腳跟的運動學極值定義 heel strike／toe-off；Ghoussayni 2004 驗證四類事件與時距的自動化偵測。本研究沿用事件定義與順序，不宣稱臨床等效。",
+   size=8.6, color=INK, spacing=1.35)
 tx(s, 7.22, 5.55, 4.9, 0.55,
    "cadence 是 scale-invariant，所以沒有相機校正也能當 primary endpoint。",
    size=9.2, bold=True, color=ORANGE, spacing=1.25)
 takeaway(s, "這是為什麼本研究只把 cadence 當主要終點，不把步長、步寬放進 primary。", y=6.38)
-source(s, "Spec D5, D7; src/gait_analysis/events.py. Pixel units are image-y, not metres.")
+source(s, "Spec D5, D7; src/gait_analysis/events.py. Kinematic event rules follow Zeni 2008; Ghoussayni 2004. Pixel units are image-y, not metres.")
 footer(s, 12)
 
 
@@ -754,9 +763,12 @@ tx(s, 0.72, 4.45, 7.0, 1.15, [
 ], size=9.6, color=INK, spacing=1.35, space_after=3)
 rect(s, 7.95, 1.62, 4.35, 2.2, fill=ORANGE_LIGHT, line=None)
 tx(s, 8.12, 1.75, 4.0, 0.3, "為什麼不用更大模型", size=9.5, bold=True, color=ORANGE)
-tx(s, 8.12, 2.08, 4.0, 1.55,
+tx(s, 8.12, 2.08, 4.0, 0.8,
    "只有 11 位受試者、287 個 clip×模型觀測；增加特徵或調參會先把受試者差異記成可靠度。",
    size=9.8, color=INK, spacing=1.35)
+tx(s, 8.12, 2.95, 4.0, 0.75,
+   "所以固定四個特徵與 alpha = 1.0，並用 LOSO 11 折驗證；先確認訊號存在，再談模型複雜度。",
+   size=9.2, color=INK, spacing=1.3)
 tx(s, 7.95, 4.1, 4.35, 0.3, "缺失處理", size=9.5, bold=True, color=TEAL)
 tx(s, 7.95, 4.42, 4.35, 1.35, [
     "single_model",
@@ -764,7 +776,7 @@ tx(s, 7.95, 4.42, 4.35, 1.35, [
     "acf_unavailable（0）",
 ], size=9.2, color=INK, spacing=1.45)
 takeaway(s, "可靠度不是另一個姿態模型，而是對既有輸出的誤差估計。")
-source(s, f"results/reliability.json, run {reliability['run_id']}; flag counts from the same run.")
+source(s, f"results/reliability.json, run {reliability['run_id']}; flag counts from the same run. Calibration framing: Guo 2017; selective prediction: Geifman & El-Yaniv 2017.")
 footer(s, 13)
 
 
@@ -805,50 +817,76 @@ tx(s, 6.92, 5.05, 5.2, 0.9,
    "weighted median 對單一極端模型穩健；ESS 檢查是否只剩一個模型在說話。",
    size=9.4, bold=True, color=ORANGE, spacing=1.3)
 takeaway(s, "融合的價值不是「平均更準」，而是「知道什麼時候不該給答案」。")
-source(s, "Spec D8, D9; src/gait_analysis/fusion.py; 3-signal common-mode because TOAGA video is unavailable.")
+source(s, "Spec D8, D9; src/gait_analysis/fusion.py. Ensemble diversity: Kuncheva & Whitaker 2003; abstention: Geifman & El-Yaniv 2017. 3-signal common-mode because TOAGA video is unavailable.")
 footer(s, 14)
 
 
 # ===========================================================================
-# 15 — optical flow
+# 15 — literature support
 # ===========================================================================
-s = slide_new("06 / 方法｜P3 光流")
-slide_title(s, "P3 光流：定義、原理與啟用 protocol，三週內不實作")
-formula(s, 0.85, 1.58, 5.4, 0.5, [
-    ("u(x, y) = (u", 0), ("x", 1), (", u", 0), ("y", 1), (")", 0),
-], size=22)
-formula(s, 0.85, 2.08, 5.4, 0.5, [
-    ("I", 0), ("x", 1), ("u", 0), ("x", 1), (" + I", 0), ("y", 1),
-    ("u", 0), ("y", 1), (" + I", 0), ("t", 1), (" = 0", 0),
-], size=22, color=INK)
-tx(s, 0.85, 2.68, 5.4, 0.9,
-   "連續兩幀之間的像素表觀位移；亮度恆常方程式只有一個約束，需要局部平滑或多項式近似。",
-   size=9.8, color=MUTED, spacing=1.3)
+s = slide_new("06 / 文獻基礎")
+slide_title(s, "前人研究支持這個設計，但沒有替我們證明結果", size=26)
+tx(s, 0.72, 1.42, 11.85, 0.3,
+   "以下文獻支撐的是「方法合理、值得做」；先導結果仍由 results/internal.json 決定。",
+   size=9.8, color=MUTED)
 rows = [
-    ["符號", "定義", "單位"],
-    ["I", "影像亮度", "灰階值"],
-    ["I_x, I_y", "空間梯度", "灰階/pixel"],
-    ["I_t", "時間梯度", "灰階/frame"],
-    ["u_x, u_y", "表觀位移速度", "pixel/frame"],
+    ["設計選擇", "前人研究", "他們證明什麼", "我們怎麼用"],
+    ["影像步態可行", "Stenum 2021; Michelini 2020; Ng 2020",
+     "2D pose 的時序參數可接近 3D；臨床場域仍需逐項驗證", "只把 cadence 當主要終點"],
+    ["模型差異是真實誤差", "Needham 2021; Cao 2021; Fang 2023; Wu 2019",
+     "不同 pose 模型與重建方式的關節點誤差不同", "三模型並行，分歧當訊號"],
+    ["confidence 不是誤差機率", "Guo 2017",
+     "現代網路的 confidence 常未校準", "不直接用 confidence 加權"],
+    ["選擇性預測可控制風險", "Geifman & El-Yaniv 2017; Angelopoulos & Bates 2021",
+     "coverage–risk 可被定義；conformal 提供分布無關保證", "σ̂ + ESS + coverage 做 abstain"],
+    ["穩健融合與共同失效", "Kuncheva & Whitaker 2003",
+     "集成收益取決於多樣性；相關錯誤會吃掉收益", "weighted median + common-mode"],
+    ["事件與臨床終點", "Zeni 2008; Ghoussayni 2004; Studenski 2011",
+     "運動學峰值可偵測事件；gait speed 與存活相關", "cadence 為 scale-invariant 終點"],
 ]
-table(s, rows, 0.85, 3.88, 5.4, [1.05, 3.05, 1.3], row_h=0.34, font=8.8)
-rect(s, 6.75, 1.62, 5.55, 4.55, fill=ORANGE_LIGHT, line=None)
-tx(s, 6.92, 1.75, 5.2, 0.3, "啟用 protocol（未驗證）", size=9.8, bold=True, color=ORANGE)
-tx(s, 6.92, 2.08, 5.2, 3.3, [
-    "1. 以 pose 踝點為中心，取 1.5× 踝距的 ROI。",
-    "2. 計算 ROI 內的垂直光流能量 E_y(t)。",
-    "3. 0.5–4 Hz 帶通後找峰值，得到候選事件。",
-    "4. 用 dynamic programming 與 pose 事件對齊 ±0.15 s。",
-    "5. 只輸出事件時間，不輸出絕對尺度或 cadence。",
-], size=9.6, color=INK, spacing=1.45)
-tx(s, 6.92, 3.85, 5.2, 0.3, "失效模式", size=9.5, bold=True, color=ORANGE)
-tx(s, 6.92, 4.15, 5.2, 0.9,
-   "孔徑問題、均勻紋理、背景運動、光線劇變、遠景小人物、陰影。失效時退回 P2，標記 flow_failed。",
-   size=9.1, color=INK, spacing=1.35)
-tx(s, 6.92, 5.5, 5.2, 0.5, "啟用條件：缺幀、遮擋、可靠度 < 0.4、跨模型事件差 > 0.15 s。",
-   size=9.0, bold=True, color=ORANGE, spacing=1.25)
-takeaway(s, "P3 只寫 protocol 與失效模式，不把「未實作」說成「已驗證」。", color=ORANGE)
-source(s, "Spec D8b. Farnebäck / RAFT background; no optical-flow result is reported in this pilot.")
+table(s, rows, 0.72, 1.78, 11.85, [1.85, 2.95, 3.75, 3.3],
+      row_h=0.44, font=8.2, bold_first_col=True)
+rect(s, 0.72, 5.02, 7.35, 1.02, fill=ORANGE_LIGHT, line=None)
+tx(s, 0.88, 5.10, 7.0, 0.26, "後續研究才執行（不是本次結果）", size=9.0, bold=True, color=ORANGE)
+tx(s, 0.88, 5.36, 7.05, 0.62, [
+    "壓力測試：Hendrycks & Dietterich 2019 是方法參考；尚未跑 TOAGA 35 條件。",
+    "外部驗證：Steyerberg & Vergouwe 2014 的 ABCD 框架；Health&Gait 尚未推論。",
+    "光流補位：Sun 2018、Tang 2019 已做影像事件偵測；本研究只留 protocol。",
+], size=7.8, color=INK, spacing=1.22)
+rect(s, 8.25, 5.02, 4.32, 1.02, fill=TEAL_LIGHT, line=None)
+tx(s, 8.40, 5.10, 4.0, 0.26, "寫作邊界", size=9.0, bold=True, color=TEAL)
+tx(s, 8.40, 5.36, 4.0, 0.62, [
+    "文獻支持「可以做」，不支持「我們已經做到」。",
+    "所有先導數字仍來自 results/internal.json。",
+    "完整書目與 DOI：references.md 與本頁備忘稿。",
+], size=7.8, color=INK, spacing=1.22)
+takeaway(s, "文獻支持的是可行性與方法選擇，不是先導結果。", y=6.22)
+source(s, "Author-year labels map 1:1 to docs/proposal-2026-11-18/references.md; full citations and DOIs are in this slide's notes.")
+notes(s, "\n".join([
+    "References (full citations; checked 2026-11-17)",
+    "",
+    "Cao, Z., Hidalgo, G., Simon, T., Wei, S.-E., & Sheikh, Y. (2021). OpenPose: Realtime Multi-Person 2D Pose Estimation Using Part Affinity Fields. IEEE TPAMI, 43(1), 172-186. https://doi.org/10.1109/TPAMI.2019.2929257",
+    "Fang, H.-S., Li, J., Tang, H., Xu, C., Zhu, H., Xiu, Y., Li, Y.-L., & Lu, C. (2023). AlphaPose: Whole-Body Regional Multi-Person Pose Estimation and Tracking in Real-Time. IEEE TPAMI, 45(6), 7157-7173. https://doi.org/10.1109/TPAMI.2022.3222784",
+    "Wu, Y., Kirillov, A., Massa, F., Lo, W.-Y., & Girshick, R. (2019). Detectron2. https://github.com/facebookresearch/detectron2",
+    "Stenum, J., Rossi, C., & Roemmich, R. T. (2021). Two-dimensional video-based analysis of human gait using pose estimation. PLOS Computational Biology, 17(4), e1008935. https://doi.org/10.1371/journal.pcbi.1008935",
+    "Michelini, A., Eshraghi, A., & Andrysek, J. (2020). Two-dimensional video gait analysis: A systematic review of reliability, validity, and best practice considerations. Prosthetics and Orthotics International, 44(4), 245-262. https://doi.org/10.1177/0309364620921290",
+    "Needham, L., Evans, M., Cosker, D. P., Wade, L., McGuigan, M. P., Bilzon, J. L., & Colyer, S. L. (2021). The accuracy of several pose estimation methods for 3D joint centre localisation. Scientific Reports, 11, 20673. https://doi.org/10.1038/s41598-021-00212-x",
+    "Wade, L., Needham, L., McGuigan, P., & Bilzon, J. (2022). Applications and limitations of current markerless motion capture methods for clinical gait biomechanics. PeerJ, 10, e12995. https://doi.org/10.7717/peerj.12995",
+    "Mehdizadeh, S., Nabavi, H., Sabo, A., Arora, T., Iaboni, A., & Taati, B. (2022). The Toronto Older Adults Gait Archive: video and 3D inertial motion capture data of older adults' walking. Scientific Data, 9, 398. https://doi.org/10.1038/s41597-022-01495-z",
+    "Ng, K.-D., et al. (2020). Measuring Gait Variables Using Computer Vision to Assess Mobility and Fall Risk in Older Adults With Dementia. IEEE JTEHM, 8, 2100609. https://doi.org/10.1109/JTEHM.2020.2998326",
+    "Zafra-Palma, J., Marin-Jimenez, N., Castro-Pinero, J., Cuenca-Garcia, M., Munoz-Salinas, R., & Marin-Jimenez, M. J. (2025). Health & Gait: a dataset for gait-based analysis. Scientific Data, 12, 44. https://doi.org/10.1038/s41597-024-04327-4",
+    "Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. ICML 2017, PMLR 70, 1321-1330. https://proceedings.mlr.press/v70/guo17a.html",
+    "Geifman, Y., & El-Yaniv, R. (2017). Selective Classification for Deep Neural Networks. NeurIPS 30. https://arxiv.org/abs/1705.08500",
+    "Angelopoulos, A. N., & Bates, S. (2021). A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification. arXiv:2107.07511. https://arxiv.org/abs/2107.07511",
+    "Kuncheva, L. I., & Whitaker, C. J. (2003). Measures of Diversity in Classifier Ensembles and Their Relationship with the Ensemble Accuracy. Machine Learning, 51(2), 181-207. https://doi.org/10.1023/A:1022859003006",
+    "Zeni, J. A., Richards, J. G., & Higginson, J. S. (2008). Two simple methods for determining gait events during treadmill and overground walking using kinematic data. Gait & Posture, 27(4), 710-714. https://doi.org/10.1016/j.gaitpost.2007.07.007",
+    "Ghoussayni, S., Stevens, C., Durham, S., & Ewins, D. (2004). Assessment and validation of a simple automated method for the detection of gait events and intervals. Gait & Posture, 20(3), 266-272. https://doi.org/10.1016/j.gaitpost.2003.10.001",
+    "Hendrycks, D., & Dietterich, T. (2019). Benchmarking Neural Network Robustness to Common Corruptions and Perturbations. ICLR 2019. https://arxiv.org/abs/1903.12261",
+    "Steyerberg, E. W., & Vergouwe, Y. (2014). Towards better clinical prediction models: seven steps for development and an ABCD for validation. European Heart Journal, 35(29), 1925-1931. https://doi.org/10.1093/eurheartj/ehu207",
+    "Studenski, S., Perera, S., Patel, K., et al. (2011). Gait speed and survival in older adults. JAMA, 305(1), 50-58. https://doi.org/10.1001/jama.2010.1923",
+    "Sun, Y., Hare, J. S., & Nixon, M. S. (2018). Detecting heel strikes for gait analysis through acceleration flow. IET Computer Vision, 12(5), 686-692. https://doi.org/10.1049/iet-cvi.2017.0429",
+    "Tang, Y., Li, Z., Tian, H., Ding, J., & Lin, B. (2019). Detecting Toe-Off Events Utilizing a Vision-Based Method. Entropy, 21(4), 329. https://doi.org/10.3390/e21040329",
+]))
 footer(s, 15)
 
 
@@ -905,7 +943,7 @@ tx(s, 0.72, 4.98, 11.8, 0.3, "執行後會回答", size=9.8, bold=True, color=TE
 for i, label in enumerate(["排名是否翻轉", "哪個擾動最致命", "旗標是否上升"]):
     chip(s, 0.72 + i * 2.55, 5.32, 2.35, 0.48, label, color=TEAL, fill=TEAL_LIGHT, size=9.8)
 takeaway(s, "先導階段不把「程式完成」寫成「結果完成」。", color=ORANGE)
-source(s, "Ticket 06 status: blocked — harness complete, result run blocked. No stress result is reported.")
+source(s, "Ticket 06 status: blocked — harness complete, result run blocked. Protocol framing follows Hendrycks & Dietterich 2019; no stress result is reported.")
 footer(s, 17)
 
 
@@ -935,17 +973,20 @@ rows = [
     ["三模型推論", "未執行"],
     ["S3 判定", "not run"],
 ]
-table(s, rows, 0.72, 3.35, 5.6, [2.4, 3.2], row_h=0.38, font=9.2)
-rect(s, 6.75, 3.35, 5.8, 1.55, fill=ORANGE_LIGHT, line=None)
+table(s, rows, 0.72, 3.35, 5.6, [2.4, 3.2], row_h=0.34, font=9.2)
+rect(s, 6.75, 3.35, 5.8, 2.05, fill=ORANGE_LIGHT, line=None)
 tx(s, 6.92, 3.48, 5.45, 0.3, "如實標記", size=9.5, bold=True, color=ORANGE)
 tx(s, 6.92, 3.80, 5.45, 0.95,
    "不能把 AlphaPose-only 或 TOAGA 結果冒充三模型外部驗證；fallback 僅在 W2 Day 10 前未完成時啟用。",
    size=9.2, color=INK, spacing=1.35)
+tx(s, 6.92, 4.72, 5.45, 0.55,
+   "Fallback 代價：只報 AlphaPose-only，標記 external_validation_incomplete，不寫成三模型結論。",
+   size=8.8, color=ORANGE, spacing=1.3, bold=True)
 tx(s, 0.72, 5.55, 11.8, 0.45,
    "外部驗證不是先導的阻礙；它被移到三週計畫的 W2，並以 S3 單獨判定。",
    size=9.8, bold=True, color=TEAL)
 takeaway(s, "先導只回答內部一致性與可靠度；跨資料集可攜性留給 W2。", color=ORANGE)
-source(s, "Spec D11; ticket 07–08 not started. No external result is reported.")
+source(s, "Spec D11; Health&Gait: Zafra-Palma 2025; validation framing: Steyerberg & Vergouwe 2014. Tickets 07–08 not started; no external result is reported.")
 footer(s, 18)
 
 
@@ -985,20 +1026,21 @@ rows = [
     ["W3", "20 頁定版、文件同步、manifest、QA", "可重現；無未標記數字"],
 ]
 table(s, rows, 0.72, 1.52, 7.55, [0.65, 4.75, 2.15], row_h=0.6, font=8.8, bold_first_col=True)
-rect(s, 8.55, 1.52, 3.95, 3.1, fill=TEAL_LIGHT, line=None)
+rect(s, 8.55, 1.52, 3.95, 2.55, fill=TEAL_LIGHT, line=None)
 tx(s, 8.72, 1.64, 3.6, 0.3, "提案要求", size=9.5, bold=True, color=TEAL)
-tx(s, 8.72, 1.96, 3.6, 2.45, [
+tx(s, 8.72, 1.96, 3.6, 2.0, [
     "1. 核准 TOAGA pose 掛載與 W1 重跑。",
     "2. 凍結 Health&Gait 40 位抽樣與 80 clips。",
     "3. 三週 compute 與人工審閱時段。",
     "4. 接受 negative result 不調參重跑。",
+    "5. 不新增人體資料收集。",
 ], size=9.2, color=INK, spacing=1.45)
 tx(s, 0.72, 4.95, 11.8, 0.95, [
     "已支撐：可靠度訊號存在、pipeline 可重現、P2 與 Median3 相當。",
     "未支撐：P2 打敗 Detectron、80% 點估計、跨資料集可攜性。",
 ], size=10.5, color=INK, spacing=1.4, space_after=3)
 takeaway(s, "先導實驗的價值，是讓我們知道下一個實驗該做什麼。", color=ORANGE)
-source(s, "Next step: W1 starts only after TOAGA pose root is mounted. This deck contains no unlabelled pilot-to-confirmatory claims.")
+source(s, "Next step: W1 starts only after TOAGA pose root is mounted. Full references: docs/proposal-2026-11-18/references.md. No unlabelled pilot-to-confirmatory claims.")
 footer(s, 20)
 
 

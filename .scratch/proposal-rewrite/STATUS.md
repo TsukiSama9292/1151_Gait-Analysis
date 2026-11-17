@@ -14,6 +14,10 @@
 - 20-page deck: `docs/proposal-2026-11-18/先導提案_2026-11-18.pptx` and `.pdf`.
 - Deck builder: `docs/proposal-2026-11-18/build_pilot_deck.py`.
 - Deck check: `docs/proposal-2026-11-18/check_pilot_deck.py`.
+- Literature support: page 15 maps each design choice to prior work; full
+  citations and DOIs are in `docs/proposal-2026-11-18/references.md` and in the
+  page-15 speaker notes. The page explicitly separates "prior work says this is
+  feasible" from "this pilot proved it".
 - New figures: `docs/proposal-2026-11-18/pilot/figures/pilot/`.
 - All headline numbers are read from `results/internal.json`; prose numbers are
   guarded by assertions against the same run.
@@ -28,7 +32,8 @@
 | Tickets 10–12 full 23-page assets and docs sync | Deferred; the 20-page deck reuses existing figures and does not claim a full spec build |
 
 No synthetic substitute is presented as a TOAGA stress result. No AlphaPose-only
-result is presented as multi-model external validation.
+result is presented as multi-model external validation. No prior-work citation
+is presented as a result of this pilot.
 
 ## Pilot verdict carried into the deck
 

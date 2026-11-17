@@ -4,7 +4,8 @@
 > 先導結果與三週驗證提案請看
 > [`先導提案_2026-11-18.pptx`](先導提案_2026-11-18.pptx) 與
 > [`先導提案_2026-11-18.pdf`](先導提案_2026-11-18.pdf)，產生器是
-> [`build_pilot_deck.py`](build_pilot_deck.py)。範圍與未執行項目見
+> [`build_pilot_deck.py`](build_pilot_deck.py)。第 15 頁是文獻基礎，完整書目與
+> DOI 在 [`references.md`](references.md) 與該頁備忘稿。範圍與未執行項目見
 > [`.scratch/proposal-rewrite/STATUS.md`](../../.scratch/proposal-rewrite/STATUS.md)。
 > 舊版 `簡報_2026-11-18.*`、`講稿_8分鐘.md`、`兩天執行清單.md` 保留為歷史參考，
 > 不再作為本次交付承諾。
@@ -12,9 +13,9 @@
 **題目：** 可靠度感知融合於高齡者影像步態分析：先導結果與三週驗證提案  
 **英文：** Reliability-Aware Fusion for Vision-Based Gait Analysis in Older Adults: Pilot Results and a Three-Week Validation Proposal  
 **形式：** 20 頁、16:9；先導結果（negative／neutral）＋三週驗證提案。  
-**狀態：** 先導版已 commit（`f29a2d7`）；壓力測試與外部驗證未執行，見 STATUS。
+**狀態：** 先導版已 commit；壓力測試與外部驗證未執行，見 STATUS。
 
-> 一句話：**2D 姿態模型的 confidence 不是誤差機率；我們用跨模型共識、運動學與光流，估計「這一次哪個模型可能錯多少」，再做可靠度加權融合。**
+> 一句話：**2D 姿態模型的 confidence 不是誤差機率；我們用跨模型共識、運動學與訊號品質，估計「這一次哪個模型可能錯多少」，再做可靠度加權融合。光流只在後續研究，不在本次結果。**
 
 ---
 

@@ -57,6 +57,45 @@ def main() -> int:
     assert gates["G4"]["status"] == "pass"
     assert gates["G2"]["status"] == "not_estimable"
 
+    literature = full_text[14]
+    for label in [
+        "文獻基礎",
+        "Stenum 2021",
+        "Needham 2021",
+        "Guo 2017",
+        "Geifman & El-Yaniv 2017",
+        "Kuncheva & Whitaker 2003",
+        "Hendrycks & Dietterich 2019",
+        "Steyerberg & Vergouwe 2014",
+        "Zeni 2008",
+        "Studenski 2011",
+    ]:
+        assert label in literature, f"slide 15: missing literature label {label}"
+
+    notes_text = prs.slides[14].notes_slide.notes_text_frame.text
+    for doi in [
+        "10.1371/journal.pcbi.1008935",
+        "10.1109/TPAMI.2022.3222784",
+        "10.1038/s41598-021-00212-x",
+        "10.1023/A:1022859003006",
+        "10.1093/eurheartj/ehu207",
+        "10.1038/s41597-024-04327-4",
+    ]:
+        assert doi in notes_text, f"slide 15 notes: missing DOI {doi}"
+
+    refs = HERE / "references.md"
+    assert refs.exists(), f"missing {refs}"
+    refs_text = refs.read_text()
+    for doi in [
+        "10.1109/TPAMI.2019.2929257",
+        "10.1371/journal.pcbi.1008935",
+        "10.1016/j.gaitpost.2007.07.007",
+        "10.1016/j.gaitpost.2003.10.001",
+        "10.1093/eurheartj/ehu207",
+        "10.1038/s41597-024-04327-4",
+    ]:
+        assert doi in refs_text, f"references.md: missing DOI {doi}"
+
     assert PDF.exists(), f"missing {PDF}"
     info = subprocess.run(["pdfinfo", str(PDF)], check=True, capture_output=True, text=True)
     match = re.search(r"^Pages:\s+(\d+)$", info.stdout, re.MULTILINE)
