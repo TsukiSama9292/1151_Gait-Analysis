@@ -513,18 +513,29 @@ footer(s, 1)
 # ===========================================================================
 # 02 — problem
 # ===========================================================================
-s = slide_new("01 / 問題")
-slide_title(s, "影片看得見走路，但算出來的數字不一定可靠")
-tx(s, 0.72, 1.62, 5.55, 2.55, [
-    "手機或攝影機就能錄下走路。系統把畫面變成關節點，再看腳踝上下起伏，算出 cadence（步／分）。",
-    "誤差不是單一來源：姿態模型不同、遮擋與低信心、前處理參數，都會改變同一個人的答案。",
-], size=13.2, color=INK, spacing=1.45, space_after=10)
-rect(s, 0.72, 4.28, 5.45, 1.45, fill=ORANGE_LIGHT, line=None)
-tx(s, 0.90, 4.40, 5.1, 0.3, "先導研究的核心觀察", size=9.5, bold=True, color=ORANGE)
-tx(s, 0.90, 4.72, 5.1, 0.9,
+s = slide_new("01 / 應用與問題")
+slide_title(s, "把走路影片變成 cadence，但數字不一定可靠")
+rect(s, 0.72, 1.55, 5.45, 1.82, fill=TEAL_LIGHT, line=None)
+tx(s, 0.90, 1.64, 5.1, 0.28, "應用場景", size=9.5, bold=True, color=TEAL)
+chip(s, 0.90, 1.96, 1.22, 0.44, "步行影片", size=10.5)
+arrow(s, 2.16, 2.11, 0.15, 0.14, TEAL)
+chip(s, 2.35, 1.96, 1.46, 0.44, "踝關節軌跡", size=10.5)
+arrow(s, 3.85, 2.11, 0.15, 0.14, TEAL)
+chip(s, 4.04, 1.96, 1.55, 0.44, "cadence", size=10.5)
+tx(s, 0.90, 2.50, 5.1, 0.30,
+   "每分鐘走幾步（步／分）。", size=11.2, color=INK)
+tx(s, 0.90, 2.84, 5.1, 0.32,
+   "用途：追蹤變化、研究、決策輔助；不是診斷。", size=10.8, color=MUTED)
+tx(s, 0.72, 3.55, 5.65, 0.80, [
+    "同一個人的答案會變：換姿態模型、遮擋、前處理。",
+    "誤差不是隨機雜訊，而是有方向的系統差異。",
+], size=12.4, color=INK, spacing=1.35, space_after=8)
+rect(s, 0.72, 4.64, 5.45, 1.36, fill=ORANGE_LIGHT, line=None)
+tx(s, 0.90, 4.76, 5.1, 0.3, "先導研究的核心觀察", size=9.5, bold=True, color=ORANGE)
+tx(s, 0.90, 5.05, 5.1, 0.85,
    "同一段影片，三個模型平均差 11.9 步／分；受試者層級最大差 28.6。",
-   size=13.5, bold=True, color=INK, spacing=1.3)
-tx(s, 0.72, 5.92, 5.45, 0.45,
+   size=13.2, bold=True, color=INK, spacing=1.3)
+tx(s, 0.72, 6.14, 5.45, 0.45,
    "錯的數字，比沒有數字更危險。", size=15, bold=True, color=ORANGE)
 s.shapes.add_picture(str(HERE / "pilot" / "figures" / "deck" / "fig3_pose_vs_xsens.png"),
                      Inches(6.68), Inches(1.62), width=Inches(5.75))
