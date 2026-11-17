@@ -448,6 +448,18 @@ I_xu_x+I_yu_y+I_t=0
 - 若不可取得或成本過高：TOAGA 使用三個 pose-derived 訊號（遮蔽比例、追蹤連續性、骨骼長度一致性）中 ≥2 個判定；標記 `sharpness_unavailable`。Health&Gait 有影片，使用完整四個訊號。
 - 這個差異必須寫進 manifest、簡報限制頁與共識書；不得假裝兩個資料集使用完全相同的訊號，也不得把 3 訊號版本的結果說成 4 訊號版本。
 
+**實作定義**：
+
+- 追蹤連續性：髖與踝的 x／y 軌跡取非均勻時間間隔的第二差分（三點 \(t_0<t_1<t_2\)，\(h_1=t_1-t_0\)、\(h_2=t_2-t_1\)）：
+  \[
+  f''(t_1)\approx\frac{2\left[h_2f(t_0)-(h_1+h_2)f(t_1)+h_1f(t_2)\right]}{h_1h_2(h_1+h_2)}
+  \]
+  得到 pixel/s²；再除以該 clip 的 hip–ankle 距離中位數（pixel），單位為 body-length/s²。中位數取所有 joint-axis 值的絕對值。這個形式讓掉幀不會被誤讀成加速度尖峰。
+- 骨骼長度一致性：左右腿各自計算 hip–knee–ankle 距離的變異係數（SD／mean），再取兩側平均；左右腿的真實長度差異不會被當成不一致。
+- 訓練折內某個 pose-derived 訊號的 SD 為零時，該訊號視為 unavailable，記入 `common_mode_signal_unavailable` 與 `common_mode.available_signals`；清晰度另記 `sharpness_unavailable`。不得用零寬四分位把測試 clip 全部標成最差。
+- 若某一訓練折可用的訊號少於 2 個，無法套用「≥2 個最差」規則，該折 fail closed 並回報 typed error；不得默默停用 gate 或把缺訊號當成正常。
+- clip 層級訊號由同一 clip 的各模型取中位數，避免單一模型失敗就觸發共同失效旗標。
+
 ### D10. 內部實驗與評估
 
 **假設與終點**：
@@ -495,7 +507,9 @@ I_xu_x+I_yu_y+I_t=0
 **80% coverage**：
 
 - 依 gate 的預測誤差由低到高排序，保留 80% 的 unique clips；11 位 Xsens 受試者約 100 個 clips，保留約 80 個。精確數字由 sequence table 計算並凍結，不以 383 個 model–clip rows 代替。
-- 所有方法使用同一批 retained clips。
+- 若 ESS 與 common-mode gate 移除超過 20%，eligible clips 少於 target：記 `coverage_shortfall=true`、`actual_coverage = retained / n_clips`；`primary_clip_keys` 再移除保留 < 50% 的受試者，`primary_coverage` 為剩餘比例。此時不以「80% coverage」宣稱點估計，G2 標記 not estimable 或改以 achieved coverage 報告，主要呈現改為 coverage–error 曲線。
+- 排序分數 `predicted_error_steps_min` 是各模型 `σ̂` 的權重加權平均 \(\sum_m w_{i,m}\hat{\sigma}_{i,m}\)；它只用來排序 clip 與建構 retained set，不是融合 cadence 的校準誤差。
+- 所有方法使用同一批 retained clips；主要統計使用 `primary_clip_keys`，不得把被排除受試者的 clips 留在主要結果裡。
 - Secondary analysis：各方法用自己的 confidence 選 clip，當作對照，不與主要結果混在一起。
 - Oracle 只當上限，不列入 80% coverage 的主要比較。
 

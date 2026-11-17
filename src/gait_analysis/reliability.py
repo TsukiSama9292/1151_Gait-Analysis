@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.stats import spearmanr
@@ -140,6 +141,29 @@ class ReliabilityReport:
             self.overall_spearman is not None
             and self.overall_spearman >= self.config.g4_min_spearman
         )
+
+
+def load_reliability_predictions(
+    payload: Mapping[str, Any],
+) -> tuple[ReliabilityPrediction, ...]:
+    """Rebuild typed predictions from a reliability artefact payload."""
+
+    rows = payload.get("predictions")
+    if not isinstance(rows, (list, tuple)):
+        raise StageError("reliability", "reliability artefact has no predictions list")
+    predictions: list[ReliabilityPrediction] = []
+    for row in rows:
+        try:
+            data = dict(row)
+            feature_data = dict(data["features"])
+            feature_data["flags"] = tuple(feature_data.get("flags", ()))
+            data["features"] = ReliabilityFeatures(**feature_data)
+            data["imputed_features"] = tuple(data.get("imputed_features", ()))
+            data["flags"] = tuple(data.get("flags", ()))
+            predictions.append(ReliabilityPrediction(**data))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise StageError("reliability", f"malformed reliability row: {exc}") from exc
+    return tuple(predictions)
 
 
 def build_features(clips: Sequence[ClipCadence]) -> list[ReliabilityFeatures]:
