@@ -1,0 +1,29 @@
+from __future__ import annotations
+
+from typing import Literal
+
+StageName = Literal[
+    "ingest",
+    "preprocess",
+    "events",
+    "reliability",
+    "fusion",
+    "evaluation",
+    "manifest",
+]
+
+
+class StageError(Exception):
+    """Typed pipeline failure that names the stage which rejected the input."""
+
+    def __init__(self, stage: StageName, reason: str) -> None:
+        super().__init__(f"[{stage}] {reason}")
+        self.stage = stage
+        self.reason = reason
+
+
+class PoseValidationError(StageError):
+    """A pose file failed validation during ingest."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__("ingest", reason)

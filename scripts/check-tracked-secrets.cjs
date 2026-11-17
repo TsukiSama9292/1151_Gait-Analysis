@@ -32,7 +32,7 @@ const secretTokenPatterns = [
 
 const assignmentPattern = /\b([A-Z][A-Z0-9_]*(?:API_KEY|SECRET|TOKEN|PRIVATE_KEY|ACCESS_KEY)[A-Z0-9_]*)\s*[:=]\s*["']?([^"'\s#;,]+)/g;
 const placeholderPattern = /^(?:replace.*|change-?me|placeholder|example|dev.*|test.*|mock.*|local.*|localhost|admin|password|secret|token)$/i;
-const contentExtensions = /\.(?:cjs|js|json|mjs|md|ts|tsx|txt|yml|yaml)$/i;
+const contentExtensions = /\.(?:cjs|js|json|mjs|md|py|toml|lock|ts|tsx|txt|yml|yaml|cfg|ini)$/i;
 const issues = [];
 
 for (const file of trackedFiles) {
