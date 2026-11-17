@@ -18,6 +18,7 @@ from gait_analysis.parity import (
     clip_counts,
     compare_clip_counts,
     compare_subject_cadence,
+    load_parity_clips,
     load_pilot_reference,
     mae_by_model,
     status_counts,
@@ -249,6 +250,16 @@ def test_serialised_rows_keep_pooled_event_and_acf_totals() -> None:
     assert excluded_row["n_events"] == 16
     assert excluded_row["acf_peak"] == pytest.approx(0.5)
     assert payload["excluded"][0]["pilot_n_events"] is None
+
+
+def test_serialised_clip_rows_round_trip_through_the_loader() -> None:
+    original = clip()
+    payload = asdict(make_report([original]))
+
+    restored = load_parity_clips(payload)
+
+    assert len(restored) == 1
+    assert asdict(restored[0]) == asdict(original)
 
 
 def test_report_fails_on_dirty_tree() -> None:

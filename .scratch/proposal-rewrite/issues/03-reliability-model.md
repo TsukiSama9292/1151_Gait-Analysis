@@ -15,3 +15,13 @@
 - [ ] `results/reliability.json` 含 `run_id`、逐 clip×模型預測、特徵值、flags 與 ρ
 - [ ] 測試：線性 fixture 的閉式解與 numpy 線性代數一致（容差 `1e-6`）；`σ̂` 非負；標準化後係數方向符合預期；LOSO 測試受試者不出現在訓練折
 - [ ] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈
+
+## 實作邊界
+
+- 可靠度特徵由 `ClipCadence` 產生；parity artefact 以 `ClipCadence` 重建，不重新解碼 394 個 pose CSV。重建失敗一律 `StageError("parity")`。
+- `ReliabilityPrediction` 直接攜帶 `ReliabilityFeatures` 與 `imputed_features`，逐列可從 artefact 重算，不需要回頭查特徵表。
+- confidence 特徵要求兩側踝關節都有 confidence；只有單側可用時標記 `confidence_unavailable` 並以訓練折中位數填入，不以單側平均替代。
+- Ridge 只對標準化係數加懲罰，截距為訓練折目標平均；`alpha=1.0` 固定，不做 inner-loop 調參。
+- LOSO 以受試者分折；少於兩位受試者時 fail closed。腳本另外檢查 11 位 Xsens 受試者到齊，缺少時只寫 failed artefact。
+- 校準分開回報 pooled Spearman 與 within-subject centred Spearman；後者先減去每位受試者自己的平均值。
+- Parity artefact 與其 manifest 都進 manifest input hash；兩者的 `run_id` 與 `git_commit` 不一致時拒絕執行。

@@ -4,12 +4,14 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from .errors import StageError
 from .events import EVENT_STATUSES, ClipCadence, EventStatus, SubjectCadence
+from .preprocessing import SignalFeatures
 
 PILOT_CLIP_COLUMNS = ("file", "model", "subject", "cadence", "n_events", "acf_peak")
 PILOT_SUBJECT_COLUMNS = ("subject", "model", "cadence", "xs_cadence")
@@ -616,6 +618,29 @@ def pipeline_rejection_reason(clip: ClipCadence) -> str | None:
     if clip.status == "no_periodicity":
         return "no_periodicity"
     return PILOT_REASON_BY_DETAIL.get(clip.detail or "", clip.status)
+
+
+def load_parity_clips(payload: Mapping[str, Any]) -> tuple[ClipCadence, ...]:
+    """Rebuild accepted clip results from a parity artefact payload.
+
+    The reliability stage consumes the frozen parity artefact instead of
+    re-decoding every pose CSV. Reconstructing the typed ``ClipCadence`` (and
+    its nested ``SignalFeatures``) keeps the boundary typed and turns schema
+    drift into a ``StageError`` rather than a ``KeyError`` in the runner.
+    """
+
+    rows = payload.get("clips")
+    if not isinstance(rows, (list, tuple)):
+        raise StageError("parity", "parity artefact has no clips list")
+    clips: list[ClipCadence] = []
+    for row in rows:
+        try:
+            data = dict(row["clip"])
+            data["features"] = SignalFeatures(**data["features"])
+            clips.append(ClipCadence(**data))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise StageError("parity", f"malformed parity clip row: {exc}") from exc
+    return tuple(clips)
 
 
 def _exclusion_mismatches(

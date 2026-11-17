@@ -348,7 +348,7 @@ Confidence 政策：released tracker 分數沒有跨模型標定，數值不能�
 **缺失特徵處理**：
 
 - 跨模型偏差需要至少兩個模型；若某 clip 只有一個模型，該特徵以訓練折中位數填入，並標記 `single_model`。
-- 踝關節 confidence 缺失時，以訓練折中位數填入，標記 `confidence_unavailable`。
+- 踝關節 confidence 缺失時，以訓練折中位數填入，標記 `confidence_unavailable`。特徵要求兩側踝關節都有 confidence；只有單側可用時不以單側平均替代，直接視為缺失並標記，避免單側平均與雙側平均混用。
 - ACF 無法計算時，以訓練折中位數填入，標記 `acf_unavailable`。
 - 缺值率永遠可計算（0 到 1），不需要插補。
 - 所有插補參數只從訓練折估計；測試折與外部資料使用凍結值。
