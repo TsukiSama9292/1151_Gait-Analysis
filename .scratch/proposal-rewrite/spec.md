@@ -527,11 +527,22 @@ I_xu_x+I_yu_y+I_t=0
 
 **統計**：
 
-- Paired Wilcoxon signed-rank，對每位受試者的絕對誤差比較 P2 vs Median3、P2 vs Detectron；n = 11，報告 exact p。
+- Paired Wilcoxon signed-rank，對每位受試者的絕對誤差比較 P2 vs Median3、P2 vs Detectron；n = 11，報告 exact p。Zero differences 依 `zero_method="wilcox"` 丟棄並記錄 `n_nonzero`；`reject_after_holm` 的判準是 adjusted p ≤ 0.05，不是拿 raw p 與 adjusted p 相比。
 - Subject-level bootstrap 10,000 次，95% percentile CI；用於 MAE、MAE 差異、相關係數差異。
 - H1b-1 的 clip-level 相關用 subject-clustered bootstrap，不把 287 個觀測當獨立樣本。
 - 每個 family 內做 Holm 校正；報告效果量與 CI，不把 p < .05 當唯一結論。
 - 缺失資料：Xsens complete-case；83 個缺 `RAnkle_conf` 的檔案做 sensitivity；不插補 cadence。
+
+**實作定義（ticket 05 凍結）**：
+
+- 受試者估計值 = 該受試者在被評估 clip 集合內的 clip cadence 中位數；MAE 是 11 位受試者絕對誤差的平均，不是 clip 誤差的平均。
+- 主要比較的 complete-case 集合是三個模型都有有效 cadence 的 88 個 clips、11 位受試者；100% coverage 的方法全部使用這批 clips，n 與 clip keys 寫進結果。
+- 80% coverage 主要統計使用 `primary_clip_keys` 與 complete-case 的交集：53 個 clips、9 位受試者（OAW13、OAW14 排除）。80% 數值只作為描述性結果，不當成 80% 點估計。
+- Gate 狀態只有 `pass`、`fail`、`not_estimable`。`coverage_shortfall=true` 時 G2、S1、S2 一律 `not_estimable`，即使描述性數值低於門檻也不改判；G1 與 G4 照常判定。
+- G3 保留 1/1 分母，標記 fail，不因樣本小改成 `not_estimable`，也不做事後調整。
+- Coverage–error 曲線的 universe 是主要受試者（排除 OAW13、OAW14）的 complete-case clips：75 個 clips、9 位受試者；eligible clips 依 `predicted_error_steps_min` 排序，target 以 universe 為分母（20%、30%、40%、50%、60%，上限為 eligible 數），另加 all-clips 與實際 gate primary set 兩點。Ranked 點只使用被選中的 clips，故 `n_subjects` 可能少於 9，逐點記錄。
+- B6 使用原始踝關節 confidence 加權平均；任一模型缺 confidence 或 confidence 總和為 0 時，該 clip 改用等權重並記入 `fallback_clip_keys`。TOAGA 有 7 個 clips（皆為 OAW02）使用等權重；總和為 0 的除零保護未觸發。
+- 每個 gate 與決策代碼寫進 `results/internal.json`；失敗的 gate 不得移除，也不得用不同 clip 集合的 MAE 互相比較。
 
 **敏感度**：
 
