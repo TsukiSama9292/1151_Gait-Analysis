@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,8 +20,32 @@ _FILENAME = re.compile(
 
 @dataclass(frozen=True)
 class IngestConfig:
+    """Ingest validation rules.
+
+    ``confidence_bounds`` is opt-in because tracker scores are not calibrated
+    to a common scale. The released TOAGA ankle columns reach 1.032 and
+    non-ankle columns reach 5.474, so enforcing ``[0, 1]`` by default would
+    reject valid files. Pass explicit bounds when the source documents them.
+
+    Independent of the optional bounds, confidence values must be
+    non-negative where present: a negative tracker score has no meaning and is
+    a sign that the column was read incorrectly. No upper bound is assumed.
+    """
+
     required_columns: tuple[str, ...] = REQUIRED_COLUMNS
-    confidence_bounds: tuple[float, float] = (0.0, 1.0)
+    confidence_bounds: tuple[float, float] | None = None
+
+    def __post_init__(self) -> None:
+        required = set(self.required_columns)
+        missing = [column for column in REQUIRED_COLUMNS if column not in required]
+        if missing:
+            raise ValueError(f"required_columns must include {missing}")
+        if self.confidence_bounds is not None:
+            low, high = self.confidence_bounds
+            if not math.isfinite(low) or not math.isfinite(high):
+                raise ValueError("confidence_bounds must be finite")
+            if low < 0.0 or low >= high:
+                raise ValueError("confidence_bounds must satisfy 0 <= low < high")
 
 
 @dataclass(frozen=True, eq=False)
@@ -88,12 +113,15 @@ def load_pose_csv(
     if np.any(np.diff(time_s) <= 0.0):
         raise PoseValidationError("time is not strictly increasing")
 
-    low, high = config.confidence_bounds
     for column in (c for c in frame.columns if c.endswith("_conf")):
         confidence = _to_float(frame, column)
         finite = confidence[np.isfinite(confidence)]
-        if finite.size and (np.any(finite < low) or np.any(finite > high)):
-            raise PoseValidationError(f"{column} outside [{low}, {high}]")
+        if finite.size and np.any(finite < 0.0):
+            raise PoseValidationError(f"{column} has negative confidence")
+        if config.confidence_bounds is not None:
+            low, high = config.confidence_bounds
+            if finite.size and (np.any(finite < low) or np.any(finite > high)):
+                raise PoseValidationError(f"{column} outside [{low}, {high}]")
 
     values: dict[str, np.ndarray] = {}
     missing_frac: dict[str, float] = {}

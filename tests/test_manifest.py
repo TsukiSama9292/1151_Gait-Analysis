@@ -16,6 +16,7 @@ from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
     SCHEMA_VERSION,
     config_hash,
+    git_dirty,
     new_run_manifest,
     sha256_file,
 )
@@ -107,7 +108,7 @@ def test_manifest_records_commit_dirty_flag_lock_and_inputs(tmp_path: Path) -> N
     assert re.match(r"\d+\.\d+", manifest.packages["numpy"])
     assert manifest.packages["numpy"] != "not-installed"
     assert manifest.machine["system"]
-    assert manifest.inputs[0].path == str(input_path.resolve())
+    assert manifest.inputs[0].path == "external/OAW03-Alphapose-top-front-1.csv"
     assert manifest.inputs[0].sha256 == sha256_file(input_path)
     assert manifest.inputs[0].bytes == input_path.stat().st_size
     assert manifest.notes["purpose"] == "unit-test"
@@ -142,6 +143,21 @@ def test_manifest_git_dirty_tracks_worktree_state(tmp_path: Path) -> None:
 
     assert clean.git_dirty is False
     assert dirty.git_dirty is True
+    assert clean.inputs[0].path == "OAW03-Alphapose-top-front-1.csv"
+
+
+def test_git_dirty_ignores_the_run_own_output(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    init_git_repo(repo)
+    output = repo / "results" / "parity.json"
+    output.parent.mkdir()
+    output.write_text("{}\n", encoding="utf-8")
+
+    assert git_dirty(repo) is True
+    assert git_dirty(repo, ignore_paths=[output]) is False
+
+    (repo / "unrelated.txt").write_text("x\n", encoding="utf-8")
+    assert git_dirty(repo, ignore_paths=[output]) is True
 
 
 def test_manifest_requires_uv_lock(tmp_path: Path) -> None:
@@ -245,24 +261,64 @@ def test_run_preprocess_writes_signal_features_and_manifest(tmp_path: Path) -> N
     assert payload["notes"]["time_origin"] == "first_pose_sample"
     assert payload["finished_at_utc"] is not None
     assert payload["config"]["preprocess"]["target_hz"] == 30.0
-    assert payload["config"]["ingest"]["confidence_bounds"] == [0.0, 1.0]
+    assert payload["config"]["ingest"]["confidence_bounds"] is None
     assert features["run_id"] == manifest.run_id
     assert features["config_sha256"] == manifest.config_sha256
     assert features["input_sha256"] == manifest.inputs[0].sha256
     assert features["left_confidence_available"] is True
-    assert features["left_low_conf_frac"] == 0.0
+    assert features["left_low_conf_source_frac"] == 0.0
     assert features["source_hz_effective"] == pytest.approx(30.0, abs=0.1)
     assert len(payload["outputs"]) == 2
+    assert all(not Path(output["path"]).is_absolute() for output in payload["outputs"])
+    assert all(output["path"].startswith("external/") for output in payload["outputs"])
     assert {
         "run_id",
+        "time_s",
         "left_ankle_y_px",
         "right_ankle_y_px",
-        "left_confidence",
+        "source_time_s",
+        "left_confidence_source",
         "left_observed_mask",
         "left_valid_mask",
         "source_time_offset_s",
     } <= set(arrays)
     assert str(arrays["run_id"]) == manifest.run_id
+    assert arrays["left_confidence_source"].shape == arrays["source_time_s"].shape
+    assert arrays["time_s"].shape == arrays["left_ankle_y_px"].shape
+    assert features["array_alignment"]["left_confidence_source"] == "source_frames"
+    assert features["confidence_policy"].startswith("source frames")
+
+
+def test_run_preprocess_keeps_missing_confidence_aligned_to_source_frames(
+    tmp_path: Path,
+) -> None:
+    input_path = write_pose_csv(
+        tmp_path / "OAW04-OpenPose-bottom-back-1.csv",
+        duration_s=40.0,
+        hz=10.0,
+    )
+    frame = pd.read_csv(input_path)
+    frame = frame.drop(columns=["LAnkle_conf", "RAnkle_conf"])
+    frame.to_csv(input_path, index=False)
+
+    manifest = run_preprocess(
+        input_path=input_path,
+        out_dir=tmp_path / "run",
+        repo_root=REPO_ROOT,
+    )
+    run_dir = tmp_path / "run" / manifest.run_id
+    arrays = load_npz(run_dir / "OAW04-OpenPose-bottom-back-1.signal.npz")
+    features = json.loads(
+        (run_dir / "OAW04-OpenPose-bottom-back-1.features.json").read_text(encoding="utf-8")
+    )
+
+    assert arrays["left_confidence_source"].shape == arrays["source_time_s"].shape
+    assert arrays["right_confidence_source"].shape == arrays["source_time_s"].shape
+    assert arrays["left_confidence_source"].shape != arrays["time_s"].shape
+    assert np.isnan(arrays["left_confidence_source"]).all()
+    assert np.isnan(arrays["right_confidence_source"]).all()
+    assert features["left_confidence_available"] is False
+    assert features["array_alignment"]["left_confidence_source"] == "source_frames"
 
 
 def test_run_preprocess_measurements_are_reproducible(tmp_path: Path) -> None:
@@ -277,7 +333,8 @@ def test_run_preprocess_measurements_are_reproducible(tmp_path: Path) -> None:
     assert first.run_id != second.run_id
     assert np.array_equal(first_arrays["time_s"], second_arrays["time_s"])
     assert np.array_equal(first_arrays["left_ankle_y_px"], second_arrays["left_ankle_y_px"])
-    assert np.allclose(first_arrays["left_confidence"], 0.9)
+    assert np.allclose(first_arrays["left_confidence_source"], 0.9)
+    assert first_arrays["left_confidence_source"].shape == first_arrays["source_time_s"].shape
 
 
 def _head_commit() -> str:

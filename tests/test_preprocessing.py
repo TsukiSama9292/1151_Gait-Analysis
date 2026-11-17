@@ -195,7 +195,7 @@ def test_resampled_grid_starts_at_zero_and_preserves_source_offset(tmp_path: Pat
     assert signal.time_origin == "first_pose_sample"
 
 
-def test_missing_ankle_y_is_interpolated_in_time(tmp_path: Path) -> None:
+def test_missing_ankle_y_is_interpolated_on_the_grid(tmp_path: Path) -> None:
     path = write_signal_csv(
         tmp_path / "OAW03-Alphapose-top-front-1.csv",
         noise_sd=0.0,
@@ -204,21 +204,24 @@ def test_missing_ankle_y_is_interpolated_in_time(tmp_path: Path) -> None:
     sequence = load_pose_csv(path)
     source_time = sequence.time_s
     source_y = sequence.left.y_px.astype(float)
-    finite = np.isfinite(source_y)
-    filled = source_y.copy()
-    filled[~finite] = np.interp(source_time[~finite], source_time[finite], source_y[finite])
 
     grid = np.arange(source_time[0], source_time[-1] + 1e-9, 1.0 / FS)
     grid = grid[grid <= source_time[-1] + 1e-9]
-    expected = reference_bandpass(np.interp(grid, source_time, filled))
+    resampled = np.interp(grid, source_time, source_y)
+    missing = ~np.isfinite(resampled)
+    index = np.arange(grid.size)
+    resampled[missing] = np.interp(index[missing], index[~missing], resampled[~missing])
+    expected = reference_bandpass(resampled)
 
     signal = preprocess(sequence, PreprocessConfig())
 
     assert np.isfinite(signal.left_ankle_y_px).all()
     assert signal.time_s.size == grid.size
     assert np.allclose(signal.left_ankle_y_px, expected, atol=1e-9)
-    assert signal.features.left_nan_frac == pytest.approx(float(np.mean(~np.isfinite(source_y))))
-    assert signal.features.left_edge_fill_frac == pytest.approx(0.0)
+    assert signal.features.left_nan_source_frac == pytest.approx(
+        float(np.mean(~np.isfinite(source_y)))
+    )
+    assert signal.features.left_edge_fill_grid_frac == pytest.approx(0.0)
 
 
 def test_twenty_percent_missing_preserves_peaks_and_counts(tmp_path: Path) -> None:
@@ -239,11 +242,29 @@ def test_twenty_percent_missing_preserves_peaks_and_counts(tmp_path: Path) -> No
     missing_signal = preprocess(missing, PreprocessConfig())
 
     assert np.isfinite(missing_signal.left_ankle_y_px).all()
-    assert missing_signal.features.left_nan_frac == pytest.approx(0.2, abs=0.02)
-    assert missing_signal.features.left_edge_fill_frac == pytest.approx(0.0)
+    assert missing_signal.features.left_nan_source_frac == pytest.approx(0.2, abs=0.02)
+    assert missing_signal.features.left_edge_fill_grid_frac == pytest.approx(0.0)
     complete_intervals = peak_intervals(complete_signal.left_ankle_y_px, complete_signal.time_s)
     missing_intervals = peak_intervals(missing_signal.left_ankle_y_px, missing_signal.time_s)
     assert abs(float(np.median(complete_intervals)) - float(np.median(missing_intervals))) < 0.02
+
+
+def test_single_missing_sample_fills_on_the_grid_without_shifting_peaks(
+    tmp_path: Path,
+) -> None:
+    path = write_signal_csv(
+        tmp_path / "OAW03-Alphapose-top-front-1.csv",
+        nan_slice=slice(300, 301),
+    )
+    sequence = load_pose_csv(path)
+
+    signal = preprocess(sequence, PreprocessConfig())
+
+    assert np.isfinite(signal.left_ankle_y_px).all()
+    assert signal.features.left_nan_source_frac == pytest.approx(1 / sequence.n_frames)
+    assert signal.features.left_edge_fill_grid_frac == pytest.approx(0.0)
+    intervals = peak_intervals(signal.left_ankle_y_px, signal.time_s)
+    assert float(np.median(intervals)) == pytest.approx(1.0, abs=0.02)
 
 
 def test_trailing_missing_values_use_nearest_fill_and_are_counted(tmp_path: Path) -> None:
@@ -252,12 +273,19 @@ def test_trailing_missing_values_use_nearest_fill_and_are_counted(tmp_path: Path
         nan_slice=slice(-6, None),
     )
     sequence = load_pose_csv(path)
+    source_time = sequence.time_s
+    source_y = sequence.left.y_px
+    last_observed_s = source_time[np.flatnonzero(np.isfinite(source_y))[-1]]
+    grid = np.arange(source_time[0], source_time[-1] + 1e-9, 1.0 / FS)
+    grid = grid[grid <= source_time[-1] + 1e-9]
 
     signal = preprocess(sequence, PreprocessConfig())
 
     assert np.isfinite(signal.left_ankle_y_px).all()
-    assert signal.features.left_edge_fill_frac == pytest.approx(6 / sequence.n_frames)
-    assert signal.features.left_nan_frac == pytest.approx(6 / sequence.n_frames)
+    assert signal.features.left_edge_fill_grid_frac == pytest.approx(
+        float(np.mean(grid > last_observed_s))
+    )
+    assert signal.features.left_nan_source_frac == pytest.approx(6 / sequence.n_frames)
     assert not signal.left_observed_mask[-5:].any()
 
 
@@ -267,11 +295,18 @@ def test_leading_missing_values_use_nearest_fill_and_are_counted(tmp_path: Path)
         nan_slice=slice(0, 6),
     )
     sequence = load_pose_csv(path)
+    source_time = sequence.time_s
+    source_y = sequence.left.y_px
+    first_observed_s = source_time[np.flatnonzero(np.isfinite(source_y))[0]]
+    grid = np.arange(source_time[0], source_time[-1] + 1e-9, 1.0 / FS)
+    grid = grid[grid <= source_time[-1] + 1e-9]
 
     signal = preprocess(sequence, PreprocessConfig())
 
     assert np.isfinite(signal.left_ankle_y_px).all()
-    assert signal.features.left_edge_fill_frac == pytest.approx(6 / sequence.n_frames)
+    assert signal.features.left_edge_fill_grid_frac == pytest.approx(
+        float(np.mean(grid < first_observed_s))
+    )
     assert not signal.left_observed_mask[:5].any()
 
 
@@ -299,9 +334,9 @@ def test_invalid_fraction_is_union_of_missing_and_low_confidence(tmp_path: Path)
 
     signal = preprocess(sequence, PreprocessConfig())
 
-    assert signal.features.left_low_conf_frac == pytest.approx(20 / sequence.n_frames)
-    assert signal.features.left_nan_frac == pytest.approx(10 / sequence.n_frames)
-    assert signal.features.left_invalid_frac == pytest.approx(20 / sequence.n_frames)
+    assert signal.features.left_low_conf_source_frac == pytest.approx(20 / sequence.n_frames)
+    assert signal.features.left_nan_source_frac == pytest.approx(10 / sequence.n_frames)
+    assert signal.features.left_invalid_source_frac == pytest.approx(20 / sequence.n_frames)
 
 
 def test_valid_mask_excludes_low_confidence_but_observed_mask_does_not(
@@ -317,7 +352,7 @@ def test_valid_mask_excludes_low_confidence_but_observed_mask_does_not(
 
     assert signal.left_observed_mask.all()
     assert int(np.sum(~signal.left_valid_mask)) == 10
-    assert signal.features.left_invalid_frac == pytest.approx(10 / sequence.n_frames)
+    assert signal.features.left_invalid_source_frac == pytest.approx(10 / sequence.n_frames)
 
 
 def test_missing_values_clear_both_masks(tmp_path: Path) -> None:
@@ -326,11 +361,13 @@ def test_missing_values_clear_both_masks(tmp_path: Path) -> None:
         nan_slice=slice(100, 140),
     )
     sequence = load_pose_csv(path)
+    source_time = sequence.time_s
+    grid = np.arange(source_time[0], source_time[-1] + 1e-9, 1.0 / FS)
+    grid = grid[grid <= source_time[-1] + 1e-9]
+    expected = int(np.sum(~np.isfinite(np.interp(grid, source_time, sequence.left.y_px))))
 
     signal = preprocess(sequence, PreprocessConfig())
-    expected = int(np.sum(~np.isfinite(sequence.left.y_px)))
 
-    assert expected == 40
     assert int(np.sum(~signal.left_observed_mask)) == expected
     assert int(np.sum(~signal.left_valid_mask)) == expected
 
@@ -345,10 +382,12 @@ def test_missing_confidence_column_is_reported_as_unavailable(tmp_path: Path) ->
     signal = preprocess(sequence, PreprocessConfig())
 
     assert signal.features.left_confidence_available is False
-    assert signal.features.left_low_conf_frac is None
+    assert signal.features.left_low_conf_source_frac is None
     assert signal.features.left_conf_mean is None
-    assert signal.features.left_conf_missing_frac == pytest.approx(1.0)
-    assert signal.features.left_invalid_frac == pytest.approx(signal.features.left_nan_frac)
+    assert signal.features.left_conf_missing_source_frac == pytest.approx(1.0)
+    assert signal.features.left_invalid_source_frac == pytest.approx(
+        signal.features.left_nan_source_frac
+    )
     assert np.array_equal(signal.left_valid_mask, signal.left_observed_mask)
     assert signal.features.right_confidence_available is True
 
@@ -363,8 +402,8 @@ def test_all_nan_confidence_column_is_reported_as_unavailable(tmp_path: Path) ->
     signal = preprocess(sequence, PreprocessConfig())
 
     assert signal.features.left_confidence_available is False
-    assert signal.features.left_low_conf_frac is None
-    assert signal.features.left_conf_missing_frac == pytest.approx(1.0)
+    assert signal.features.left_low_conf_source_frac is None
+    assert signal.features.left_conf_missing_source_frac == pytest.approx(1.0)
     assert np.array_equal(signal.left_valid_mask, signal.left_observed_mask)
 
 
@@ -377,7 +416,7 @@ def test_low_confidence_fraction_is_recorded_without_interpolation(tmp_path: Pat
 
     signal = preprocess(sequence, PreprocessConfig())
 
-    assert signal.features.left_low_conf_frac == pytest.approx(10 / sequence.n_frames)
+    assert signal.features.left_low_conf_source_frac == pytest.approx(10 / sequence.n_frames)
     assert signal.features.left_conf_mean == pytest.approx(
         (590 * 0.9 + 10 * 0.1) / sequence.n_frames
     )

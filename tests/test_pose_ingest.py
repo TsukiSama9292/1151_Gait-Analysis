@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from gait_analysis.errors import PoseValidationError, StageError
-from gait_analysis.pose import load_pose_csv
+from gait_analysis.pose import IngestConfig, load_pose_csv
 
 
 def write_pose_csv(
@@ -78,6 +78,20 @@ def test_load_records_missing_values_without_dropping_frames(tmp_path: Path) -> 
     assert np.isnan(sequence.left.y_px).sum() == 3
 
 
+def test_ingest_config_requires_the_ankle_columns() -> None:
+    with pytest.raises(ValueError):
+        IngestConfig(required_columns=("time",))
+    with pytest.raises(ValueError):
+        IngestConfig(confidence_bounds=(1.0, 0.5))
+    with pytest.raises(ValueError):
+        IngestConfig(confidence_bounds=(-0.1, 1.0))
+
+    config = IngestConfig(
+        required_columns=("time", "LAnkle_x", "LAnkle_y", "RAnkle_x", "RAnkle_y", "LAnkle_conf")
+    )
+    assert "LAnkle_conf" in config.required_columns
+
+
 def test_load_rejects_missing_required_column(tmp_path: Path) -> None:
     path = write_pose_csv(tmp_path / "OAW03-Alphapose-top-front-1.csv")
     frame = pd.read_csv(path).drop(columns=["RAnkle_y"])
@@ -136,14 +150,39 @@ def test_load_rejects_empty_sequence(tmp_path: Path) -> None:
     assert "empty" in excinfo.value.reason
 
 
-def test_load_rejects_confidence_outside_unit_interval(tmp_path: Path) -> None:
+def test_load_accepts_tracker_scores_above_one_by_default(tmp_path: Path) -> None:
+    path = write_pose_csv(tmp_path / "OAW03-Alphapose-top-front-1.csv")
+    frame = pd.read_csv(path)
+    frame.loc[3, "RAnkle_conf"] = 1.4
+    frame.to_csv(path, index=False)
+
+    sequence = load_pose_csv(path)
+
+    assert sequence.right.confidence is not None
+    assert sequence.right.confidence[3] == pytest.approx(1.4)
+
+
+def test_load_rejects_negative_confidence_by_default(tmp_path: Path) -> None:
+    path = write_pose_csv(tmp_path / "OAW03-Alphapose-top-front-1.csv")
+    frame = pd.read_csv(path)
+    frame.loc[3, "RAnkle_conf"] = -0.1
+    frame.to_csv(path, index=False)
+
+    with pytest.raises(StageError) as excinfo:
+        load_pose_csv(path)
+
+    assert excinfo.value.stage == "ingest"
+    assert "negative confidence" in excinfo.value.reason
+
+
+def test_load_rejects_confidence_outside_configured_bounds(tmp_path: Path) -> None:
     path = write_pose_csv(tmp_path / "OAW03-Alphapose-top-front-1.csv")
     frame = pd.read_csv(path)
     frame.loc[3, "RAnkle_conf"] = 1.4
     frame.to_csv(path, index=False)
 
     with pytest.raises(StageError) as excinfo:
-        load_pose_csv(path)
+        load_pose_csv(path, IngestConfig(confidence_bounds=(0.0, 1.0)))
 
     assert excinfo.value.stage == "ingest"
     assert "RAnkle_conf" in excinfo.value.reason

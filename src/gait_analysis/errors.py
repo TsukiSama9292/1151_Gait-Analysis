@@ -9,6 +9,7 @@ StageName = Literal[
     "reliability",
     "fusion",
     "evaluation",
+    "parity",
     "manifest",
 ]
 

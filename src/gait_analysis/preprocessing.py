@@ -52,6 +52,12 @@ class SignalFeatures:
     ``source_hz_median`` is ``1 / median(dt)`` and is sensitive to rounded
     timestamps. ``source_hz_effective`` is ``(n - 1) / duration`` and is the
     rate used for the minimum-frame-rate guard.
+
+    Fractions name their denominator in the field: ``*_source_frac`` divides by
+    source frames, ``*_grid_frac`` divides by resampled 30 Hz grid samples,
+    ``dropped_frame_frac`` and ``gap_frac`` are estimates over source
+    intervals. Mixing the two denominators without saying so would make a
+    10 Hz recording look better than it is.
     """
 
     n_source_frames: int
@@ -66,18 +72,18 @@ class SignalFeatures:
     gap_frac: float
     max_gap_s: float
     filter_padlen_frames: int
-    left_nan_frac: float
-    right_nan_frac: float
-    left_edge_fill_frac: float
-    right_edge_fill_frac: float
-    left_invalid_frac: float
-    right_invalid_frac: float
-    left_low_conf_frac: float | None
-    right_low_conf_frac: float | None
+    left_nan_source_frac: float
+    right_nan_source_frac: float
+    left_edge_fill_grid_frac: float
+    right_edge_fill_grid_frac: float
+    left_invalid_source_frac: float
+    right_invalid_source_frac: float
+    left_low_conf_source_frac: float | None
+    right_low_conf_source_frac: float | None
     left_conf_mean: float | None
     right_conf_mean: float | None
-    left_conf_missing_frac: float
-    right_conf_missing_frac: float
+    left_conf_missing_source_frac: float
+    right_conf_missing_source_frac: float
     left_confidence_available: bool
     right_confidence_available: bool
 
@@ -86,8 +92,8 @@ class SignalFeatures:
 class PreprocessedSignal:
     """Uniform-grid, zero-phase band-passed ankle trajectories in pixels.
 
-    ``*_observed_mask`` marks grid samples whose y value was observed (not
-    interpolated). ``*_valid_mask`` additionally requires confidence to be
+    ``*_observed_mask`` marks grid samples whose resampled y value was finite
+    before gap filling. ``*_valid_mask`` additionally requires confidence to be
     present and at or above ``low_confidence_threshold`` when confidence is
     available. Confidence values themselves are never interpolated.
     ``calibration_status`` is ``pixels_only`` because the released pose CSVs
@@ -124,26 +130,28 @@ class PreprocessedSignal:
 
 @dataclass(frozen=True)
 class _PreparedChannel:
-    filled: np.ndarray
+    y_raw: np.ndarray
     valid_indicator: np.ndarray
-    nan_frac: float
-    edge_fill_frac: float
-    invalid_frac: float
-    low_conf_frac: float | None
+    nan_source_frac: float
+    invalid_source_frac: float
+    low_conf_source_frac: float | None
     conf_mean: float | None
-    conf_missing_frac: float
+    conf_missing_source_frac: float
     confidence_available: bool
 
 
 def preprocess(sequence: PoseSequence, config: PreprocessConfig) -> PreprocessedSignal:
     """Resample ankle trajectories to a uniform grid and band-pass filter them.
 
-    Missing ankle y is linearly interpolated in time for event detection only.
-    Leading or trailing missing samples follow ``edge_fill_policy`` and are
-    counted in ``*_edge_fill_frac``; they are never silently treated as
-    observed. Confidence values are never interpolated. The returned grid
-    starts at zero seconds and ``source_time_offset_s`` preserves the original
-    recording offset.
+    The raw ankle y is resampled onto the uniform grid first; missing grid
+    samples are then linearly interpolated by grid index for event detection
+    only. This is the same order as the pilot, so a filled value depends on the
+    grid neighbours rather than on the irregular source timestamps. Leading or
+    trailing missing samples follow ``edge_fill_policy`` and are counted in
+    ``*_edge_fill_grid_frac``; they are never silently treated as observed.
+    Confidence values are never interpolated. The returned grid starts at zero
+    seconds and ``source_time_offset_s`` preserves the original recording
+    offset.
     """
 
     _validate_sequence(sequence)
@@ -158,16 +166,23 @@ def preprocess(sequence: PoseSequence, config: PreprocessConfig) -> Preprocessed
             f"the minimum {config.min_source_hz:.3f} Hz",
         )
 
-    left = _prepare_channel(sequence.left, sequence.time_s, "LAnkle_y", config)
-    right = _prepare_channel(sequence.right, sequence.time_s, "RAnkle_y", config)
+    left = _prepare_channel(sequence.left, "LAnkle_y", config)
+    right = _prepare_channel(sequence.right, "RAnkle_y", config)
 
-    time_s = _uniform_grid(sequence.time_s, config.target_hz)
+    grid_absolute = _uniform_grid(sequence.time_s, config.target_hz)
     offset = float(sequence.time_s[0])
-    time_s = time_s - offset
-    grid_absolute = time_s + offset
+    time_s = grid_absolute - offset
 
-    left_grid = np.interp(grid_absolute, sequence.time_s, left.filled)
-    right_grid = np.interp(grid_absolute, sequence.time_s, right.filled)
+    left_grid, left_edge_fill_grid_frac, left_observed_mask = _fill_missing_on_grid(
+        np.interp(grid_absolute, sequence.time_s, left.y_raw),
+        "LAnkle_y",
+        config,
+    )
+    right_grid, right_edge_fill_grid_frac, right_observed_mask = _fill_missing_on_grid(
+        np.interp(grid_absolute, sequence.time_s, right.y_raw),
+        "RAnkle_y",
+        config,
+    )
 
     b, a = _butter_coefficients(config)
     padlen = 3 * max(len(a), len(b))
@@ -192,18 +207,18 @@ def preprocess(sequence: PoseSequence, config: PreprocessConfig) -> Preprocessed
         gap_frac=float(np.mean(dt > gap_threshold_s)),
         max_gap_s=float(np.max(dt)),
         filter_padlen_frames=padlen,
-        left_nan_frac=left.nan_frac,
-        right_nan_frac=right.nan_frac,
-        left_edge_fill_frac=left.edge_fill_frac,
-        right_edge_fill_frac=right.edge_fill_frac,
-        left_invalid_frac=left.invalid_frac,
-        right_invalid_frac=right.invalid_frac,
-        left_low_conf_frac=left.low_conf_frac,
-        right_low_conf_frac=right.low_conf_frac,
+        left_nan_source_frac=left.nan_source_frac,
+        right_nan_source_frac=right.nan_source_frac,
+        left_edge_fill_grid_frac=left_edge_fill_grid_frac,
+        right_edge_fill_grid_frac=right_edge_fill_grid_frac,
+        left_invalid_source_frac=left.invalid_source_frac,
+        right_invalid_source_frac=right.invalid_source_frac,
+        left_low_conf_source_frac=left.low_conf_source_frac,
+        right_low_conf_source_frac=right.low_conf_source_frac,
         left_conf_mean=left.conf_mean,
         right_conf_mean=right.conf_mean,
-        left_conf_missing_frac=left.conf_missing_frac,
-        right_conf_missing_frac=right.conf_missing_frac,
+        left_conf_missing_source_frac=left.conf_missing_source_frac,
+        right_conf_missing_source_frac=right.conf_missing_source_frac,
         left_confidence_available=left.confidence_available,
         right_confidence_available=right.confidence_available,
     )
@@ -214,12 +229,8 @@ def preprocess(sequence: PoseSequence, config: PreprocessConfig) -> Preprocessed
         time_s=time_s,
         left_ankle_y_px=left_filtered,
         right_ankle_y_px=right_filtered,
-        left_observed_mask=_mask_on_grid(
-            sequence.time_s, np.isfinite(sequence.left.y_px), grid_absolute
-        ),
-        right_observed_mask=_mask_on_grid(
-            sequence.time_s, np.isfinite(sequence.right.y_px), grid_absolute
-        ),
+        left_observed_mask=left_observed_mask,
+        right_observed_mask=right_observed_mask,
         left_valid_mask=_mask_on_grid(sequence.time_s, left.valid_indicator, grid_absolute),
         right_valid_mask=_mask_on_grid(sequence.time_s, right.valid_indicator, grid_absolute),
         features=features,
@@ -242,7 +253,6 @@ def _validate_sequence(sequence: PoseSequence) -> None:
 
 def _prepare_channel(
     track: AnkleTrack,
-    time_s: np.ndarray,
     column: str,
     config: PreprocessConfig,
 ) -> _PreparedChannel:
@@ -251,54 +261,69 @@ def _prepare_channel(
     if int(finite.sum()) < 2:
         raise StageError("preprocess", f"{column} has fewer than two valid samples")
 
-    nan_frac = float(np.mean(~finite))
-    first = int(np.argmax(finite))
-    last = int(len(finite) - 1 - np.argmax(finite[::-1]))
-    index = np.arange(y.size)
-    edge_mask = ~finite & ((index < first) | (index > last))
-    edge_fill_frac = float(np.mean(edge_mask))
-
-    if edge_mask.any() and config.edge_fill_policy == "error":
-        raise StageError("preprocess", f"{column} has missing values at the sequence edge")
-
-    filled = y.copy()
-    if (~finite).any():
-        filled[~finite] = np.interp(time_s[~finite], time_s[finite], y[finite])
+    nan_source_frac = float(np.mean(~finite))
 
     confidence = track.confidence
     if confidence is None:
         confidence_available = False
-        conf_missing_frac = 1.0
-        low_conf_frac = None
+        conf_missing_source_frac = 1.0
+        low_conf_source_frac = None
         conf_mean = None
         valid_indicator = finite
     else:
         confidence = np.asarray(confidence, dtype=float)
         finite_conf = np.isfinite(confidence)
         confidence_available = bool(finite_conf.any())
-        conf_missing_frac = float(np.mean(~finite_conf))
+        conf_missing_source_frac = float(np.mean(~finite_conf))
         if confidence_available:
-            low_conf_frac = float(
+            low_conf_source_frac = float(
                 np.mean(~finite_conf | (confidence < config.low_confidence_threshold))
             )
             conf_mean = float(np.mean(confidence[finite_conf]))
             valid_indicator = finite & finite_conf & (confidence >= config.low_confidence_threshold)
         else:
-            low_conf_frac = None
+            low_conf_source_frac = None
             conf_mean = None
             valid_indicator = finite
 
     return _PreparedChannel(
-        filled=filled,
+        y_raw=y,
         valid_indicator=valid_indicator,
-        nan_frac=nan_frac,
-        edge_fill_frac=edge_fill_frac,
-        invalid_frac=float(np.mean(~valid_indicator)),
-        low_conf_frac=low_conf_frac,
+        nan_source_frac=nan_source_frac,
+        invalid_source_frac=float(np.mean(~valid_indicator)),
+        low_conf_source_frac=low_conf_source_frac,
         conf_mean=conf_mean,
-        conf_missing_frac=conf_missing_frac,
+        conf_missing_source_frac=conf_missing_source_frac,
         confidence_available=confidence_available,
     )
+
+
+def _fill_missing_on_grid(
+    values: np.ndarray,
+    column: str,
+    config: PreprocessConfig,
+) -> tuple[np.ndarray, float, np.ndarray]:
+    """Fill missing grid samples for event detection and report the edge share.
+
+    Returns the filled signal, the fraction of grid samples that were filled at
+    the leading or trailing edge, and the observed mask (finite before fill).
+    """
+
+    observed = np.isfinite(values)
+    if int(observed.sum()) < 2:
+        raise StageError("preprocess", f"{column} has fewer than two valid samples")
+
+    index = np.arange(values.size)
+    first = int(np.argmax(observed))
+    last = int(values.size - 1 - np.argmax(observed[::-1]))
+    edge_mask = ~observed & ((index < first) | (index > last))
+    if edge_mask.any() and config.edge_fill_policy == "error":
+        raise StageError("preprocess", f"{column} has missing values at the sequence edge")
+
+    filled = np.array(values, dtype=float, copy=True)
+    if (~observed).any():
+        filled[~observed] = np.interp(index[~observed], index[observed], filled[observed])
+    return filled, float(np.mean(edge_mask)), observed
 
 
 def _uniform_grid(time_s: np.ndarray, target_hz: float) -> np.ndarray:

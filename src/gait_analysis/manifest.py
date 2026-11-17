@@ -77,15 +77,25 @@ class RunManifest:
         return asdict(self)
 
     def write(self, path: str | Path) -> Path:
-        target = Path(path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temp = target.with_suffix(target.suffix + ".tmp")
-        temp.write_text(
-            json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
-        temp.replace(target)
-        return target
+        return write_json_atomic(path, self.to_dict())
+
+
+def write_json_atomic(path: str | Path, payload: Any) -> Path:
+    """Write strict JSON through a temporary file in the same directory.
+
+    ``allow_nan=False`` makes a non-finite measurement a failure instead of a
+    JSON ``NaN`` token that some parsers accept and others reject.
+    """
+
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_suffix(target.suffix + ".tmp")
+    temp.write_text(
+        json.dumps(payload, indent=2, allow_nan=False, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    temp.replace(target)
+    return target
 
 
 def sha256_file(path: str | Path) -> str:
@@ -135,11 +145,44 @@ def git_commit(repo_root: str | Path) -> str:
     return commit
 
 
-def git_dirty(repo_root: str | Path) -> bool:
-    result = _git(["status", "--porcelain"], repo_root)
+def git_dirty(
+    repo_root: str | Path,
+    ignore_paths: Sequence[str | Path] = (),
+) -> bool:
+    """Whether the worktree has changes outside the run's own output paths.
+
+    ``ignore_paths`` names files the current run is allowed to create or
+    rewrite, usually its own artefact and manifest. Without it a rerun would
+    always report a dirty tree because it is about to overwrite its tracked
+    output, and the clean-tree gate could never pass. Unrelated changes still
+    make the tree dirty.
+    """
+
+    result = _git(
+        [
+            "-c",
+            "core.quotePath=false",
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+        ],
+        repo_root,
+    )
     if result.returncode != 0:
         raise StageError("manifest", f"cannot read git status in {repo_root}")
-    return bool(result.stdout.strip())
+    root = Path(repo_root).resolve()
+    ignored = {display_path(path, root) for path in ignore_paths}
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        path = line[3:]
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        path = path.strip('"')
+        if path in ignored:
+            continue
+        return True
+    return False
 
 
 def new_run_manifest(
@@ -149,6 +192,7 @@ def new_run_manifest(
     seed: int,
     repo_root: str | Path,
     notes: Mapping[str, Any] | None = None,
+    ignore_paths: Sequence[str | Path] = (),
 ) -> RunManifest:
     root = Path(repo_root)
     config_dict = _jsonable(config)
@@ -161,7 +205,7 @@ def new_run_manifest(
         created_at_utc=created_at.isoformat(),
         finished_at_utc=None,
         git_commit=git_commit(root),
-        git_dirty=git_dirty(root),
+        git_dirty=git_dirty(root, ignore_paths),
         uv_lock_sha256=sha256_file(lock_path),
         config=config_dict,
         config_sha256=digest,
@@ -190,7 +234,7 @@ def _git(arguments: list[str], repo_root: str | Path) -> subprocess.CompletedPro
 def _input_record(path: str | Path, repo_root: Path) -> InputRecord:
     try:
         return InputRecord(
-            path=_display_path(path, repo_root),
+            path=display_path(path, repo_root),
             sha256=sha256_file(path),
             bytes=Path(path).stat().st_size,
         )
@@ -210,12 +254,19 @@ def _uv_lock_path(repo_root: Path) -> Path:
     raise StageError("manifest", f"uv.lock not found under {repo_root}")
 
 
-def _display_path(path: str | Path, repo_root: Path) -> str:
+def display_path(path: str | Path, repo_root: Path) -> str:
+    """Repo-relative path, or ``external/<name>`` for inputs outside the repo.
+
+    Absolute workstation paths leak the environment into the manifest without
+    adding provenance; the SHA256 is the stable identity. External inputs keep
+    their file name so two inputs are still distinguishable.
+    """
+
     resolved = Path(path).resolve()
     try:
         return str(resolved.relative_to(repo_root.resolve()))
     except ValueError:
-        return str(resolved)
+        return f"external/{resolved.name}"
 
 
 def _jsonable(value: Any) -> Any:

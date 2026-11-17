@@ -304,11 +304,11 @@ Status: ready-for-agent
 | 步驟 | 輸入 | 數學變換 | 參數 | 原因 | 對後續數據的影響 |
 |---|---|---|---|---|---|
 | 時間軸 | 原始 pose CSV 的 time 欄 | 線性插值到均勻 30 Hz 網格 | 30 Hz | pose 時戳不是等間距；事件偵測需要均勻取樣 | 保留原始 dt 的中位數、IQR、掉幀率；不假設等間距 |
-| 缺值 | 左／右踝 y(t) | 對 y(t) 做線性內插，只用於事件偵測 | 缺口前後各一點 | 峰值偵測不能處理 NaN | confidence 不內插；缺值率保留為特徵與 quality flag |
-| 帶通 | 內插後的 y(t) | 2 階 Butterworth band-pass，`filtfilt` 零相位 | 0.5–4 Hz | 移除低於 0.5 Hz 的透視漂移與高於 4 Hz 的抖動，保留步態週期與諧波 | 零相位避免事件時間延遲；cadence < 60 steps/min 可能被衰減，需標記 |
-| 峰值 | 濾波後的 y(t) | 局部最大值 | distance = 15 frames（30 Hz 下 0.5 s）；prominence = 0.30 × SD | 避免同一步被重複計數；抑制小抖動 | 設定最小 stride；shuffling 或低振幅步態可能少算，需看事件數 |
-| 事件篩選 | 峰值時間 | 事件數 6–30；stride 0.5–2.5 s | 0.5–2.5 s | 排除非步行或追蹤失敗的片段 | 不符合者標記 `invalid_events`，不進入 cadence |
-| 週期性 | 濾波後的 y(t) | ACF 在 0.4–2.0 s 的最大值 | 門檻 0.20 | 確認訊號有步態週期 | 低於門檻標記 `no_periodicity`，該 clip 不採用 |
+| 缺值 | 左／右踝 y(t) | 先重取樣到 30 Hz 網格，再對網格上的缺值做線性內插，只用於事件偵測 | 缺口前後各一個網格點；邊緣用最近值 | 峰值偵測不能處理 NaN；此順序與 pilot 一致，避免單一缺值在原始時間軸上被內插成窄尖峰 | confidence 不內插；缺值率與低信心比例以來源影格為分母（`*_source_frac`）；邊緣填補比例以 30 Hz 網格樣本為分母（`*_grid_frac`） |
+| 帶通 | 內插後的 y(t) | 2 階 Butterworth band-pass，`filtfilt` 零相位 | 0.5–4 Hz | 移除低於 0.5 Hz 的透視漂移與高於 4 Hz 的抖動，保留步態週期與諧波 | 零相位避免事件時間延遲；stride > 2.0 s（cadence < 60 steps/min）已低於 0.5 Hz 通帶，振幅會被衰減 |
+| 峰值 | 濾波後的 y(t) | 局部最大值 | peak_min_separation_s = 0.5 s（30 Hz 網格下 15 frames）；prominence = 0.30 × SD | 避免同一步被重複計數；抑制小抖動 | 分離時間以秒記錄，再由目標取樣率換算成 frames；shuffling 或低振幅步態可能少算，需看事件數 |
+| 事件篩選 | 峰值時間 | 每側 ≥3 個峰值；pooled stride intervals ≥4；stride 0.5–2.5 s | 每側 3；pooled 4；0.5–2.5 s | 排除非步行或追蹤失敗的片段；絕對事件數隨 clip 長度變動（3.8–20.8 s），不適合作為固定門檻 | 不符合者標記 `invalid_events`，不進入 cadence；`n_events` 仍逐 clip 記錄 |
+| 週期性 | 濾波後的 y(t) | 左右兩側 ACF 在 0.4–2.0 s 的最大值，取較小值 | 門檻 0.20 | 確認訊號有步態週期 | 任一個低於門檻標記 `no_periodicity`，該 clip 不採用；任一 plausible stride interval 超過 2.0 s 時 ACF 視窗與高通都無法完整支持，該 clip 仍保留但標記 `stride_outside_periodicity_support` |
 | 聚合 | 每側 stride 區間 | 取中位數 | 每 clip 一個值 | 降低單一錯誤事件的影響 | cadence = 120 / median stride；受試者層級再取 clip 中位數 |
 | 移動平均 | 原始 y(t) | 5 點移動平均 | 只用於敏感度與 B0 | 重現舊管線的平滑作法 | 不進主要結果；若使用，必須與主結果並列 |
 
@@ -316,7 +316,7 @@ Status: ready-for-agent
 
 - `smooth5` 不在主要路徑；只在 B0 與敏感度分析中使用。
 - B0 是文件化的舊管線 reimplementation：5 點移動平均 → 4 Hz 低通 → detrend → 局部最大值。不是原稿逐行執行，必須如實標註。
-- 敏感度至少包含：0.4–4／0.5–4／0.6–4 Hz；distance 12／15／18 frames；prominence 0.2／0.3／0.4 SD；重採樣與原始時戳。
+- 敏感度至少包含：0.4–4／0.5–4／0.6–4 Hz；分離時間 0.4／0.5／0.6 s（30 Hz 下 12／15／18 frames）；prominence 0.2／0.3／0.4 SD；重採樣與原始時戳。
 - 每個 clip 的 `dt_median`、`dt_iqr`、`missing_frac`、`event_count`、`acf_peak`、`stride_median` 都要寫進 sequence features，供可靠度模型與品質旗標使用。
 
 ### D8. P2 方法定義
@@ -333,6 +333,8 @@ P2 是 clip 層級的可靠度加權融合，包含三個部分：誤差預測�
 | 踝關節 confidence | clip 內踝關節 confidence 的平均 | 越低越不可靠 | pose CSV |
 | 缺值率 | 踝關節 y(t) 缺失或 confidence < 0.30 的幀比例 | 越高越不可靠 | pose CSV |
 | ACF 週期性 | 0.4–2.0 s 間 ACF 最大值 | 越低越不可靠 | 濾波後的 y(t) |
+
+Confidence 政策：released tracker 分數沒有跨模型標定，數值不能當成機率，也不能直接比較。TOAGA 的踝關節欄位最大值為 1.032，非踝欄位可達 5.474，因此 ingest 不預設 `[0, 1]` 範圍檢查；`low_confidence_threshold = 0.30` 是 pilot 的操作門檻，只用來產生 quality 特徵，不用來丟棄影格。三個模型的低信心比例差異很大（AlphaPose 0.065%、Detectron 67.7%、OpenPose 0.33%），所以 confidence 特徵只在同一模型內有方向意義，跨模型比較必須看相對排名或另外做校正。
 
 **模型**：
 
@@ -433,6 +435,7 @@ I_xu_x+I_yu_y+I_t=0
 規則：
 
 - 每個訊號在訓練折內標準化，四分位門檻只在訓練折估計；測試折與外部資料使用凍結門檻。
+- `confidence < 0.30` 是未標定的操作門檻，只用來定義遮蔽比例；不同模型的信心分布不可直接比較，四分位排名才是跨模型可用的訊號。
 - 清晰度與 ACF 週期性以最低四分位為差；遮蔽、jitter、bone-length CV 以最高四分位為差。
 - 四個訊號中有兩個以上落在最差四分位，標記 `common_mode_risk`。
 - 80% coverage 時，`common_mode_risk` 的 clip 一律 abstain；100% coverage 時仍輸出，但必須帶旗標。
@@ -582,7 +585,7 @@ I_xu_x+I_yu_y+I_t=0
 | 時間窗位移 | 分析窗口起點平移 ±0.5、±1.0 s | cadence 變動、MAE 變動 | 檢查結果是否依賴窗口切法 |
 | 通道時移 | 左／右踝訊號相對位移 ±0.1、±0.2、±0.3 s | step-time 分布變動、cadence 變動 | 模擬相機與感測器的同步誤差 |
 | 濾波敏感度 | 0.4–4／0.5–4／0.6–4 Hz | cadence MAE、排名穩定度 | 檢查帶通選擇的影響 |
-| 峰值敏感度 | distance 12／15／18；prominence 0.2／0.3／0.4 SD | 事件數、cadence MAE | 檢查事件規則的影響 |
+| 峰值敏感度 | 分離時間 0.4／0.5／0.6 s（30 Hz 下 12／15／18 frames）；prominence 0.2／0.3／0.4 SD | 事件數、cadence MAE | 檢查事件規則的影響 |
 | 重採樣 | 原始時戳 vs 30 Hz 網格 | cadence MAE | 檢查重採樣是否改變結論 |
 | 合成遮蔽 | 遮蔽踝 ROI 20／40／60% 幀 | cadence error、abstain rate、common-mode flag rate | 檢查共同失效旗標 |
 | 合成抖動 | 加 Gaussian noise σ = 1／2／4 px | 同上 | 檢查追蹤不穩 |
@@ -606,8 +609,8 @@ I_xu_x+I_yu_y+I_t=0
 |---|---|---|
 | pose sequence | 載入與驗證 pose CSV；時間單調、必要欄位、confidence | `PoseSequence`, `PoseValidationError` |
 | preprocessing | 重採樣、缺值內插、帶通 | `PreprocessConfig`, `PreprocessedSignal` |
-| events | 峰值、ACF、stride 區間 | `EventConfig`, `EventSet` |
-| metrics | cadence、subject 聚合、Bland–Altman | `CadenceEstimate`, `SubjectCadence` |
+| events | 峰值、ACF、stride 區間、clip／subject cadence | `EventConfig`, `SideEvents`, `GaitEvents`, `ClipCadence`, `SubjectCadence` |
+| parity | 與凍結 pilot 對帳、逐 clip 差異、通過條件 | `PilotReference`, `ParityTolerances`, `ParityReport` |
 | reliability | 四特徵、ridge、\(\hat{\sigma}\) | `ReliabilityFeatures`, `ReliabilityModel`, `ReliabilityPrediction` |
 | fusion | 權重、weighted median、ESS、common-mode | `FusionConfig`, `FusionResult`, `QualityFlags` |
 | evaluation | LOSO、coverage selection、bootstrap、指標 | `EvaluationConfig`, `EvaluationResult` |
@@ -800,13 +803,20 @@ I_xu_x+I_yu_y+I_t=0
 - **Preprocessing**：
   - 30 Hz、20 s、1.0 Hz 正弦波＋0.1 Hz 漂移＋雜訊 → 帶通後峰值間隔約 1.0 s。
   - 缺值 20% → 內插後事件數與完整訊號接近；confidence 不被內插。
+  - 單一缺值 → 在網格上填補後峰值位置不偏移；補值不改變 `left_nan_source_frac` 與 `left_edge_fill_grid_frac` 的定義。
   - 非單調時間 → typed error。
   - 空訊號 → fail closed。
 - **Events／cadence**：
   - 已知 1.0 Hz 雙側訊號 → cadence 120 steps/min（容差預先指定，例如 ±1 step/min）。
   - 非週期性雜訊 → `no_periodicity`。
   - stride 超出 0.5–2.5 s → `invalid_events`。
-  - 事件數 < 6 或 > 30 → flag。
+  - 每側事件數 < 3 或 pooled stride intervals < 4 → `invalid_events`。
+  - `peak_min_separation_s` 依 `target_hz` 換算；30 Hz 下 0.5 s 對應 15 frames。
+- **Parity**：
+  - 小型 fixture 完全一致 → 所有 checks 為真。
+  - dirty tree、未分類或重複的 pose 檔、排除清單不一致、可比對受試者數不足 → `passed` 為假。
+  - subject 差異 >1.0、subject-level MAE 差異 >0.3、缺少受試者×模型、空 clip 集合 → `passed` 為假，且失敗原因可在 `checks` 個別定位。
+  - 逐 clip 差異與 warning 清單保留在 `ParityReport`，不因 subject-level 通過而消失。
 - **Reliability**：
   - 四個特徵的方向與數值在 fixture 上正確。
   - Ridge 的閉式解與 numpy 線性代數在小型 fixture 上一致（容差 \(10^{-6}\)）。

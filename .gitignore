@@ -49,3 +49,9 @@ node_modules/
 # Generated documents (rebuild from source; keep binaries out of git)
 *.pdf
 *.pptx
+
+# Reviewed pipeline artefacts are tracked so their run manifests travel with
+# them; transient writes and failed debug runs are ignored.
+results/*.tmp
+results/*.failed.json
+results/*.failed.manifest.json

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .manifest import RunManifest, new_run_manifest
+from .manifest import RunManifest, display_path, new_run_manifest, write_json_atomic
 from .pose import IngestConfig, load_pose_csv
 from .preprocessing import PreprocessConfig, PreprocessedSignal, preprocess
 
@@ -27,10 +27,11 @@ def run_preprocess(
 
     resolved_ingest = ingest_config or IngestConfig()
     resolved_config = config or PreprocessConfig()
-    sequence = load_pose_csv(input_path, resolved_ingest)
-    signal = preprocess(sequence, resolved_config)
-
     root = Path(repo_root)
+
+    # The manifest exists before ingest runs, so its timestamp and clean-tree
+    # flag describe the start of the run. Sequence-specific notes are added
+    # once the file has been parsed.
     manifest = new_run_manifest(
         config={"ingest": resolved_ingest, "preprocess": resolved_config},
         input_paths=[input_path],
@@ -40,6 +41,14 @@ def run_preprocess(
             "stage": "ingest+preprocess",
             "dataset_id": "TOAGA",
             "dataset_source": "Mehdizadeh et al. 2022, doi:10.1038/s41597-022-01495-z",
+            "randomness": "deterministic; seed reserved for downstream resampling",
+        },
+    )
+
+    sequence = load_pose_csv(input_path, resolved_ingest)
+    signal = preprocess(sequence, resolved_config)
+    manifest.notes.update(
+        {
             "participant_id": sequence.participant_id,
             "pose_source_model": sequence.model,
             "camera_position": sequence.camera_position,
@@ -49,8 +58,7 @@ def run_preprocess(
             "calibration_status": signal.calibration_status,
             "time_origin": signal.time_origin,
             "signal_kind": signal.signal_kind,
-            "randomness": "deterministic; seed reserved for downstream resampling",
-        },
+        }
     )
 
     target_dir = Path(out_dir) / manifest.run_id
@@ -64,12 +72,13 @@ def run_preprocess(
         time_s=signal.time_s,
         left_ankle_y_px=signal.left_ankle_y_px,
         right_ankle_y_px=signal.right_ankle_y_px,
-        left_confidence=_confidence_array(signal, "left"),
-        right_confidence=_confidence_array(signal, "right"),
         left_observed_mask=signal.left_observed_mask,
         right_observed_mask=signal.right_observed_mask,
         left_valid_mask=signal.left_valid_mask,
         right_valid_mask=signal.right_valid_mask,
+        source_time_s=signal.sequence.time_s,
+        left_confidence_source=_confidence_array(signal, "left"),
+        right_confidence_source=_confidence_array(signal, "right"),
         source_time_offset_s=np.array(signal.features.source_time_offset_s),
     )
 
@@ -82,12 +91,25 @@ def run_preprocess(
         "calibration_status": signal.calibration_status,
         "time_origin": signal.time_origin,
         "signal_kind": signal.signal_kind,
+        "array_alignment": {
+            "time_s": "target_grid",
+            "left_ankle_y_px": "target_grid",
+            "right_ankle_y_px": "target_grid",
+            "left_observed_mask": "target_grid",
+            "right_observed_mask": "target_grid",
+            "left_valid_mask": "target_grid",
+            "right_valid_mask": "target_grid",
+            "source_time_s": "source_frames",
+            "left_confidence_source": "source_frames",
+            "right_confidence_source": "source_frames",
+        },
+        "confidence_policy": "source frames; never interpolated or resampled",
     }
     features_path = target_dir / f"{stem}.features.json"
-    _write_json_atomic(features_path, features_payload)
+    write_json_atomic(features_path, features_payload)
 
-    manifest.record_output(signal_path, display_path=_display(signal_path, root))
-    manifest.record_output(features_path, display_path=_display(features_path, root))
+    manifest.record_output(signal_path, display_path=display_path(signal_path, root))
+    manifest.record_output(features_path, display_path=display_path(features_path, root))
     manifest.mark_finished()
     manifest.write(target_dir / "manifest.json")
     return manifest
@@ -126,19 +148,17 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _confidence_array(signal: PreprocessedSignal, side: str) -> np.ndarray:
+    """Source-frame confidence; the grid arrays never carry filled confidence.
+
+    A missing confidence column stays explicit: the array is aligned to
+    ``source_time_s`` and filled with ``NaN``, never silently resized to the
+    resampled grid or replaced with a sentinel value.
+    """
+
     track = signal.sequence.left if side == "left" else signal.sequence.right
     if track.confidence is None:
-        return np.full(signal.time_s.shape, np.nan)
+        return np.full(signal.sequence.time_s.shape, np.nan)
     return np.asarray(track.confidence, dtype=float, copy=True)
-
-
-def _write_json_atomic(path: Path, payload: dict[str, object]) -> None:
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(
-        json.dumps(payload, indent=2, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
-    temp.replace(path)
 
 
 def _find_repo_root() -> Path | None:
@@ -146,13 +166,6 @@ def _find_repo_root() -> Path | None:
         if (parent / ".git").exists():
             return parent
     return None
-
-
-def _display(path: Path, repo_root: Path) -> str:
-    try:
-        return str(path.resolve().relative_to(repo_root.resolve()))
-    except ValueError:
-        return str(path.resolve())
 
 
 if __name__ == "__main__":  # pragma: no cover
