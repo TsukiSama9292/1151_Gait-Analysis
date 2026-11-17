@@ -54,6 +54,7 @@ ORANGE_LIGHT = RGBColor(0xF3, 0xE4, 0xDA)
 CN = "Noto Sans CJK TC"
 EN = "Arial"
 TOTAL = 20
+TEXT_BUMP = 4
 
 prs = Presentation()
 prs.slide_width = Inches(W)
@@ -227,7 +228,7 @@ draw_calibration()
 # ---------------------------------------------------------------------------
 def _set_run(run, size, bold, color, italic=False):
     f = run.font
-    f.size = Pt(size)
+    f.size = Pt(size + TEXT_BUMP)
     f.bold = bold
     f.italic = italic
     f.color.rgb = color
@@ -454,6 +455,7 @@ def latex_formula(
     align: str = "left",
 ) -> tuple[float, float]:
     """Place a real LaTeX-rendered formula, preserving its natural point size."""
+    fontsize += TEXT_BUMP
     path = _latex_png(tex, color, bg, fontsize, dpi)
     with Image.open(path) as im:
         px_w, px_h = im.size
@@ -481,16 +483,17 @@ tx(s, 0.95, 0.92, 9.0, 0.3, "專題提案｜規劃期程：3 週完成｜v2.1-pi
 tx(s, 0.95, 1.38, 11.6, 1.65,
    ["可靠度感知融合於高齡者影像步態分析", "先導結果與三週驗證提案"],
    size=34, bold=True, color=INK, spacing=1.12)
-tx(s, 0.95, 3.10, 11.3, 0.55,
-   "Reliability-Aware Fusion for Vision-Based Gait Analysis in Older Adults: Pilot Results and a Three-Week Validation Proposal",
-   size=13.5, color=MUTED, spacing=1.15)
-tx(s, 0.95, 3.72, 11.3, 0.32,
+tx(s, 0.95, 3.02, 11.6, 0.62,
+   ["Reliability-Aware Fusion for Vision-Based Gait Analysis in Older Adults:",
+    "Pilot Results and a Three-Week Validation Proposal"],
+   size=13.5, color=MUTED, spacing=1.16)
+tx(s, 0.95, 3.78, 11.3, 0.32,
    "報告者：人工碩一 R154001 林宣佑、資工碩一 R1543013 吳孟哲",
    size=11.5, color=INK, spacing=1.2)
-tx(s, 0.95, 4.10, 11.3, 0.5,
+tx(s, 0.95, 4.16, 11.3, 0.5,
    "先導實驗不是成功展示，而是決定下一個實驗該做什麼。",
    size=18, bold=True, color=ORANGE, spacing=1.2)
-rule(s, 0.95, 4.74, 2.8, TEAL, 2.0)
+rule(s, 0.95, 4.78, 2.8, TEAL, 2.0)
 stats = [
     ("11", "位高齡者"),
     ("88", "個 complete-case clips"),
@@ -499,8 +502,8 @@ stats = [
 ]
 for i, (a, b) in enumerate(stats):
     x = 0.95 + i * 2.95
-    tx(s, x, 5.02, 1.25, 0.45, a, size=30, bold=True, color=TEAL)
-    tx(s, x, 5.52, 2.55, 0.5, b, size=10.5, color=MUTED, spacing=1.2)
+    tx(s, x, 5.06, 1.25, 0.6, a, size=30, bold=True, color=TEAL)
+    tx(s, x, 5.66, 2.55, 0.5, b, size=10.5, color=MUTED, spacing=1.2)
 tx(s, 0.95, 6.42, 11.5, 0.55,
    ["數字來源：results/internal.json（run " + RUN[:22] + "…）", "未執行項目：壓力測試與外部驗證，於第 17–18 頁明確標記。"],
    size=9.2, color=MUTED, spacing=1.35)
@@ -528,7 +531,7 @@ s.shapes.add_picture(str(HERE / "pilot" / "figures" / "deck" / "fig3_pose_vs_xse
 tx(s, 6.68, 6.32, 5.75, 0.4,
    "圖：三個模型的 cadence 對 Xsens 參考值；偏離不是隨機雜訊。",
    size=8.8, color=MUTED)
-source(s, "TOAGA, 14 participants; 11 with usable Xsens. Prior work: Stenum 2021; Michelini 2020; Ng 2020; Studenski 2011. Pilot is exploratory, not a held-out evaluation.")
+source(s, "TOAGA 14 participants, 11 usable Xsens. Prior work: Stenum 2021; Michelini 2020; Ng 2020; Studenski 2011. Exploratory, no held-out split.")
 footer(s, 2)
 
 
@@ -562,10 +565,10 @@ tx(s, 7.02, 3.28, 5.5, 0.3, "三個評估層級", size=10, bold=True, color=TEAL
 rows = [
     ["層級", "單位", "用途"],
     ["Clip", "model–clip row", "事件、cadence、可靠度特徵"],
-    ["Subject", "11 位", "主要 MAE、Pearson r、最差受試者"],
+    ["Subject", "11 位", "MAE、Pearson r、最差受試者"],
     ["Coverage", "unique clip", "80% 選擇性預測與 abstain"],
 ]
-table(s, rows, 7.02, 3.60, 5.35, [1.05, 1.45, 2.85], row_h=0.42, font=9.4, right_cols=())
+table(s, rows, 7.02, 3.60, 5.35, [1.0, 1.45, 2.9], row_h=0.42, font=9.0, right_cols=())
 tx(s, 7.02, 5.48, 5.4, 0.8,
    "88 個 clips 是完整比較集，不是 383 個 model–clip rows；coverage 以 unique clip 計算。",
    size=9.5, color=MUTED, spacing=1.3)
@@ -607,13 +610,13 @@ rows = [["方法", "MAE", "r", "最差"]]
 for m in ["B1", "B3", "B5", "P2", "Oracle"]:
     v = methods[m]
     rows.append([LABELS[m], f3(v["mae_steps_min"]), f2(v["pearson_r"]), f2(v["worst_subject_mae_steps_min"])])
-table(s, rows, 7.25, 1.70, 5.15, [1.65, 1.05, 0.95, 1.0], row_h=0.42, font=9.8, right_cols=(1, 2, 3))
-tx(s, 7.25, 4.40, 5.15, 1.15, [
+table(s, rows, 7.25, 1.70, 5.15, [1.65, 1.05, 0.95, 1.0], row_h=0.38, font=9.8, right_cols=(1, 2, 3))
+tx(s, 7.25, 4.12, 5.15, 1.2, [
     "P2 1.311 vs Median3 1.324：差 −0.014，2 勝 8 平 1 敗，Wilcoxon p = 1.0。",
     "P2 vs Detectron 1.235：0 勝 10 平 1 敗。",
 ], size=9.8, color=INK, spacing=1.35, space_after=4)
-rect(s, 7.25, 5.32, 5.1, 0.62, fill=ORANGE_LIGHT, line=None)
-tx(s, 7.37, 5.40, 4.85, 0.45, "G1：1.311 > 1.20 → fail", size=12, bold=True, color=ORANGE)
+rect(s, 7.25, 5.40, 5.1, 0.58, fill=ORANGE_LIGHT, line=None)
+tx(s, 7.37, 5.47, 4.85, 0.45, "G1：1.311 > 1.20 → fail", size=12, bold=True, color=ORANGE)
 takeaway(s, "融合有略優於 Median3，但沒有達到預先設定的 15% 改善。")
 source(s, f"results/internal.json, run {RUN}; 88 complete-case clips, 11 subjects; bootstrap 10,000, seed 20261118.")
 footer(s, 5)
@@ -657,17 +660,17 @@ rows = [
     ["eligible", "58"],
     ["retained", "58（actual 0.58）"],
     ["primary set", "53（coverage 0.53）"],
-    ["primary subjects", "9（OAW13、OAW14 排除）"],
+    ["primary subjects", "9（排除 OAW13、OAW14）"],
 ]
-table(s, rows, 6.95, 1.70, 5.35, [1.95, 3.35], row_h=0.36, font=9.2)
-tx(s, 6.95, 4.12, 5.35, 0.95, [
+table(s, rows, 6.95, 1.70, 5.35, [1.95, 3.35], row_h=0.34, font=9.2)
+tx(s, 6.95, 3.90, 5.35, 1.2, [
     "gate primary set：P2 0.987、Median3 1.182、Detectron 0.704。",
     "P2 贏 Median3，但仍輸 Detectron；數值只作描述，不當 80% 點估計。",
 ], size=9.5, color=INK, spacing=1.3, space_after=3)
-rect(s, 6.95, 5.22, 5.3, 0.62, fill=ORANGE_LIGHT, line=None)
-tx(s, 7.07, 5.30, 5.0, 0.45, "G2／S1／S2：not estimable", size=11.5, bold=True, color=ORANGE)
+rect(s, 6.95, 5.18, 5.3, 0.58, fill=ORANGE_LIGHT, line=None)
+tx(s, 7.07, 5.25, 5.0, 0.45, "G2／S1／S2：not estimable", size=11.5, bold=True, color=ORANGE)
 takeaway(s, "coverage shortfall 讓 80% 點估計不可得；主要呈現必須是 coverage–error 曲線。")
-source(s, f"results/internal.json coverage_80 and coverage_curve; run {RUN}. 58/100 retained; primary set 53/100, primary_coverage=0.53.")
+source(s, f"results/internal.json coverage_80/curve; run {RUN}. 58/100 retained; primary set 53/100.")
 footer(s, 7)
 
 
@@ -687,9 +690,9 @@ rows = [
     ["Safety gate（G3）", "未支持", "false-confidence 1/1"],
     ["跨資料集可攜性", "未執行", "Health&Gait 尚未推論"],
 ]
-table(s, rows, 0.72, 1.58, 11.85, [3.25, 1.45, 7.15], row_h=0.42, font=10.2, bold_first_col=True)
-rect(s, 0.72, 4.92, 11.85, 0.82, fill=TEAL_LIGHT, line=None)
-tx(s, 0.88, 5.02, 11.55, 0.62,
+table(s, rows, 0.72, 1.58, 11.85, [3.25, 1.45, 7.15], row_h=0.36, font=10.2, bold_first_col=True)
+rect(s, 0.72, 4.96, 11.85, 0.68, fill=TEAL_LIGHT, line=None)
+tx(s, 0.88, 5.05, 11.55, 0.52,
    "決策：不因 G1 fail 而調參重跑；W1 先補 stress，W2 再驗 external，最後才決定是否改方法。",
    size=10.5, bold=True, color=TEAL, spacing=1.3)
 takeaway(s, "這是一個 negative／neutral pilot：足以支撐下一步，不足以宣稱方法成功。", color=ORANGE)
@@ -730,7 +733,7 @@ stages = [
     ("2", "多模型 pose", "AlphaPose／OpenPose／Detectron"),
     ("3", "事件與 cadence", "峰值、ACF、stride → cadence"),
     ("4", "可靠度", "四特徵 → ridge → σ̂"),
-    ("5", "融合與 abstain", "weighted median、ESS、common-mode"),
+    ("5", "融合與 abstain", ["weighted median、", "ESS、common-mode"]),
 ]
 for i, (num, name, body) in enumerate(stages):
     x = 0.72 + i * 2.42
@@ -771,7 +774,7 @@ rows = [
     ["Stride", "0.5–2.5 s", "超出範圍標 invalid_events"],
 ]
 table(s, rows, 6.95, 1.62, 5.35, [0.85, 2.25, 2.25], row_h=0.47, font=8.6, bold_first_col=True)
-tx(s, 6.95, 5.12, 5.35, 0.75,
+tx(s, 6.95, 5.24, 5.35, 0.7,
    "缺失比例分開記錄來源影格與 30 Hz 網格分母；不把低取樣率錄影誤判成乾淨。",
    size=9.2, color=MUTED, spacing=1.3)
 takeaway(s, "每一個參數都進 config 與 manifest；沒有隱藏預設值。")
@@ -788,24 +791,24 @@ latex_formula(
     s,
     r"c = 120 / T_{\mathrm{stride}}",
     0.95,
-    1.70,
+    1.54,
     3.2,
-    0.62,
+    0.52,
     color=INK,
     fontsize=28,
 )
-tx(s, 0.95, 2.42, 5.6, 0.45, "cadence（steps/min）＝ 120 ÷ 同一側連續事件的時間差中位數（s）", size=9.8, color=MUTED)
+tx(s, 0.95, 2.06, 5.75, 0.36, "cadence（steps/min）＝ 120 ÷ 同側事件時間差中位數（s）", size=9.8, color=MUTED, spacing=1.2)
 latex_formula(
     s,
     r"R(\tau) = \sum_t (y_t - \bar{y})(y_{t+\tau} - \bar{y}) \big/ \sum_t (y_t - \bar{y})^2",
     0.95,
-    3.10,
+    2.50,
     5.6,
-    0.52,
+    0.48,
     color=INK,
     fontsize=16,
 )
-tx(s, 0.95, 3.62, 5.6, 0.45, "ACF 在 0.4–2.0 s 的最大值；左右兩側取較小值，低於 0.20 標 no_periodicity。", size=9.8, color=MUTED, spacing=1.25)
+tx(s, 0.95, 3.04, 5.75, 0.62, "ACF 在 0.4–2.0 s 的最大值；左右兩側取較小值，低於 0.20 標 no_periodicity。", size=9.8, color=MUTED, spacing=1.2)
 rows = [
     ["符號", "定義", "單位"],
     ["c", "cadence", "steps/min"],
@@ -813,7 +816,7 @@ rows = [
     ["R(τ)", "ACF at lag τ", "無單位"],
     ["y_t", "濾波後踝關節垂直座標", "pixel"],
 ]
-table(s, rows, 0.95, 4.18, 5.55, [0.85, 3.2, 1.0], row_h=0.30, font=9.0)
+table(s, rows, 0.95, 3.86, 5.55, [0.85, 3.2, 1.0], row_h=0.42, font=9.0)
 rect(s, 7.05, 1.72, 5.25, 4.55, fill=TEAL_LIGHT, line=None)
 tx(s, 7.22, 1.85, 4.9, 0.3, "事件規則（先後順序固定）", size=10, bold=True, color=TEAL)
 tx(s, 7.22, 2.18, 4.9, 3.8, [
@@ -860,30 +863,30 @@ latex_formula(
     bg=WHITE,
     fontsize=9.2,
 )
-tx(s, 0.72, 4.50, 0.55, 0.26, "目標：", size=9.6, color=INK)
+tx(s, 0.72, 4.62, 0.55, 0.26, "目標：", size=9.6, color=INK)
 latex_formula(
     s,
     r"\log\left(\lvert c_m - c_{\mathrm{ref}} \rvert + 1\right)",
     1.28,
-    4.44,
+    4.56,
     2.7,
     0.30,
     color=INK,
     fontsize=11,
 )
-tx(s, 0.72, 4.82, 0.55, 0.26, "預測：", size=9.6, color=INK)
+tx(s, 0.72, 4.94, 0.55, 0.26, "預測：", size=9.6, color=INK)
 latex_formula(
     s,
     r"\hat{\sigma} = \max\!\left(\exp(\hat{y}) - 1,\ 0\right)",
     1.28,
-    4.76,
+    4.88,
     2.9,
     0.30,
     color=INK,
     fontsize=11,
 )
-tx(s, 0.72, 5.14, 7.0, 0.28, "Ridge 閉式解，alpha = 1.0；只用訓練折 mean／SD；LOSO 11 折。", size=9.6, color=INK)
-tx(s, 0.72, 5.44, 7.0, 0.28, "不加 model ID one-hot；缺失特徵用訓練折中位數填入並標記。", size=9.6, color=INK)
+tx(s, 0.72, 5.26, 7.0, 0.28, "Ridge 閉式解，alpha = 1.0；只用訓練折 mean／SD；LOSO 11 折。", size=9.6, color=INK)
+tx(s, 0.72, 5.56, 7.0, 0.28, "不加 model ID one-hot；缺失特徵用訓練折中位數填入並標記。", size=9.6, color=INK)
 rect(s, 7.95, 1.62, 4.35, 2.2, fill=ORANGE_LIGHT, line=None)
 tx(s, 8.12, 1.75, 4.0, 0.3, "為什麼不用更大模型", size=9.5, bold=True, color=ORANGE)
 tx(s, 8.12, 2.08, 4.0, 0.8,
@@ -899,7 +902,7 @@ tx(s, 7.95, 4.42, 4.35, 1.35, [
     "acf_unavailable（0）",
 ], size=9.2, color=INK, spacing=1.45)
 takeaway(s, "可靠度不是另一個姿態模型，而是對既有輸出的誤差估計。")
-source(s, f"results/reliability.json, run {reliability['run_id']}; flag counts from the same run. Calibration framing: Guo 2017; selective prediction: Geifman & El-Yaniv 2017.")
+source(s, f"results/reliability.json, run {reliability['run_id']}; flags from same run.")
 footer(s, 13)
 
 
@@ -938,7 +941,7 @@ rows = [
     ["ESS", "有效模型數", "無單位"],
 ]
 table(s, rows, 0.85, 4.15, 5.3, [0.8, 3.2, 1.3], row_h=0.33, font=8.8)
-rect(s, 6.75, 1.62, 5.55, 4.55, fill=TEAL_LIGHT, line=None)
+rect(s, 6.75, 1.62, 5.55, 4.45, fill=TEAL_LIGHT, line=None)
 tx(s, 6.92, 1.75, 5.2, 0.3, "共同失效（common-mode）", size=9.8, bold=True, color=TEAL)
 tx(s, 6.92, 2.08, 5.2, 2.7, [
     "· 三個非共識訊號：遮蔽比例、追蹤 jitter、骨骼長度 CV。",
@@ -954,7 +957,7 @@ tx(s, 6.92, 5.05, 5.2, 0.9,
    "weighted median 對單一極端模型穩健；ESS 檢查是否只剩一個模型在說話。",
    size=9.4, bold=True, color=ORANGE, spacing=1.3)
 takeaway(s, "融合的價值不是「平均更準」，而是「知道什麼時候不該給答案」。")
-source(s, "Spec D8, D9; src/gait_analysis/fusion.py. Ensemble diversity: Kuncheva & Whitaker 2003; abstention: Geifman & El-Yaniv 2017. 3-signal common-mode because TOAGA video is unavailable.")
+source(s, "Spec D8, D9; src/gait_analysis/fusion.py. Diversity: Kuncheva & Whitaker 2003; abstention: Geifman & El-Yaniv 2017.")
 footer(s, 14)
 
 
@@ -1167,7 +1170,7 @@ rect(s, 8.55, 1.52, 3.95, 2.55, fill=TEAL_LIGHT, line=None)
 tx(s, 8.72, 1.64, 3.6, 0.3, "提案要求", size=9.5, bold=True, color=TEAL)
 tx(s, 8.72, 1.96, 3.6, 2.0, [
     "1. 核准 TOAGA pose 掛載與 W1 重跑。",
-    "2. 凍結 Health&Gait 40 位抽樣與 80 clips。",
+    "2. 凍結 40 位抽樣與 80 clips。",
     "3. 三週 compute 與人工審閱時段。",
     "4. 接受 negative result 不調參重跑。",
     "5. 不新增人體資料收集。",
@@ -1177,7 +1180,7 @@ tx(s, 0.72, 4.95, 11.8, 0.95, [
     "未支撐：P2 打敗 Detectron、80% 點估計、跨資料集可攜性。",
 ], size=10.5, color=INK, spacing=1.4, space_after=3)
 takeaway(s, "先導實驗的價值，是讓我們知道下一個實驗該做什麼。", color=ORANGE)
-source(s, "Next step: W1 starts only after TOAGA pose root is mounted. Full references: docs/proposal-2026-11-18/references.md. No unlabelled pilot-to-confirmatory claims.")
+source(s, "Next step: W1 starts after TOAGA pose root is mounted. Full references: docs/proposal-2026-11-18/references.md.")
 footer(s, 20)
 
 
