@@ -1,0 +1,7 @@
+{
+  "n_subjects": 11,
+  "n_compared": 11,
+  "median_abs_diff_spm": 0.5668398677374142,
+  "max_abs_diff_spm": 2.0964360587000357,
+  "pearson_r": 0.9969949315182307
+}

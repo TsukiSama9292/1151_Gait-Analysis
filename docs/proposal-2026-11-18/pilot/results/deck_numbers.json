@@ -1,0 +1,85 @@
+{
+  "n_subjects": 14,
+  "n_files": 394,
+  "n_usable": 383,
+  "n_xsens": 11,
+  "files_by_model": {
+    "Alphapose": 129,
+    "Detectron": 129,
+    "OpenPose": 125
+  },
+  "excluded": 11,
+  "missing_rconf_files": 83,
+  "cadence_mean": {
+    "Alphapose": 108.8,
+    "Detectron": 108.0,
+    "OpenPose": 116.7
+  },
+  "cadence_sd": {
+    "Alphapose": 10.4,
+    "Detectron": 9.8,
+    "OpenPose": 11.0
+  },
+  "cadence_max": {
+    "Alphapose": 128.6,
+    "Detectron": 128.6,
+    "OpenPose": 200.0
+  },
+  "conf_mean": {
+    "Alphapose": 0.76,
+    "Detectron": 0.26,
+    "OpenPose": 0.85
+  },
+  "cross_model_sd_mean": 6.64860734901496,
+  "cross_model_range_mean": 11.878959465028538,
+  "cross_model_range_mean_subject": 9.642562091665907,
+  "cross_model_range_max_clip": 89.23076923076913,
+  "cross_model_range_max_subject": 28.5714285714285,
+  "cross_model_range_max": 28.5714285714285,
+  "op_outlier_140": 10,
+  "op_outlier_160": 4,
+  "op_n": 125,
+  "op_conf_vs_dev": {
+    "rho": 0.07015196778008094,
+    "p": 0.45427926043009537,
+    "n": 116
+  },
+  "xsens_agreement": {
+    "Alphapose": {
+      "pearson_r": 0.9881120987597066,
+      "spearman_rho": 0.9795014022931412,
+      "mae": 1.9173449720457165,
+      "n": 11
+    },
+    "OpenPose": {
+      "pearson_r": 0.3124813378241966,
+      "spearman_rho": 0.4018264840182648,
+      "mae": 10.99604911715534,
+      "n": 11
+    },
+    "Detectron": {
+      "pearson_r": 0.9946729694898897,
+      "spearman_rho": 0.9886130432447054,
+      "mae": 0.9331115617695619,
+      "n": 11
+    }
+  },
+  "clinical_rho": {
+    "Alphapose": {
+      "BBS": 0.525974878344558,
+      "POMA-Balance": 0.4832215664512192,
+      "TUG (s)": -0.5044065099437253
+    },
+    "OpenPose": {
+      "BBS": 0.741157697953302,
+      "POMA-Balance": 0.6059134197158692,
+      "TUG (s)": -0.5181921561883097
+    },
+    "Detectron": {
+      "BBS": 0.4906152226575289,
+      "POMA-Balance": 0.42220874240434814,
+      "TUG (s)": -0.5286356436091444
+    }
+  },
+  "op_off_gt10_subjects": 4
+}

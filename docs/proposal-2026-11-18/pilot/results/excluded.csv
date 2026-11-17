@@ -1,0 +1,12 @@
+file,model,reason
+OAW09-Alphapose-bottom-back-1.csv,Alphapose,no_periodicity
+OAW03-Detectron-bottom-back-2.csv,Detectron,no_periodicity
+OAW07-Detectron-top-back-2.csv,Detectron,no_periodicity
+OAW07-Detectron-top-back-3.csv,Detectron,no_periodicity
+OAW03-OpenPose-top-front-2.csv,OpenPose,no_periodicity
+OAW04-OpenPose-top-back-1.csv,OpenPose,no_periodicity
+OAW04-OpenPose-top-front-2.csv,OpenPose,no_periodicity
+OAW05-OpenPose-top-front-3.csv,OpenPose,no_periodicity
+OAW06-OpenPose-bottom-front-1.csv,OpenPose,no_periodicity
+OAW09-OpenPose-bottom-back-2.csv,OpenPose,no_periodicity
+OAW14-OpenPose-top-front-2.csv,OpenPose,no_periodicity

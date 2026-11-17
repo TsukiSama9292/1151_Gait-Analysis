@@ -45,3 +45,7 @@ mlruns/
 .codegraph/
 node_modules/
 .DS_Store
+
+# Generated documents (rebuild from source; keep binaries out of git)
+*.pdf
+*.pptx
