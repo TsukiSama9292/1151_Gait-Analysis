@@ -314,7 +314,7 @@ def takeaway(s, text, y=6.12, color=TEAL):
 
 def footer(s, n):
     rule(s, M, 7.02, CW, RULE, 0.7)
-    tx(s, M, 7.08, 9.0, 0.22, "Gait-Analysis｜先導結果與三週驗證提案｜2026.11.18", size=8.5, color=MUTED)
+    tx(s, M, 7.08, 9.0, 0.22, "Gait-Analysis｜先導結果與三週驗證提案｜規劃期程：3 週完成", size=8.5, color=MUTED)
     tx(s, W - M - 1.2, 7.08, 1.2, 0.22, f"{n:02d} / {TOTAL}", size=8.5, color=MUTED, align=PP_ALIGN.RIGHT)
 
 
@@ -402,17 +402,20 @@ def formula(slide, x, y, w, h, parts, size=24, color=TEAL, spacing=1.16):
 # ===========================================================================
 s = slide_new()
 rect(s, 0, 0, 0.18, H, fill=TEAL)
-tx(s, 0.95, 0.92, 9.0, 0.3, "專題提案｜2026.11.18｜v2.1-pilot", size=11.5, bold=True, color=TEAL)
+tx(s, 0.95, 0.92, 9.0, 0.3, "專題提案｜規劃期程：3 週完成｜v2.1-pilot", size=11.5, bold=True, color=TEAL)
 tx(s, 0.95, 1.38, 11.6, 1.65,
    ["可靠度感知融合於高齡者影像步態分析", "先導結果與三週驗證提案"],
    size=34, bold=True, color=INK, spacing=1.12)
 tx(s, 0.95, 3.10, 11.3, 0.55,
    "Reliability-Aware Fusion for Vision-Based Gait Analysis in Older Adults: Pilot Results and a Three-Week Validation Proposal",
    size=13.5, color=MUTED, spacing=1.15)
-tx(s, 0.95, 3.78, 11.3, 0.5,
+tx(s, 0.95, 3.72, 11.3, 0.32,
+   "報告者：人工碩一 R154001 林宣佑、資工碩一 R1543013 吳孟哲",
+   size=11.5, color=INK, spacing=1.2)
+tx(s, 0.95, 4.10, 11.3, 0.5,
    "先導實驗不是成功展示，而是決定下一個實驗該做什麼。",
    size=18, bold=True, color=ORANGE, spacing=1.2)
-rule(s, 0.95, 4.42, 2.8, TEAL, 2.0)
+rule(s, 0.95, 4.74, 2.8, TEAL, 2.0)
 stats = [
     ("11", "位高齡者"),
     ("88", "個 complete-case clips"),
@@ -421,9 +424,9 @@ stats = [
 ]
 for i, (a, b) in enumerate(stats):
     x = 0.95 + i * 2.95
-    tx(s, x, 4.80, 1.25, 0.45, a, size=30, bold=True, color=TEAL)
-    tx(s, x, 5.30, 2.55, 0.5, b, size=10.5, color=MUTED, spacing=1.2)
-tx(s, 0.95, 6.25, 11.5, 0.55,
+    tx(s, x, 5.02, 1.25, 0.45, a, size=30, bold=True, color=TEAL)
+    tx(s, x, 5.52, 2.55, 0.5, b, size=10.5, color=MUTED, spacing=1.2)
+tx(s, 0.95, 6.42, 11.5, 0.55,
    ["數字來源：results/internal.json（run " + RUN[:22] + "…）", "未執行項目：壓力測試與外部驗證，於第 17–18 頁明確標記。"],
    size=9.2, color=MUTED, spacing=1.35)
 footer(s, 1)

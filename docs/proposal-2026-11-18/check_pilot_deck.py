@@ -47,6 +47,16 @@ def main() -> int:
     assert "12 週" not in joined
     assert "23 頁" not in joined
 
+    title = full_text[0]
+    for label in [
+        "林宣佑",
+        "R154001",
+        "吳孟哲",
+        "R1543013",
+        "3 週完成",
+    ]:
+        assert label in title, f"slide 1: missing title label {label}"
+
     results = json.loads((ROOT / "results" / "internal.json").read_text())
     methods = {m["method"]: m for m in results["coverage_100"]}
     gates = {g["gate"]: g for g in results["gates"]}
