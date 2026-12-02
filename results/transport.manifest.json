@@ -1,0 +1,731 @@
+{
+  "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+  "created_at_utc": "2026-12-02T05:59:10.774474+00:00",
+  "finished_at_utc": "2026-12-02T05:59:12.155333+00:00",
+  "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "transport": {
+      "reliability": {
+        "ridge_alpha": 1.0,
+        "g4_min_spearman": 0.3
+      },
+      "fusion": {
+        "epsilon": 1.0,
+        "min_ess": 2.0,
+        "common_mode_min_signals": 2,
+        "low_confidence_threshold": 0.3,
+        "selection_coverage": 0.8,
+        "subject_min_retention": 0.5,
+        "max_excluded_subject_fraction": 0.2,
+        "min_training_clips_for_thresholds": 4,
+        "min_bone_frames": 10
+      },
+      "t1_min_spearman": 0.3,
+      "t2_coverage": 0.8,
+      "t2_min_participants": 8,
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 20261117,
+      "bootstrap_confidence": 0.95
+    },
+    "design": {
+      "expected_participants": 11,
+      "expected_clips": 88,
+      "expected_clips_per_camera": 44
+    }
+  },
+  "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+  "seed": 20261117,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2"
+  },
+  "inputs": [
+    {
+      "path": "results/reliability.json",
+      "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+      "bytes": 262213
+    },
+    {
+      "path": "results/reliability.manifest.json",
+      "sha256": "02300a538c1dfad3c890f4a5d642dd7e9da9d4153acda935c4d4521ab8b99247",
+      "bytes": 2162
+    },
+    {
+      "path": "results/fusion.json",
+      "sha256": "b80ead8f363c87062c0dc86da7621e2734d67c90a8674d7f5900af285ba8ef0d",
+      "bytes": 233382
+    },
+    {
+      "path": "results/fusion.manifest.json",
+      "sha256": "3dc5871be3bbd7a918eb4271894e3aa6a057c8dd94f3b6f009e95de7de8b3354",
+      "bytes": 52884
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/transport.json",
+      "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+      "bytes": 216513
+    }
+  ],
+  "notes": {
+    "dataset": "TOAGA",
+    "dataset_doi": "10.1038/s41597-022-01495-z",
+    "source_reliability": "results/reliability.json",
+    "source_fusion": "results/fusion.json",
+    "stage": "transport",
+    "transport_folds": [
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW01",
+        "train_participant_ids": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW01",
+        "train_participant_ids": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW02",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW02",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW03",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW03",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW05",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW05",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW06",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW06",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW09",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW09",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW10",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW10",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW11",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW11",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW12",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW12",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW13",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW13",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ]
+      },
+      {
+        "source_camera": "top",
+        "target_camera": "bottom",
+        "test_participant_id": "OAW14",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ]
+      },
+      {
+        "source_camera": "bottom",
+        "target_camera": "top",
+        "test_participant_id": "OAW14",
+        "train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ],
+        "same_camera_train_participant_ids": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ]
+      }
+    ]
+  },
+  "schema_version": 2
+}
