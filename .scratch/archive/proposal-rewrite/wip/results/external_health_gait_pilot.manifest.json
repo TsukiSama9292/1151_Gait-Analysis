@@ -1,0 +1,97 @@
+{
+  "run_id": "20261202T010556639133Z-8ebe0bae-9ce320",
+  "created_at_utc": "2026-12-02T01:05:56.639133+00:00",
+  "finished_at_utc": "2026-12-02T01:05:57.167314+00:00",
+  "git_commit": "66e8a93856366cc03f7455803c6321ed3ccfa64c",
+  "git_dirty": true,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "preprocess": {
+      "target_hz": 30.0,
+      "band_low_hz": 0.5,
+      "band_high_hz": 4.0,
+      "filter_order": 2,
+      "low_confidence_threshold": 0.3,
+      "min_source_hz": 10.0,
+      "edge_fill_policy": "nearest",
+      "resample_to_target": true
+    },
+    "events": {
+      "peak_min_separation_s": 0.5,
+      "peak_prominence_sd": 0.3,
+      "min_events_per_side": 3,
+      "min_stride_intervals": 4,
+      "stride_min_s": 0.5,
+      "stride_max_s": 2.5,
+      "acf_min_lag_s": 0.4,
+      "acf_max_lag_s": 2.0,
+      "acf_min_peak": 0.2
+    },
+    "trim_missing_edges": true,
+    "clip_aggregation": "median",
+    "bootstrap_samples": 200,
+    "bootstrap_seed": 20261201
+  },
+  "config_sha256": "8ebe0bae15853b11db723dd5b6b97805665eb31be5988341a19471a2e4445bbe",
+  "seed": 20261201,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2"
+  },
+  "inputs": [
+    {
+      "path": "results/external_health_gait_pilot.pose_manifest.json",
+      "sha256": "e4bb0887f8dc035e9ad8c40352eb0f82ab70e04d8e3bec49d905abf6f6bb1704",
+      "bytes": 258355
+    },
+    {
+      "path": "data/derived/health_and_gait/Health_Gait/gait_parameters.csv",
+      "sha256": "ec2c70dc9db52a2e3af1a9a2b562612253f63d774e926743d799aff970c58e51",
+      "bytes": 28819
+    },
+    {
+      "path": "data/derived/health_and_gait/Health_Gait/patients_measures.csv",
+      "sha256": "6beffdaafd5531561e95d54e598a4dc4fa025d940e3d18c778155b5918c5e633",
+      "bytes": 33341
+    },
+    {
+      "path": "data/derived/health_and_gait/Health_Gait/gait_parameters_estimation.csv",
+      "sha256": "34f6e370f44a2140b98034b3c9d49a1cf9b59b2e1cc7cf34486e367dc5c1bb69",
+      "bytes": 25185
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/external_health_gait_pilot.json",
+      "sha256": "2449b336cf182863c5a1b5f44963258b6a2910ef9b3516ef0f6b65b39380af67",
+      "bytes": 137574
+    },
+    {
+      "path": "results/external_health_gait_pilot.participant_speed.csv",
+      "sha256": "49d9c8da9308eda84d55b5264f3f6b69829f10fc91f96afec68d02e808fa110b",
+      "bytes": 6399
+    },
+    {
+      "path": "results/external_health_gait_pilot.clips.csv",
+      "sha256": "58125aa258c2607d01d96983aa778c4c954c6e78e5bec635b1047b2fd983862c",
+      "bytes": 22904
+    }
+  ],
+  "notes": {
+    "analysis": "Health&Gait AlphaPose-only external cadence validation",
+    "pose_root": "data/derived/health_and_gait/Health_Gait/pose",
+    "metadata_dir": "data/derived/health_and_gait/Health_Gait",
+    "limit": 200
+  },
+  "schema_version": 2
+}

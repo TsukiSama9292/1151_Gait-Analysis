@@ -13,15 +13,16 @@ reliability prediction, fusion/abstain, and internal gates. The current pilot is
 a negative/neutral result: reliability predicts error (G4), but P2 does not beat
 Median3 or Detectron and the 80% coverage point is not estimable.
 
-The current public deliverable is the 20-page pilot + three-week proposal deck:
+The 2026-11-18 proposal/pilot line is archived. The work is being replanned
+from a fresh consensus, so there is no active public deliverable right now.
 
-- `docs/proposal-2026-11-18/先導提案_2026-11-18.pptx`
-- `docs/proposal-2026-11-18/先導提案_2026-11-18.pdf`
-- builder: `docs/proposal-2026-11-18/build_pilot_deck.py`
-- scope/status note: `.scratch/proposal-rewrite/STATUS.md`
+- archive note: `.scratch/archive/proposal-rewrite/ARCHIVE.md`
+- archived proposal, consensus document, and decks: `docs/proposal-2026-11-18/`
+- archived final-report builder and external-pilot snapshot:
+  `.scratch/archive/proposal-rewrite/wip/`
 
-Stress and external validation are explicitly not executed; see the status note
-before quoting any number.
+Stress and external validation were not executed. Read the archive note before
+quoting any number from the old deck or results.
 
 ## Quick start
 

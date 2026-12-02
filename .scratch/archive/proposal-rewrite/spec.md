@@ -1,7 +1,7 @@
 # Spec — 提案重寫與三週驗證計畫
 
 **Feature slug:** proposal-rewrite  
-Status: ready-for-agent  
+Status: archived (2026-12-02)  
 **Date:** 2026-11-17  
 **Owner:** R1（AI／CV）＋ R2（臨床評估與研究作業）  
 **Public deliverable:** 23 頁技術規格書（PPTX＋PDF）與同步文件  

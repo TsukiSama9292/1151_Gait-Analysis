@@ -36,8 +36,9 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-# One-off proposal/deck generators are not library code.
-extend-exclude = ["docs/proposal-2026-11-18"]
+# One-off proposal/deck generators and frozen archive snapshots are not library
+# code.
+extend-exclude = ["docs/proposal-2026-11-18", ".scratch/archive"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
