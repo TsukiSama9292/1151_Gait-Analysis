@@ -11,6 +11,7 @@ StageName = Literal[
     "evaluation",
     "stress",
     "parity",
+    "transport",
     "manifest",
 ]
 

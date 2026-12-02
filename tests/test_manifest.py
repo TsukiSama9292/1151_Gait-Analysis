@@ -19,6 +19,7 @@ from gait_analysis.manifest import (
     git_dirty,
     new_run_manifest,
     sha256_file,
+    validate_source_artefact,
 )
 from gait_analysis.preprocess_cli import run_preprocess
 from gait_analysis.preprocessing import PreprocessConfig
@@ -335,6 +336,52 @@ def test_run_preprocess_measurements_are_reproducible(tmp_path: Path) -> None:
     assert np.array_equal(first_arrays["left_ankle_y_px"], second_arrays["left_ankle_y_px"])
     assert np.allclose(first_arrays["left_confidence_source"], 0.9)
     assert first_arrays["left_confidence_source"].shape == first_arrays["source_time_s"].shape
+
+
+def test_validate_source_artefact_reports_each_provenance_problem(tmp_path: Path) -> None:
+    output = tmp_path / "transport.json"
+    output.write_text("{}\n", encoding="utf-8")
+    digest = sha256_file(output)
+    payload = {
+        "artifact_role": "canonical",
+        "git_dirty": False,
+        "run_id": "run",
+        "git_commit": "abc",
+        "config_sha256": "cfg",
+        "uv_lock_sha256": "lock",
+    }
+    manifest = {
+        "run_id": "run",
+        "git_commit": "abc",
+        "config_sha256": "cfg",
+        "uv_lock_sha256": "lock",
+        "finished_at_utc": "2026-01-01T00:00:00Z",
+        "outputs": [{"sha256": digest}],
+    }
+
+    assert (
+        validate_source_artefact(
+            payload,
+            manifest,
+            output,
+            label="transport",
+            design_complete=True,
+        )
+        == []
+    )
+
+    problems = validate_source_artefact(
+        {**payload, "artifact_role": "failed_debug", "git_dirty": True},
+        {**manifest, "outputs": [{"sha256": "wrong"}]},
+        output,
+        label="transport",
+        design_complete=False,
+    )
+
+    assert any("not canonical" in problem for problem in problems)
+    assert any("dirty tree" in problem for problem in problems)
+    assert any("not design-complete" in problem for problem in problems)
+    assert any("SHA256" in problem for problem in problems)
 
 
 def _head_commit() -> str:

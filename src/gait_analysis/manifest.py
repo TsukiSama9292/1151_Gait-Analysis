@@ -269,6 +269,53 @@ def display_path(path: str | Path, repo_root: Path) -> str:
         return f"external/{resolved.name}"
 
 
+def validate_source_artefact(
+    payload: Mapping[str, Any],
+    manifest: Mapping[str, Any],
+    path: str | Path,
+    *,
+    label: str,
+    design_complete: bool,
+) -> list[str]:
+    """Return provenance problems for a source artefact.
+
+    An empty list means the artefact is a finished canonical run whose payload
+    agrees with its manifest and whose SHA256 is recorded there. Callers turn
+    the messages into their own user-facing error.
+    """
+
+    problems: list[str] = []
+    if payload.get("artifact_role") != "canonical":
+        problems.append(f"{label} artefact is not canonical: {path}")
+    if not design_complete:
+        problems.append(f"{label} artefact is not design-complete: {path}")
+    if payload.get("git_dirty") is not False:
+        problems.append(f"{label} artefact was produced from a dirty tree: {path}")
+    if payload.get("run_id") != manifest.get("run_id"):
+        problems.append(f"{label} artefact run_id does not match its manifest")
+    if payload.get("git_commit") != manifest.get("git_commit"):
+        problems.append(f"{label} artefact git_commit does not match its manifest")
+    if payload.get("config_sha256") != manifest.get("config_sha256"):
+        problems.append(f"{label} artefact config hash does not match its manifest")
+    if payload.get("uv_lock_sha256") != manifest.get("uv_lock_sha256"):
+        problems.append(f"{label} artefact uv.lock hash does not match its manifest")
+    if not payload.get("run_id"):
+        problems.append(f"{label} artefact has no run_id")
+    if not manifest.get("finished_at_utc"):
+        problems.append(f"{label} manifest has no finished_at_utc")
+    outputs = manifest.get("outputs")
+    if not isinstance(outputs, list) or not outputs:
+        problems.append(f"{label} manifest has no outputs list")
+    else:
+        actual_sha256 = sha256_file(path)
+        recorded = any(
+            isinstance(row, Mapping) and row.get("sha256") == actual_sha256 for row in outputs
+        )
+        if not recorded:
+            problems.append(f"{label} artefact SHA256 is not recorded in its manifest: {path}")
+    return problems
+
+
 def _jsonable(value: Any) -> Any:
     if is_dataclass(value) and not isinstance(value, type):
         return _jsonable(asdict(value))

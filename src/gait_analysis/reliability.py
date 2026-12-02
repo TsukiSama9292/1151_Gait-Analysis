@@ -288,6 +288,49 @@ def fit_ridge(features: np.ndarray, targets: np.ndarray, alpha: float) -> RidgeM
     )
 
 
+def fit_predict(
+    train_features: Sequence[ReliabilityFeatures],
+    test_features: Sequence[ReliabilityFeatures],
+    reference_cadence: Mapping[str, float],
+    config: ReliabilityConfig,
+) -> tuple[ReliabilityPrediction, ...]:
+    """Fit one ridge model on training rows and predict held-out rows.
+
+    The training rows must be participant-disjoint from the test rows. The
+    caller also owns the camera split; this function only enforces the
+    participant boundary so a target participant can never leak into the fit.
+    """
+
+    train_rows = list(train_features)
+    test_rows = list(test_features)
+    if not train_rows:
+        raise StageError("reliability", "cannot fit a reliability model without training rows")
+    if not test_rows:
+        raise StageError("reliability", "cannot predict without held-out rows")
+    train_participants = {row.participant_id for row in train_rows}
+    overlap = train_participants & {row.participant_id for row in test_rows}
+    if overlap:
+        raise StageError(
+            "reliability",
+            "training and test rows share participants: " + ", ".join(sorted(overlap)),
+        )
+
+    medians = _training_medians(train_rows)
+    x_train, _ = _design_matrix(train_rows, medians)
+    y_train = np.asarray(
+        [_target(row, reference_cadence) for row in train_rows],
+        dtype=float,
+    )
+    model = fit_ridge(x_train, y_train, config.ridge_alpha)
+    x_test, test_missing = _design_matrix(test_rows, medians)
+    y_hat = model.predict(x_test)
+    sigma = np.maximum(np.exp(y_hat) - 1.0, 0.0)
+    return tuple(
+        _prediction(row, float(sigma_value), missing_mask, reference_cadence)
+        for row, sigma_value, missing_mask in zip(test_rows, sigma, test_missing, strict=True)
+    )
+
+
 def loso_predict(
     features: Sequence[ReliabilityFeatures],
     reference_cadence: Mapping[str, float],
@@ -299,42 +342,40 @@ def loso_predict(
     folds = loso_folds(rows)
     predictions: list[ReliabilityPrediction] = []
     for fold in folds:
-        train_rows = [rows[index] for index in fold.train_indices]
-        test_rows = [rows[index] for index in fold.test_indices]
-        medians = _training_medians(train_rows)
-        x_train, _ = _design_matrix(train_rows, medians)
-        y_train = np.asarray(
-            [_target(row, reference_cadence) for row in train_rows],
-            dtype=float,
-        )
-        model = fit_ridge(x_train, y_train, config.ridge_alpha)
-        x_test, test_missing = _design_matrix(test_rows, medians)
-        y_hat = model.predict(x_test)
-        sigma = np.maximum(np.exp(y_hat) - 1.0, 0.0)
-        for row, sigma_value, missing_mask in zip(test_rows, sigma, test_missing, strict=True):
-            target = _target(row, reference_cadence)
-            reference = _reference(row, reference_cadence)
-            predictions.append(
-                ReliabilityPrediction(
-                    clip_id=row.clip_id,
-                    clip_key=row.clip_key,
-                    participant_id=row.participant_id,
-                    model=row.model,
-                    cadence_steps_min=row.cadence_steps_min,
-                    reference_cadence_steps_min=reference,
-                    abs_error_steps_min=abs(row.cadence_steps_min - reference),
-                    target_log_error=target,
-                    sigma_hat_steps_min=float(sigma_value),
-                    features=row,
-                    imputed_features=tuple(
-                        name
-                        for name, missing in zip(FEATURE_FIELDS, missing_mask, strict=True)
-                        if missing
-                    ),
-                    flags=row.flags,
-                )
+        predictions.extend(
+            fit_predict(
+                [rows[index] for index in fold.train_indices],
+                [rows[index] for index in fold.test_indices],
+                reference_cadence,
+                config,
             )
+        )
     return tuple(sorted(predictions, key=lambda row: (row.participant_id, row.model, row.clip_id)))
+
+
+def _prediction(
+    row: ReliabilityFeatures,
+    sigma: float,
+    missing_mask: np.ndarray,
+    reference_cadence: Mapping[str, float],
+) -> ReliabilityPrediction:
+    reference = _reference(row, reference_cadence)
+    return ReliabilityPrediction(
+        clip_id=row.clip_id,
+        clip_key=row.clip_key,
+        participant_id=row.participant_id,
+        model=row.model,
+        cadence_steps_min=row.cadence_steps_min,
+        reference_cadence_steps_min=reference,
+        abs_error_steps_min=abs(row.cadence_steps_min - reference),
+        target_log_error=_target(row, reference_cadence),
+        sigma_hat_steps_min=sigma,
+        features=row,
+        imputed_features=tuple(
+            name for name, missing in zip(FEATURE_FIELDS, missing_mask, strict=True) if missing
+        ),
+        flags=row.flags,
+    )
 
 
 def evaluate(

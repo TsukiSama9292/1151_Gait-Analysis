@@ -48,8 +48,9 @@ Model the domain explicitly:
 - Missing values are null plus a reason; never sentinel values.
 - Every metric row carries `run_id` and, where applicable, `cycle_id` and
   `side` (`left`/`right`/`unknown`).
-- Record calibration status (`calibrated`, `normalized_only`, `unknown`) with
-  every metric set.
+- Record calibration status (`calibrated`, `normalized_only`, `pixels_only`,
+  `not_applicable`, `unknown`) with every metric set. Use `not_applicable` only
+  when the metric is temporal and does not depend on pixel-to-metre scaling.
 - Record the camera view (`sagittal`, `frontal`, `oblique`) with every session.
 
 ## Splits & Leakage
