@@ -16,6 +16,13 @@ Median3 or Detectron and the 80% coverage point is not estimable.
 The 2026-11-18 proposal/pilot line is archived. The work is being replanned
 from a fresh consensus, so there is no active public deliverable right now.
 
+The cadence-trustworthiness line now includes a fail-closed external transport
+harness and protocol. It runs the whole frozen scheme only when a dataset
+supplies at least two pose models per clip (or source video plus a pose runner);
+otherwise it reports `not_testable` instead of a single-model transport number.
+A successful run is testability evidence, not external validation. See
+`docs/external-transport-protocol.md`.
+
 - archive note: `.scratch/archive/proposal-rewrite/ARCHIVE.md`
 - archived proposal, consensus document, and decks: `docs/proposal-2026-11-18/`
 - archived final-report builder and external-pilot snapshot:
@@ -43,7 +50,7 @@ src/gait_analysis/   library code
 scripts/             one-off entry points and agent tooling
 tests/               unit and golden-clip/synthetic fixtures
 data/                git-ignored raw and derived data
-docs/agents/         issue-tracker and domain-doc rules
+docs/                external transport protocol; agent rules under docs/agents/
 CONTEXT.md           domain glossary
 ```
 

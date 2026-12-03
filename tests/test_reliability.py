@@ -229,6 +229,24 @@ def test_fit_predict_matches_a_manual_train_only_ridge_fit() -> None:
         )
 
 
+def test_reference_lookup_prefers_clip_key_over_participant() -> None:
+    train = [
+        row("OAW01", "Alphapose", 100.0),
+        row("OAW02", "Alphapose", 110.0),
+    ]
+    test_row = row("OAW03", "Alphapose", 120.0)
+    reference = {
+        "OAW01": 100.0,
+        "OAW02": 110.0,
+        "OAW03": 999.0,
+        test_row.clip_key: 120.0,
+    }
+
+    predictions = fit_predict(train, [test_row], reference, ReliabilityConfig())
+
+    assert predictions[0].reference_cadence_steps_min == 120.0
+
+
 def test_fit_predict_rejects_training_rows_from_the_test_participant() -> None:
     train = [row("OAW01", "Alphapose", 100.0)]
     test = [row("OAW01", "Detectron", 101.0)]

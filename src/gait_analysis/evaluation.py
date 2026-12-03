@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 import numpy as np
 from scipy.stats import rankdata, wilcoxon
@@ -991,9 +991,19 @@ def _interval(estimate: float | None, samples: np.ndarray, confidence: float) ->
     )
 
 
+class CalibrationConfig(Protocol):
+    """Fields the shared calibration report needs from any frozen config."""
+
+    bootstrap_replicates: int
+    bootstrap_seed: int
+    bootstrap_confidence: float
+    calibration_bins: int
+    g4_min_spearman: float
+
+
 def calibration_report(
     predictions: Sequence[ReliabilityPrediction],
-    config: EvaluationConfig = EvaluationConfig(),
+    config: CalibrationConfig = EvaluationConfig(),
 ) -> CalibrationReport:
     """Calibration rho, within-subject rho, bins, and clustered intervals."""
 

@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 import numpy as np
 
@@ -114,6 +114,18 @@ class TransportConfig:
             raise ValueError("bootstrap_seed must be non-negative")
         if not 0.0 < self.bootstrap_confidence < 1.0:
             raise ValueError("bootstrap_confidence must be within (0, 1)")
+
+    @property
+    def bootstrap_replicates(self) -> int:
+        """Alias used by the shared calibration report."""
+
+        return self.bootstrap_resamples
+
+    @property
+    def g4_min_spearman(self) -> float:
+        """Calibration threshold inherited from the reliability config."""
+
+        return self.reliability.g4_min_spearman
 
 
 @dataclass(frozen=True)
@@ -1028,14 +1040,32 @@ def _participant_results(
     return tuple(results)
 
 
-def t1_check(
-    clips: Sequence[TransportClipResult],
+class RankingRow(Protocol):
+    """Minimal clip fields needed by the T1 rank check."""
+
+    clip_key: str
+    participant_id: str
+    predicted_error_steps_min: float
+    abs_error_steps_min: float
+
+
+class CoverageRow(Protocol):
+    """Minimal clip fields needed by the T2 coverage check."""
+
+    clip_key: str
+    participant_id: str
+
+
+def ranking_check(
+    rows: Sequence[RankingRow],
     config: TransportConfig,
     *,
     check: str = "T1",
 ) -> TransportSpearmanCheck:
-    rows = [row for row in clips if row.arm == "cross_camera"]
-    if not rows:
+    """Apply the pre-registered rank check to any transport-like clip rows."""
+
+    selected = list(rows)
+    if not selected:
         return TransportSpearmanCheck(
             check=check,
             status="not_estimable",
@@ -1048,12 +1078,12 @@ def t1_check(
             threshold=config.t1_min_spearman,
             n_bootstrap_valid=0,
         )
-    values = np.asarray([row.predicted_error_steps_min for row in rows], dtype=float)
-    targets = np.asarray([row.abs_error_steps_min for row in rows], dtype=float)
-    participants = np.asarray([row.participant_id for row in rows], dtype=object)
+    values = np.asarray([row.predicted_error_steps_min for row in selected], dtype=float)
+    targets = np.asarray([row.abs_error_steps_min for row in selected], dtype=float)
+    participants = np.asarray([row.participant_id for row in selected], dtype=object)
     estimate = spearman(values, targets)
     within = within_subject_spearman(values, targets, participants)
-    ci_low, ci_high, n_valid = _cluster_bootstrap_spearman(rows, config)
+    ci_low, ci_high, n_valid = _cluster_bootstrap_spearman(selected, config)
     return TransportSpearmanCheck(
         check=check,
         status=classify_transport_spearman(
@@ -1066,15 +1096,71 @@ def t1_check(
         within_subject_spearman_rho=within,
         ci_low=ci_low,
         ci_high=ci_high,
-        n_clips=len(rows),
+        n_clips=len(selected),
         n_participants=len(set(participants.tolist())),
         threshold=config.t1_min_spearman,
         n_bootstrap_valid=n_valid,
     )
 
 
-def _cluster_bootstrap_spearman(
+def coverage_check(
+    rows: Sequence[CoverageRow],
+    coverage: CoverageSelection,
+    config: TransportConfig,
+    *,
+    check: str = "T2",
+) -> TransportCoverageCheck:
+    """Apply the pre-registered coverage check to any transport-like clip rows."""
+
+    selected = list(rows)
+    if coverage.n_clips != len(selected):
+        raise StageError("transport", "coverage plan does not match the clip count")
+    retained_keys = set(coverage.retained_clip_keys)
+    primary_keys = set(coverage.primary_clip_keys)
+    retained_participants = {
+        row.participant_id for row in selected if row.clip_key in retained_keys
+    }
+    primary_participants = {row.participant_id for row in selected if row.clip_key in primary_keys}
+    ess_excluded = set(coverage.ess_excluded_clip_keys)
+    common_mode_excluded = set(coverage.common_mode_excluded_clip_keys)
+    rank_excluded = max(0, coverage.n_eligible - len(retained_keys))
+    reached = (
+        not coverage.coverage_shortfall and len(primary_participants) >= config.t2_min_participants
+    )
+    return TransportCoverageCheck(
+        check=check,
+        status="reached" if reached else "not_estimable",
+        target_coverage=config.t2_coverage,
+        target_retained=coverage.target_retained,
+        n_clips=len(selected),
+        n_retained=len(retained_keys),
+        actual_coverage=coverage.actual_coverage,
+        n_retained_participants=len(retained_participants),
+        n_primary_participants=len(primary_participants),
+        n_participants=len({row.participant_id for row in selected}),
+        coverage_shortfall=coverage.coverage_shortfall,
+        ess_excluded=len(ess_excluded),
+        common_mode_excluded=len(common_mode_excluded),
+        both_excluded=len(ess_excluded & common_mode_excluded),
+        rank_excluded=rank_excluded,
+    )
+
+
+def t1_check(
     clips: Sequence[TransportClipResult],
+    config: TransportConfig,
+    *,
+    check: str = "T1",
+) -> TransportSpearmanCheck:
+    return ranking_check(
+        [row for row in clips if row.arm == "cross_camera"],
+        config,
+        check=check,
+    )
+
+
+def _cluster_bootstrap_spearman(
+    clips: Sequence[RankingRow],
     config: TransportConfig,
 ) -> tuple[float | None, float | None, int]:
     participants = sorted({row.participant_id for row in clips})
@@ -1116,33 +1202,7 @@ def t2_check(
     cross = [row for row in clips if row.arm == "cross_camera"]
     if coverage.n_clips != len(cross):
         raise StageError("transport", "coverage plan does not match the cross-camera clip count")
-    retained_keys = set(coverage.retained_clip_keys)
-    primary_keys = set(coverage.primary_clip_keys)
-    retained_participants = {row.participant_id for row in cross if row.clip_key in retained_keys}
-    primary_participants = {row.participant_id for row in cross if row.clip_key in primary_keys}
-    ess_excluded = set(coverage.ess_excluded_clip_keys)
-    common_mode_excluded = set(coverage.common_mode_excluded_clip_keys)
-    rank_excluded = max(0, coverage.n_eligible - len(retained_keys))
-    reached = (
-        not coverage.coverage_shortfall and len(primary_participants) >= config.t2_min_participants
-    )
-    return TransportCoverageCheck(
-        check=check,
-        status="reached" if reached else "not_estimable",
-        target_coverage=config.t2_coverage,
-        target_retained=coverage.target_retained,
-        n_clips=len(cross),
-        n_retained=len(retained_keys),
-        actual_coverage=coverage.actual_coverage,
-        n_retained_participants=len(retained_participants),
-        n_primary_participants=len(primary_participants),
-        n_participants=len({row.participant_id for row in cross}),
-        coverage_shortfall=coverage.coverage_shortfall,
-        ess_excluded=len(ess_excluded),
-        common_mode_excluded=len(common_mode_excluded),
-        both_excluded=len(ess_excluded & common_mode_excluded),
-        rank_excluded=rank_excluded,
-    )
+    return coverage_check(cross, coverage, config, check=check)
 
 
 def t3_check(

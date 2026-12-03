@@ -493,19 +493,27 @@ def _design_matrix(
 
 
 def _reference(row: ReliabilityFeatures, reference_cadence: Mapping[str, float]) -> float:
-    try:
-        value = float(reference_cadence[row.participant_id])
-    except KeyError as exc:
-        raise StageError(
-            "reliability",
-            f"no reference cadence for participant {row.participant_id}",
-        ) from exc
-    if not math.isfinite(value):
-        raise StageError(
-            "reliability",
-            f"non-finite reference cadence for participant {row.participant_id}",
-        )
-    return value
+    """Look up a clip-level reference first, then a participant-level one.
+
+    TOAGA has one Xsens reference per participant, while external datasets can
+    have a different reference for each clip (for example one speed condition
+    per clip). A clip key is therefore the more specific identity and wins when
+    both are present.
+    """
+
+    for key in (row.clip_key, row.participant_id):
+        if key in reference_cadence:
+            value = float(reference_cadence[key])
+            if not math.isfinite(value):
+                raise StageError(
+                    "reliability",
+                    f"non-finite reference cadence for {key}",
+                )
+            return value
+    raise StageError(
+        "reliability",
+        f"no reference cadence for clip {row.clip_key} or participant {row.participant_id}",
+    )
 
 
 def _target(row: ReliabilityFeatures, reference_cadence: Mapping[str, float]) -> float:

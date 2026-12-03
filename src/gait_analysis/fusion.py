@@ -459,23 +459,32 @@ def effective_sample_size(weights: Sequence[float]) -> float:
     return float(values.sum() ** 2 / squared_sum)
 
 
-def pose_common_mode_observation(
+def pose_common_mode_signals(
     sequence: PoseSequence,
     config: FusionConfig = FusionConfig(),
-) -> CommonModeObservation:
+) -> CommonModeSignals:
     """Compute the three pose-derived common-mode signals for one model file.
 
     Sharpness is ``None`` because a pose CSV has no pixels. The caller must
     record ``sharpness_unavailable`` instead of pretending that the pose-only
-    rule is the four-signal rule.
+    rule is the four-signal rule. External adapters that do have video-level
+    sharpness can replace this field after the pose signals are computed.
     """
 
-    signals = CommonModeSignals(
+    return CommonModeSignals(
         sharpness_laplacian_variance=None,
         occlusion_fraction=_occlusion_fraction(sequence, config),
         jitter_normalised_per_s2=_jitter_normalised_per_s2(sequence),
         bone_length_cv_mean=_bone_length_cv_mean(sequence, config),
     )
+
+
+def pose_common_mode_observation(
+    sequence: PoseSequence,
+    config: FusionConfig = FusionConfig(),
+) -> CommonModeObservation:
+    """Compute the three pose-derived common-mode signals for one model file."""
+
     return CommonModeObservation(
         clip_id=sequence.source_path.name,
         clip_key=make_clip_key(
@@ -485,7 +494,7 @@ def pose_common_mode_observation(
             sequence.trial_index,
         ),
         model=sequence.model,
-        signals=signals,
+        signals=pose_common_mode_signals(sequence, config),
     )
 
 
