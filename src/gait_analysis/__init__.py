@@ -1,5 +1,16 @@
 """Vision-based gait analysis for older adults."""
 
+from .agreement import (
+    AgreementInterval,
+    AgreementObservation,
+    AgreementReport,
+    HeuristicFlagSummary,
+    analyze_agreement,
+    build_agreement_observations,
+    common_mode_failure_rate,
+    is_common_mode_failure,
+    summarize_heuristic_flags,
+)
 from .errors import PoseValidationError, StageError
 from .evaluation import (
     CalibrationReport,
@@ -12,6 +23,7 @@ from .evaluation import (
     HeadToHead,
     InternalReport,
     MethodMetrics,
+    all_models_exceed_error_threshold,
     bootstrap_comparisons,
     bootstrap_methods,
     build_units,
@@ -235,6 +247,9 @@ __version__ = "0.1.0"
 __all__ = [
     "ACF_FALLBACK_FLAG",
     "AbstentionReason",
+    "AgreementInterval",
+    "AgreementObservation",
+    "AgreementReport",
     "AnkleTrack",
     "CONTRACT_VERSION",
     "CadenceComparison",
@@ -285,6 +300,7 @@ __all__ = [
     "GaitEvents",
     "GateResult",
     "HeadToHead",
+    "HeuristicFlagSummary",
     "IngestConfig",
     "InternalReport",
     "MeasurementContext",
@@ -355,8 +371,11 @@ __all__ = [
     "add_ankle_jitter",
     "aggregate_common_mode",
     "aggregate_subject_cadence",
+    "all_models_exceed_error_threshold",
+    "analyze_agreement",
     "bootstrap_comparisons",
     "bootstrap_methods",
+    "build_agreement_observations",
     "build_features",
     "build_report",
     "build_transport_clips",
@@ -366,6 +385,7 @@ __all__ = [
     "classify_transport_spearman",
     "clip_counts",
     "clip_key",
+    "common_mode_failure_rate",
     "common_mode_worst_signals",
     "compare_clean_to_internal",
     "compare_clip_counts",
@@ -400,6 +420,7 @@ __all__ = [
     "fusion_weights",
     "head_to_head",
     "holm_adjust",
+    "is_common_mode_failure",
     "load_coverage_plan",
     "load_fusion_clips",
     "load_parity_clips",
@@ -427,6 +448,7 @@ __all__ = [
     "stratify_units",
     "subject_abs_error_steps_min",
     "summarize_clip",
+    "summarize_heuristic_flags",
     "summarize_window_results",
     "sweep_windows",
     "t1_check",

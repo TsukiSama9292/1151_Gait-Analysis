@@ -13,6 +13,7 @@ from gait_analysis.reliability import (
     ReliabilityConfig,
     ReliabilityFeatures,
     build_features,
+    clustered_spearman_interval,
     evaluate,
     fit_predict,
     fit_ridge,
@@ -341,6 +342,26 @@ def test_within_subject_spearman_removes_between_subject_offsets() -> None:
 
     assert spearman(sigma, errors) < 0.5
     assert within_subject_spearman(sigma, errors, participants) == pytest.approx(1.0)
+
+
+def test_clustered_spearman_needs_two_valid_replicates_for_an_interval() -> None:
+    class Config:
+        bootstrap_replicates = 1
+        bootstrap_seed = 1
+        bootstrap_confidence = 0.95
+
+    interval = clustered_spearman_interval(
+        np.array([1.0, 2.0, 3.0, 4.0]),
+        np.array([1.0, 2.0, 3.0, 4.0]),
+        np.array(["A", "A", "B", "B"]),
+        Config(),
+        within_subject=False,
+    )
+
+    assert interval.estimate == pytest.approx(1.0)
+    assert interval.ci_low is None
+    assert interval.ci_high is None
+    assert interval.n_valid <= 1
 
 
 def test_evaluate_records_flag_counts_and_g4_status() -> None:

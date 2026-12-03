@@ -13,12 +13,12 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 from scipy.stats import spearmanr
 
-from .errors import StageError
+from .errors import StageError, StageName
 from .events import ClipCadence
 
 FEATURE_FIELDS = (
@@ -430,6 +430,8 @@ def within_subject_spearman(
     values: np.ndarray,
     targets: np.ndarray,
     participants: np.ndarray,
+    *,
+    stage: StageName = "reliability",
 ) -> float | None:
     """Spearman rho after subtracting each participant's mean from both sides.
 
@@ -442,9 +444,9 @@ def within_subject_spearman(
     right = np.asarray(targets, dtype=float)
     groups = np.asarray(participants)
     if not (left.size == right.size == groups.size):
-        raise StageError("reliability", "within-subject inputs differ in length")
+        raise StageError(stage, "within-subject inputs differ in length")
     if not np.isfinite(left).all() or not np.isfinite(right).all():
-        raise StageError("reliability", "within-subject inputs contain non-finite values")
+        raise StageError(stage, "within-subject inputs contain non-finite values")
     if left.size < 3:
         return None
     left_centred = np.empty_like(left)
@@ -454,6 +456,101 @@ def within_subject_spearman(
         left_centred[mask] = left[mask] - left[mask].mean()
         right_centred[mask] = right[mask] - right[mask].mean()
     return spearman(left_centred, right_centred)
+
+
+class BootstrapConfig(Protocol):
+    """The bootstrap fields shared by calibration and agreement configs."""
+
+    bootstrap_replicates: int
+    bootstrap_seed: int
+    bootstrap_confidence: float
+
+
+@dataclass(frozen=True)
+class ClusteredSpearman:
+    """A Spearman estimate with a participant-clustered percentile interval."""
+
+    estimate: float | None
+    ci_low: float | None
+    ci_high: float | None
+    n_valid: int
+
+
+def clustered_spearman_interval(
+    values: np.ndarray,
+    targets: np.ndarray,
+    participants: np.ndarray,
+    config: BootstrapConfig,
+    *,
+    within_subject: bool,
+    stage: StageName = "reliability",
+) -> ClusteredSpearman:
+    """Bootstrap a Spearman estimate by resampling participants as clusters.
+
+    Centring, when requested, uses each participant's full-sample mean before
+    the cluster draws. That keeps the estimator identical to
+    :func:`within_subject_spearman` and avoids recomputing group means from a
+    duplicate-expanded bootstrap sample.
+
+    A percentile interval needs at least two valid replicates; a single
+    replicate would produce a zero-width interval that looks authoritative.
+    """
+
+    left = np.asarray(values, dtype=float)
+    right = np.asarray(targets, dtype=float)
+    groups = np.asarray(participants)
+    if not (left.size == right.size == groups.size):
+        raise StageError(stage, "clustered Spearman inputs differ in length")
+    if not np.isfinite(left).all() or not np.isfinite(right).all():
+        raise StageError(stage, "clustered Spearman inputs contain non-finite values")
+    estimate = (
+        within_subject_spearman(left, right, groups, stage=stage)
+        if within_subject
+        else spearman(left, right)
+    )
+    if estimate is None:
+        return ClusteredSpearman(estimate=None, ci_low=None, ci_high=None, n_valid=0)
+
+    if within_subject:
+        left_centred = np.empty_like(left)
+        right_centred = np.empty_like(right)
+        for participant_id in sorted(set(groups.tolist())):
+            mask = groups == participant_id
+            left_centred[mask] = left[mask] - left[mask].mean()
+            right_centred[mask] = right[mask] - right[mask].mean()
+        sample_left, sample_right = left_centred, right_centred
+    else:
+        sample_left, sample_right = left, right
+
+    group_index: dict[str, int] = {}
+    for participant_id in groups.tolist():
+        group_index.setdefault(participant_id, len(group_index))
+    if len(group_index) < 2:
+        return ClusteredSpearman(estimate=estimate, ci_low=None, ci_high=None, n_valid=0)
+    rows_by_group: list[list[int]] = [[] for _ in group_index]
+    for row_index, participant_id in enumerate(groups.tolist()):
+        rows_by_group[group_index[participant_id]].append(row_index)
+
+    rng = np.random.default_rng(config.bootstrap_seed)
+    draws = rng.integers(0, len(group_index), size=(config.bootstrap_replicates, len(group_index)))
+    samples: list[float] = []
+    for draw in draws:
+        selected = np.concatenate([np.asarray(rows_by_group[index], dtype=int) for index in draw])
+        value = spearman(sample_left[selected], sample_right[selected])
+        if value is not None:
+            samples.append(value)
+    if not samples:
+        return ClusteredSpearman(estimate=estimate, ci_low=None, ci_high=None, n_valid=0)
+    if len(samples) < 2:
+        return ClusteredSpearman(estimate=estimate, ci_low=None, ci_high=None, n_valid=len(samples))
+    sample_values = np.asarray(samples, dtype=float)
+    tail = (1.0 - config.bootstrap_confidence) / 2.0
+    return ClusteredSpearman(
+        estimate=estimate,
+        ci_low=float(np.quantile(sample_values, tail)),
+        ci_high=float(np.quantile(sample_values, 1.0 - tail)),
+        n_valid=int(sample_values.size),
+    )
 
 
 def _training_medians(rows: Sequence[ReliabilityFeatures]) -> np.ndarray:

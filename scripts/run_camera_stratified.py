@@ -29,6 +29,7 @@ from gait_analysis.manifest import (
     display_path,
     new_run_manifest,
     sha256_file,
+    source_artefact_record,
     validate_source_artefact,
     write_json_atomic,
 )
@@ -284,19 +285,19 @@ def main(argv: list[str] | None = None) -> int:
                 "n_incomplete_clips": int(internal_payload.get("n_clips_all") or 0) - len(units),
             },
         },
-        "source_reliability": _source(
+        "source_reliability": source_artefact_record(
             args.reliability_results,
             reliability_manifest_path,
             reliability_payload,
             args.repo_root,
         ),
-        "source_fusion": _source(
+        "source_fusion": source_artefact_record(
             args.fusion_results,
             fusion_manifest_path,
             fusion_payload,
             args.repo_root,
         ),
-        "source_internal": _source(
+        "source_internal": source_artefact_record(
             args.internal_results,
             internal_manifest_path,
             internal_payload,
@@ -379,24 +380,6 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     return 0
-
-
-def _source(
-    path: Path,
-    manifest_path: Path,
-    payload: dict,
-    repo_root: Path,
-) -> dict:
-    return {
-        "path": display_path(path, repo_root),
-        "sha256": sha256_file(path),
-        "manifest_path": display_path(manifest_path, repo_root),
-        "manifest_sha256": sha256_file(manifest_path),
-        "run_id": payload["run_id"],
-        "git_commit": payload["git_commit"],
-        "git_dirty": payload["git_dirty"],
-        "artifact_role": payload["artifact_role"],
-    }
 
 
 if __name__ == "__main__":

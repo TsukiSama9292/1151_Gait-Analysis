@@ -269,6 +269,30 @@ def display_path(path: str | Path, repo_root: Path) -> str:
         return f"external/{resolved.name}"
 
 
+def source_artefact_record(
+    path: str | Path,
+    manifest_path: str | Path,
+    payload: Mapping[str, Any],
+    repo_root: str | Path,
+) -> dict[str, Any]:
+    """Provenance block for an upstream artefact consumed by a run.
+
+    The source has already passed :func:`validate_source_artefact`; this record
+    freezes the exact bytes, manifest, and run identity used by the new run.
+    """
+
+    return {
+        "path": display_path(path, repo_root),
+        "sha256": sha256_file(path),
+        "manifest_path": display_path(manifest_path, repo_root),
+        "manifest_sha256": sha256_file(manifest_path),
+        "run_id": payload["run_id"],
+        "git_commit": payload["git_commit"],
+        "git_dirty": payload["git_dirty"],
+        "artifact_role": payload["artifact_role"],
+    }
+
+
 def validate_source_artefact(
     payload: Mapping[str, Any],
     manifest: Mapping[str, Any],
