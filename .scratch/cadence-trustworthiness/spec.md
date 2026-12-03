@@ -378,7 +378,7 @@
 
 **決策：**
 
-- 在 complete-case clips 上，按 camera position（top／bottom）與 walking direction（front／back）分層，計算每個模型的 clip-level MAE 與 subject-clustered bootstrap CI；若某個 cell 的受試者數太少，只報 descriptive，不報推論。
+- 在 complete-case clips 上，按 camera position（top／bottom）與 walking direction（front／back）分層，計算每個模型的受試者層級 MAE（每位受試者在該 cell 內先取 clip median）與 subject-clustered bootstrap CI；clip-level n 只作描述，不用來膨脹信心。若某個 cell 的受試者數少於 2，只報 descriptive，不報推論；canonical 產出要求四個 cell 都可估計。
 - 報告相機分層時，必須同時報每個 cell 的 n（clips／subjects），不可只報 MAE。
 - 這個主題是 secondary analysis，不改變 G1–G4；它的角色是解釋「為什麼同一個模型在不同設定下差很多」，不是新的 confirmatory claim。
 

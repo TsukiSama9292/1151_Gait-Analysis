@@ -143,6 +143,15 @@ from .reliability import (
     load_reliability_predictions,
     loso_predict,
 )
+from .stratified import (
+    StratifiedCell,
+    StratifiedMethodMetrics,
+    StratifiedParity,
+    StratifiedParityMethod,
+    StratifiedReport,
+    compare_overall_to_internal,
+    stratify_units,
+)
 from .stress import (
     RANKING_POLICY,
     ConditionParameters,
@@ -284,6 +293,11 @@ __all__ = [
     "StageError",
     "StageFailure",
     "StepTimeSummary",
+    "StratifiedCell",
+    "StratifiedMethodMetrics",
+    "StratifiedParity",
+    "StratifiedParityMethod",
+    "StratifiedReport",
     "StressCondition",
     "StressConfig",
     "StressFailure",
@@ -322,6 +336,7 @@ __all__ = [
     "compare_clean_to_internal",
     "compare_clip_counts",
     "compare_subject_cadence",
+    "compare_overall_to_internal",
     "compute_metrics",
     "config_hash",
     "coverage_check",
@@ -371,6 +386,7 @@ __all__ = [
     "slice_pose_sequence",
     "status_counts",
     "step_time_summary",
+    "stratify_units",
     "subject_abs_error_steps_min",
     "summarize_clip",
     "t1_check",
