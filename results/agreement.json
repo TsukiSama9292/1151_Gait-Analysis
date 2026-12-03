@@ -1,0 +1,2434 @@
+{
+  "run_id": "20261203T164325539406Z-02cb2e99-e6f054",
+  "created_at_utc": "2026-12-03T16:43:25.539406+00:00",
+  "git_commit": "8b2d2daf1b9ceda7531c6bcb6f1382a503663b9c",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "evaluation": {
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "expected_participants": 11,
+      "expected_complete_case_clips": 88,
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 20261118,
+      "bootstrap_confidence": 0.95,
+      "alpha": 0.05,
+      "confidence_error_threshold_steps_min": 5.0,
+      "min_ess": 2.0,
+      "coverage_target": 0.8,
+      "g1_max_mae_steps_min": 1.2,
+      "g2_max_mae_steps_min": 1.0,
+      "g3_max_false_confidence_rate": 0.1,
+      "g4_min_spearman": 0.3,
+      "s1_max_mae_steps_min": 0.93,
+      "s2_max_worst_subject_mae_steps_min": 3.0,
+      "calibration_bins": 5,
+      "coverage_curve_targets": [
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6
+      ]
+    },
+    "design": {
+      "expected_participants": 11,
+      "expected_clips": 88
+    }
+  },
+  "evaluation_config": {
+    "models": [
+      "Alphapose",
+      "Detectron",
+      "OpenPose"
+    ],
+    "expected_participants": 11,
+    "expected_complete_case_clips": 88,
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261118,
+    "bootstrap_confidence": 0.95,
+    "alpha": 0.05,
+    "confidence_error_threshold_steps_min": 5.0,
+    "min_ess": 2.0,
+    "coverage_target": 0.8,
+    "g1_max_mae_steps_min": 1.2,
+    "g2_max_mae_steps_min": 1.0,
+    "g3_max_false_confidence_rate": 0.1,
+    "g4_min_spearman": 0.3,
+    "s1_max_mae_steps_min": 0.93,
+    "s2_max_worst_subject_mae_steps_min": 3.0,
+    "calibration_bins": 5,
+    "coverage_curve_targets": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6
+    ]
+  },
+  "config_sha256": "02cb2e994bd215da128feeb2a66de6860a9a0659f897c66999c6cd301600223d",
+  "dataset": {
+    "id": "TOAGA",
+    "doi": "10.1038/s41597-022-01495-z",
+    "reference_doi": "10.5281/zenodo.14039922",
+    "analysis_unit": "complete-case unique clip with all three pose models",
+    "subject_aggregation": "not applicable; rank association is clip-level with participant-clustered intervals",
+    "reference": "Xsens subject cadence in subject_xsens.csv"
+  },
+  "scope": {
+    "analysis_role": "secondary_descriptive",
+    "claim_scope": {
+      "supported": "descriptive corpus-specific association between cross-model cadence disagreement and maximum absolute cadence error, plus the observed common-mode case count",
+      "not_supported": "agreement as proof of correctness, a validated common-mode detector, a universal abstention rule, clinical use, diagnosis, fall prediction, treatment effect or treatment advice, external validation, or cross-camera transport"
+    },
+    "camera_view": "top/bottom dual-camera; cameras are not hardware-synchronised",
+    "frame_rate_hz": 30,
+    "frame_rate_note": "TOAGA corpus nominal 30 fps; cadence is aggregated upstream and is not re-derived from frames in this analysis",
+    "coordinate_frame": "not_applicable; cadence is a temporal measure",
+    "calibration_status": "not_applicable",
+    "calibration_note": "cadence is a temporal measure; the released pose CSVs carry no camera calibration and no metric stride length is reported",
+    "missing_data": {
+      "n_fusion_clips": 100,
+      "n_complete_case_clips": 88,
+      "n_participants": 11,
+      "n_incomplete_clips": 12
+    }
+  },
+  "source_reliability": {
+    "path": "results/reliability.json",
+    "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+    "manifest_path": "results/reliability.manifest.json",
+    "manifest_sha256": "02300a538c1dfad3c890f4a5d642dd7e9da9d4153acda935c4d4521ab8b99247",
+    "run_id": "20261117T070845665414Z-ff8780a0-a10057",
+    "git_commit": "8524603af46ff99cea747e36b9e91bf4de358e6e",
+    "git_dirty": false,
+    "artifact_role": "canonical"
+  },
+  "source_fusion": {
+    "path": "results/fusion.json",
+    "sha256": "b80ead8f363c87062c0dc86da7621e2734d67c90a8674d7f5900af285ba8ef0d",
+    "manifest_path": "results/fusion.manifest.json",
+    "manifest_sha256": "3dc5871be3bbd7a918eb4271894e3aa6a057c8dd94f3b6f009e95de7de8b3354",
+    "run_id": "20261117T080628854015Z-d3851b7c-a8c49f",
+    "git_commit": "f435cb16a4e01ec2e813be37081ab7465c9bb3fe",
+    "git_dirty": false,
+    "artifact_role": "canonical"
+  },
+  "bootstrap": {
+    "method": "participant-clustered percentile bootstrap",
+    "replicates": 10000,
+    "seed": 20261118,
+    "confidence": 0.95
+  },
+  "design": {
+    "expected_participants": 11,
+    "expected_clips": 88,
+    "observed_participants": 11,
+    "observed_clips": 88,
+    "participants_complete": true,
+    "clips_complete": true,
+    "overall_estimable": true,
+    "within_subject_estimable": true,
+    "n_common_mode_failures": 1,
+    "n_heuristic_flags_total": 19,
+    "complete": true
+  },
+  "summary": {
+    "n_clips": 88,
+    "n_participants": 11,
+    "median_cadence_range_steps_min": 5.459823524339647,
+    "median_max_abs_error_steps_min": 4.933174933174932,
+    "overall": {
+      "estimate": 0.9185932282635462,
+      "ci_low": 0.8022576002582394,
+      "ci_high": 0.9738771531759006,
+      "n_bootstrap_valid": 10000,
+      "reason": null
+    },
+    "within_subject": {
+      "estimate": 0.9341191545595801,
+      "ci_low": 0.8232013341151889,
+      "ci_high": 0.9810816466887678,
+      "n_bootstrap_valid": 10000,
+      "reason": null
+    }
+  },
+  "common_mode": {
+    "definition": {
+      "all_models_above_error_threshold": true,
+      "error_threshold_steps_min": 5.0,
+      "min_ess": 2.0,
+      "comparison": "every model absolute error > error_threshold_steps_min and ESS >= min_ess",
+      "source": "D10 definition: the false-confidence error threshold plus the fusion ESS gate"
+    },
+    "n_cases": 1,
+    "n_complete_case_clips": 88,
+    "failure_rate": null,
+    "failure_rate_reason": "only 1 observed common-mode case(s); fewer than the descriptive minimum of 5 needed to report a rate",
+    "detection_status": "not_validated",
+    "cases": [
+      {
+        "clip_key": "OAW06|bottom|front|2",
+        "participant_id": "OAW06",
+        "reference_cadence_steps_min": 113.20754716981132,
+        "cadence_steps_min": [
+          120.0,
+          120.0,
+          120.0
+        ],
+        "abs_errors_steps_min": [
+          6.7924528301886795,
+          6.7924528301886795,
+          6.7924528301886795
+        ],
+        "cadence_range_steps_min": 0.0,
+        "max_abs_error_steps_min": 6.7924528301886795,
+        "ess": 2.6463270085389716,
+        "common_mode_risk": false
+      }
+    ],
+    "limitation": "Observed common-mode cases: n=1. The count is an existence observation, not a failure-rate estimate or a validated detector; do not generalise it or claim that abstention works."
+  },
+  "heuristic_flags": {
+    "n_clips_total": 100,
+    "n_flagged_total": 19,
+    "n_complete_case_clips": 88,
+    "n_flagged_complete_case": 11,
+    "flagged_clip_keys": [
+      "OAW01|bottom|back|1",
+      "OAW02|top|back|1",
+      "OAW03|bottom|back|1",
+      "OAW03|bottom|back|2",
+      "OAW03|top|back|2",
+      "OAW03|top|front|2",
+      "OAW05|bottom|back|2",
+      "OAW05|top|front|3",
+      "OAW06|bottom|front|1",
+      "OAW09|bottom|back|1",
+      "OAW09|bottom|back|2",
+      "OAW09|top|back|1",
+      "OAW11|bottom|back|2",
+      "OAW11|top|back|1",
+      "OAW11|top|front|1",
+      "OAW11|top|front|2",
+      "OAW14|top|back|1",
+      "OAW14|top|back|2",
+      "OAW14|top|front|2"
+    ],
+    "rule_based": true,
+    "validated_detector": false,
+    "note": "common_mode_risk is a rule-based fusion flag based on pose signals; it is not a validated common-mode detector and must not be read as one."
+  },
+  "rows": [
+    {
+      "clip_key": "OAW01|bottom|back|1",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        105.88235294117648,
+        110.76923076923076
+      ],
+      "abs_errors_steps_min": [
+        0.9828009828009812,
+        2.22575516693162,
+        2.6611226611226613
+      ],
+      "cadence_range_steps_min": 4.886877828054281,
+      "max_abs_error_steps_min": 2.6611226611226613,
+      "ess": 2.5677733405373915,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW01|bottom|back|2",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        105.88235294117648,
+        107.46268656716417,
+        109.09090909090908
+      ],
+      "abs_errors_steps_min": [
+        2.22575516693162,
+        0.6454215409439286,
+        0.9828009828009812
+      ],
+      "cadence_range_steps_min": 3.208556149732601,
+      "max_abs_error_steps_min": 2.22575516693162,
+      "ess": 2.261744958981674,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW01|bottom|front|2",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        105.88235294117648,
+        105.88235294117648,
+        120.0
+      ],
+      "abs_errors_steps_min": [
+        2.22575516693162,
+        2.22575516693162,
+        11.891891891891902
+      ],
+      "cadence_range_steps_min": 14.117647058823522,
+      "max_abs_error_steps_min": 11.891891891891902,
+      "ess": 2.0540320830340764,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW01|bottom|front|3",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        112.5,
+        112.49999999999997
+      ],
+      "abs_errors_steps_min": [
+        0.9828009828009812,
+        4.391891891891902,
+        4.3918918918918735
+      ],
+      "cadence_range_steps_min": 3.4090909090909207,
+      "max_abs_error_steps_min": 4.391891891891902,
+      "ess": 2.1799952751551706,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW01|top|back|2",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        105.88235294117648,
+        105.88235294117648,
+        109.09090909090908
+      ],
+      "abs_errors_steps_min": [
+        2.22575516693162,
+        2.22575516693162,
+        0.9828009828009812
+      ],
+      "cadence_range_steps_min": 3.208556149732601,
+      "max_abs_error_steps_min": 2.22575516693162,
+      "ess": 2.3457031682324203,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW01|top|front|1",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        109.09090909090908,
+        102.85714285714285
+      ],
+      "abs_errors_steps_min": [
+        0.9828009828009812,
+        0.9828009828009812,
+        5.250965250965251
+      ],
+      "cadence_range_steps_min": 6.233766233766232,
+      "max_abs_error_steps_min": 5.250965250965251,
+      "ess": 1.9694606080265022,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW01|top|front|2",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        105.88235294117648,
+        105.88235294117648
+      ],
+      "abs_errors_steps_min": [
+        0.9828009828009812,
+        2.22575516693162,
+        2.22575516693162
+      ],
+      "cadence_range_steps_min": 3.208556149732601,
+      "max_abs_error_steps_min": 2.22575516693162,
+      "ess": 2.354014295341718,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW01|top|front|3",
+      "participant_id": "OAW01",
+      "reference_cadence_steps_min": 108.1081081081081,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        110.76923076923076,
+        110.76923076923076,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        2.6611226611226613,
+        2.6611226611226613,
+        4.391891891891902
+      ],
+      "cadence_range_steps_min": 1.7307692307692406,
+      "max_abs_error_steps_min": 4.391891891891902,
+      "ess": 2.1374927742194103,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW02|bottom|back|2",
+      "participant_id": "OAW02",
+      "reference_cadence_steps_min": 107.14285714285714,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        118.03278688524591,
+        110.76923076923076,
+        200.0
+      ],
+      "abs_errors_steps_min": [
+        10.889929742388773,
+        3.6263736263736206,
+        92.85714285714286
+      ],
+      "cadence_range_steps_min": 89.23076923076924,
+      "max_abs_error_steps_min": 92.85714285714286,
+      "ess": 1.1476967467770962,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW02|bottom|front|1",
+      "participant_id": "OAW02",
+      "reference_cadence_steps_min": 107.14285714285714,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        110.76923076923076,
+        109.09090909090908,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        3.6263736263736206,
+        1.9480519480519405,
+        8.98617511520736
+      ],
+      "cadence_range_steps_min": 7.038123167155419,
+      "max_abs_error_steps_min": 8.98617511520736,
+      "ess": 2.593925029248878,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW02|bottom|front|2",
+      "participant_id": "OAW02",
+      "reference_cadence_steps_min": 107.14285714285714,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        105.88235294117648,
+        105.88235294117648
+      ],
+      "abs_errors_steps_min": [
+        1.9480519480519405,
+        1.2605042016806607,
+        1.2605042016806607
+      ],
+      "cadence_range_steps_min": 3.208556149732601,
+      "max_abs_error_steps_min": 1.9480519480519405,
+      "ess": 2.7008476467953555,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW02|bottom|front|3",
+      "participant_id": "OAW02",
+      "reference_cadence_steps_min": 107.14285714285714,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        105.88235294117648,
+        105.88235294117648,
+        110.76923076923076
+      ],
+      "abs_errors_steps_min": [
+        1.2605042016806607,
+        1.2605042016806607,
+        3.6263736263736206
+      ],
+      "cadence_range_steps_min": 4.886877828054281,
+      "max_abs_error_steps_min": 3.6263736263736206,
+      "ess": 2.2813394694673637,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW02|top|back|2",
+      "participant_id": "OAW02",
+      "reference_cadence_steps_min": 107.14285714285714,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        109.09090909090908,
+        110.76923076923076
+      ],
+      "abs_errors_steps_min": [
+        1.9480519480519405,
+        1.9480519480519405,
+        3.6263736263736206
+      ],
+      "cadence_range_steps_min": 1.67832167832168,
+      "max_abs_error_steps_min": 3.6263736263736206,
+      "ess": 2.1666693682130607,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW02|top|front|1",
+      "participant_id": "OAW02",
+      "reference_cadence_steps_min": 107.14285714285714,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        109.09090909090908,
+        144.0
+      ],
+      "abs_errors_steps_min": [
+        5.357142857142861,
+        1.9480519480519405,
+        36.85714285714286
+      ],
+      "cadence_range_steps_min": 34.90909090909092,
+      "max_abs_error_steps_min": 36.85714285714286,
+      "ess": 1.6196162714488522,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW02|top|front|2",
+      "participant_id": "OAW02",
+      "reference_cadence_steps_min": 107.14285714285714,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        107.46268656716417,
+        105.88235294117648,
+        133.33333333333334
+      ],
+      "abs_errors_steps_min": [
+        0.31982942430703076,
+        1.2605042016806607,
+        26.190476190476204
+      ],
+      "cadence_range_steps_min": 27.450980392156865,
+      "max_abs_error_steps_min": 26.190476190476204,
+      "ess": 2.024933656763978,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|bottom|back|1",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        120.0,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        1.5180265654649077,
+        2.352941176470594,
+        1.5180265654649077
+      ],
+      "cadence_range_steps_min": 3.8709677419355017,
+      "max_abs_error_steps_min": 2.352941176470594,
+      "ess": 2.0323570957898727,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|bottom|front|1",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        116.12903225806453
+      ],
+      "abs_errors_steps_min": [
+        1.5180265654649077,
+        1.5180265654649077,
+        1.5180265654648792
+      ],
+      "cadence_range_steps_min": 2.842170943040401e-14,
+      "max_abs_error_steps_min": 1.5180265654649077,
+      "ess": 2.1336608862343267,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|bottom|front|2",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        1.5180265654649077,
+        1.5180265654649077,
+        1.5180265654649077
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 1.5180265654649077,
+      "ess": 2.383293437574152,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|bottom|front|3",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        118.03278688524591,
+        116.1290322580645,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        0.385728061716506,
+        1.5180265654649077,
+        1.5180265654649077
+      ],
+      "cadence_range_steps_min": 1.9037546271814136,
+      "max_abs_error_steps_min": 1.5180265654649077,
+      "ess": 2.278236521393419,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|top|back|1",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        118.03278688524591,
+        133.33333333333334
+      ],
+      "abs_errors_steps_min": [
+        2.352941176470594,
+        0.385728061716506,
+        15.686274509803937
+      ],
+      "cadence_range_steps_min": 15.300546448087431,
+      "max_abs_error_steps_min": 15.686274509803937,
+      "ess": 2.2518392220610512,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|top|back|2",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        1.5180265654649077,
+        1.5180265654649077,
+        1.5180265654649077
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 1.5180265654649077,
+      "ess": 2.4544790045757523,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|top|front|1",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        120.0,
+        124.13793103448276
+      ],
+      "abs_errors_steps_min": [
+        2.352941176470594,
+        2.352941176470594,
+        6.490872210953356
+      ],
+      "cadence_range_steps_min": 4.137931034482762,
+      "max_abs_error_steps_min": 6.490872210953356,
+      "ess": 2.211360595939515,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW03|top|front|3",
+      "participant_id": "OAW03",
+      "reference_cadence_steps_min": 117.6470588235294,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        1.5180265654649077,
+        1.5180265654649077,
+        1.5180265654649077
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 1.5180265654649077,
+      "ess": 2.0528171932609447,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|bottom|back|1",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        97.29729729729729,
+        153.19148936170214
+      ],
+      "abs_errors_steps_min": [
+        0.0,
+        2.702702702702709,
+        53.19148936170214
+      ],
+      "cadence_range_steps_min": 55.89419206440485,
+      "max_abs_error_steps_min": 53.19148936170214,
+      "ess": 1.9221382630534045,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|bottom|back|2",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "abs_errors_steps_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 0.0,
+      "ess": 2.8478830367871737,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|bottom|front|1",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        98.63013698630137,
+        97.29729729729729,
+        138.46153846153845
+      ],
+      "abs_errors_steps_min": [
+        1.3698630136986338,
+        2.702702702702709,
+        38.46153846153845
+      ],
+      "cadence_range_steps_min": 41.16424116424116,
+      "max_abs_error_steps_min": 38.46153846153845,
+      "ess": 1.9408910602600706,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|bottom|front|2",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        101.40845070422534,
+        101.40845070422534,
+        130.9090909090909
+      ],
+      "abs_errors_steps_min": [
+        1.408450704225345,
+        1.408450704225345,
+        30.909090909090907
+      ],
+      "cadence_range_steps_min": 29.50064020486556,
+      "max_abs_error_steps_min": 30.909090909090907,
+      "ess": 1.9682170611301393,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|bottom|front|3",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        102.85714285714285,
+        100.0,
+        100.0
+      ],
+      "abs_errors_steps_min": [
+        2.857142857142847,
+        0.0,
+        0.0
+      ],
+      "cadence_range_steps_min": 2.857142857142847,
+      "max_abs_error_steps_min": 2.857142857142847,
+      "ess": 2.444924196532732,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|top|back|1",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        100.0,
+        110.76923076923076
+      ],
+      "abs_errors_steps_min": [
+        0.0,
+        0.0,
+        10.76923076923076
+      ],
+      "cadence_range_steps_min": 10.76923076923076,
+      "max_abs_error_steps_min": 10.76923076923076,
+      "ess": 2.4507082025424585,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|top|back|2",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        101.40845070422534,
+        100.0,
+        133.33333333333334
+      ],
+      "abs_errors_steps_min": [
+        1.408450704225345,
+        0.0,
+        33.33333333333334
+      ],
+      "cadence_range_steps_min": 33.33333333333334,
+      "max_abs_error_steps_min": 33.33333333333334,
+      "ess": 2.0178491316727682,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|top|front|1",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        97.29729729729729,
+        94.73684210526316,
+        116.12903225806453
+      ],
+      "abs_errors_steps_min": [
+        2.702702702702709,
+        5.263157894736835,
+        16.129032258064527
+      ],
+      "cadence_range_steps_min": 21.392190152801362,
+      "max_abs_error_steps_min": 16.129032258064527,
+      "ess": 2.212737481768978,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW05|top|front|2",
+      "participant_id": "OAW05",
+      "reference_cadence_steps_min": 100.0,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        101.40845070422534,
+        100.0,
+        128.57142857142856
+      ],
+      "abs_errors_steps_min": [
+        1.408450704225345,
+        0.0,
+        28.571428571428555
+      ],
+      "cadence_range_steps_min": 28.571428571428555,
+      "max_abs_error_steps_min": 28.571428571428555,
+      "ess": 2.127116729369458,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW06|bottom|back|1",
+      "participant_id": "OAW06",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        112.5,
+        128.57142857142856
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        0.7075471698113205,
+        15.363881401617235
+      ],
+      "cadence_range_steps_min": 16.071428571428555,
+      "max_abs_error_steps_min": 15.363881401617235,
+      "ess": 2.3043425321813906,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW06|bottom|back|2",
+      "participant_id": "OAW06",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        110.76923076923076,
+        112.5,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        2.438316400580561,
+        0.7075471698113205,
+        2.9214850882531778
+      ],
+      "cadence_range_steps_min": 5.359801488833739,
+      "max_abs_error_steps_min": 2.9214850882531778,
+      "ess": 2.269405972923687,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW06|bottom|front|2",
+      "participant_id": "OAW06",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        120.0,
+        120.0
+      ],
+      "abs_errors_steps_min": [
+        6.7924528301886795,
+        6.7924528301886795,
+        6.7924528301886795
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 6.7924528301886795,
+      "ess": 2.6463270085389716,
+      "common_mode_risk": false,
+      "common_mode_failure": true
+    },
+    {
+      "clip_key": "OAW06|top|back|1",
+      "participant_id": "OAW06",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        2.9214850882531778,
+        2.9214850882531778
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 2.9214850882531778,
+      "ess": 2.3964150151102617,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW06|top|back|2",
+      "participant_id": "OAW06",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        109.09090909090908,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        0.7075471698113205,
+        4.116638078902241,
+        0.7075471698113205
+      ],
+      "cadence_range_steps_min": 3.4090909090909207,
+      "max_abs_error_steps_min": 4.116638078902241,
+      "ess": 2.5246679039765145,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW06|top|front|1",
+      "participant_id": "OAW06",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        118.03278688524591,
+        120.0
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        4.825239715434591,
+        6.7924528301886795
+      ],
+      "cadence_range_steps_min": 3.8709677419355017,
+      "max_abs_error_steps_min": 6.7924528301886795,
+      "ess": 1.9412674549721785,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW06|top|front|2",
+      "participant_id": "OAW06",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        124.13793103448276
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        2.9214850882531778,
+        10.930383864671441
+      ],
+      "cadence_range_steps_min": 8.008898776418263,
+      "max_abs_error_steps_min": 10.930383864671441,
+      "ess": 2.0191737398466874,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|bottom|front|1",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        107.46268656716417,
+        107.46268656716417,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        1.6282225237449097,
+        1.6282225237449097,
+        3.4090909090909207
+      ],
+      "cadence_range_steps_min": 5.03731343283583,
+      "max_abs_error_steps_min": 3.4090909090909207,
+      "ess": 2.076777762065305,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|bottom|front|2",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        114.28571428571428,
+        128.57142857142856
+      ],
+      "abs_errors_steps_min": [
+        3.4090909090909207,
+        5.194805194805198,
+        19.480519480519476
+      ],
+      "cadence_range_steps_min": 16.071428571428555,
+      "max_abs_error_steps_min": 19.480519480519476,
+      "ess": 2.1337453262465864,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|bottom|front|3",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        109.09090909090908,
+        138.46153846153845
+      ],
+      "abs_errors_steps_min": [
+        0.0,
+        0.0,
+        29.370629370629374
+      ],
+      "cadence_range_steps_min": 29.370629370629374,
+      "max_abs_error_steps_min": 29.370629370629374,
+      "ess": 2.084329471982768,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|top|back|1",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        109.09090909090908,
+        144.0
+      ],
+      "abs_errors_steps_min": [
+        0.0,
+        0.0,
+        34.90909090909092
+      ],
+      "cadence_range_steps_min": 34.90909090909092,
+      "max_abs_error_steps_min": 34.90909090909092,
+      "ess": 2.008969423561753,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|top|back|2",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        112.5,
+        133.33333333333334
+      ],
+      "abs_errors_steps_min": [
+        3.4090909090909207,
+        3.4090909090909207,
+        24.242424242424264
+      ],
+      "cadence_range_steps_min": 20.833333333333343,
+      "max_abs_error_steps_min": 24.242424242424264,
+      "ess": 2.0368403824353885,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|top|front|1",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        105.88235294117648,
+        138.46153846153845
+      ],
+      "abs_errors_steps_min": [
+        3.4090909090909207,
+        3.208556149732601,
+        29.370629370629374
+      ],
+      "cadence_range_steps_min": 32.579185520361975,
+      "max_abs_error_steps_min": 29.370629370629374,
+      "ess": 2.1206474355594445,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|top|front|2",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        110.76923076923076,
+        110.76923076923076,
+        133.33333333333334
+      ],
+      "abs_errors_steps_min": [
+        1.67832167832168,
+        1.67832167832168,
+        24.242424242424264
+      ],
+      "cadence_range_steps_min": 22.564102564102583,
+      "max_abs_error_steps_min": 24.242424242424264,
+      "ess": 2.0662541075277705,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW09|top|front|3",
+      "participant_id": "OAW09",
+      "reference_cadence_steps_min": 109.09090909090908,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        109.09090909090908,
+        109.09090909090908,
+        124.13793103448276
+      ],
+      "abs_errors_steps_min": [
+        0.0,
+        0.0,
+        15.047021943573682
+      ],
+      "cadence_range_steps_min": 15.047021943573682,
+      "max_abs_error_steps_min": 15.047021943573682,
+      "ess": 2.2096474419433267,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|bottom|back|1",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        0.7444168734491114,
+        0.7444168734491114,
+        0.7444168734491114
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 0.7444168734491114,
+      "ess": 2.169173665139186,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|bottom|back|2",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        120.0,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        4.615384615384613,
+        4.615384615384613,
+        2.884615384615387
+      ],
+      "cadence_range_steps_min": 7.5,
+      "max_abs_error_steps_min": 4.615384615384613,
+      "ess": 2.4871249516064453,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|bottom|back|3",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        124.13793103448276
+      ],
+      "abs_errors_steps_min": [
+        0.7444168734491114,
+        0.7444168734491114,
+        8.753315649867375
+      ],
+      "cadence_range_steps_min": 8.008898776418263,
+      "max_abs_error_steps_min": 8.753315649867375,
+      "ess": 2.293051499350985,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|bottom|front|1",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        116.1290322580645,
+        105.88235294117648
+      ],
+      "abs_errors_steps_min": [
+        4.615384615384613,
+        0.7444168734491114,
+        9.502262443438909
+      ],
+      "cadence_range_steps_min": 14.117647058823522,
+      "max_abs_error_steps_min": 9.502262443438909,
+      "ess": 1.6874061125760664,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|bottom|front|2",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        112.5,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        4.615384615384613,
+        2.884615384615387,
+        2.884615384615387
+      ],
+      "cadence_range_steps_min": 7.5,
+      "max_abs_error_steps_min": 4.615384615384613,
+      "ess": 2.144465083601997,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|bottom|front|3",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        116.1290322580645,
+        114.28571428571428
+      ],
+      "abs_errors_steps_min": [
+        4.615384615384613,
+        0.7444168734491114,
+        1.0989010989011092
+      ],
+      "cadence_range_steps_min": 5.714285714285722,
+      "max_abs_error_steps_min": 4.615384615384613,
+      "ess": 2.212261268212673,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|top|back|1",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        144.0
+      ],
+      "abs_errors_steps_min": [
+        0.7444168734491114,
+        0.7444168734491114,
+        28.615384615384613
+      ],
+      "cadence_range_steps_min": 27.8709677419355,
+      "max_abs_error_steps_min": 28.615384615384613,
+      "ess": 1.9411919335834005,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|top|back|2",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        118.03278688524591,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        4.615384615384613,
+        2.648171500630525,
+        0.7444168734491114
+      ],
+      "cadence_range_steps_min": 3.8709677419355017,
+      "max_abs_error_steps_min": 4.615384615384613,
+      "ess": 2.2217048483743302,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|top|back|3",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        120.0
+      ],
+      "abs_errors_steps_min": [
+        0.7444168734491114,
+        0.7444168734491114,
+        4.615384615384613
+      ],
+      "cadence_range_steps_min": 3.8709677419355017,
+      "max_abs_error_steps_min": 4.615384615384613,
+      "ess": 2.293265536863165,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|top|front|1",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        122.03389830508473,
+        116.1290322580645,
+        109.09090909090908
+      ],
+      "abs_errors_steps_min": [
+        6.649282920469346,
+        0.7444168734491114,
+        6.2937062937063075
+      ],
+      "cadence_range_steps_min": 12.942989214175654,
+      "max_abs_error_steps_min": 6.649282920469346,
+      "ess": 1.5763622152868086,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|top|front|2",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        118.03278688524591,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        0.7444168734491114,
+        2.648171500630525,
+        0.7444168734491114
+      ],
+      "cadence_range_steps_min": 1.9037546271814136,
+      "max_abs_error_steps_min": 2.648171500630525,
+      "ess": 1.9593008656044955,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW10|top|front|3",
+      "participant_id": "OAW10",
+      "reference_cadence_steps_min": 115.38461538461539,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        120.0,
+        120.0,
+        124.13793103448276
+      ],
+      "abs_errors_steps_min": [
+        4.615384615384613,
+        4.615384615384613,
+        8.753315649867375
+      ],
+      "cadence_range_steps_min": 4.137931034482762,
+      "max_abs_error_steps_min": 8.753315649867375,
+      "ess": 2.1511848686315864,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|bottom|back|1",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        98.63013698630137,
+        100.0,
+        97.29729729729729
+      ],
+      "abs_errors_steps_min": [
+        1.855943437914263,
+        3.225806451612897,
+        0.523103748910188
+      ],
+      "cadence_range_steps_min": 2.702702702702709,
+      "max_abs_error_steps_min": 3.225806451612897,
+      "ess": 2.947294108252888,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|bottom|back|2",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        94.73684210526316,
+        97.29729729729729,
+        94.73684210526316
+      ],
+      "abs_errors_steps_min": [
+        2.0373514431239386,
+        0.523103748910188,
+        2.0373514431239386
+      ],
+      "cadence_range_steps_min": 2.5604551920341265,
+      "max_abs_error_steps_min": 2.0373514431239386,
+      "ess": 2.569104683700556,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|bottom|front|1",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        97.29729729729729,
+        98.63013698630137
+      ],
+      "abs_errors_steps_min": [
+        3.225806451612897,
+        0.523103748910188,
+        1.855943437914263
+      ],
+      "cadence_range_steps_min": 2.702702702702709,
+      "max_abs_error_steps_min": 3.225806451612897,
+      "ess": 2.5245183776103137,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|bottom|front|2",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        93.50649350649351,
+        92.3076923076923,
+        94.73684210526316
+      ],
+      "abs_errors_steps_min": [
+        3.2677000418935904,
+        4.466501240694797,
+        2.0373514431239386
+      ],
+      "cadence_range_steps_min": 2.429149797570858,
+      "max_abs_error_steps_min": 4.466501240694797,
+      "ess": 2.507158558346227,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|top|back|1",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        97.29729729729729,
+        97.29729729729729,
+        133.33333333333334
+      ],
+      "abs_errors_steps_min": [
+        0.523103748910188,
+        0.523103748910188,
+        36.55913978494624
+      ],
+      "cadence_range_steps_min": 36.03603603603605,
+      "max_abs_error_steps_min": 36.55913978494624,
+      "ess": 1.9328243986650215,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|top|back|2",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        97.29729729729729,
+        96.0,
+        120.0
+      ],
+      "abs_errors_steps_min": [
+        0.523103748910188,
+        0.7741935483871032,
+        23.225806451612897
+      ],
+      "cadence_range_steps_min": 24.0,
+      "max_abs_error_steps_min": 23.225806451612897,
+      "ess": 2.076132278534454,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|top|front|1",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        98.63013698630137,
+        97.29729729729729,
+        92.3076923076923
+      ],
+      "abs_errors_steps_min": [
+        1.855943437914263,
+        0.523103748910188,
+        4.466501240694797
+      ],
+      "cadence_range_steps_min": 6.32244467860906,
+      "max_abs_error_steps_min": 4.466501240694797,
+      "ess": 2.2233815586453156,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW11|top|front|2",
+      "participant_id": "OAW11",
+      "reference_cadence_steps_min": 96.7741935483871,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        93.50649350649351,
+        94.73684210526316,
+        94.73684210526316
+      ],
+      "abs_errors_steps_min": [
+        3.2677000418935904,
+        2.0373514431239386,
+        2.0373514431239386
+      ],
+      "cadence_range_steps_min": 1.2303485987696519,
+      "max_abs_error_steps_min": 3.2677000418935904,
+      "ess": 2.416106694252804,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|bottom|back|1",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        101.40845070422534,
+        97.29729729729729,
+        128.57142857142856
+      ],
+      "abs_errors_steps_min": [
+        2.234896985217077,
+        1.876256421710977,
+        29.397874852420287
+      ],
+      "cadence_range_steps_min": 31.274131274131264,
+      "max_abs_error_steps_min": 29.397874852420287,
+      "ess": 2.007757084337534,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|bottom|back|2",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        97.29729729729729,
+        100.0,
+        109.09090909090908
+      ],
+      "abs_errors_steps_min": [
+        1.876256421710977,
+        0.8264462809917319,
+        9.917355371900811
+      ],
+      "cadence_range_steps_min": 11.793611793611788,
+      "max_abs_error_steps_min": 9.917355371900811,
+      "ess": 2.1431148115539136,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|bottom|front|1",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        100.0,
+        109.09090909090908
+      ],
+      "abs_errors_steps_min": [
+        0.8264462809917319,
+        0.8264462809917319,
+        9.917355371900811
+      ],
+      "cadence_range_steps_min": 9.09090909090908,
+      "max_abs_error_steps_min": 9.917355371900811,
+      "ess": 1.9796779875095625,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|bottom|front|2",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        98.63013698630137,
+        98.63013698630137,
+        100.0
+      ],
+      "abs_errors_steps_min": [
+        0.5434167327069019,
+        0.5434167327069019,
+        0.8264462809917319
+      ],
+      "cadence_range_steps_min": 1.3698630136986338,
+      "max_abs_error_steps_min": 0.8264462809917319,
+      "ess": 2.311295145719566,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|top|back|1",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        100.0,
+        102.85714285714285
+      ],
+      "abs_errors_steps_min": [
+        0.8264462809917319,
+        0.8264462809917319,
+        3.683589138134579
+      ],
+      "cadence_range_steps_min": 2.857142857142847,
+      "max_abs_error_steps_min": 3.683589138134579,
+      "ess": 2.177070724031199,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|top|back|2",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        100.0,
+        120.0
+      ],
+      "abs_errors_steps_min": [
+        0.8264462809917319,
+        0.8264462809917319,
+        20.826446280991732
+      ],
+      "cadence_range_steps_min": 20.0,
+      "max_abs_error_steps_min": 20.826446280991732,
+      "ess": 1.868687988196319,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|top|front|1",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        100.0,
+        97.29729729729729,
+        102.85714285714285
+      ],
+      "abs_errors_steps_min": [
+        0.8264462809917319,
+        1.876256421710977,
+        3.683589138134579
+      ],
+      "cadence_range_steps_min": 5.559845559845556,
+      "max_abs_error_steps_min": 3.683589138134579,
+      "ess": 2.0844970640609612,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW12|top|front|2",
+      "participant_id": "OAW12",
+      "reference_cadence_steps_min": 99.17355371900827,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        97.29729729729729,
+        100.0,
+        100.0
+      ],
+      "abs_errors_steps_min": [
+        1.876256421710977,
+        0.8264462809917319,
+        0.8264462809917319
+      ],
+      "cadence_range_steps_min": 2.702702702702709,
+      "max_abs_error_steps_min": 1.876256421710977,
+      "ess": 2.274916022885188,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW13|bottom|back|1",
+      "participant_id": "OAW13",
+      "reference_cadence_steps_min": 82.75862068965517,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        83.72093023255813,
+        85.71428571428572,
+        105.88235294117648
+      ],
+      "abs_errors_steps_min": [
+        0.9623095429029576,
+        2.955665024630548,
+        23.123732251521304
+      ],
+      "cadence_range_steps_min": 22.161422708618346,
+      "max_abs_error_steps_min": 23.123732251521304,
+      "ess": 1.9746818656171226,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW13|bottom|front|1",
+      "participant_id": "OAW13",
+      "reference_cadence_steps_min": 82.75862068965517,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        85.71428571428572,
+        87.80487804878048,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        2.955665024630548,
+        5.046257359125306,
+        33.370411568409324
+      ],
+      "cadence_range_steps_min": 30.414746543778776,
+      "max_abs_error_steps_min": 33.370411568409324,
+      "ess": 1.6254794678901905,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW13|top|back|1",
+      "participant_id": "OAW13",
+      "reference_cadence_steps_min": 82.75862068965517,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        84.70588235294119,
+        84.70588235294119,
+        94.73684210526316
+      ],
+      "abs_errors_steps_min": [
+        1.9472616632860138,
+        1.9472616632860138,
+        11.97822141560799
+      ],
+      "cadence_range_steps_min": 10.030959752321976,
+      "max_abs_error_steps_min": 11.97822141560799,
+      "ess": 2.0786860990310543,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW13|top|front|1",
+      "participant_id": "OAW13",
+      "reference_cadence_steps_min": 82.75862068965517,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        87.80487804878048,
+        85.71428571428572,
+        128.57142857142856
+      ],
+      "abs_errors_steps_min": [
+        5.046257359125306,
+        2.955665024630548,
+        45.81280788177338
+      ],
+      "cadence_range_steps_min": 42.85714285714283,
+      "max_abs_error_steps_min": 45.81280788177338,
+      "ess": 1.9606370686842365,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|bottom|back|1",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        112.5,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        0.7075471698113205,
+        0.7075471698113205
+      ],
+      "cadence_range_steps_min": 3.6290322580644983,
+      "max_abs_error_steps_min": 2.9214850882531778,
+      "ess": 1.9200116289363987,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|bottom|back|2",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        120.0
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        2.9214850882531778,
+        6.7924528301886795
+      ],
+      "cadence_range_steps_min": 3.8709677419355017,
+      "max_abs_error_steps_min": 6.7924528301886795,
+      "ess": 2.172812188759339,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|bottom|front|1",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        110.76923076923076,
+        104.34782608695653
+      ],
+      "abs_errors_steps_min": [
+        0.7075471698113205,
+        2.438316400580561,
+        8.85972108285479
+      ],
+      "cadence_range_steps_min": 8.15217391304347,
+      "max_abs_error_steps_min": 8.85972108285479,
+      "ess": 1.8107197322150927,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|bottom|front|2",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        2.9214850882531778,
+        0.7075471698113205
+      ],
+      "cadence_range_steps_min": 3.6290322580644983,
+      "max_abs_error_steps_min": 2.9214850882531778,
+      "ess": 2.235847127664521,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|bottom|front|3",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        109.09090909090908,
+        112.5
+      ],
+      "abs_errors_steps_min": [
+        0.7075471698113205,
+        4.116638078902241,
+        0.7075471698113205
+      ],
+      "cadence_range_steps_min": 3.4090909090909207,
+      "max_abs_error_steps_min": 4.116638078902241,
+      "ess": 2.340931408874626,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|top|back|1",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        116.1290322580645,
+        116.1290322580645
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        2.9214850882531778,
+        2.9214850882531778
+      ],
+      "cadence_range_steps_min": 0.0,
+      "max_abs_error_steps_min": 2.9214850882531778,
+      "ess": 2.3025394389147107,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|top|back|2",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        112.5,
+        116.1290322580645,
+        114.28571428571428
+      ],
+      "abs_errors_steps_min": [
+        0.7075471698113205,
+        2.9214850882531778,
+        1.078167115902957
+      ],
+      "cadence_range_steps_min": 3.6290322580644983,
+      "max_abs_error_steps_min": 2.9214850882531778,
+      "ess": 2.1978613466117176,
+      "common_mode_risk": true,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|top|front|1",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        116.1290322580645,
+        112.5,
+        114.28571428571428
+      ],
+      "abs_errors_steps_min": [
+        2.9214850882531778,
+        0.7075471698113205,
+        1.078167115902957
+      ],
+      "cadence_range_steps_min": 3.6290322580644983,
+      "max_abs_error_steps_min": 2.9214850882531778,
+      "ess": 1.9274693536559044,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    },
+    {
+      "clip_key": "OAW14|top|front|3",
+      "participant_id": "OAW14",
+      "reference_cadence_steps_min": 113.20754716981132,
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "cadence_steps_min": [
+        110.76923076923076,
+        112.5,
+        100.0
+      ],
+      "abs_errors_steps_min": [
+        2.438316400580561,
+        0.7075471698113205,
+        13.20754716981132
+      ],
+      "cadence_range_steps_min": 12.5,
+      "max_abs_error_steps_min": 13.20754716981132,
+      "ess": 2.1070274329921244,
+      "common_mode_risk": false,
+      "common_mode_failure": false
+    }
+  ],
+  "conclusion": {
+    "supported": "Cross-model disagreement is a warning signal, not proof of correctness: the observed overall Spearman rho is 0.919 (95% CI 0.802 to 0.974). Models can agree and still be wrong together.",
+    "not_supported": "Correctness from agreement, a validated common-mode detector, a universal abstention threshold, diagnosis, fall prediction, treatment effect or treatment advice, external validation, or cross-camera transport.",
+    "common_mode_evidence": "Observed common-mode failures: n=1 out of 88 complete-case clips. A failure rate is not reported: only 1 observed common-mode case(s); fewer than the descriptive minimum of 5 needed to report a rate. The count is reported with its n and must not be generalised."
+  },
+  "artifact_role": "canonical"
+}
