@@ -7,6 +7,8 @@ from pathlib import Path
 
 from health_gait_fixtures import build_health_gait_tree, clean_git_repo, write_health_gait_metadata
 
+from gait_analysis.manifest import sha256_file
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 _SPEC = importlib.util.spec_from_file_location(
     "run_health_gait_appendix",
@@ -124,6 +126,26 @@ def _run(
     payload = json.loads(target.read_text(encoding="utf-8"))
     manifest = json.loads(target.with_suffix(".manifest.json").read_text(encoding="utf-8"))
     return payload, manifest, target
+
+
+def test_committed_health_gait_appendix_is_canonical() -> None:
+    artifact = REPO_ROOT / "results" / "health_gait_appendix.json"
+    manifest_path = REPO_ROOT / "results" / "health_gait_appendix.manifest.json"
+    payload = json.loads(artifact.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    assert payload["artifact_role"] == "canonical"
+    assert payload["git_dirty"] is False
+    assert payload["design"]["complete"] is True
+    assert payload["n_clips"] == 200
+    assert payload["n_participants"] == 29
+    assert payload["n_participant_speed"] == 57
+    assert payload["n_usable_participant_speed"] == 41
+    assert payload["run_id"] == manifest["run_id"]
+    assert payload["config_sha256"] == manifest["config_sha256"]
+    outputs = {row["path"]: row for row in manifest["outputs"]}
+    assert outputs["results/health_gait_appendix.json"]["sha256"] == sha256_file(artifact)
+    assert (REPO_ROOT / "docs" / "health-gait-appendix.md").is_file()
 
 
 def test_clean_design_complete_synthetic_run_is_canonical(tmp_path: Path, monkeypatch) -> None:

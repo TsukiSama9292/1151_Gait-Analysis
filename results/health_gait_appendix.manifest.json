@@ -1,0 +1,116 @@
+{
+  "run_id": "20261204T154302774653Z-eabc3a3e-8d22b0",
+  "created_at_utc": "2026-12-04T15:43:02.774653+00:00",
+  "finished_at_utc": "2026-12-04T15:43:03.547429+00:00",
+  "git_commit": "08d866fa4aa51b61b457570c14ac915d563217e6",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "health_gait": {
+      "preprocess": {
+        "target_hz": 30.0,
+        "band_low_hz": 0.5,
+        "band_high_hz": 4.0,
+        "filter_order": 2,
+        "low_confidence_threshold": 0.3,
+        "min_source_hz": 10.0,
+        "edge_fill_policy": "nearest",
+        "resample_to_target": true
+      },
+      "events": {
+        "peak_min_separation_s": 0.5,
+        "peak_prominence_sd": 0.3,
+        "min_events_per_side": 3,
+        "min_stride_intervals": 4,
+        "stride_min_s": 0.5,
+        "stride_max_s": 2.5,
+        "acf_min_lag_s": 0.4,
+        "acf_max_lag_s": 2.0,
+        "acf_min_peak": 0.2
+      },
+      "trim_missing_edges": true,
+      "clip_aggregation": "median",
+      "bootstrap_samples": 1000,
+      "bootstrap_seed": 20261201,
+      "source_hz": 30.0
+    },
+    "design": {
+      "limit": 200,
+      "expected_clips": 200,
+      "expected_participants": 29,
+      "expected_participant_speed": 57,
+      "expected_usable": 41,
+      "prefix_first": "PA000/FGS/WJ_1_AlphaPose.json",
+      "prefix_last": "PA028/FGS/WoJ_2_AlphaPose.json"
+    },
+    "dataset": "Health&Gait"
+  },
+  "config_sha256": "eabc3a3e2f8460192cfd9ebc5755d9e629cd6e32dbf422438ef56630892667ea",
+  "seed": 20261201,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2"
+  },
+  "inputs": [
+    {
+      "path": "data/derived/health_and_gait/Health_Gait/gait_parameters.csv",
+      "sha256": "ec2c70dc9db52a2e3af1a9a2b562612253f63d774e926743d799aff970c58e51",
+      "bytes": 28819
+    },
+    {
+      "path": "data/derived/health_and_gait/Health_Gait/patients_measures.csv",
+      "sha256": "6beffdaafd5531561e95d54e598a4dc4fa025d940e3d18c778155b5918c5e633",
+      "bytes": 33341
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/health_gait_appendix.json",
+      "sha256": "abb041a5ff4019bedd3c960311db42a80924f1a24eec277626124ef77dbcf56c",
+      "bytes": 159611
+    },
+    {
+      "path": "results/health_gait_appendix.pose_manifest.json",
+      "sha256": "3e2f7e5777918c29901167c5c683fe9a8e886a6379ff7d255d10984deaa77121",
+      "bytes": 33416
+    },
+    {
+      "path": "results/health_gait_appendix.participant_speed.csv",
+      "sha256": "8f61ed1550b1317bc0c035732470db5a873b77ad8f6ce198f10da6b6f6933bf4",
+      "bytes": 10412
+    },
+    {
+      "path": "docs/health-gait-appendix.md",
+      "sha256": "9dec519dac9d95ff4baf7856d209b26d5e57b69c6dda05ca35d0532164f5a4b3",
+      "bytes": 1960
+    }
+  ],
+  "notes": {
+    "dataset": "Health&Gait",
+    "reference_system": "OptoGait",
+    "stage": "health_gait_appendix",
+    "analysis": "AlphaPose-only cadence portability check",
+    "design": {
+      "limit": 200,
+      "expected_clips": 200,
+      "expected_participants": 29,
+      "expected_participant_speed": 57,
+      "expected_usable": 41,
+      "prefix_first": "PA000/FGS/WJ_1_AlphaPose.json",
+      "prefix_last": "PA028/FGS/WoJ_2_AlphaPose.json"
+    },
+    "not_l4_evidence": true,
+    "pose_manifest": "results/health_gait_appendix.pose_manifest.json"
+  },
+  "schema_version": 2
+}
