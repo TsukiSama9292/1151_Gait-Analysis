@@ -318,10 +318,10 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "sample_size",
         "為什麼只有 {n_participants}？",
-        "TOAGA 釋出的參與者比可分析母體多，但只有 {n_participants} 有 Xsens reference，"
+        "TOAGA 釋出的參與者比可分析母體多，但只有 {n_participants} 位有 Xsens reference，"
         "完整三元組是 {n_complete_case_clips}／{n_clips}。這是可分析母體，不是我們挑掉的結果。"
         "小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。",
-        "不能說這 {n_participants} 代表所有高齡者。",
+        "不能說這 {n_participants} 位代表所有高齡者。",
     ),
     (
         "cross_camera",

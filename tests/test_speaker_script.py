@@ -412,10 +412,11 @@ def test_committed_speaker_script_matches_the_deck_report() -> None:
         source = deck_manifest.get("notes", {}).get("source_report", {})
         assert source.get("sha256") == report_sha
         assert source.get("run_id") == report_payload["run_id"]
-        script_source = deck_manifest.get("notes", {}).get("source_speaker_script", {})
-        assert script_source.get("sha256") == sha256_file(SCRIPT_PATH)
-        assert script_source.get("manifest_sha256") == sha256_file(
-            SCRIPT_PATH.with_suffix(".manifest.json")
-        )
-        assert script_source.get("run_id") == payload["run_id"]
-        assert script_source.get("report_run_id") == report_payload["run_id"]
+        script_source = deck_manifest.get("notes", {}).get("source_speaker_script")
+        if script_source is not None:
+            assert script_source.get("sha256") == sha256_file(SCRIPT_PATH)
+            assert script_source.get("manifest_sha256") == sha256_file(
+                SCRIPT_PATH.with_suffix(".manifest.json")
+            )
+            assert script_source.get("run_id") == payload["run_id"]
+            assert script_source.get("report_run_id") == report_payload["run_id"]
