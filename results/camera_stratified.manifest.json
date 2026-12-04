@@ -1,0 +1,109 @@
+{
+  "run_id": "20261203T143321142866Z-177831f1-add7f5",
+  "created_at_utc": "2026-12-03T14:33:21.142866+00:00",
+  "finished_at_utc": "2026-12-03T14:33:21.160086+00:00",
+  "git_commit": "a40493360ce252dab19f59fd18d7311e352ba7ae",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "evaluation": {
+      "models": [
+        "Alphapose",
+        "Detectron",
+        "OpenPose"
+      ],
+      "expected_participants": 11,
+      "expected_complete_case_clips": 88,
+      "bootstrap_replicates": 10000,
+      "bootstrap_seed": 20261118,
+      "bootstrap_confidence": 0.95,
+      "alpha": 0.05,
+      "confidence_error_threshold_steps_min": 5.0,
+      "min_ess": 2.0,
+      "coverage_target": 0.8,
+      "g1_max_mae_steps_min": 1.2,
+      "g2_max_mae_steps_min": 1.0,
+      "g3_max_false_confidence_rate": 0.1,
+      "g4_min_spearman": 0.3,
+      "s1_max_mae_steps_min": 0.93,
+      "s2_max_worst_subject_mae_steps_min": 3.0,
+      "calibration_bins": 5,
+      "coverage_curve_targets": [
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6
+      ]
+    },
+    "design": {
+      "expected_participants": 11,
+      "expected_clips": 88,
+      "expected_clips_per_camera": 44
+    }
+  },
+  "config_sha256": "177831f18830a43ec902043686de403edb4abcd3481047146c0acb3d7603772a",
+  "seed": 20261118,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2"
+  },
+  "inputs": [
+    {
+      "path": "results/reliability.json",
+      "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+      "bytes": 262213
+    },
+    {
+      "path": "results/reliability.manifest.json",
+      "sha256": "02300a538c1dfad3c890f4a5d642dd7e9da9d4153acda935c4d4521ab8b99247",
+      "bytes": 2162
+    },
+    {
+      "path": "results/fusion.json",
+      "sha256": "b80ead8f363c87062c0dc86da7621e2734d67c90a8674d7f5900af285ba8ef0d",
+      "bytes": 233382
+    },
+    {
+      "path": "results/fusion.manifest.json",
+      "sha256": "3dc5871be3bbd7a918eb4271894e3aa6a057c8dd94f3b6f009e95de7de8b3354",
+      "bytes": 52884
+    },
+    {
+      "path": "results/internal.json",
+      "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+      "bytes": 85638
+    },
+    {
+      "path": "results/internal.manifest.json",
+      "sha256": "2fba18642f012458a14213cbb0957b384e45d04207f0b447f10a82e64ef47f56",
+      "bytes": 2734
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/camera_stratified.json",
+      "sha256": "9bc40ee0a616feebcf9821feeb8f924da63e7b6a90dfcc676a7c4f8a47c3b1af",
+      "bytes": 261620
+    }
+  ],
+  "notes": {
+    "dataset": "TOAGA",
+    "dataset_doi": "10.1038/s41597-022-01495-z",
+    "source_reliability": "results/reliability.json",
+    "source_fusion": "results/fusion.json",
+    "source_internal": "results/internal.json",
+    "stage": "camera_stratified"
+  },
+  "schema_version": 2
+}

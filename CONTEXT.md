@@ -34,6 +34,45 @@ diagnose, predict falls, or prescribe treatment.
   occlusion, frame rate, calibration, or coverage.
 - **Report** — the human-facing summary for a session or cohort.
 
+## Evaluation terms
+
+- **Participant-level split** — every clip from a held-out participant is test
+  data; no frame, window, or clip from that participant enters training.
+- **Cross-camera transport** — applying the frozen cadence-trust scheme from one
+  camera view to another within the same dataset. It tests view shift, not a new
+  population, reference system, or recording protocol.
+- **External transport** — applying the whole frozen scheme to a dataset that was
+  not used to build it, through an external dataset adapter. A successful run is
+  testability evidence, not external validation.
+- **External dataset adapter** — the typed entry point for an external dataset.
+  It supplies clips, models, reference cadence, fps, view, timestamps, keypoints,
+  and confidence, or source video plus a pose runner.
+- **Single-model portability check** — applying one frozen pose model's cadence
+  pipeline to another dataset where only that model is released. The effective
+  sample size is 1, so fusion, ESS abstention, and common-mode are not executed;
+  it does not answer RQ4 and is not L4 evidence.
+- **Reference cadence** — the per-clip reference cadence in steps/min used as the
+  target for error, coverage, and calibration.
+- **Testable / not_testable** — dataset readiness states. `not_testable` carries
+  a named reason (for example `insufficient_models`) and produces no fusion, ESS,
+  common-mode, accuracy, coverage, calibration, or transport numbers.
+- **Fail closed** — reject the run with a typed reason instead of silently
+  dropping clips or degrading the scheme.
+- **Frozen config** — the pre-registered config applied unchanged to held-out
+  participants. Thresholds, features, models, and participants are not chosen
+  after seeing evaluation results.
+- **ESS** — effective sample size. The abstention rule retains a clip only when
+  `ESS >= 2`.
+- **Common-mode failure** — a failure where multiple pose models err in the same
+  direction or magnitude, so cross-model disagreement does not warn.
+- **T1 / T2** — the pre-registered transport checks: T1 is the ranking check
+  between predicted and observed error; T2 is the 80% coverage target. Their
+  statuses are reported as defined in `docs/external-transport-protocol.md`.
+- **Manifest** — the provenance record written beside an artefact: code commit,
+  config hash, package versions, input/output hashes, and run notes.
+
+Operational definitions and gates live in `docs/external-transport-protocol.md`.
+
 ## Vocabulary rules
 
 - Say **measurement** or **estimate**, not **diagnosis**.

@@ -1,0 +1,312 @@
+"""Build the canonical themed deck (PPTX + PDF) and its QA manifest.
+
+The runner reads ``deck_numbers.json``, ``visual_assets.json``, and the
+canonical ``speaker_script.json`` plus its manifest, refuses dirty or mismatched
+provenance, renders the deck, converts it to PDF with LibreOffice, and writes a
+run manifest beside the outputs. The PPTX/PDF are git-ignored; the manifest and
+its QA checks are the auditable artefact. A missing or stale speaker script is a
+hard error: canonical speaker notes must not be generated from a fallback.
+
+Usage:
+    uv run python scripts/build_deck.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from gait_analysis.deck import (
+    DECK_SCHEMA_VERSION,
+    DEFAULT_IDENTITY,
+    DeckIdentity,
+    build_deck,
+    deck_manifest_notes,
+    registry_from_payload,
+)
+from gait_analysis.errors import StageError
+from gait_analysis.manifest import (
+    display_path,
+    libreoffice_version,
+    new_run_manifest,
+    sha256_file,
+    validate_source_artefact,
+    write_json_atomic,
+)
+from gait_analysis.report import CANONICAL_PAGE_PLAN, ReportData, report_from_payload
+from gait_analysis.speaker_script import script_claims
+from gait_analysis.visuals import validate_registry_for_report
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_REPORT = REPO_ROOT / "results" / "deck_numbers.json"
+DEFAULT_VISUALS = REPO_ROOT / "results" / "visual_assets.json"
+DEFAULT_SCRIPT = REPO_ROOT / "results" / "speaker_script.json"
+DEFAULT_OUT_DIR = REPO_ROOT / "results" / "deck"
+DEFAULT_MANIFEST = REPO_ROOT / "results" / "deck_manifest.json"
+
+
+def _source_manifest(path: Path) -> Path:
+    return path.with_suffix(".manifest.json")
+
+
+@dataclass(frozen=True)
+class ValidatedSpeakerScript:
+    payload: dict[str, Any]
+    claims: dict[str, str]
+
+
+def load_validated_script(
+    script_path: Path,
+    script_manifest_path: Path,
+    *,
+    report_path: Path,
+    report: ReportData,
+) -> ValidatedSpeakerScript:
+    """Load the canonical claims and fail closed on stale or edited script data.
+
+    The speaker script may be a ``draft`` while a human rehearsal is pending,
+    but it must still be a finished, clean run whose manifest records the exact
+    bytes. Every opening claim is re-derived from ``deck_numbers.json`` and must
+    match the script file; a hand-edited claim or number fails the build.
+    """
+
+    for path, label in (
+        (script_path, "speaker script"),
+        (script_manifest_path, "speaker script manifest"),
+    ):
+        if not path.is_file():
+            raise StageError("deck", f"{label} not found: {path}")
+    try:
+        script_payload = json.loads(script_path.read_text(encoding="utf-8"))
+        script_manifest = json.loads(script_manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise StageError("deck", f"cannot read speaker script: {exc}") from exc
+
+    problems = validate_source_artefact(
+        script_payload,
+        script_manifest,
+        script_path,
+        label="speaker script",
+        design_complete=True,
+        allowed_roles=("canonical", "draft"),
+    )
+    if problems:
+        raise StageError("deck", "; ".join(problems))
+
+    script_report = script_payload.get("report")
+    if not isinstance(script_report, dict):
+        raise StageError("deck", "speaker script has no report provenance")
+    if script_report.get("sha256") != sha256_file(report_path):
+        raise StageError("deck", "speaker script was built from a different report")
+    if script_report.get("run_id") != report.provenance.run_id:
+        raise StageError("deck", "speaker script report run_id does not match the deck report")
+
+    checks = script_payload.get("checks")
+    if not isinstance(checks, list) or not checks:
+        raise StageError("deck", "speaker script has no audit checks")
+    failed = [check for check in checks if not isinstance(check, dict) or not check.get("ok")]
+    if failed:
+        raise StageError("deck", "speaker script audit checks are not all passing")
+
+    numbers_used = script_payload.get("numbers_used")
+    if not isinstance(numbers_used, dict) or not numbers_used:
+        raise StageError("deck", "speaker script has no rendered numbers")
+    for key, value in numbers_used.items():
+        if key not in report.numbers:
+            raise StageError("deck", f"speaker script references unknown number {key}")
+        if value != report.number_text(str(key)):
+            raise StageError("deck", f"speaker script number {key} does not match the report")
+
+    sections = script_payload.get("sections")
+    if not isinstance(sections, list) or not sections:
+        raise StageError("deck", "speaker script has no sections")
+    claims: dict[str, str] = {}
+    for section in sections:
+        if not isinstance(section, dict) or not section.get("key") or not section.get("lines"):
+            raise StageError("deck", "speaker script section is malformed")
+        claims[str(section["key"])] = str(section["lines"][0])
+    expected = script_claims(report)
+    if claims != expected:
+        raise StageError("deck", "speaker script claims do not match the canonical report")
+    return ValidatedSpeakerScript(payload=script_payload, claims=claims)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    parser.add_argument("--visuals", type=Path, default=DEFAULT_VISUALS)
+    parser.add_argument("--speaker-script", type=Path, default=DEFAULT_SCRIPT)
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
+    parser.add_argument("--basename", default="期末報告_2026-12-09")
+    parser.add_argument("--presenter", default=DEFAULT_IDENTITY.presenter)
+    parser.add_argument("--presentation-date", default=DEFAULT_IDENTITY.presentation_date)
+    parser.add_argument("--contact-url", default=DEFAULT_IDENTITY.contact_url)
+    parser.add_argument(
+        "--generated-at-utc",
+        default=None,
+        help="override the manifest timestamp for tests; canonical runs use now",
+    )
+    args = parser.parse_args(argv)
+    identity = DeckIdentity(
+        presenter=args.presenter,
+        presentation_date=args.presentation_date,
+        contact_url=args.contact_url,
+    )
+
+    for path, label in (
+        (args.report, "report"),
+        (args.visuals, "visual registry"),
+    ):
+        if not path.is_file():
+            parser.error(f"{label} not found: {path}")
+    try:
+        report_payload = json.loads(args.report.read_text(encoding="utf-8"))
+        visual_payload = json.loads(args.visuals.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        parser.error(f"cannot read deck inputs: {exc}")
+
+    try:
+        report = report_from_payload(report_payload)
+    except StageError as exc:
+        parser.error(str(exc))
+    try:
+        validate_registry_for_report(
+            visual_payload,
+            report,
+            repo_root=args.repo_root,
+            asset_root=args.visuals.parent / "visuals",
+            source_report_path=args.report,
+            source_report_sha256=sha256_file(args.report),
+        )
+    except StageError as exc:
+        parser.error(str(exc))
+    registry = registry_from_payload(visual_payload)
+
+    script_manifest_path = _source_manifest(args.speaker_script)
+    try:
+        script_source = load_validated_script(
+            args.speaker_script,
+            script_manifest_path,
+            report_path=args.report,
+            report=report,
+        )
+    except StageError as exc:
+        parser.error(str(exc))
+    script_payload, script_claim_map = script_source.payload, script_source.claims
+
+    input_paths = [args.report, args.visuals, args.speaker_script, script_manifest_path]
+
+    manifest = new_run_manifest(
+        config={
+            "schema_version": DECK_SCHEMA_VERSION,
+            "report": display_path(args.report, args.repo_root),
+            "report_sha256": sha256_file(args.report),
+            "report_run_id": report.provenance.run_id,
+            "report_git_commit": report.provenance.code_commit,
+            "report_config_sha256": report.provenance.config_sha256,
+            "report_uv_lock_sha256": report.provenance.uv_lock_sha256,
+            "visuals": display_path(args.visuals, args.repo_root),
+            "visuals_sha256": sha256_file(args.visuals),
+            "speaker_script": display_path(args.speaker_script, args.repo_root),
+            "speaker_script_sha256": sha256_file(args.speaker_script),
+            "speaker_script_manifest": display_path(script_manifest_path, args.repo_root),
+            "speaker_script_manifest_sha256": sha256_file(script_manifest_path),
+            "page_plan": CANONICAL_PAGE_PLAN.counts(),
+            "identity": {
+                "presenter": identity.presenter,
+                "presentation_date": identity.presentation_date,
+                "contact_url": identity.contact_url,
+            },
+            "basename": args.basename,
+            "pdf_renderer": "libreoffice",
+            "pdf_renderer_version": libreoffice_version(),
+        },
+        input_paths=input_paths,
+        seed=0,
+        repo_root=args.repo_root,
+        ignore_paths=[args.out_dir, args.manifest],
+        notes={"stage": "deck"},
+    )
+    try:
+        build = build_deck(
+            report,
+            registry,
+            CANONICAL_PAGE_PLAN,
+            out_dir=args.out_dir,
+            repo_root=args.repo_root,
+            generated_at_utc=args.generated_at_utc or manifest.created_at_utc,
+            deck_git_commit=manifest.git_commit,
+            deck_git_dirty=manifest.git_dirty,
+            uv_lock_sha256=manifest.uv_lock_sha256,
+            source_report_sha256=sha256_file(args.report),
+            source_report_path=display_path(args.report, args.repo_root),
+            source_visuals_sha256=sha256_file(args.visuals),
+            source_visuals_path=display_path(args.visuals, args.repo_root),
+            identity=identity,
+            basename=args.basename,
+            claims=script_claim_map,
+        )
+    except StageError as exc:
+        parser.error(str(exc))
+
+    manifest.record_output(
+        build.pptx_path,
+        display_path=display_path(build.pptx_path, args.repo_root),
+    )
+    manifest.record_output(
+        build.pdf_path,
+        display_path=display_path(build.pdf_path, args.repo_root),
+    )
+    manifest.notes.update(deck_manifest_notes(build))
+    manifest.notes["source_report"] = {
+        "path": display_path(args.report, args.repo_root),
+        "sha256": sha256_file(args.report),
+        "run_id": report.provenance.run_id,
+        "git_commit": report.provenance.code_commit,
+        "config_sha256": report.provenance.config_sha256,
+        "uv_lock_sha256": report.provenance.uv_lock_sha256,
+        "artifact_role": report.provenance.artifact_role,
+    }
+    manifest.notes["source_visuals"] = {
+        "path": display_path(args.visuals, args.repo_root),
+        "sha256": sha256_file(args.visuals),
+        "visuals_git_commit": registry.visuals_git_commit,
+    }
+    manifest.notes["source_speaker_script"] = {
+        "path": display_path(args.speaker_script, args.repo_root),
+        "sha256": sha256_file(args.speaker_script),
+        "manifest_path": display_path(script_manifest_path, args.repo_root),
+        "manifest_sha256": sha256_file(script_manifest_path),
+        "artifact_role": script_payload.get("artifact_role"),
+        "run_id": script_payload.get("run_id"),
+        "report_run_id": script_payload.get("report", {}).get("run_id"),
+        "rehearsal_status": script_payload.get("rehearsal", {}).get("status"),
+    }
+    manifest.mark_finished()
+    write_json_atomic(args.manifest, manifest.to_dict())
+    print(
+        json.dumps(
+            {
+                "run_id": manifest.run_id,
+                "git_dirty": manifest.git_dirty,
+                "slides": len(build.plan),
+                "pdf_pages": build.pdf_page_count,
+                "qa": [check.name for check in build.qa if check.ok],
+                "pptx": str(build.pptx_path),
+                "pdf": str(build.pdf_path) if build.pdf_path else None,
+                "manifest": str(args.manifest),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

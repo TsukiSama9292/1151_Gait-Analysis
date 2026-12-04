@@ -459,23 +459,32 @@ def effective_sample_size(weights: Sequence[float]) -> float:
     return float(values.sum() ** 2 / squared_sum)
 
 
-def pose_common_mode_observation(
+def pose_common_mode_signals(
     sequence: PoseSequence,
     config: FusionConfig = FusionConfig(),
-) -> CommonModeObservation:
+) -> CommonModeSignals:
     """Compute the three pose-derived common-mode signals for one model file.
 
     Sharpness is ``None`` because a pose CSV has no pixels. The caller must
     record ``sharpness_unavailable`` instead of pretending that the pose-only
-    rule is the four-signal rule.
+    rule is the four-signal rule. External adapters that do have video-level
+    sharpness can replace this field after the pose signals are computed.
     """
 
-    signals = CommonModeSignals(
+    return CommonModeSignals(
         sharpness_laplacian_variance=None,
         occlusion_fraction=_occlusion_fraction(sequence, config),
         jitter_normalised_per_s2=_jitter_normalised_per_s2(sequence),
         bone_length_cv_mean=_bone_length_cv_mean(sequence, config),
     )
+
+
+def pose_common_mode_observation(
+    sequence: PoseSequence,
+    config: FusionConfig = FusionConfig(),
+) -> CommonModeObservation:
+    """Compute the three pose-derived common-mode signals for one model file."""
+
     return CommonModeObservation(
         clip_id=sequence.source_path.name,
         clip_key=make_clip_key(
@@ -485,7 +494,7 @@ def pose_common_mode_observation(
             sequence.trial_index,
         ),
         model=sequence.model,
-        signals=signals,
+        signals=pose_common_mode_signals(sequence, config),
     )
 
 
@@ -615,26 +624,8 @@ def fuse_clip(
 ) -> ClipFusion:
     """Fuse one clip from its per-model predictions and pose observations."""
 
-    rows = list(predictions)
-    if not rows:
-        raise StageError("fusion", "cannot fuse a clip without predictions")
-    clip_keys = {row.clip_key for row in rows}
-    if len(clip_keys) != 1:
-        raise StageError("fusion", "predictions mix clip keys")
-    participants = {row.participant_id for row in rows}
-    if len(participants) != 1:
-        raise StageError("fusion", "predictions mix participants")
-    duplicate_models = len({row.model for row in rows}) != len(rows)
-    if duplicate_models:
-        raise StageError("fusion", "duplicate model prediction within one clip")
-
-    ordered = sorted(rows, key=lambda row: row.model)
+    ordered = _ordered_predictions(predictions)
     model_names = tuple(row.model for row in ordered)
-    cadences = np.asarray([row.cadence_steps_min for row in ordered], dtype=float)
-    sigmas = np.asarray([row.sigma_hat_steps_min for row in ordered], dtype=float)
-    weights = fusion_weights(sigmas, config.epsilon)
-    ess = effective_sample_size(weights)
-    fused = weighted_median(cadences, weights)
 
     observation_rows = list(observations)
     by_model = {row.model: row for row in observation_rows}
@@ -657,7 +648,63 @@ def fuse_clip(
         if observation.clip_key != prediction.clip_key:
             raise StageError("fusion", "common-mode clip_key does not match prediction")
 
-    common_mode = aggregate_common_mode(observation_rows)
+    return _fuse_ordered(
+        ordered,
+        aggregate_common_mode(observation_rows),
+        thresholds,
+        config,
+    )
+
+
+def fuse_clip_from_signals(
+    predictions: Sequence[ReliabilityPrediction],
+    common_mode: CommonModeSignals,
+    thresholds: CommonModeThresholds,
+    config: FusionConfig = FusionConfig(),
+) -> ClipFusion:
+    """Fuse one clip when only the aggregated common-mode signals are available.
+
+    Transport artefacts store one aggregated signal row per clip, not the
+    per-model pose trajectories. This entry point keeps the same weighting,
+    ESS, and flag rules as :func:`fuse_clip` without requiring the original
+    observations.
+    """
+
+    if not isinstance(common_mode, CommonModeSignals):
+        raise StageError("fusion", "common_mode must be a CommonModeSignals value")
+    return _fuse_ordered(_ordered_predictions(predictions), common_mode, thresholds, config)
+
+
+def _ordered_predictions(
+    predictions: Sequence[ReliabilityPrediction],
+) -> list[ReliabilityPrediction]:
+    rows = list(predictions)
+    if not rows:
+        raise StageError("fusion", "cannot fuse a clip without predictions")
+    clip_keys = {row.clip_key for row in rows}
+    if len(clip_keys) != 1:
+        raise StageError("fusion", "predictions mix clip keys")
+    participants = {row.participant_id for row in rows}
+    if len(participants) != 1:
+        raise StageError("fusion", "predictions mix participants")
+    if len({row.model for row in rows}) != len(rows):
+        raise StageError("fusion", "duplicate model prediction within one clip")
+    return sorted(rows, key=lambda row: row.model)
+
+
+def _fuse_ordered(
+    ordered: Sequence[ReliabilityPrediction],
+    common_mode: CommonModeSignals,
+    thresholds: CommonModeThresholds,
+    config: FusionConfig,
+) -> ClipFusion:
+    model_names = tuple(row.model for row in ordered)
+    cadences = np.asarray([row.cadence_steps_min for row in ordered], dtype=float)
+    sigmas = np.asarray([row.sigma_hat_steps_min for row in ordered], dtype=float)
+    weights = fusion_weights(sigmas, config.epsilon)
+    ess = effective_sample_size(weights)
+    fused = weighted_median(cadences, weights)
+
     worst = common_mode_worst_signals(common_mode, thresholds)
     available = list(thresholds.available_signals)
     if common_mode.sharpness_laplacian_variance is None and "sharpness" in available:

@@ -1,0 +1,443 @@
+{
+  "run_id": "20261204T142300495749Z-e9072d40-7cf074",
+  "created_at_utc": "2026-12-04T14:23:00.495749+00:00",
+  "finished_at_utc": "2026-12-04T14:23:08.013605+00:00",
+  "git_commit": "9ead62a03d83d469de56c80cf83970bcc8b0b97c",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "schema_version": 1,
+    "report": "results/deck_numbers.json",
+    "report_sha256": "0f7629857d6bb988bbc86204d2dca912528e71568b0b3adf3775290e31cbef58",
+    "report_run_id": "20261204T070409372833Z-f49d6eff-cbf8ec",
+    "report_git_commit": "7a5a6a028d3e604c18a51b62816c0c6eda2acd6c",
+    "report_config_sha256": "f49d6efff0965540ce50fdc9f4258fa1670096c93fab528f23e9e7642a151ba9",
+    "report_uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+    "visuals": "results/visual_assets.json",
+    "visuals_sha256": "36142d53edbd3a7b59914451f0816f770b2506af0c8e2530acdfe474f559fd0d",
+    "speaker_script": "results/speaker_script.json",
+    "speaker_script_sha256": "e8efc53dd52ce6233cbb9b2ae1f1e5470920de3694656a0bd6770f65fa5a6cb2",
+    "speaker_script_manifest": "results/speaker_script.manifest.json",
+    "speaker_script_manifest_sha256": "f1fe84a9793958400e8f383d3418af86667e001dd5f6d0cadd353f5d700f229f",
+    "page_plan": {
+      "cover": 1,
+      "toc": 1,
+      "purpose": 1,
+      "motivation": 1,
+      "methods": 4,
+      "results": 9,
+      "limitations": 3,
+      "conclusion": 1,
+      "references": 1,
+      "closing": 1
+    },
+    "identity": {
+      "presenter": "Gait-Analysis 研究團隊",
+      "presentation_date": "2026-12-09",
+      "contact_url": "https://github.com/TsukiSama9292/Gait-Analysis"
+    },
+    "basename": "期末報告_2026-12-09",
+    "pdf_renderer": "libreoffice",
+    "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
+  },
+  "config_sha256": "e9072d40c6a7ddabec588ba801e3e76ad22db41fd9a0665a91e3fa45f1fd4f79",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2"
+  },
+  "inputs": [
+    {
+      "path": "results/deck_numbers.json",
+      "sha256": "0f7629857d6bb988bbc86204d2dca912528e71568b0b3adf3775290e31cbef58",
+      "bytes": 796039
+    },
+    {
+      "path": "results/visual_assets.json",
+      "sha256": "36142d53edbd3a7b59914451f0816f770b2506af0c8e2530acdfe474f559fd0d",
+      "bytes": 20294
+    },
+    {
+      "path": "results/speaker_script.json",
+      "sha256": "e8efc53dd52ce6233cbb9b2ae1f1e5470920de3694656a0bd6770f65fa5a6cb2",
+      "bytes": 16957
+    },
+    {
+      "path": "results/speaker_script.manifest.json",
+      "sha256": "f1fe84a9793958400e8f383d3418af86667e001dd5f6d0cadd353f5d700f229f",
+      "bytes": 2683
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/deck/期末報告_2026-12-09.pptx",
+      "sha256": "1c7627ca6d3936493df4c56440adc885455720afa05dd01d9c8f44f0702d0b3f",
+      "bytes": 2375236
+    },
+    {
+      "path": "results/deck/期末報告_2026-12-09.pdf",
+      "sha256": "336cd31ff266302ee24d3980b26f5d06640aca13ae9a18499ec9913d2e47c432",
+      "bytes": 3437276
+    }
+  ],
+  "notes": {
+    "stage": "deck",
+    "schema_version": 1,
+    "generated_at_utc": "2026-12-04T14:23:00.495749+00:00",
+    "slide_count": 23,
+    "pdf_page_count": 23,
+    "toc": [
+      {
+        "section": "purpose",
+        "page": 3
+      },
+      {
+        "section": "motivation",
+        "page": 4
+      },
+      {
+        "section": "methods",
+        "page": 5
+      },
+      {
+        "section": "results",
+        "page": 9
+      },
+      {
+        "section": "limitations",
+        "page": 18
+      },
+      {
+        "section": "conclusion",
+        "page": 21
+      },
+      {
+        "section": "references",
+        "page": 22
+      }
+    ],
+    "slides": [
+      {
+        "page": 1,
+        "section": "cover",
+        "title": "從姿勢估計到步態測量",
+        "visual_ids": [
+          "cover_camera_view"
+        ],
+        "takeaway": "視覺步態分析可以提供可重現的測量與不確定性，但在這個資料集與樣本規模下，不能支持診斷或臨床決策。"
+      },
+      {
+        "page": 2,
+        "section": "toc",
+        "title": "目錄",
+        "visual_ids": [],
+        "takeaway": "七個內容區段與起始頁碼由 deck builder 依最終頁數計算。"
+      },
+      {
+        "page": 3,
+        "section": "purpose",
+        "title": "研究目的",
+        "visual_ids": [
+          "four_layer_diagram",
+          "dataset_readiness_matrix"
+        ],
+        "takeaway": "先界定可信任的條件，再談模型排名。"
+      },
+      {
+        "page": 4,
+        "section": "motivation",
+        "title": "研究動機",
+        "visual_ids": [
+          "model_disagreement",
+          "synthetic_skeleton"
+        ],
+        "takeaway": "同一個動作，三個模型可能給出完全不同的步頻。"
+      },
+      {
+        "page": 5,
+        "section": "methods",
+        "title": "研究方法",
+        "visual_ids": [
+          "pipeline_diagram",
+          "folder_tree"
+        ],
+        "takeaway": "先固定分析單位與 gates，再比較方法。"
+      },
+      {
+        "page": 6,
+        "section": "methods",
+        "title": "研究方法",
+        "visual_ids": [
+          "csv_schema",
+          "manifest_schema"
+        ],
+        "takeaway": "型別化邊界讓每個階段可檢查、可重跑。"
+      },
+      {
+        "page": 7,
+        "section": "methods",
+        "title": "研究方法",
+        "visual_ids": [
+          "camera_stratified",
+          "synthetic_skeleton"
+        ],
+        "takeaway": "Reliability、stress、window 與 agreement 各自回答不同問題。"
+      },
+      {
+        "page": 8,
+        "section": "methods",
+        "title": "研究方法",
+        "visual_ids": [
+          "transport_harness"
+        ],
+        "takeaway": "External harness 以 fail-closed 契約界定可測試範圍。"
+      },
+      {
+        "page": 9,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "mae_dot_plot",
+          "per_subject_errors"
+        ],
+        "takeaway": "前三名幾乎打平，個體差異大於排名差距。"
+      },
+      {
+        "page": 10,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "camera_stratified"
+        ],
+        "takeaway": "相機分層只描述，不做跨視角推論。"
+      },
+      {
+        "page": 11,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "reliability_ranking",
+          "calibration_bins"
+        ],
+        "takeaway": "可靠度能排序，但不能保證校準。"
+      },
+      {
+        "page": 12,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "coverage_curve",
+          "bland_altman"
+        ],
+        "takeaway": "Coverage 與誤差必須一起看，不能把 primary MAE 當成完整覆蓋的結果。"
+      },
+      {
+        "page": 13,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "trust_checklist",
+          "coverage_curve"
+        ],
+        "takeaway": "Gates 顯示目前只能選擇性報告，不能承諾穩定覆蓋。"
+      },
+      {
+        "page": 14,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "stress_family_plot"
+        ],
+        "takeaway": "壓力測試下，最佳方法會隨條件改變。"
+      },
+      {
+        "page": 15,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "window_curve",
+          "stress_family_plot"
+        ],
+        "takeaway": "最短完整窗口仍不達誤差門檻，沒有安全長度。"
+      },
+      {
+        "page": 16,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "agreement_scatter"
+        ],
+        "takeaway": "Agreement 是警告訊號，不是正確性證明。"
+      },
+      {
+        "page": 17,
+        "section": "results",
+        "title": "研究成果與貢獻",
+        "visual_ids": [
+          "transport_dumbbell",
+          "agreement_scatter"
+        ],
+        "takeaway": "在 TOAGA 內，cross-camera transport 未獲支持；這不是外部驗證。"
+      },
+      {
+        "page": 18,
+        "section": "limitations",
+        "title": "研究限制",
+        "visual_ids": [
+          "dataset_readiness_matrix"
+        ],
+        "takeaway": "樣本與場域限制了外推範圍。"
+      },
+      {
+        "page": 19,
+        "section": "limitations",
+        "title": "研究限制",
+        "visual_ids": [
+          "coverage_curve"
+        ],
+        "takeaway": "證據薄弱之處要明說，不能包裝成安全保證。"
+      },
+      {
+        "page": 20,
+        "section": "limitations",
+        "title": "研究限制",
+        "visual_ids": [
+          "transport_dumbbell"
+        ],
+        "takeaway": "Window 與 transport 的 negative result 界定可用範圍。"
+      },
+      {
+        "page": 21,
+        "section": "conclusion",
+        "title": "結論",
+        "visual_ids": [
+          "trust_checklist"
+        ],
+        "takeaway": "可信度是條件式的：先檢查邊界，再決定是否報告。"
+      },
+      {
+        "page": 22,
+        "section": "references",
+        "title": "參考文獻",
+        "visual_ids": [
+          "provenance_manifest"
+        ],
+        "takeaway": "完整書目與 provenance 可回溯至 canonical artefacts。"
+      },
+      {
+        "page": 23,
+        "section": "closing",
+        "title": "謝謝",
+        "visual_ids": [],
+        "takeaway": "這是測量與決策支援研究，不是診斷、跌倒預測或治療建議。"
+      }
+    ],
+    "qa": [
+      {
+        "name": "page-count",
+        "ok": true,
+        "detail": "pptx=23 plan=23 allowed=20-27"
+      },
+      {
+        "name": "pdf-page-count",
+        "ok": true,
+        "detail": "pdf=23 pptx=23"
+      },
+      {
+        "name": "pdf-sections",
+        "ok": true,
+        "detail": "every PDF page matches the plan"
+      },
+      {
+        "name": "section-titles",
+        "ok": true,
+        "detail": "all titles match"
+      },
+      {
+        "name": "toc",
+        "ok": true,
+        "detail": "toc entries match slide starts"
+      },
+      {
+        "name": "shape-text",
+        "ok": true,
+        "detail": "all shape text matches the report"
+      },
+      {
+        "name": "typography",
+        "ok": true,
+        "detail": "title, body, and footnote sizes meet the spec"
+      },
+      {
+        "name": "placeholder",
+        "ok": true,
+        "detail": "no placeholders"
+      },
+      {
+        "name": "overflow",
+        "ok": true,
+        "detail": "no estimated overflow"
+      },
+      {
+        "name": "empty-text",
+        "ok": true,
+        "detail": "no empty text frames"
+      },
+      {
+        "name": "visuals",
+        "ok": true,
+        "detail": "used 23 registered visuals"
+      },
+      {
+        "name": "visual-area",
+        "ok": true,
+        "detail": "15 data pages meet the 40% visual-area floor"
+      },
+      {
+        "name": "number-audit",
+        "ok": true,
+        "detail": "slide numbers are all on their own slide"
+      },
+      {
+        "name": "speaker-notes",
+        "ok": true,
+        "detail": "results and transport notes cite sources"
+      }
+    ],
+    "source_report": {
+      "path": "results/deck_numbers.json",
+      "sha256": "0f7629857d6bb988bbc86204d2dca912528e71568b0b3adf3775290e31cbef58",
+      "run_id": "20261204T070409372833Z-f49d6eff-cbf8ec",
+      "git_commit": "7a5a6a028d3e604c18a51b62816c0c6eda2acd6c",
+      "config_sha256": "f49d6efff0965540ce50fdc9f4258fa1670096c93fab528f23e9e7642a151ba9",
+      "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+      "artifact_role": "canonical"
+    },
+    "source_visuals": {
+      "path": "results/visual_assets.json",
+      "sha256": "36142d53edbd3a7b59914451f0816f770b2506af0c8e2530acdfe474f559fd0d",
+      "visuals_git_commit": "2317d78228d0c407dec484a490d9e6967fea1117"
+    },
+    "source_speaker_script": {
+      "path": "results/speaker_script.json",
+      "sha256": "e8efc53dd52ce6233cbb9b2ae1f1e5470920de3694656a0bd6770f65fa5a6cb2",
+      "manifest_path": "results/speaker_script.manifest.json",
+      "manifest_sha256": "f1fe84a9793958400e8f383d3418af86667e001dd5f6d0cadd353f5d700f229f",
+      "artifact_role": "draft",
+      "run_id": "20261204T142138834004Z-e0985280-735975",
+      "report_run_id": "20261204T070409372833Z-f49d6eff-cbf8ec",
+      "rehearsal_status": "pending_human"
+    }
+  },
+  "schema_version": 2
+}

@@ -4,6 +4,7 @@ import hashlib
 import json
 import platform
 import re
+import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, is_dataclass
@@ -128,6 +129,29 @@ def package_versions(
     return versions
 
 
+def libreoffice_version() -> str:
+    """Record the PDF renderer version so deck output stays reproducible."""
+
+    executable = shutil.which("soffice") or shutil.which("libreoffice")
+    if executable is None:
+        return "not-installed"
+    try:
+        completed = subprocess.run(
+            [executable, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    output = (completed.stdout or completed.stderr).strip()
+    first_line = output.splitlines()[0].strip() if output else ""
+    if completed.returncode != 0 or not first_line:
+        return "unknown"
+    return first_line
+
+
 def machine_info() -> dict[str, str]:
     return {
         "system": platform.system(),
@@ -172,6 +196,7 @@ def git_dirty(
         raise StageError("manifest", f"cannot read git status in {repo_root}")
     root = Path(repo_root).resolve()
     ignored = {display_path(path, root) for path in ignore_paths}
+    ignored_dirs = {path for path in ignored if (root / path).is_dir()}
     for line in result.stdout.splitlines():
         if not line.strip():
             continue
@@ -179,7 +204,9 @@ def git_dirty(
         if " -> " in path:
             path = path.split(" -> ", 1)[1]
         path = path.strip('"')
-        if path in ignored:
+        if path in ignored or any(
+            path == directory or path.startswith(f"{directory}/") for directory in ignored_dirs
+        ):
             continue
         return True
     return False
@@ -267,6 +294,81 @@ def display_path(path: str | Path, repo_root: Path) -> str:
         return str(resolved.relative_to(repo_root.resolve()))
     except ValueError:
         return f"external/{resolved.name}"
+
+
+def source_artefact_record(
+    path: str | Path,
+    manifest_path: str | Path,
+    payload: Mapping[str, Any],
+    repo_root: str | Path,
+) -> dict[str, Any]:
+    """Provenance block for an upstream artefact consumed by a run.
+
+    The source has already passed :func:`validate_source_artefact`; this record
+    freezes the exact bytes, manifest, and run identity used by the new run.
+    """
+
+    return {
+        "path": display_path(path, repo_root),
+        "sha256": sha256_file(path),
+        "manifest_path": display_path(manifest_path, repo_root),
+        "manifest_sha256": sha256_file(manifest_path),
+        "run_id": payload["run_id"],
+        "git_commit": payload["git_commit"],
+        "git_dirty": payload["git_dirty"],
+        "artifact_role": payload["artifact_role"],
+    }
+
+
+def validate_source_artefact(
+    payload: Mapping[str, Any],
+    manifest: Mapping[str, Any],
+    path: str | Path,
+    *,
+    label: str,
+    design_complete: bool,
+    allowed_roles: Sequence[str] = ("canonical",),
+) -> list[str]:
+    """Return provenance problems for a source artefact.
+
+    An empty list means the artefact is a finished run whose payload agrees
+    with its manifest and whose SHA256 is recorded there. ``allowed_roles``
+    lets a consumer accept a documented draft (for example a speaker script
+    awaiting human rehearsal) without weakening the default canonical gate.
+    Callers turn the messages into their own user-facing error.
+    """
+
+    problems: list[str] = []
+    role = payload.get("artifact_role")
+    if role not in allowed_roles:
+        problems.append(f"{label} artefact role {role!r} is not canonical: {path}")
+    if not design_complete:
+        problems.append(f"{label} artefact is not design-complete: {path}")
+    if payload.get("git_dirty") is not False:
+        problems.append(f"{label} artefact was produced from a dirty tree: {path}")
+    if payload.get("run_id") != manifest.get("run_id"):
+        problems.append(f"{label} artefact run_id does not match its manifest")
+    if payload.get("git_commit") != manifest.get("git_commit"):
+        problems.append(f"{label} artefact git_commit does not match its manifest")
+    if payload.get("config_sha256") != manifest.get("config_sha256"):
+        problems.append(f"{label} artefact config hash does not match its manifest")
+    if payload.get("uv_lock_sha256") != manifest.get("uv_lock_sha256"):
+        problems.append(f"{label} artefact uv.lock hash does not match its manifest")
+    if not payload.get("run_id"):
+        problems.append(f"{label} artefact has no run_id")
+    if not manifest.get("finished_at_utc"):
+        problems.append(f"{label} manifest has no finished_at_utc")
+    outputs = manifest.get("outputs")
+    if not isinstance(outputs, list) or not outputs:
+        problems.append(f"{label} manifest has no outputs list")
+    else:
+        actual_sha256 = sha256_file(path)
+        recorded = any(
+            isinstance(row, Mapping) and row.get("sha256") == actual_sha256 for row in outputs
+        )
+        if not recorded:
+            problems.append(f"{label} artefact SHA256 is not recorded in its manifest: {path}")
+    return problems
 
 
 def _jsonable(value: Any) -> Any:

@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 import numpy as np
 from scipy.stats import rankdata, wilcoxon
@@ -25,8 +25,13 @@ from .errors import StageError
 from .fusion import COMMON_MODE_RISK_FLAG
 from .reliability import (
     ReliabilityPrediction,
-    spearman,
-    within_subject_spearman,
+    clustered_spearman_interval,
+)
+from .validation import (
+    require_finite as _require_finite,
+)
+from .validation import (
+    require_non_negative_finite as _require_non_negative_finite,
 )
 
 MODEL_ORDER = ("Alphapose", "Detectron", "OpenPose")
@@ -51,16 +56,6 @@ METHOD_DEFINITIONS = {
     "P2": ("Ours", "ridge reliability, weighted median, ESS/common-mode gate"),
     "Oracle": ("Oracle", "per-clip minimum-error model; upper bound only"),
 }
-
-
-def _require_finite(name: str, value: float) -> None:
-    if not math.isfinite(value):
-        raise ValueError(f"{name} must be finite")
-
-
-def _require_non_negative_finite(name: str, value: float) -> None:
-    if not math.isfinite(value) or value < 0.0:
-        raise ValueError(f"{name} must be a finite non-negative number")
 
 
 def _require_probability(name: str, value: float) -> None:
@@ -991,9 +986,19 @@ def _interval(estimate: float | None, samples: np.ndarray, confidence: float) ->
     )
 
 
+class CalibrationConfig(Protocol):
+    """Fields the shared calibration report needs from any frozen config."""
+
+    bootstrap_replicates: int
+    bootstrap_seed: int
+    bootstrap_confidence: float
+    calibration_bins: int
+    g4_min_spearman: float
+
+
 def calibration_report(
     predictions: Sequence[ReliabilityPrediction],
-    config: EvaluationConfig = EvaluationConfig(),
+    config: CalibrationConfig = EvaluationConfig(),
 ) -> CalibrationReport:
     """Calibration rho, within-subject rho, bins, and clustered intervals."""
 
@@ -1003,47 +1008,40 @@ def calibration_report(
     sigma = np.asarray([row.sigma_hat_steps_min for row in rows], dtype=float)
     errors = np.asarray([row.abs_error_steps_min for row in rows], dtype=float)
     participants = np.asarray([row.participant_id for row in rows], dtype=object)
-    overall = spearman(sigma, errors)
-    within = within_subject_spearman(sigma, errors, participants)
-
-    sigma_centred = np.empty_like(sigma)
-    error_centred = np.empty_like(errors)
-    for participant_id in sorted(set(participants.tolist())):
-        mask = participants == participant_id
-        sigma_centred[mask] = sigma[mask] - sigma[mask].mean()
-        error_centred[mask] = errors[mask] - errors[mask].mean()
-
-    group_index: dict[str, int] = {}
-    for participant_id in participants.tolist():
-        group_index.setdefault(participant_id, len(group_index))
-    groups: list[np.ndarray] = [np.array([], dtype=int) for _ in group_index]
-    for row_index, participant_id in enumerate(participants.tolist()):
-        groups[group_index[participant_id]] = np.append(
-            groups[group_index[participant_id]], row_index
-        )
-    rng = np.random.default_rng(config.bootstrap_seed)
-    n_groups = len(groups)
-    draws = rng.integers(0, n_groups, size=(config.bootstrap_replicates, n_groups))
-    overall_samples = np.full(config.bootstrap_replicates, np.nan)
-    within_samples = np.full(config.bootstrap_replicates, np.nan)
-    for replicate in range(config.bootstrap_replicates):
-        selected = np.concatenate([groups[index] for index in draws[replicate]])
-        value = spearman(sigma[selected], errors[selected])
-        if value is not None:
-            overall_samples[replicate] = value
-        value = spearman(sigma_centred[selected], error_centred[selected])
-        if value is not None:
-            within_samples[replicate] = value
+    overall = clustered_spearman_interval(
+        sigma,
+        errors,
+        participants,
+        config,
+        within_subject=False,
+    )
+    within = clustered_spearman_interval(
+        sigma,
+        errors,
+        participants,
+        config,
+        within_subject=True,
+    )
 
     return CalibrationReport(
         n_predictions=len(rows),
-        n_participants=len(group_index),
-        overall_spearman=overall,
-        within_subject_spearman=within,
+        n_participants=len(set(participants.tolist())),
+        overall_spearman=overall.estimate,
+        within_subject_spearman=within.estimate,
         g4_min_spearman=config.g4_min_spearman,
         bins=_calibration_bins(sigma, errors, config.calibration_bins),
-        subject_clustered_overall=_interval(overall, overall_samples, config.bootstrap_confidence),
-        subject_clustered_within=_interval(within, within_samples, config.bootstrap_confidence),
+        subject_clustered_overall=Interval(
+            estimate=overall.estimate,
+            ci_low=overall.ci_low,
+            ci_high=overall.ci_high,
+            n_valid=overall.n_valid,
+        ),
+        subject_clustered_within=Interval(
+            estimate=within.estimate,
+            ci_low=within.ci_low,
+            ci_high=within.ci_high,
+            n_valid=within.n_valid,
+        ),
     )
 
 
@@ -1073,6 +1071,28 @@ def _calibration_bins(
     return tuple(bins)
 
 
+def all_models_exceed_error_threshold(
+    abs_errors_steps_min: Sequence[float],
+    threshold_steps_min: float,
+) -> bool:
+    """Whether every model absolute error is strictly above the threshold.
+
+    This is the shared "all models are wrong" predicate behind the false
+    confidence denominator and the agreement common-mode definition. The
+    comparison is strict, so an error exactly on the threshold is not a
+    failure.
+    """
+
+    if not math.isfinite(threshold_steps_min) or threshold_steps_min < 0.0:
+        raise ValueError("threshold_steps_min must be a finite non-negative number")
+    errors = tuple(float(value) for value in abs_errors_steps_min)
+    if not errors:
+        return False
+    for value in errors:
+        _require_non_negative_finite("abs_error_steps_min", value)
+    return all(value > threshold_steps_min for value in errors)
+
+
 def false_confidence_report(
     units: Sequence[EvaluationUnit],
     config: EvaluationConfig = EvaluationConfig(),
@@ -1082,10 +1102,12 @@ def false_confidence_report(
     denominator = [
         unit
         for unit in units
-        if all(
-            abs(unit.value(method) - unit.reference_cadence_steps_min)
-            > config.confidence_error_threshold_steps_min
-            for method in SINGLE_MODEL_METHODS
+        if all_models_exceed_error_threshold(
+            tuple(
+                abs(unit.value(method) - unit.reference_cadence_steps_min)
+                for method in SINGLE_MODEL_METHODS
+            ),
+            config.confidence_error_threshold_steps_min,
         )
     ]
     numerator = sum(

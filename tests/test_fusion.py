@@ -26,6 +26,7 @@ from gait_analysis.fusion import (
     evaluate_fusion,
     fit_common_mode_thresholds,
     fuse_clip,
+    fuse_clip_from_signals,
     fusion_weights,
     pose_common_mode_observation,
     select_coverage,
@@ -286,6 +287,71 @@ def test_fused_clip_flags_only_when_two_signals_are_worst() -> None:
     assert one_signal.common_mode_risk is False
     assert two_signals.common_mode_risk is True
     assert SHARPNESS_UNAVAILABLE_FLAG in two_signals.flags
+
+
+def test_fuse_clip_from_signals_matches_the_hand_calculated_weighted_median() -> None:
+    key = "OAW01|top|front|1"
+    predictions = [
+        make_prediction("OAW01", key, "Alphapose", cadence=100.0, sigma=1.0),
+        make_prediction("OAW01", key, "Detectron", cadence=104.0, sigma=2.0),
+        make_prediction("OAW01", key, "OpenPose", cadence=110.0, sigma=4.0),
+    ]
+    signals = make_signals(occlusion=0.1, jitter=2.0, bone=0.05)
+    config = FusionConfig()
+
+    fused = fuse_clip_from_signals(predictions, signals, make_thresholds(), config)
+
+    # Hand calculation with epsilon = 1:
+    # raw weights 1/(1+1)=0.5, 1/(4+1)=0.2, 1/(16+1)=0.058823...
+    # normalised weights 0.65886..., 0.26354..., 0.07759...
+    # The first cadence already carries >50% of the weight, so the weighted
+    # median is 100.0; ESS = 1 / sum(w^2); predicted error = sum(w * sigma).
+    expected_weights = (0.6589147286821706, 0.26356589147286824, 0.07751937984496124)
+
+    assert fused.models == ("Alphapose", "Detectron", "OpenPose")
+    np.testing.assert_allclose(fused.weights, expected_weights, atol=1e-12)
+    assert fused.ess == pytest.approx(1.9621506897771486)
+    assert fused.fused_cadence_steps_min == pytest.approx(100.0)
+    assert fused.predicted_error_steps_min == pytest.approx(1.496124031007752)
+    assert fused.common_mode == signals
+    assert fused.common_mode_risk is False
+
+
+def test_fuse_clip_from_signals_rejects_predictions_from_different_clips() -> None:
+    predictions = [
+        make_prediction("OAW01", "OAW01|top|front|1", "Alphapose"),
+        make_prediction("OAW01", "OAW01|top|front|2", "Detectron"),
+    ]
+
+    with pytest.raises(StageError) as excinfo:
+        fuse_clip_from_signals(
+            predictions,
+            make_signals(),
+            make_thresholds(),
+            FusionConfig(),
+        )
+
+    assert excinfo.value.stage == "fusion"
+
+
+def test_fuse_clip_from_signals_flags_two_worst_signals() -> None:
+    key = "OAW01|top|front|1"
+    predictions = [
+        make_prediction("OAW01", key, "Alphapose"),
+        make_prediction("OAW01", key, "Detectron"),
+        make_prediction("OAW01", key, "OpenPose"),
+    ]
+
+    fused = fuse_clip_from_signals(
+        predictions,
+        make_signals(occlusion=0.9, jitter=0.9, bone=0.0),
+        make_thresholds(),
+        FusionConfig(),
+    )
+
+    assert fused.common_mode_worst_signals == ("occlusion", "jitter")
+    assert fused.common_mode_risk is True
+    assert "common_mode_risk" in fused.flags
 
 
 def test_aggregate_common_mode_uses_the_model_median() -> None:

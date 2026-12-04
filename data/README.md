@@ -18,6 +18,14 @@ CSVs may be staged in a scratch location during analysis; the run manifest
 records the resolved input path and input SHA256, and the notes record the
 dataset identifier and source.
 
+## External transport harness
+
+External transport adapters read datasets from `data/external/<dataset>/`.
+Those files are read-only inputs, and every source path is hashed in the run
+manifest. A real run must pass `--expected-participants` and `--expected-clips`
+to be canonical. Artefacts are written under `results/`, never back into
+`data/`. See `docs/external-transport-protocol.md` for the contract.
+
 ## Download manifest
 
 `data/external/health_and_gait/download_manifest.json` records the Zenodo

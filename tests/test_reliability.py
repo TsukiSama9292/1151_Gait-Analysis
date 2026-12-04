@@ -13,7 +13,9 @@ from gait_analysis.reliability import (
     ReliabilityConfig,
     ReliabilityFeatures,
     build_features,
+    clustered_spearman_interval,
     evaluate,
+    fit_predict,
     fit_ridge,
     loso_folds,
     loso_predict,
@@ -173,6 +175,89 @@ def test_standardised_coefficient_direction_follows_the_target() -> None:
     assert model.feature_scale[1] == pytest.approx(1.0)
 
 
+def test_fit_predict_matches_a_manual_train_only_ridge_fit() -> None:
+    train = [
+        row("OAW01", "Alphapose", 100.0, cross_model=0.2, confidence=0.9, acf_peak=0.6),
+        row("OAW02", "Alphapose", 110.0, cross_model=1.0, confidence=0.6, acf_peak=0.4),
+        row("OAW04", "Alphapose", 130.0, cross_model=3.0, confidence=0.3, acf_peak=0.2),
+    ]
+    test = [
+        row("OAW03", "Alphapose", 120.0, cross_model=2.0, confidence=0.7, acf_peak=0.5),
+        row("OAW05", "Alphapose", 90.0, cross_model=0.5, confidence=0.8, acf_peak=0.7),
+    ]
+    reference = {
+        "OAW01": 99.0,
+        "OAW02": 108.0,
+        "OAW03": 121.0,
+        "OAW04": 129.0,
+        "OAW05": 91.0,
+    }
+    config = ReliabilityConfig()
+
+    predictions = fit_predict(train, test, reference, config)
+
+    x_train = np.asarray([item.as_feature_vector() for item in train], dtype=float)
+    y_train = np.asarray(
+        [
+            math.log(abs(item.cadence_steps_min - reference[item.participant_id]) + 1.0)
+            for item in train
+        ],
+        dtype=float,
+    )
+    x_test = np.asarray([item.as_feature_vector() for item in test], dtype=float)
+    mean = x_train.mean(axis=0)
+    scale = x_train.std(axis=0)
+    scale = np.where(scale > 0.0, scale, 1.0)
+    standardised = (x_train - mean) / scale
+    coefficients = np.linalg.solve(
+        standardised.T @ standardised + config.ridge_alpha * np.eye(standardised.shape[1]),
+        standardised.T @ (y_train - y_train.mean()),
+    )
+    expected_sigma = np.maximum(
+        np.exp(((x_test - mean) / scale) @ coefficients + y_train.mean()) - 1.0,
+        0.0,
+    )
+
+    assert [item.participant_id for item in predictions] == ["OAW03", "OAW05"]
+    np.testing.assert_allclose(
+        [item.sigma_hat_steps_min for item in predictions],
+        expected_sigma,
+        atol=1e-9,
+    )
+    for item in predictions:
+        assert item.abs_error_steps_min == pytest.approx(
+            abs(item.cadence_steps_min - reference[item.participant_id])
+        )
+
+
+def test_reference_lookup_prefers_clip_key_over_participant() -> None:
+    train = [
+        row("OAW01", "Alphapose", 100.0),
+        row("OAW02", "Alphapose", 110.0),
+    ]
+    test_row = row("OAW03", "Alphapose", 120.0)
+    reference = {
+        "OAW01": 100.0,
+        "OAW02": 110.0,
+        "OAW03": 999.0,
+        test_row.clip_key: 120.0,
+    }
+
+    predictions = fit_predict(train, [test_row], reference, ReliabilityConfig())
+
+    assert predictions[0].reference_cadence_steps_min == 120.0
+
+
+def test_fit_predict_rejects_training_rows_from_the_test_participant() -> None:
+    train = [row("OAW01", "Alphapose", 100.0)]
+    test = [row("OAW01", "Detectron", 101.0)]
+
+    with pytest.raises(StageError) as excinfo:
+        fit_predict(train, test, {"OAW01": 100.0}, ReliabilityConfig())
+
+    assert excinfo.value.stage == "reliability"
+
+
 def test_loso_folds_never_share_a_participant() -> None:
     rows = [
         row("OAW01", "Alphapose", 100.0),
@@ -257,6 +342,26 @@ def test_within_subject_spearman_removes_between_subject_offsets() -> None:
 
     assert spearman(sigma, errors) < 0.5
     assert within_subject_spearman(sigma, errors, participants) == pytest.approx(1.0)
+
+
+def test_clustered_spearman_needs_two_valid_replicates_for_an_interval() -> None:
+    class Config:
+        bootstrap_replicates = 1
+        bootstrap_seed = 1
+        bootstrap_confidence = 0.95
+
+    interval = clustered_spearman_interval(
+        np.array([1.0, 2.0, 3.0, 4.0]),
+        np.array([1.0, 2.0, 3.0, 4.0]),
+        np.array(["A", "A", "B", "B"]),
+        Config(),
+        within_subject=False,
+    )
+
+    assert interval.estimate == pytest.approx(1.0)
+    assert interval.ci_low is None
+    assert interval.ci_high is None
+    assert interval.n_valid <= 1
 
 
 def test_evaluate_records_flag_counts_and_g4_status() -> None:
