@@ -47,6 +47,10 @@ diagnose, predict falls, or prescribe treatment.
 - **External dataset adapter** — the typed entry point for an external dataset.
   It supplies clips, models, reference cadence, fps, view, timestamps, keypoints,
   and confidence, or source video plus a pose runner.
+- **Single-model portability check** — applying one frozen pose model's cadence
+  pipeline to another dataset where only that model is released. The effective
+  sample size is 1, so fusion, ESS abstention, and common-mode are not executed;
+  it does not answer RQ4 and is not L4 evidence.
 - **Reference cadence** — the per-clip reference cadence in steps/min used as the
   target for error, coverage, and calibration.
 - **Testable / not_testable** — dataset readiness states. `not_testable` carries
