@@ -70,6 +70,13 @@ uv run python scripts/build_speaker_script.py --rehearsal-seconds <seconds>
 # script manifest is missing or stale. It reads the canonical report, visuals,
 # and the speaker script claims, and records the script hash in its manifest.
 uv run python scripts/build_deck.py
+
+# 5. Rebuild the optional Health&Gait single-model appendix. This is an
+# AlphaPose-only portability check, not full-scheme transport and not L4
+# evidence. It also requires a clean tree; a dirty run writes *.failed.json.
+uv run python scripts/run_health_gait_appendix.py
+# Commit results/health_gait_appendix.json + manifest + pose manifest +
+# participant CSV and docs/health-gait-appendix.md.
 ```
 
 Every canonical run writes a manifest beside its output with the git commit,
