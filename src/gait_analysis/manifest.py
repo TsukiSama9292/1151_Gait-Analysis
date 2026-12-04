@@ -327,17 +327,21 @@ def validate_source_artefact(
     *,
     label: str,
     design_complete: bool,
+    allowed_roles: Sequence[str] = ("canonical",),
 ) -> list[str]:
     """Return provenance problems for a source artefact.
 
-    An empty list means the artefact is a finished canonical run whose payload
-    agrees with its manifest and whose SHA256 is recorded there. Callers turn
-    the messages into their own user-facing error.
+    An empty list means the artefact is a finished run whose payload agrees
+    with its manifest and whose SHA256 is recorded there. ``allowed_roles``
+    lets a consumer accept a documented draft (for example a speaker script
+    awaiting human rehearsal) without weakening the default canonical gate.
+    Callers turn the messages into their own user-facing error.
     """
 
     problems: list[str] = []
-    if payload.get("artifact_role") != "canonical":
-        problems.append(f"{label} artefact is not canonical: {path}")
+    role = payload.get("artifact_role")
+    if role not in allowed_roles:
+        problems.append(f"{label} artefact role {role!r} is not canonical: {path}")
     if not design_complete:
         problems.append(f"{label} artefact is not design-complete: {path}")
     if payload.get("git_dirty") is not False:

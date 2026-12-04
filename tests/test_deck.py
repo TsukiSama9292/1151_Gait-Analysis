@@ -36,6 +36,7 @@ from gait_analysis.report import (
     SourceRef,
     TocEntry,
     assign_toc_pages,
+    format_number,
 )
 from gait_analysis.visuals import VisualAsset, VisualRegistry
 
@@ -215,6 +216,9 @@ class FakeReport:
     numbers: Mapping[str, NumberRecord]
     provenance: Provenance
 
+    def number_text(self, key: str) -> str:
+        return format_number(self.numbers[key])
+
 
 def _source() -> SourceRef:
     return SourceRef(
@@ -266,7 +270,21 @@ def _report(**updates: object) -> FakeReport:
             for name in PAGE_PLAN.counts()
         ),
         "toc": assign_toc_pages(PAGE_PLAN.counts()),
-        "numbers": {"demo_mae": _number("demo_mae", 1.23), "demo_alt": _number("demo_alt", 9.93)},
+        "numbers": {
+            "demo_mae": _number("demo_mae", 1.23),
+            "demo_alt": _number("demo_alt", 9.93),
+            "b3_mae": _number("b3_mae", 1.21),
+            "p2_mae": _number("p2_mae", 1.31),
+            "b5_mae": _number("b5_mae", 1.32),
+            "b1_mae": _number("b1_mae", 1.41),
+            "b2_mae": _number("b2_mae", 1.51),
+            "n_participants": NumberRecord(
+                key="n_participants",
+                value=11,
+                unit=None,
+                source=_source(),
+            ),
+        },
         "provenance": _provenance(),
     }
     data.update(updates)
@@ -590,6 +608,21 @@ def test_build_deck_passes_every_qa_gate(valid_build) -> None:
         assert "run_id=" in notes
     assert "demo_mae" in prs.slides[8].notes_slide.notes_text_frame.text
     assert "takeaway：" in prs.slides[8].notes_slide.notes_text_frame.text
+
+
+@requires_pdf_tools
+def test_built_deck_embeds_the_script_opening_line(
+    tmp_path_factory: pytest.TempPathFactory,
+    png: Path,
+) -> None:
+    claims = {section: f"claim for {section}" for section in PAGE_PLAN.counts()}
+    out_dir = tmp_path_factory.mktemp("deck-claims")
+    build = _build(_report(), _registry(png), out_dir, claims=claims)
+    prs = Presentation(build.pptx_path)
+
+    for slide, plan in zip(prs.slides, build.plan, strict=True):
+        notes = slide.notes_slide.notes_text_frame.text
+        assert f"講稿開場：{claims[plan.section]}" in notes
 
 
 @requires_pdf_tools

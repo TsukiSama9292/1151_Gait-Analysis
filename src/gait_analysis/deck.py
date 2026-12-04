@@ -48,6 +48,7 @@ from .report import (
     assign_toc_pages,
     format_number,
 )
+from .speaker_script import script_claims
 from .visuals import VisualAsset, VisualRegistry, validate_visual_assets
 
 DECK_SCHEMA_VERSION = 1
@@ -113,6 +114,8 @@ class DeckReport(Protocol):
     toc: Sequence[TocEntry]
     numbers: Mapping[str, NumberRecord]
     provenance: Provenance
+
+    def number_text(self, key: str) -> str: ...
 
 
 @dataclass(frozen=True)
@@ -406,6 +409,7 @@ def build_deck(
     source_visuals_path: str,
     identity: DeckIdentity,
     basename: str,
+    claims: Mapping[str, str] | None = None,
 ) -> DeckBuild:
     """Render the PPTX/PDF and fail unless the deck passes every QA gate."""
 
@@ -439,6 +443,7 @@ def build_deck(
             staging_pptx,
             repo_root=Path(repo_root),
             identity=identity,
+            claims=claims,
         )
         staging_pdf = convert_to_pdf(staging_pptx, staging)
         pdf_count = read_pdf_page_count(staging_pdf)
@@ -450,6 +455,7 @@ def build_deck(
             pdf_path=staging_pdf,
             pdf_page_count=pdf_count,
             identity=identity,
+            claims=claims,
         )
         staging_pptx.replace(pptx_path)
         staging_pdf.replace(pdf_path)
@@ -547,6 +553,7 @@ def _render_pptx(
     *,
     repo_root: Path,
     identity: DeckIdentity,
+    claims: Mapping[str, str] | None = None,
 ) -> None:
     assets = {asset.id: asset for asset in registry.assets}
     prs = Presentation()
@@ -595,7 +602,7 @@ def _render_pptx(
                 figure_numbers=figure_numbers,
             )
         _render_footer(slide, slide_plan, report)
-        notes = _speaker_notes(report, slide_plan, assets, figure_numbers)
+        notes = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
         slide.notes_slide.notes_text_frame.text = notes
     prs.save(path)
 
@@ -1318,15 +1325,31 @@ def _split_even(items: Sequence[str], count: int) -> tuple[tuple[str, ...], ...]
     return tuple(groups)
 
 
+def _script_claim(
+    report: DeckReport,
+    section: str,
+    claims: Mapping[str, str] | None = None,
+) -> str | None:
+    """Return the matching spoken opening line when the report is number-aware."""
+
+    if claims is not None:
+        return claims.get(section)
+    return script_claims(report).get(section)
+
+
 def _speaker_notes(
     report: DeckReport,
     plan: SlidePlan,
     assets: Mapping[str, VisualAsset] | None = None,
     figure_numbers: Mapping[tuple[int, str], int] | None = None,
+    claims: Mapping[str, str] | None = None,
 ) -> str:
     lines = [f"第 {plan.page} 頁｜{SECTION_TITLES.get(plan.section, plan.section)}"]
     if plan.takeaway:
         lines.append(f"Takeaway: {plan.takeaway}")
+    claim = _script_claim(report, plan.section, claims)
+    if claim:
+        lines.append(f"講稿開場：{claim}")
     body = list(plan.content)
     if body:
         lines.append("Body:")
@@ -1430,6 +1453,7 @@ def audit_deck(
     pdf_path: Path | None = None,
     pdf_page_count: int | None = None,
     identity: DeckIdentity = DEFAULT_IDENTITY,
+    claims: Mapping[str, str] | None = None,
 ) -> tuple[QaCheck, ...]:
     """Open the rendered deck and enforce page, text, visual, and number gates."""
 
@@ -1508,7 +1532,14 @@ def audit_deck(
     )
     record("number-audit", number_ok, number_detail)
 
-    notes_ok, notes_detail = _audit_notes(slides, report, plan, registry, figure_numbers)
+    notes_ok, notes_detail = _audit_notes(
+        slides,
+        report,
+        plan,
+        registry,
+        figure_numbers,
+        claims,
+    )
     record("speaker-notes", notes_ok, notes_detail)
 
     failed = [check for check in checks if not check.ok]
@@ -1935,12 +1966,13 @@ def _audit_notes(
     plan: Sequence[SlidePlan],
     registry: VisualRegistry,
     figure_numbers: Mapping[tuple[int, str], int],
+    claims: Mapping[str, str] | None = None,
 ) -> tuple[bool, str]:
     assets = {asset.id: asset for asset in registry.assets}
     problems: list[str] = []
     for index, (slide, slide_plan) in enumerate(zip(slides, plan, strict=False), start=1):
         notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
-        expected = _speaker_notes(report, slide_plan, assets, figure_numbers)
+        expected = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
         if notes != expected:
             problems.append(f"p{index} speaker notes do not match the generated source")
         if slide_plan.section != "results":

@@ -1,0 +1,421 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import pytest
+
+from gait_analysis.errors import StageError
+from gait_analysis.manifest import sha256_file
+from gait_analysis.report import report_from_payload
+from gait_analysis.speaker_script import (
+    BUFFER_SECONDS,
+    MAX_REHEARSAL_SECONDS,
+    MIN_REHEARSAL_SECONDS,
+    QA_TOPICS,
+    SCRIPT_SECONDS,
+    SpeakerScript,
+    audit_script,
+    audit_script_numbers,
+    audit_templates,
+    build_speaker_script,
+    check_rehearsal,
+    estimate_seconds,
+    rehearsal_record,
+    render_markdown,
+    render_qa_markdown,
+    script_claims,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+REPORT_PATH = REPO_ROOT / "results" / "deck_numbers.json"
+REPORT_MANIFEST_PATH = REPO_ROOT / "results" / "deck_numbers.manifest.json"
+SCRIPT_PATH = REPO_ROOT / "results" / "speaker_script.json"
+DECK_MANIFEST_PATH = REPO_ROOT / "results" / "deck_manifest.json"
+
+
+def _report():
+    return report_from_payload(json.loads(REPORT_PATH.read_text(encoding="utf-8")))
+
+
+def _script() -> SpeakerScript:
+    return build_speaker_script(
+        _report(),
+        report_run_id="run-speaker-test",
+        report_sha256="a" * 64,
+    )
+
+
+def _load_runner():
+    path = REPO_ROOT / "scripts" / "build_speaker_script.py"
+    spec = importlib.util.spec_from_file_location("build_speaker_script", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_deck_runner():
+    path = REPO_ROOT / "scripts" / "build_deck.py"
+    spec = importlib.util.spec_from_file_location("build_deck", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _script_payload() -> dict:
+    script = _script()
+    return {
+        "schema_version": "speaker-script/1",
+        "artifact_role": "draft",
+        "run_id": "run-script-test",
+        "created_at_utc": "2026-12-04T00:00:00+00:00",
+        "git_commit": "a" * 40,
+        "git_dirty": False,
+        "uv_lock_sha256": "b" * 64,
+        "config_sha256": "c" * 64,
+        "report": {
+            "path": "results/deck_numbers.json",
+            "sha256": sha256_file(REPORT_PATH),
+            "manifest_path": "results/deck_numbers.manifest.json",
+            "manifest_sha256": sha256_file(REPORT_MANIFEST_PATH),
+            "run_id": _report().provenance.run_id,
+            "git_commit": _report().provenance.code_commit,
+            "git_dirty": False,
+            "artifact_role": "canonical",
+        },
+        "speaking_rate_cpm": script.speaking_rate_cpm,
+        "script_seconds": script.total_seconds,
+        "buffer_seconds": script.buffer_seconds,
+        "character_count": script.character_count,
+        "estimated_seconds": script.estimated_seconds,
+        "rehearsal": {
+            "measured_seconds": None,
+            "ok": None,
+            "detail": "not recorded",
+            "status": "pending_human",
+        },
+        "sections": [asdict(section) for section in script.sections],
+        "qa": [asdict(item) for item in script.qa],
+        "numbers_used": script.numbers_used,
+        "checks": [asdict(check) for check in audit_script(script, _report())],
+    }
+
+
+def _write_script_artefact(tmp_path: Path, payload: dict) -> tuple[Path, Path]:
+    script_path = tmp_path / "speaker_script.json"
+    script_path.write_text(json.dumps(payload), encoding="utf-8")
+    manifest_path = tmp_path / "speaker_script.manifest.json"
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "run_id": payload["run_id"],
+                "git_commit": payload["git_commit"],
+                "config_sha256": payload["config_sha256"],
+                "uv_lock_sha256": payload["uv_lock_sha256"],
+                "finished_at_utc": "2026-12-04T00:00:01+00:00",
+                "outputs": [{"sha256": sha256_file(script_path)}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return script_path, manifest_path
+
+
+def test_script_has_ten_sections_and_the_fixed_time_budget() -> None:
+    script = _script()
+
+    assert SCRIPT_SECONDS == 446
+    assert BUFFER_SECONDS == 34
+    assert [section.key for section in script.sections] == [
+        "cover",
+        "toc",
+        "purpose",
+        "motivation",
+        "methods",
+        "results",
+        "limitations",
+        "conclusion",
+        "references",
+        "closing",
+    ]
+    assert sum(section.seconds for section in script.sections) == 446
+    assert script.buffer_seconds == 34
+    assert script.total_seconds == 446
+
+
+def test_spoken_text_fits_each_section_time_allocation() -> None:
+    script = _script()
+
+    for section in script.sections:
+        assert estimate_seconds(section.text) <= section.seconds, section.key
+    assert script.estimated_seconds == SCRIPT_SECONDS
+    assert script.character_count > 0
+
+
+def test_script_uses_only_deck_number_placeholders() -> None:
+    script = _script()
+
+    assert script.number_keys
+    assert all(key in _report().numbers for key in script.number_keys)
+    ok, detail = audit_script_numbers(script, _report())
+    assert ok, detail
+
+
+def test_number_audit_catches_an_injected_value() -> None:
+    script = _script()
+    tampered = replace(
+        script,
+        sections=(
+            replace(script.sections[0], lines=("硬編碼 999.9 steps/min",)),
+            *script.sections[1:],
+        ),
+    )
+
+    with pytest.raises(StageError, match="does not match its authored template"):
+        audit_script_numbers(tampered, _report())
+
+
+def test_number_audit_rejects_a_literal_deck_value() -> None:
+    with pytest.raises(StageError, match="literal numbers"):
+        audit_templates(("為什麼只有 11 位？",), numbers_used={})
+
+
+@pytest.mark.parametrize(
+    "template",
+    ("為什麼只有十一位？", "有十一人。", "佔十一%。", "這是第十一次排練。"),
+)
+def test_number_audit_rejects_chinese_numerals(template: str) -> None:
+    with pytest.raises(StageError, match="Chinese numerals"):
+        audit_templates((template,), numbers_used={})
+
+
+def test_number_audit_rejects_a_literal_percentage() -> None:
+    with pytest.raises(StageError, match="literal numbers"):
+        audit_templates(("coverage 是 58%。",), numbers_used={})
+
+
+def test_number_audit_rejects_an_unknown_placeholder() -> None:
+    with pytest.raises(StageError, match="has no not_a_deck_number"):
+        audit_templates(
+            ("coverage 是 {not_a_deck_number}。",),
+            numbers_used={"not_a_deck_number": "58%"},
+            report=_report(),
+        )
+
+
+def test_number_audit_checks_the_report_value() -> None:
+    script = _script()
+    tampered = replace(
+        script,
+        numbers_used={**script.numbers_used, "p2_mae": "999.00 steps/min"},
+    )
+
+    with pytest.raises(StageError, match="expected"):
+        audit_script_numbers(tampered, _report())
+
+
+def test_runner_rejects_a_tampered_report(tmp_path: Path) -> None:
+    payload = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    payload["numbers"]["p2_mae"]["value"] = 999.0
+    report_path = tmp_path / "deck_numbers.json"
+    report_path.write_text(json.dumps(payload), encoding="utf-8")
+    manifest_path = tmp_path / "deck_numbers.manifest.json"
+    manifest_path.write_text(
+        REPORT_MANIFEST_PATH.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    runner = _load_runner()
+    with pytest.raises(StageError, match="SHA256"):
+        runner.load_validated_report(report_path, manifest_path, REPO_ROOT)
+
+
+def test_runner_requires_the_report_manifest(tmp_path: Path) -> None:
+    runner = _load_runner()
+
+    with pytest.raises(StageError, match="report manifest not found"):
+        runner.load_validated_report(REPORT_PATH, tmp_path / "missing.json", REPO_ROOT)
+
+
+def test_deck_runner_requires_the_script_manifest(tmp_path: Path) -> None:
+    runner = _load_deck_runner()
+    script_path, _manifest_path = _write_script_artefact(tmp_path, _script_payload())
+
+    with pytest.raises(StageError, match="speaker script manifest not found"):
+        runner.load_validated_script(
+            script_path,
+            tmp_path / "missing.manifest.json",
+            report_path=REPORT_PATH,
+            report=_report(),
+        )
+
+
+def test_deck_runner_accepts_a_valid_draft_and_returns_claims(tmp_path: Path) -> None:
+    runner = _load_deck_runner()
+    payload = _script_payload()
+    script_path, manifest_path = _write_script_artefact(tmp_path, payload)
+
+    source = runner.load_validated_script(
+        script_path,
+        manifest_path,
+        report_path=REPORT_PATH,
+        report=_report(),
+    )
+
+    assert source.claims == script_claims(_report())
+    assert source.payload["artifact_role"] == "draft"
+
+
+def test_deck_runner_rejects_a_tampered_claim(tmp_path: Path) -> None:
+    runner = _load_deck_runner()
+    payload = _script_payload()
+    payload["sections"][0]["lines"] = ("手改的開場 claim",)
+    script_path, manifest_path = _write_script_artefact(tmp_path, payload)
+
+    with pytest.raises(StageError, match="claims do not match the canonical report"):
+        runner.load_validated_script(
+            script_path,
+            manifest_path,
+            report_path=REPORT_PATH,
+            report=_report(),
+        )
+
+
+def test_deck_runner_rejects_a_failed_script_check(tmp_path: Path) -> None:
+    runner = _load_deck_runner()
+    payload = _script_payload()
+    payload["checks"][0]["ok"] = False
+    script_path, manifest_path = _write_script_artefact(tmp_path, payload)
+
+    with pytest.raises(StageError, match="audit checks are not all passing"):
+        runner.load_validated_script(
+            script_path,
+            manifest_path,
+            report_path=REPORT_PATH,
+            report=_report(),
+        )
+
+
+def test_qa_has_the_twelve_required_topics() -> None:
+    script = _script()
+
+    assert [item.topic for item in script.qa] == list(QA_TOPICS)
+    assert len(script.qa) == 12
+    for item in script.qa:
+        assert item.question.endswith("？")
+        sentences = [part for part in item.answer.split("。") if part.strip()]
+        assert 2 <= len(sentences) <= 4, item.topic
+        assert item.boundary
+
+
+def test_script_explains_the_five_required_terms() -> None:
+    text = " ".join(section.text for section in _script().sections)
+
+    for term in ("pose estimation", "cadence", "MAE", "coverage", "common-mode"):
+        assert term in text
+    assert "關節點" in text
+    assert "每分鐘步數" in text
+    assert "平均絕對誤差" in text
+    assert "可保留的比例" in text
+    assert "系統偏差" in text
+
+
+def test_markdown_contains_timing_qa_and_provenance() -> None:
+    script = _script()
+    markdown = render_markdown(script)
+
+    assert "7:26" in markdown
+    assert "34 秒" in markdown
+    assert "run-speaker-test" in markdown
+    assert "## 1. 首頁" in markdown
+    assert "## 問與答" in markdown
+    assert "為什麼只有 11 位" in markdown
+    assert "尚未實測" in markdown
+    assert "{" not in markdown
+
+
+def test_qa_markdown_lists_every_topic_and_boundary() -> None:
+    script = _script()
+    markdown = render_qa_markdown(script)
+
+    assert "口試 Q&A 準備" in markdown
+    for item in script.qa:
+        assert item.question in markdown
+        assert item.boundary in markdown
+    assert "另附邊界句" in markdown
+    assert "{" not in markdown
+
+
+def test_rehearsal_record_is_explicit_about_human_measurement() -> None:
+    pending = rehearsal_record(None)
+    assert pending.status == "pending_human"
+    assert pending.measured_seconds is None
+    assert pending.ok is None
+
+    inside = rehearsal_record(MIN_REHEARSAL_SECONDS + 1)
+    assert inside.status == "recorded"
+    assert inside.ok is True
+
+    outside = rehearsal_record(MAX_REHEARSAL_SECONDS + 1)
+    assert outside.ok is False
+    with pytest.raises(StageError, match="rehearsal"):
+        check_rehearsal(0)
+
+
+def test_script_claims_match_the_rendered_script() -> None:
+    script = _script()
+    claims = script_claims(_report())
+
+    for section in script.sections:
+        assert claims[section.key] == section.lines[0]
+
+
+def test_audit_script_reports_every_check() -> None:
+    checks = audit_script(_script(), _report())
+
+    assert [check.name for check in checks] == [
+        "sections",
+        "timing",
+        "numbers",
+        "qa",
+        "terms",
+    ]
+    assert all(check.ok for check in checks)
+
+
+def test_committed_speaker_script_matches_the_deck_report() -> None:
+    if not SCRIPT_PATH.is_file():
+        pytest.skip("speaker script artefact has not been generated yet")
+
+    payload = json.loads(SCRIPT_PATH.read_text(encoding="utf-8"))
+    report_payload = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    report_sha = sha256_file(REPORT_PATH)
+    claims = {section["key"]: section["lines"][0] for section in payload["sections"]}
+
+    assert payload["artifact_role"] in {"draft", "canonical"}
+    assert payload["rehearsal"]["status"] in {"pending_human", "recorded"}
+    assert payload["report"]["sha256"] == report_sha
+    assert payload["report"]["run_id"] == report_payload["run_id"]
+    assert payload["report"]["manifest_path"] == "results/deck_numbers.manifest.json"
+    assert claims == script_claims(_report())
+    assert not [check for check in payload["checks"] if not check["ok"]]
+
+    if DECK_MANIFEST_PATH.is_file():
+        deck_manifest = json.loads(DECK_MANIFEST_PATH.read_text(encoding="utf-8"))
+        source = deck_manifest.get("notes", {}).get("source_report", {})
+        assert source.get("sha256") == report_sha
+        assert source.get("run_id") == report_payload["run_id"]
+        script_source = deck_manifest.get("notes", {}).get("source_speaker_script", {})
+        assert script_source.get("sha256") == sha256_file(SCRIPT_PATH)
+        assert script_source.get("manifest_sha256") == sha256_file(
+            SCRIPT_PATH.with_suffix(".manifest.json")
+        )
+        assert script_source.get("run_id") == payload["run_id"]
+        assert script_source.get("report_run_id") == report_payload["run_id"]

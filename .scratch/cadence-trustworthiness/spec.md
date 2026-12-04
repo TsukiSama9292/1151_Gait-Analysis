@@ -498,7 +498,7 @@
 - **頁面標題：** 除首頁與尾頁外，每一頁的標題列直接使用區段名稱（目錄、研究目的、研究動機、研究方法、研究成果與貢獻、研究限制、結論、參考文獻）。同一區段內不另創 claim title；要讓聽眾帶走的一句話放在頁內 takeaway 或圖說。
 - **目錄頁：** 放在首頁之後，列出七個內容區段（研究目的、研究動機、研究方法、研究成果與貢獻、研究限制、結論、參考文獻）與各區段起始頁碼；頁碼由 deck builder 依最終頁數產生，不硬編碼。目錄不是摘要頁。
 - 時間以區段分配（見上表），總計 446 秒（7:26），留 34 秒緩衝。若確認 10 分鐘，把時間加在研究方法與成果的解釋與停頓，不新增主題。
-- 不把 backup slides 放進主 deck；Q&A 用 separate `QA.md`，必要時在 speaker notes 提供補充數字。
+- 不把 backup slides 放進主 deck；Q&A 用 separate `docs/qa.md`，必要時在 speaker notes 提供補充數字。
 - 研究目的放在研究動機之前：先說要回答什麼，再說為什麼重要。
 
 **理由：** 頁數是排版結果，不是研究結構。先固定主題與每個主題的證據，頁數自然會落在合理範圍；標題用區段名稱可以讓觀眾隨時知道自己在哪裡，也避免每頁硬擠一句 claim title。
@@ -531,7 +531,8 @@
 
 **決策：**
 
-- 8 分鐘 baseline；逐頁講稿以「claim → evidence → caveat → transition」四句為單位；總字數目標 1,700–1,900 中文字（約 220 字／分鐘）。
+- 8 分鐘 baseline；逐區段講稿以「claim → evidence → caveat → transition」為單位，deck speaker notes 在每頁帶入該區段的開場 claim。時間預算固定 446 秒（7:26）＋34 秒緩衝；以每分鐘 220 單位的混合語言模型估算（CJK 字元計 1、最大英數 token 計 2，例如 P2 只算一個 token），不另設中文字數硬目標。每個區段有獨立秒數上限，工具估算固定落在 446 秒；人工實測必須落在 446–480 秒。
+- 講稿 artefact 在沒有實測排練時是 `draft`（`rehearsal.status=pending_human`）；只有記錄到 446–480 秒的人工實測排練才標 `canonical`。工具估算不能代替實測。
 - 講稿要為非專家解釋 5 個名詞：pose estimation、cadence、MAE、coverage、common-mode failure；用一句話＋一個數字，不開課。
 - 準備 12 題 Q&A，每題 2–4 句；必答題：為什麼只有 11 位？為什麼 cross-camera transport 不是 external validation？為什麼 P2 沒有贏？為什麼不用影片？為什麼 Health&Gait 不能測 full scheme？這能不能臨床用？
 - Q&A 的邊界句要預先寫好：「這不是診斷工具」「這個結果不支持臨床決策」「我們只能說在這個場域、這個族群、這個 pipeline 下…」。

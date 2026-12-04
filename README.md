@@ -40,6 +40,46 @@ uv run ruff format --check .
 uv run pytest
 ```
 
+## Reproduce
+
+The canonical artefacts are rebuilt from committed results, not edited by hand.
+Run these from a clean checkout. The speaker-script and deck builders refuse a
+dirty tree; the report builder records `git_dirty` in its manifest, and a
+canonical release requires it to be false.
+
+```bash
+# 1. Rebuild the typed report from the canonical result artefacts.
+uv run python scripts/build_report_data.py
+# Commit deck_numbers.json + its manifest before step 2: later builders
+# require a clean tree outside their own outputs.
+
+# 2. Rebuild charts and the visual registry from deck_numbers.json.
+uv run python scripts/build_visuals.py
+# Commit visual_assets.json + results/visuals/ before step 3.
+
+# 3. Rebuild the speaker script and its Markdown docs.
+# Omit --rehearsal-seconds until a human rehearsal is measured: the artefact
+# stays a draft with rehearsal.status=pending_human. A measured 446–480 s
+# rehearsal makes it canonical. Commit the generated script and docs before
+# step 4, because the deck builder requires a clean tree.
+uv run python scripts/build_speaker_script.py
+uv run python scripts/build_speaker_script.py --rehearsal-seconds <seconds>
+# Commit speaker_script.json + manifest and docs/speaker-script.md + docs/qa.md.
+
+# 4. Rebuild the deck; it fails closed if the report, visuals, script, or
+# script manifest is missing or stale. It reads the canonical report, visuals,
+# and the speaker script claims, and records the script hash in its manifest.
+uv run python scripts/build_deck.py
+```
+
+Every canonical run writes a manifest beside its output with the git commit,
+config hash, input hashes, `uv.lock` hash, run id, and output hashes.
+`results/deck_numbers.json` is the single number source for both the deck and
+the speaker script; do not add measurements to either from another source.
+
+The deck and speaker-script checks in `tests/` also fail if a committed
+artefact references a different report run or hash than `deck_numbers.json`.
+
 ## Layout
 
 ```
