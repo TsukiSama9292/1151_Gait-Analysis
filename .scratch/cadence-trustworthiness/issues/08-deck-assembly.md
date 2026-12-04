@@ -4,13 +4,13 @@
 
 **Blocked by:** 07 — 證據圖表與 visual asset registry（Must）
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] PPTX 與 PDF 都含十個區段；除首頁與尾頁外，每頁標題直接使用區段名稱。
-- [ ] 頁數落在 20–27；TOC 頁碼與實際頁碼一致；PDF 與 PPTX 頁數一致。
-- [ ] 所有數字來自 deck_numbers.json；number audit 通過，沒有硬編碼數字。
-- [ ] 每個內容區段至少一張視覺；每張圖有 alt text、圖說、來源；data chart 另需 n 與單位，schematic 不宣稱 sample size 或單位。
-- [ ] Speaker notes 為成果與 transport 區段的數字提供來源。
-- [ ] QA 抓到 placeholder、文字溢出／裁切、缺視覺、頁數不一致、TOC 不一致。
-- [ ] 測試涵蓋 fake ReportData 建 deck 與 QA failure cases。
-- [ ] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈。
+- [x] PPTX 與 PDF 都含十個區段；除首頁與尾頁外，每頁標題直接使用區段名稱。
+- [x] 頁數落在 20–27；TOC 頁碼與實際頁碼一致；PDF 與 PPTX 頁數一致。
+- [x] 所有數字來自 deck_numbers.json；number audit 通過，沒有硬編碼數字。
+- [x] 每個內容區段至少一張視覺；每張圖有 alt text、圖說、來源；data chart 另需 n 與單位，schematic 不宣稱 sample size 或單位。
+- [x] Speaker notes 為成果與 transport 區段的數字提供來源。
+- [x] QA 抓到 placeholder、文字溢出／裁切、缺視覺、頁數不一致、TOC 不一致。
+- [x] 測試涵蓋 fake ReportData 建 deck 與 QA failure cases。
+- [x] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈。
