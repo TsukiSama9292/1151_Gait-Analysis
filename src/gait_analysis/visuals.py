@@ -1395,8 +1395,23 @@ def _render_cover_camera_view(path: Path) -> None:
                 transform=ax.transAxes,
             )
         )
-        ax.text(x + 0.02, 0.74, title, fontsize=13, weight="bold", color="#1f4e79")
-        ax.text(x + 0.02, 0.28, detail, fontsize=9.5, color="#333333")
+        ax.text(
+            x + 0.02,
+            0.74,
+            title,
+            fontsize=13,
+            weight="bold",
+            color="#1f4e79",
+            transform=ax.transAxes,
+        )
+        ax.text(
+            x + 0.02,
+            0.28,
+            detail,
+            fontsize=9.5,
+            color="#333333",
+            transform=ax.transAxes,
+        )
         ax.plot(
             [x + 0.06, x + 0.37],
             [0.42, 0.42],
@@ -1414,7 +1429,14 @@ def _render_cover_camera_view(path: Path) -> None:
                 transform=ax.transAxes,
             )
         )
-        ax.text(x + 0.21, 0.50, "walking direction", fontsize=8, ha="center")
+        ax.text(
+            x + 0.21,
+            0.50,
+            "walking direction",
+            fontsize=8,
+            ha="center",
+            transform=ax.transAxes,
+        )
         ax.add_patch(
             FancyBboxPatch(
                 (x + 0.15, 0.60),
@@ -1427,7 +1449,15 @@ def _render_cover_camera_view(path: Path) -> None:
                 transform=ax.transAxes,
             )
         )
-        ax.text(x + 0.20, 0.635, "camera", fontsize=8, ha="center", color="#c44e52")
+        ax.text(
+            x + 0.20,
+            0.575,
+            "camera",
+            fontsize=8,
+            ha="center",
+            color="#c44e52",
+            transform=ax.transAxes,
+        )
     ax.set_title("相機視角示意圖（abstract，無人物）", pad=10)
     _save(fig, path, tight=False)
 
