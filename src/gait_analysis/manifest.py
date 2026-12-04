@@ -172,6 +172,7 @@ def git_dirty(
         raise StageError("manifest", f"cannot read git status in {repo_root}")
     root = Path(repo_root).resolve()
     ignored = {display_path(path, root) for path in ignore_paths}
+    ignored_dirs = {path for path in ignored if (root / path).is_dir()}
     for line in result.stdout.splitlines():
         if not line.strip():
             continue
@@ -179,7 +180,9 @@ def git_dirty(
         if " -> " in path:
             path = path.split(" -> ", 1)[1]
         path = path.strip('"')
-        if path in ignored:
+        if path in ignored or any(
+            path == directory or path.startswith(f"{directory}/") for directory in ignored_dirs
+        ):
             continue
         return True
     return False

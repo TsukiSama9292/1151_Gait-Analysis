@@ -161,6 +161,24 @@ def test_git_dirty_ignores_the_run_own_output(tmp_path: Path) -> None:
     assert git_dirty(repo, ignore_paths=[output]) is True
 
 
+def test_git_dirty_ignores_the_run_own_output_directory(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    init_git_repo(repo)
+    out_dir = repo / "results" / "visuals"
+    out_dir.mkdir(parents=True)
+    (out_dir / "mae.png").write_text("x\n", encoding="utf-8")
+
+    assert git_dirty(repo) is True
+    assert git_dirty(repo, ignore_paths=[out_dir]) is False
+
+    (repo / "visuals2").mkdir()
+    (repo / "visuals2" / "other.png").write_text("x\n", encoding="utf-8")
+    assert git_dirty(repo, ignore_paths=[out_dir]) is True
+
+    (repo / "unrelated.txt").write_text("x\n", encoding="utf-8")
+    assert git_dirty(repo, ignore_paths=[out_dir]) is True
+
+
 def test_manifest_requires_uv_lock(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     init_git_repo(repo, with_lock=False)
