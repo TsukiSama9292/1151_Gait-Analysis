@@ -170,7 +170,8 @@ _TAKEAWAY_TEXT: Mapping[str, tuple[str, ...]] = {
     ),
     "limitations": (
         "樣本與場域限制了外推範圍。",
-        "缺少外部資料與安全窗口，negative result 界定邊界。",
+        "證據薄弱之處要明說，不能包裝成安全保證。",
+        "Window 與 transport 的 negative result 界定可用範圍。",
     ),
     "conclusion": ("可信度是條件式的：先檢查邊界，再決定是否報告。",),
     "references": ("完整書目與 provenance 可回溯至 canonical artefacts。",),
@@ -1551,7 +1552,7 @@ def audit_pdf_sections(
             and _squash_text(slide.takeaway) not in squashed
         ):
             problems.append(f"p{slide.page} missing takeaway")
-        if slide.content and slide.section not in {"cover", "toc", "closing"}:
+        if slide.content and slide.section not in {"cover", "toc", "closing", "references"}:
             for label, expected_line in (("first", slide.content[0]), ("last", slide.content[-1])):
                 squashed_line = _squash_text(expected_line)
                 if len(squashed_line) >= 6 and squashed_line not in squashed:

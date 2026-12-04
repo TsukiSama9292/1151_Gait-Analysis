@@ -424,8 +424,8 @@ def test_slide_plan_uses_the_canonical_layout() -> None:
     assert plan[8].section == "results"
     assert plan[10].visual_ids == ("reliability_ranking", "calibration_bins")
     assert plan[17].section == "limitations"
-    assert plan[19].section == "conclusion"
-    assert plan[20].section == "references"
+    assert plan[20].section == "conclusion"
+    assert plan[21].section == "references"
     assert plan[-1].section == "closing"
     assert plan[-1].title == "謝謝"
     assert all(slide.visual_ids for slide in plan if slide.section in CONTENT_SECTIONS)

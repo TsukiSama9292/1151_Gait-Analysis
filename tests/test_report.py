@@ -962,7 +962,7 @@ def test_canonical_page_plan_matches_the_generated_sections() -> None:
 
     plan = build_slide_plan(report, CANONICAL_PAGE_PLAN, available_visual_ids=available)
 
-    assert CANONICAL_PAGE_PLAN.total_pages == 22
+    assert CANONICAL_PAGE_PLAN.total_pages == 23
     assert len(plan) == CANONICAL_PAGE_PLAN.total_pages
     for name, layout in CANONICAL_DECK_LAYOUT.items():
         section = report.section(name)

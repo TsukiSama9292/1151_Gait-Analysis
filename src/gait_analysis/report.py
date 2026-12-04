@@ -237,10 +237,11 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
         ),
     },
     "limitations": {
-        "content": ((0, 1, 2, 3, 4), (5, 6, 7, 8, 9)),
+        "content": ((0, 1, 2), (3, 4, 5, 6), (7, 8, 9)),
         "visuals": (
             ("dataset_readiness_matrix",),
             ("coverage_curve",),
+            ("transport_dumbbell",),
         ),
     },
     "conclusion": {
