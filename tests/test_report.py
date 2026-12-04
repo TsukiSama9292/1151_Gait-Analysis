@@ -9,7 +9,10 @@ import pytest
 
 from gait_analysis.errors import StageError
 from gait_analysis.report import (
+    CANONICAL_DECK_LAYOUT,
+    CANONICAL_PAGE_PLAN,
     Artifact,
+    DeckPagePlan,
     ReadinessSource,
     assign_toc_pages,
     build_report_data,
@@ -36,6 +39,10 @@ def _page_counts() -> dict[str, int]:
         "references": 1,
         "closing": 1,
     }
+
+
+def _page_plan() -> DeckPagePlan:
+    return DeckPagePlan.from_counts(_page_counts())
 
 
 def _sha(name: str) -> str:
@@ -371,8 +378,24 @@ def _artifacts() -> dict[str, Artifact]:
             "within_subject_spearman": 0.606,
             "meets_g4": True,
             "g4_min_spearman": 0.3,
-            "n_predictions": 287,
+            "n_predictions": 2,
             "n_participants": 11,
+            "predictions": [
+                {
+                    "clip_key": "c1",
+                    "participant_id": "P1",
+                    "model": "P2",
+                    "sigma_hat_steps_min": 1.0,
+                    "abs_error_steps_min": 2.0,
+                },
+                {
+                    "clip_key": "c2",
+                    "participant_id": "P2",
+                    "model": "P2",
+                    "sigma_hat_steps_min": 3.0,
+                    "abs_error_steps_min": 4.0,
+                },
+            ],
         },
     )
     fusion = _artifact(
@@ -780,7 +803,7 @@ def _build(artifacts: Mapping[str, Artifact] | None = None, **overrides: Any):
         "uv_lock_sha256": "f" * 64,
         "readiness_source": _readiness(),
         "panel_config": _panels(),
-        "section_page_counts": _page_counts(),
+        "page_plan": _page_plan(),
         "git_dirty": False,
     }
     options.update(overrides)
@@ -922,6 +945,47 @@ def test_transport_summary_exposes_targets_and_participants() -> None:
     assert report.transport.t3_n_positive == 2
     assert report.transport.t3_n_negative == 4
     assert report.transport.t3_n_zero == 5
+
+
+def test_canonical_page_plan_matches_the_generated_sections() -> None:
+    from gait_analysis.deck import build_slide_plan
+
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+    available = tuple(
+        dict.fromkeys(
+            visual_id
+            for layout in CANONICAL_DECK_LAYOUT.values()
+            for group in layout["visuals"]
+            for visual_id in group
+        )
+    )
+
+    plan = build_slide_plan(report, CANONICAL_PAGE_PLAN, available_visual_ids=available)
+
+    assert CANONICAL_PAGE_PLAN.total_pages == 22
+    assert len(plan) == CANONICAL_PAGE_PLAN.total_pages
+    for name, layout in CANONICAL_DECK_LAYOUT.items():
+        section = report.section(name)
+        groups = layout["content"]
+        if groups == "all":
+            continue
+        assert len(groups) == CANONICAL_PAGE_PLAN.counts()[name]
+        flat = tuple(index for group in groups for index in group)
+        assert sorted(flat) == list(range(len(section.content)))
+    assert len(report.limitations) == 10
+
+
+def test_canonical_page_plan_rejects_disabled_should_panels() -> None:
+    artifacts = _artifacts()
+    for name in ("window_sweep", "camera_stratified", "agreement"):
+        del artifacts[name]
+
+    with pytest.raises(StageError, match="canonical deck layout requires every Should panel"):
+        _build(
+            artifacts,
+            panel_config=_panels(enabled=False),
+            page_plan=CANONICAL_PAGE_PLAN,
+        )
 
 
 def test_disabled_panels_are_recorded_and_do_not_require_artifacts() -> None:
@@ -1151,7 +1215,7 @@ def test_checklist_rows_are_the_six_d12_conditions() -> None:
 def test_limitations_have_no_unrendered_placeholders() -> None:
     report = _build()
 
-    assert report.limitations
+    assert len(report.limitations) == 10
     for row in report.limitations:
         assert "{" not in row
         assert "}" not in row

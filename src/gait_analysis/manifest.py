@@ -4,6 +4,7 @@ import hashlib
 import json
 import platform
 import re
+import shutil
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, is_dataclass
@@ -126,6 +127,29 @@ def package_versions(
         except PackageNotFoundError:
             versions[name] = "not-installed"
     return versions
+
+
+def libreoffice_version() -> str:
+    """Record the PDF renderer version so deck output stays reproducible."""
+
+    executable = shutil.which("soffice") or shutil.which("libreoffice")
+    if executable is None:
+        return "not-installed"
+    try:
+        completed = subprocess.run(
+            [executable, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+    output = (completed.stdout or completed.stderr).strip()
+    first_line = output.splitlines()[0].strip() if output else ""
+    if completed.returncode != 0 or not first_line:
+        return "unknown"
+    return first_line
 
 
 def machine_info() -> dict[str, str]:

@@ -26,7 +26,7 @@ from gait_analysis.manifest import (
 from gait_analysis.report import report_from_payload
 from gait_analysis.visuals import (
     build_visual_assets,
-    validate_visual_registry,
+    validate_registry_for_report,
     visual_registry_to_payload,
 )
 
@@ -73,15 +73,6 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("visual build requires a clean tree outside its own outputs")
 
     generated_at = args.generated_at_utc or datetime.now(UTC).isoformat()
-    expected_visual_ids = [
-        visual_id for section in report.sections for visual_id in section.visual_ids
-    ]
-    expected_visual_sections = {
-        visual_id: tuple(
-            section.name for section in report.sections if visual_id in section.visual_ids
-        )
-        for visual_id in expected_visual_ids
-    }
     try:
         registry = build_visual_assets(
             report,
@@ -95,15 +86,13 @@ def main(argv: list[str] | None = None) -> int:
             uv_lock_sha256=sha256_file(args.repo_root / "uv.lock"),
         )
         registry_payload = visual_registry_to_payload(registry)
-        validate_visual_registry(
+        validate_registry_for_report(
             registry_payload,
+            report,
             repo_root=args.repo_root,
             asset_root=args.out_dir,
-            expected_source_run_id=report.provenance.run_id,
-            expected_source_report_sha256=sha256_file(args.report),
-            expected_source_report_path=args.report,
-            expected_visual_ids=expected_visual_ids,
-            expected_visual_sections=expected_visual_sections,
+            source_report_path=args.report,
+            source_report_sha256=sha256_file(args.report),
         )
     except StageError as exc:
         parser.error(str(exc))

@@ -55,6 +55,8 @@ SECTION_TITLES = {
     "references": "參考文獻",
     "closing": "尾頁",
 }
+MIN_DECK_PAGES = 20
+MAX_DECK_PAGES = 27
 REQUIRED_ARTIFACTS = ("internal", "reliability", "fusion", "stress_pose", "transport")
 SHOULD_ARTIFACTS = {
     "windows": "window_sweep",
@@ -124,6 +126,61 @@ class TocEntry:
 
 
 @dataclass(frozen=True)
+class DeckPagePlan:
+    """The final number of slides owned by every deck section.
+
+    The report builder and the deck builder both take this object. Counts are
+    structural choices, not measurements; the canonical counts are derived from
+    :data:`CANONICAL_DECK_LAYOUT` so the two builders cannot drift apart.
+    """
+
+    cover: int
+    toc: int
+    purpose: int
+    motivation: int
+    methods: int
+    results: int
+    limitations: int
+    conclusion: int
+    references: int
+    closing: int
+
+    def __post_init__(self) -> None:
+        for name in SECTION_ORDER:
+            count = getattr(self, name)
+            if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+                raise StageError("report", f"section {name} page count must be a positive integer")
+        counts = self.counts()
+        for name in ("cover", "toc", "closing"):
+            if counts[name] != 1:
+                raise StageError("report", f"section {name} must own exactly one slide")
+        if not MIN_DECK_PAGES <= self.total_pages <= MAX_DECK_PAGES:
+            raise StageError(
+                "report",
+                f"deck has {self.total_pages} pages; expected {MIN_DECK_PAGES}-{MAX_DECK_PAGES}",
+            )
+
+    def counts(self) -> dict[str, int]:
+        return {name: getattr(self, name) for name in SECTION_ORDER}
+
+    @property
+    def total_pages(self) -> int:
+        return sum(self.counts().values())
+
+    @classmethod
+    def from_counts(cls, counts: Mapping[str, int]) -> DeckPagePlan:
+        extra = set(counts) - set(SECTION_ORDER)
+        missing = set(SECTION_ORDER) - set(counts)
+        if extra or missing:
+            raise StageError(
+                "report",
+                f"page plan must contain exactly the ten sections; "
+                f"missing={sorted(missing)} extra={sorted(extra)}",
+            )
+        return cls(**{name: counts[name] for name in SECTION_ORDER})
+
+
+@dataclass(frozen=True)
 class Section:
     name: str
     title: str
@@ -131,6 +188,85 @@ class Section:
     sources: tuple[SourceRef, ...]
     visual_ids: tuple[str, ...]
     number_keys: tuple[str, ...] = ()
+
+
+# The single structural source for deck pagination: how each report section is
+# split into slides and which registered visuals sit on each slide. Counts are
+# derived from this layout by :data:`CANONICAL_PAGE_PLAN`, never repeated in a
+# separate config file.
+CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
+    "purpose": {
+        "content": ((0, 1, 2),),
+        "visuals": (("four_layer_diagram", "dataset_readiness_matrix"),),
+    },
+    "motivation": {
+        "content": ((0, 1, 2),),
+        "visuals": (("model_disagreement", "synthetic_skeleton"),),
+    },
+    "methods": {
+        "content": ((0, 1), (2, 3), (4, 5, 6, 7), (8, 9)),
+        "visuals": (
+            ("pipeline_diagram", "folder_tree"),
+            ("csv_schema", "manifest_schema"),
+            ("camera_stratified", "synthetic_skeleton"),
+            ("transport_harness",),
+        ),
+    },
+    "results": {
+        "content": (
+            (0, 1),
+            (10,),
+            (2,),
+            (3, 4),
+            (5, 6),
+            (7,),
+            (8,),
+            (9,),
+            (11,),
+        ),
+        "visuals": (
+            ("mae_dot_plot", "per_subject_errors"),
+            ("camera_stratified",),
+            ("reliability_ranking", "calibration_bins"),
+            ("coverage_curve", "bland_altman"),
+            ("trust_checklist", "coverage_curve"),
+            ("stress_family_plot",),
+            ("window_curve", "stress_family_plot"),
+            ("agreement_scatter",),
+            ("transport_dumbbell", "agreement_scatter"),
+        ),
+    },
+    "limitations": {
+        "content": ((0, 1, 2, 3, 4), (5, 6, 7, 8, 9)),
+        "visuals": (
+            ("dataset_readiness_matrix",),
+            ("coverage_curve",),
+        ),
+    },
+    "conclusion": {
+        "content": ((0, 1, 2),),
+        "visuals": (("trust_checklist",),),
+    },
+    "references": {
+        "content": "all",
+        "visuals": (("provenance_manifest",),),
+    },
+}
+
+
+def _layout_page_count(layout: Mapping[str, Any]) -> int:
+    content = layout["content"]
+    return 1 if content == "all" else len(content)
+
+
+CANONICAL_PAGE_PLAN = DeckPagePlan.from_counts(
+    {
+        "cover": 1,
+        "toc": 1,
+        **{name: _layout_page_count(CANONICAL_DECK_LAYOUT[name]) for name in CONTENT_SECTIONS},
+        "closing": 1,
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -211,6 +347,18 @@ class CalibrationBin:
 
 
 @dataclass(frozen=True)
+class ReliabilityPoint:
+    """One out-of-fold prediction behind the reliability ranking."""
+
+    clip_key: str
+    participant_id: str
+    model: str
+    sigma_hat_steps_min: float
+    abs_error_steps_min: float
+    source: SourceRef
+
+
+@dataclass(frozen=True)
 class ReliabilitySummary:
     overall_spearman: float
     within_subject_spearman: float
@@ -224,6 +372,22 @@ class ReliabilitySummary:
     n_participants: int
     bins: tuple[CalibrationBin, ...]
     source: SourceRef
+    points: tuple[ReliabilityPoint, ...]
+
+    def __post_init__(self) -> None:
+        if len(self.points) != self.n_predictions:
+            raise StageError(
+                "report",
+                f"reliability has {len(self.points)} prediction rows but reports "
+                f"n={self.n_predictions}",
+            )
+        for point in self.points:
+            if not point.clip_key or not point.participant_id or not point.model:
+                raise StageError("report", "reliability prediction row has an empty identifier")
+            if not math.isfinite(point.sigma_hat_steps_min) or not math.isfinite(
+                point.abs_error_steps_min
+            ):
+                raise StageError("report", "reliability prediction row has a non-finite value")
 
 
 @dataclass(frozen=True)
@@ -658,7 +822,7 @@ def build_report_data(
     panel_config: Mapping[str, bool],
     uv_lock_sha256: str,
     readiness_source: ReadinessSource,
-    section_page_counts: Mapping[str, int],
+    page_plan: DeckPagePlan,
     git_dirty: bool,
     title: str = "從姿勢估計到步態測量",
     subtitle: str = "TOAGA 高齡者步頻分析的可重現性、不確定性與邊界",
@@ -688,6 +852,14 @@ def build_report_data(
 
     _require_artifacts(artifacts)
     panels = _resolve_panels(artifacts, panel_config)
+    if page_plan == CANONICAL_PAGE_PLAN:
+        disabled = [name for name, status in panels.items() if not status.enabled]
+        if disabled:
+            raise StageError(
+                "report",
+                "canonical deck layout requires every Should panel; disabled: "
+                f"{', '.join(disabled)}; use a non-canonical page plan",
+            )
     internal = artifacts["internal"]
     reliability = artifacts["reliability"]
     fusion = artifacts["fusion"]
@@ -807,7 +979,7 @@ def build_report_data(
         subtitle,
         thesis,
     )
-    toc = assign_toc_pages(section_page_counts)
+    toc = assign_toc_pages(page_plan.counts())
     _validate_sections(sections, numbers)
     _validate_toc(toc)
     _validate_numbers(numbers, artifacts)
@@ -946,9 +1118,14 @@ def _decode_dataclass(cls: type, payload: Any) -> Any:
         raise StageError("report", f"serialized {cls.__name__} has unknown fields: {unknown}")
     missing = expected - set(payload)
     if missing:
-        raise StageError("report", f"serialized {cls.__name__} is missing fields: {missing}")
+        raise StageError(
+            "report",
+            f"serialized {cls.__name__} is missing fields: {sorted(missing)}",
+        )
     hints = get_type_hints(cls)
-    return cls(**{name: _decode_value(hints[name], payload[name]) for name in expected})
+    return cls(
+        **{name: _decode_value(hints[name], payload[name]) for name in expected if name in payload}
+    )
 
 
 def _decode_value(annotation: Any, value: Any) -> Any:
@@ -1659,6 +1836,19 @@ def _reliability_summary(
         )
         for row in raw_bins
     )
+    raw_predictions = reliability.payload.get("predictions", [])
+    points = tuple(
+        ReliabilityPoint(
+            clip_key=str(row["clip_key"]),
+            participant_id=str(row["participant_id"]),
+            model=str(row["model"]),
+            sigma_hat_steps_min=float(row["sigma_hat_steps_min"]),
+            abs_error_steps_min=float(row["abs_error_steps_min"]),
+            source=_source(reliability, f"predictions[{index}]"),
+        )
+        for index, row in enumerate(raw_predictions)
+    )
+    n_predictions = int(reliability.payload["n_predictions"])
     source = _source(internal, "calibration")
     summary = ReliabilitySummary(
         overall_spearman=point_overall,
@@ -1669,10 +1859,11 @@ def _reliability_summary(
         within_ci_high=float(within["ci_high"]),
         meets_g4=bool(reliability.payload["meets_g4"]),
         g4_threshold=float(reliability.payload["g4_min_spearman"]),
-        n_predictions=int(reliability.payload["n_predictions"]),
+        n_predictions=n_predictions,
         n_participants=int(reliability.payload["n_participants"]),
         bins=bins,
         source=source,
+        points=points,
     )
     _record(
         numbers,
@@ -3333,77 +3524,83 @@ def _limitations(
     def text(key: str) -> str:
         return format_number(numbers[key])
 
-    rows = [
-        f"{dataset.n_participants} 位高齡者、單一 TOAGA 資料集；不能外推為臨床或族群結論。",
-        (
-            "沒有外部多模型資料集；cross-camera transport 只測同資料集、同 reference、"
-            "同 protocol 的相機視角轉移，不是 external validation。"
-        ),
-        "Health&Gait 只有 AlphaPose、沒有來源 RGB；ESS=1，不能測試 fusion、ESS 或 common-mode。",
-        "synthetic perturbations 不是真實場域失效模式。",
-        "checklist 未經前瞻驗證，不能當作決策規則。",
-        (
-            f"G4 點估計 ρ={text('reliability_overall_rho')}，但 95% CI "
-            f"{text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')} "
-            f"跨過 {text('reliability_g4_threshold')}，屬弱證據。"
-        ),
-        (
-            f"P2 的 MAE {text('p2_mae')} 未達 G1 {text('g1_threshold')}，與 Detectron "
-            f"{text('b3_mae')} 的差距小於不確定性。"
-        ),
-        (
-            f"Coverage 只有 {text('coverage_primary')}（目標 {text('coverage_target')}），"
-            "G2/S1/S2 因此 not_estimable。"
-        ),
-    ]
-    if coverage.shortfall:
-        rows.append(
-            f"{coverage.excluded_participants} 位受試者被排除"
-            f"（{text('coverage_participant_exclusion_fraction')}），樣本更窄。"
-        )
     if agreement is not None and agreement.n_common_mode_cases < 5:
-        rows.append(
+        common_mode = (
             f"common-mode 只有 n={text('agreement_common_mode_cases')}，"
             "failure rate 不可估計，不能說 abstention 有效。"
         )
-    if window is not None and window.selected_duration_s is None:
+    elif agreement is not None:
+        common_mode = (
+            f"common-mode 觀察 n={text('agreement_common_mode_cases')}，"
+            "仍有個案代表性限制，不能當作已驗證的 abstention 規則。"
+        )
+    else:
+        common_mode = "agreement panel 已停用，common-mode 無法估計。"
+    if window is None or not panels["windows"].enabled:
+        window_row = "window-length panel 已停用，沒有 canonical 短窗口建議。"
+    elif window.selected_duration_s is None:
         if window.first_complete_coverage_duration_s is not None:
-            rows.append(
+            window_row = (
                 f"window sweep 沒有安全長度；"
                 f"{text('window_first_complete_coverage_duration')} 雖完整覆蓋，"
                 f"但 worst-model MAE {text('window_first_complete_worst_model_mae')}，"
                 "短窗口建議只能當 descriptive，不是臨床門檻。"
             )
         else:
-            rows.append(
-                "window sweep 沒有完整覆蓋的長度；短窗口建議只能當 descriptive，不是臨床門檻。"
-            )
-    if camera is not None:
-        rows.append(
-            "camera-stratified 結果是 secondary descriptive，"
-            "不是 transport 或 external validation。"
+            window_row = "window sweep 沒有完整覆蓋的長度，短窗口建議只能當 descriptive。"
+    else:
+        window_row = (
+            f"window sweep 選定 {text('window_selected_duration')}；"
+            "短窗口建議仍只適用於這個 protocol。"
         )
-    rows.append(
-        f"Cross-camera transport 整體為 {transport.overall_status}；"
-        f"T1 {transport.t1_status}"
-        + (
+    if camera is None or not panels["camera_stratified"].enabled:
+        camera_note = "camera-stratified panel 已停用"
+    else:
+        camera_note = (
+            "camera-stratified 是 secondary descriptive，不是 transport 或 external validation"
+        )
+    transport_text = (
+        f"Cross-camera transport 整體為 {transport.overall_status}；T1 {transport.t1_status}"
+    )
+    if transport.t1_spearman is not None:
+        transport_text += (
             f"（ρ={text('transport_t1_rho')}，95% CI "
             f"{text('transport_t1_ci_low')}–{text('transport_t1_ci_high')}）"
-            if transport.t1_spearman is not None
-            else ""
         )
-        + f"、T2 {transport.t2_status}（coverage {text('transport_t2_coverage')}，"
-        f"目標 {text('transport_t2_target_coverage')}）"
-        f"、T3 {transport.t3_status}；"
-        "這只界定相機視角 transport 的邊界。"
+    transport_text += (
+        f"、T2 {transport.t2_status}（coverage {text('transport_t2_coverage')}，"
+        f"目標 {text('transport_t2_target_coverage')}）、T3 {transport.t3_status}；"
+        "只界定相機視角 transport 的邊界。"
     )
-    if not panels["windows"].enabled:
-        rows.append("window-length panel 已停用，沒有 canonical 短窗口建議。")
-    if not panels["camera_stratified"].enabled:
-        rows.append("camera-stratified panel 已停用，沒有相機分層結果。")
-    if not panels["agreement"].enabled:
-        rows.append("agreement panel 已停用，沒有跨模型一致與 common-mode 結果。")
-    return tuple(rows)
+    if coverage.shortfall:
+        coverage_row = (
+            f"Coverage 只有 {text('coverage_primary')}（目標 {text('coverage_target')}）；"
+            f"{text('coverage_excluded_participants')}受試者被排除"
+            f"（{text('coverage_participant_exclusion_fraction')}），"
+            "G2/S1/S2 因此 not_estimable。"
+        )
+    else:
+        coverage_row = (
+            f"Coverage 為 {text('coverage_primary')}（目標 {text('coverage_target')}），"
+            "primary set 已達門檻；G2/S1/S2 不因覆蓋率不足而降級。"
+        )
+    return (
+        f"{text('n_participants')}高齡者、單一 TOAGA 資料集；不能外推為臨床或族群結論。",
+        "沒有外部多模型資料集；cross-camera transport 只測同資料集、同 reference、"
+        "同 protocol 的相機視角轉移，不是 external validation。",
+        "Health&Gait 只有 AlphaPose、沒有來源 RGB；ESS=1，不能測試 fusion、ESS 或 "
+        "common-mode；synthetic perturbations 也不是真實場域失效模式。",
+        f"{camera_note}；checklist 未經前瞻驗證，不能當作決策規則。",
+        f"G4 點估計 ρ={text('reliability_overall_rho')}，但 95% CI "
+        f"{text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')} "
+        f"跨過 {text('reliability_g4_threshold')}，屬弱證據。",
+        f"P2 的 MAE {text('p2_mae')} 未達 G1 {text('g1_threshold')}，與 Detectron "
+        f"{text('b3_mae')} 的差距小於不確定性。",
+        coverage_row,
+        common_mode,
+        window_row,
+        transport_text,
+    )
 
 
 def _references() -> tuple[str, ...]:
@@ -3732,6 +3929,7 @@ def _sections(
         "per_subject_errors",
         "bland_altman",
         "calibration_bins",
+        "reliability_ranking",
         "coverage_curve",
         "stress_family_plot",
     ]

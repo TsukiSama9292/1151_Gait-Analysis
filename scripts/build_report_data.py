@@ -26,6 +26,7 @@ from gait_analysis.manifest import (
     write_json_atomic,
 )
 from gait_analysis.report import (
+    CANONICAL_PAGE_PLAN,
     SHOULD_ARTIFACTS,
     Artifact,
     ReadinessSource,
@@ -36,7 +37,6 @@ from gait_analysis.report import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RESULTS_DIR = REPO_ROOT / "results"
 DEFAULT_OUT = DEFAULT_RESULTS_DIR / "deck_numbers.json"
-DEFAULT_PAGE_PLAN = REPO_ROOT / "configs" / "deck_page_plan.json"
 READINESS_SOURCE = REPO_ROOT / "docs" / "external-transport-protocol.md"
 ARTIFACTS = {
     "internal": "internal.json",
@@ -55,12 +55,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
-    parser.add_argument(
-        "--page-plan",
-        type=Path,
-        default=DEFAULT_PAGE_PLAN,
-        help="JSON mapping of each deck section to its final slide count",
-    )
     parser.add_argument(
         "--readiness-source",
         type=Path,
@@ -81,14 +75,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    if not args.page_plan.is_file():
-        parser.error(f"page plan not found: {args.page_plan}")
-    page_plan = json.loads(args.page_plan.read_text(encoding="utf-8"))
-    if not isinstance(page_plan, dict) or not page_plan:
-        parser.error(f"page plan must be a non-empty object: {args.page_plan}")
-    for section, count in page_plan.items():
-        if not isinstance(count, int) or isinstance(count, bool) or count < 1:
-            parser.error(f"page plan for {section} must be a positive integer")
     if not args.readiness_source.is_file():
         parser.error(f"readiness source not found: {args.readiness_source}")
     readiness_sha256 = sha256_file(args.readiness_source)
@@ -133,14 +119,14 @@ def main(argv: list[str] | None = None) -> int:
             manifest_sha256=sha256_file(manifest_path),
         )
         input_paths.extend((path, manifest_path))
-    input_paths.extend((args.page_plan, args.readiness_source))
+    input_paths.append(args.readiness_source)
 
     generated_at = args.generated_at_utc or datetime.now(UTC).isoformat()
     run_config = {
         "panels": panel_config,
         "report": "deck_numbers",
         "schema_version": 1,
-        "page_plan": page_plan,
+        "page_plan": CANONICAL_PAGE_PLAN.counts(),
         "readiness_source_sha256": readiness_sha256,
     }
     canonical_out = Path(args.out)
@@ -171,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
             uv_lock_sha256=manifest.uv_lock_sha256,
             readiness_source=readiness_source,
             panel_config=panel_config,
-            section_page_counts=page_plan,
+            page_plan=CANONICAL_PAGE_PLAN,
             git_dirty=manifest.git_dirty,
         )
     except StageError as exc:

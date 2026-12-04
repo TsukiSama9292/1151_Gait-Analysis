@@ -309,6 +309,27 @@ def build_visual_assets(
         units="steps/min",
         takeaway=_calibration_takeaway(report),
     )
+    _render_reliability_ranking(report, out_dir / "reliability_ranking.png")
+    builder.add(
+        asset_id="reliability_ranking",
+        section="results",
+        asset_type="data_chart",
+        path=out_dir / "reliability_ranking.png",
+        source="results/deck_numbers.json#reliability.points",
+        alt_text=(
+            "Rank-percentile scatter of the reliability sigma score against absolute "
+            "cadence error for every out-of-fold prediction; points near the diagonal "
+            "mean the reliability ranking matches the observed error ranking."
+        ),
+        caption="Reliability sigma 與絕對步頻誤差的 rank–rank（rank percentile）",
+        n=len(report.reliability.points),
+        units="rank percentile",
+        takeaway=(
+            f"整體排序 ρ={report.reliability.overall_spearman:.3f}、"
+            f"個體內 ρ={report.reliability.within_subject_spearman:.3f}；"
+            "可靠度可排序誤差，但不保證校準。"
+        ),
+    )
     _render_coverage_curve(report, out_dir / "coverage_curve.png")
     builder.add(
         asset_id="coverage_curve",
@@ -520,8 +541,6 @@ def build_visual_assets(
         alt_text=_csv_alt(),
         caption="Pose CSV 表頭與 synthetic rows（illustrative，非參與者資料）",
         synthetic=True,
-        n=len(_CSV_ROWS),
-        units="rows",
         takeaway="時間戳與 confidence 是必要欄位；數值為 synthetic。",
     )
     _render_json_schema(out_dir / "json_schema.png")
@@ -580,8 +599,6 @@ def build_visual_assets(
         ),
         caption="Synthetic skeleton 動作相位示意（illustrative，非參與者資料）",
         synthetic=True,
-        n=3,
-        units="normalized image coordinates",
         takeaway="同一個動作、不同模型會給出不同 cadence。",
     )
     _render_checklist(report, out_dir / "trust_checklist.png")
@@ -593,8 +610,6 @@ def build_visual_assets(
         source="results/deck_numbers.json#checklist",
         alt_text=_checklist_alt(report),
         caption=f"{len(report.checklist)} 個 trust checklist 條件、action 與 grade",
-        n=len(report.checklist),
-        units="conditions",
         takeaway="報告數字必須同時帶 quality flags、不確定性與適用邊界。",
     )
     _render_provenance(report, out_dir / "provenance_manifest.png")
@@ -610,8 +625,7 @@ def build_visual_assets(
             "canonical artefacts."
         ),
         caption="Run manifest 與 canonical artefact hashes（路徑 redact）",
-        n=len(report.provenance.artifacts),
-        units="artefacts",
+        takeaway="每個結果都能回溯到 commit、config、model 與 input hash。",
     )
 
     registry = VisualRegistry(
@@ -648,6 +662,45 @@ def build_visual_assets(
     return registry
 
 
+def _asset_payload(asset: VisualAsset) -> dict[str, Any]:
+    return {
+        "id": asset.id,
+        "section": asset.section,
+        "type": asset.type,
+        "source": asset.source,
+        "license": asset.license,
+        "sha256": asset.sha256,
+        "alt_text": asset.alt_text,
+        "synthetic": asset.synthetic,
+        "path": asset.path,
+        "caption": asset.caption,
+        "n": asset.n,
+        "units": asset.units,
+        "takeaway": asset.takeaway,
+        "width_px": asset.width_px,
+        "height_px": asset.height_px,
+        "contains_identifiable_media": asset.contains_identifiable_media,
+    }
+
+
+def validate_visual_assets(
+    registry: VisualRegistry,
+    *,
+    repo_root: Path,
+    asset_root: Path,
+) -> None:
+    """Validate typed registry assets with the same rules as the JSON payload."""
+
+    seen: set[str] = set()
+    for asset in registry.assets:
+        _validate_asset(
+            _asset_payload(asset),
+            repo_root=repo_root,
+            asset_root=asset_root,
+            seen_ids=seen,
+        )
+
+
 def visual_registry_to_payload(registry: VisualRegistry) -> dict[str, Any]:
     return {
         "visuals_git_commit": registry.visuals_git_commit,
@@ -658,27 +711,7 @@ def visual_registry_to_payload(registry: VisualRegistry) -> dict[str, Any]:
         "generated_at_utc": registry.generated_at_utc,
         "source_report_sha256": registry.source_report_sha256,
         "source_report_path": registry.source_report_path,
-        "assets": [
-            {
-                "id": asset.id,
-                "section": asset.section,
-                "type": asset.type,
-                "source": asset.source,
-                "license": asset.license,
-                "sha256": asset.sha256,
-                "alt_text": asset.alt_text,
-                "synthetic": asset.synthetic,
-                "path": asset.path,
-                "caption": asset.caption,
-                "n": asset.n,
-                "units": asset.units,
-                "takeaway": asset.takeaway,
-                "width_px": asset.width_px,
-                "height_px": asset.height_px,
-                "contains_identifiable_media": asset.contains_identifiable_media,
-            }
-            for asset in registry.assets
-        ],
+        "assets": [_asset_payload(asset) for asset in registry.assets],
     }
 
 
@@ -778,6 +811,47 @@ def validate_visual_registry(
                 )
 
 
+def report_visual_expectations(
+    report: ReportData,
+) -> tuple[tuple[str, ...], dict[str, tuple[str, ...]]]:
+    """Derive the registry ids and allowed sections from the report sections."""
+
+    ordered = tuple(
+        dict.fromkeys(visual_id for section in report.sections for visual_id in section.visual_ids)
+    )
+    sections = {
+        visual_id: tuple(
+            section.name for section in report.sections if visual_id in section.visual_ids
+        )
+        for visual_id in ordered
+    }
+    return ordered, sections
+
+
+def validate_registry_for_report(
+    payload: Mapping[str, Any],
+    report: ReportData,
+    *,
+    repo_root: Path,
+    asset_root: Path,
+    source_report_path: str | Path | None = None,
+    source_report_sha256: str | None = None,
+) -> None:
+    """Validate a registry against the visual ids that a typed report references."""
+
+    expected_ids, expected_sections = report_visual_expectations(report)
+    validate_visual_registry(
+        payload,
+        repo_root=repo_root,
+        asset_root=asset_root,
+        expected_source_run_id=report.provenance.run_id,
+        expected_source_report_sha256=source_report_sha256,
+        expected_source_report_path=source_report_path,
+        expected_visual_ids=expected_ids,
+        expected_visual_sections=expected_sections,
+    )
+
+
 def _non_empty_str(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -853,6 +927,11 @@ def _validate_asset(
             raise StageError("visuals", f"data chart {asset_id} has no units")
         if not _non_empty_str(asset["takeaway"]):
             raise StageError("visuals", f"data chart {asset_id} has no text takeaway")
+    elif asset["n"] is not None or _non_empty_str(asset["units"]):
+        raise StageError(
+            "visuals",
+            f"non-data visual {asset_id} must not claim a sample size or units",
+        )
     if not _non_empty_str(asset["sha256"]):
         raise StageError("visuals", f"visual asset {asset_id} has no SHA256")
     path = repo_root / asset["path"]
@@ -1071,6 +1150,63 @@ def _render_calibration_bins(report: ReportData, path: Path) -> None:
     _save(fig, path)
 
 
+def _render_reliability_ranking(report: ReportData, path: Path) -> None:
+    points = report.reliability.points
+    if not points:
+        raise StageError("visuals", "reliability ranking needs per-prediction rows")
+    sigma = np.asarray([item.sigma_hat_steps_min for item in points], dtype=float)
+    errors = np.asarray([item.abs_error_steps_min for item in points], dtype=float)
+    sigma_rank = _percentile_ranks(sigma)
+    error_rank = _percentile_ranks(errors)
+    models = sorted({item.model for item in points})
+    colors = {
+        model: color
+        for model, color in zip(
+            models,
+            plt.cm.tab10(np.linspace(0, 1, max(len(models), 1))),
+            strict=False,
+        )
+    }
+    fig, ax = _new_fig()
+    for model in models:
+        mask = np.asarray([item.model == model for item in points])
+        ax.scatter(
+            sigma_rank[mask],
+            error_rank[mask],
+            s=14,
+            alpha=0.55,
+            color=colors[model],
+            label=model,
+        )
+    ax.plot([0, 1], [0, 1], color="#7f7f7f", linestyle="--", linewidth=1)
+    ax.set_xlim(-0.02, 1.02)
+    ax.set_ylim(-0.02, 1.02)
+    ax.set_xlabel("Sigma-hat 排名百分位（低→高）")
+    ax.set_ylabel("絕對誤差排名百分位（低→高）")
+    ax.set_title(
+        f"Reliability ranking（overall ρ={report.reliability.overall_spearman:.3f}、"
+        f"within ρ={report.reliability.within_subject_spearman:.3f}）"
+    )
+    ax.legend(loc="lower right", fontsize=8, frameon=False)
+    _save(fig, path)
+
+
+def _percentile_ranks(values: np.ndarray) -> np.ndarray:
+    if values.size < 2:
+        return np.zeros(values.size, dtype=float)
+    order = np.argsort(values, kind="mergesort")
+    ranks = np.empty(values.size, dtype=float)
+    sorted_values = values[order]
+    start = 0
+    while start < values.size:
+        end = start + 1
+        while end < values.size and sorted_values[end] == sorted_values[start]:
+            end += 1
+        ranks[order[start:end]] = (start + end - 1) / 2
+        start = end
+    return ranks / (values.size - 1)
+
+
 def _render_coverage_curve(report: ReportData, path: Path) -> None:
     points = sorted(report.coverage.points, key=lambda item: item.coverage)
     fig, ax = _new_fig()
@@ -1114,7 +1250,7 @@ def _render_stress_family(report: ReportData, path: Path) -> None:
             strict=False,
         )
     }
-    fig, ax = _new_fig(height=6.2)
+    fig, ax = _new_fig()
     y = np.arange(len(conditions))[::-1]
     for index, item in enumerate(conditions):
         ax.hlines(
@@ -1295,7 +1431,7 @@ def _render_transport_dumbbell(report: ReportData, path: Path) -> None:
         report.transport.participants,
         key=lambda item: item.delta_mae_steps_min,
     )
-    fig, ax = _new_fig(height=6.0)
+    fig, ax = _new_fig()
     y = np.arange(len(participants))
     for index, item in enumerate(participants):
         ax.plot(
@@ -1342,7 +1478,7 @@ def _render_readiness_matrix(report: ReportData, path: Path) -> None:
         for item in report.readiness
     ]
     wrapped = [tuple(_wrap(cell, 34) for cell in row) for row in rows]
-    fig, ax = _new_fig(height=4.5)
+    fig, ax = _new_fig()
     ax.axis("off")
     table = ax.table(
         cellText=wrapped,

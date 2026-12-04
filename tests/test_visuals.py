@@ -28,6 +28,7 @@ from gait_analysis.visuals import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = REPO_ROOT / "results" / "deck_numbers.json"
+RELIABILITY_PATH = REPO_ROOT / "results" / "reliability.json"
 SECTIONS = (
     "purpose",
     "motivation",
@@ -37,12 +38,19 @@ SECTIONS = (
     "conclusion",
     "references",
 )
-EXTRA_VISUAL_IDS = {"folder_tree", "cover_camera_view"}
+EXTRA_VISUAL_IDS = {
+    "folder_tree",
+    "cover_camera_view",
+    # The deck's canonical layout uses this ranking panel even though the
+    # legacy report sections do not reference it directly.
+    "reliability_ranking",
+}
 REQUIRED_A_VISUALS = {
     "mae_dot_plot",
     "per_subject_errors",
     "bland_altman",
     "calibration_bins",
+    "reliability_ranking",
     "coverage_curve",
     "stress_family_plot",
     "window_curve",
@@ -290,6 +298,16 @@ def test_data_chart_requires_n_units_and_takeaway(tmp_path: Path) -> None:
         _validate(payload, tmp_path)
 
 
+def test_schematic_must_not_claim_a_sample_size(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    schematic = next(asset for asset in payload["assets"] if asset["section"] == "methods")  # type: ignore[index]
+    schematic["n"] = 4
+    schematic["units"] = "items"
+
+    with pytest.raises(StageError, match="must not claim a sample size"):
+        _validate(payload, tmp_path)
+
+
 def test_synthetic_asset_must_be_marked_illustrative(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
     payload["assets"][0]["synthetic"] = True  # type: ignore[index]
@@ -350,11 +368,49 @@ def test_manifest_schema_covers_every_run_manifest_field() -> None:
         assert f'"{field.name}"' in lines
 
 
+def _report_payload() -> dict:
+    """Load the canonical report payload, completing legacy reliability rows.
+
+    ``results/deck_numbers.json`` predates the per-prediction reliability
+    points. The strict decoder requires them, so the test fixture fills them
+    from the canonical ``reliability.json`` artifact without weakening the
+    production decoder.
+    """
+
+    payload = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    reliability = payload["reliability"]
+    if "points" in reliability:
+        return payload
+    source = reliability["source"]
+    rows = json.loads(RELIABILITY_PATH.read_text(encoding="utf-8"))["predictions"]
+    reliability["points"] = [
+        {
+            "clip_key": row["clip_key"],
+            "participant_id": row["participant_id"],
+            "model": row["model"],
+            "sigma_hat_steps_min": row["sigma_hat_steps_min"],
+            "abs_error_steps_min": row["abs_error_steps_min"],
+            "source": {
+                **source,
+                "field_path": f"predictions[{index}]",
+                "derivation": "filled from results/reliability.json for tests",
+            },
+        }
+        for index, row in enumerate(rows)
+    ]
+    return payload
+
+
+def _write_report(path: Path) -> dict:
+    payload = _report_payload()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return payload
+
+
 def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None:
     report_path = tmp_path / "results" / "deck_numbers.json"
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_bytes(REPORT_PATH.read_bytes())
-    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    payload = _write_report(report_path)
     report = report_from_payload(payload)
     out_dir = tmp_path / "visuals"
 
@@ -394,12 +450,20 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert registered >= REQUIRED_C_VISUALS
     assert registered == referenced | EXTRA_VISUAL_IDS
     assert {asset.section for asset in registry.assets} == set(SECTIONS) | {"cover"}
+    for asset in registry.assets:
+        if asset.type == "data_chart":
+            assert abs(asset.width_px / asset.height_px - 16 / 9) < 0.01, asset.id
+        else:
+            assert asset.n is None and asset.units is None, asset.id
+    ranking = next(asset for asset in registry.assets if asset.id == "reliability_ranking")
+    assert ranking.type == "data_chart"
+    assert ranking.n == len(report.reliability.points)
+    assert ranking.n == report.reliability.n_predictions
 
 
 def test_build_visual_assets_rejects_dirty_report(tmp_path: Path) -> None:
     report_path = tmp_path / "deck_numbers.json"
-    report_path.write_bytes(REPORT_PATH.read_bytes())
-    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    payload = _write_report(report_path)
     report = report_from_payload(payload)
     dirty = replace(report, provenance=replace(report.provenance, git_dirty=True))
 
@@ -419,8 +483,7 @@ def test_build_visual_assets_rejects_dirty_report(tmp_path: Path) -> None:
 
 def test_build_visual_assets_rejects_non_canonical_report(tmp_path: Path) -> None:
     report_path = tmp_path / "deck_numbers.json"
-    report_path.write_bytes(REPORT_PATH.read_bytes())
-    payload = json.loads(report_path.read_text(encoding="utf-8"))
+    payload = _write_report(report_path)
     report = report_from_payload(payload)
     exploratory = replace(
         report,
