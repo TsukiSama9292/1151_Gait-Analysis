@@ -1,0 +1,155 @@
+{
+  "run_id": "20261204T003225994180Z-aa706360-4cd4e3",
+  "created_at_utc": "2026-12-04T00:32:25.994180+00:00",
+  "finished_at_utc": "2026-12-04T00:32:26.027626+00:00",
+  "git_commit": "f4733136846e060ca11270409ccddfc2a2966237",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "panels": {
+      "windows": true,
+      "camera_stratified": true,
+      "agreement": true
+    },
+    "report": "deck_numbers",
+    "schema_version": 1,
+    "page_plan": {
+      "cover": 1,
+      "toc": 1,
+      "purpose": 2,
+      "motivation": 2,
+      "methods": 4,
+      "results": 7,
+      "limitations": 2,
+      "conclusion": 1,
+      "references": 1,
+      "closing": 1
+    },
+    "readiness_source_sha256": "80e886882ca9f0040e1b98de3cbbad0844d460f6499d3911d4ca7b50d44bd526"
+  },
+  "config_sha256": "aa706360fade0f2e0d55a0dac89c65295f6b1b24884a0a6f0b3eba259cf085bf",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2"
+  },
+  "inputs": [
+    {
+      "path": "results/internal.json",
+      "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+      "bytes": 85638
+    },
+    {
+      "path": "results/internal.manifest.json",
+      "sha256": "2fba18642f012458a14213cbb0957b384e45d04207f0b447f10a82e64ef47f56",
+      "bytes": 2734
+    },
+    {
+      "path": "results/reliability.json",
+      "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+      "bytes": 262213
+    },
+    {
+      "path": "results/reliability.manifest.json",
+      "sha256": "02300a538c1dfad3c890f4a5d642dd7e9da9d4153acda935c4d4521ab8b99247",
+      "bytes": 2162
+    },
+    {
+      "path": "results/fusion.json",
+      "sha256": "b80ead8f363c87062c0dc86da7621e2734d67c90a8674d7f5900af285ba8ef0d",
+      "bytes": 233382
+    },
+    {
+      "path": "results/fusion.manifest.json",
+      "sha256": "3dc5871be3bbd7a918eb4271894e3aa6a057c8dd94f3b6f009e95de7de8b3354",
+      "bytes": 52884
+    },
+    {
+      "path": "results/stress_pose.json",
+      "sha256": "b161f99e7828f7182fa32ca8ab5d31ee563bdda3bff20a7194dad3e596c8c17f",
+      "bytes": 1536634
+    },
+    {
+      "path": "results/stress_pose.manifest.json",
+      "sha256": "d7ba8cc6e4672bd5d6f351c5a63de30d309239aa1009c85a8db17641bcec2ee5",
+      "bytes": 67804
+    },
+    {
+      "path": "results/transport.json",
+      "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+      "bytes": 216513
+    },
+    {
+      "path": "results/transport.manifest.json",
+      "sha256": "5b4d4dad1944e33fb94235ef57f4adf42741b6f77e4e3d88fe9f284ff5fec58d",
+      "bytes": 15975
+    },
+    {
+      "path": "results/window_sweep.json",
+      "sha256": "049e248a98c46c767402e3882efacde83a7ad33cd357ee2cd399f29037cda9b4",
+      "bytes": 3139149
+    },
+    {
+      "path": "results/window_sweep.manifest.json",
+      "sha256": "c513a43e42ce3e1f53056a3f4b02a5edf9ac638dac68e85d3b53bcef28a95fcc",
+      "bytes": 66133
+    },
+    {
+      "path": "results/camera_stratified.json",
+      "sha256": "9bc40ee0a616feebcf9821feeb8f924da63e7b6a90dfcc676a7c4f8a47c3b1af",
+      "bytes": 261620
+    },
+    {
+      "path": "results/camera_stratified.manifest.json",
+      "sha256": "a18ba3911a659c9fb5722b8a25bdadf68a159d9f0b35b0906a081cb078876e87",
+      "bytes": 3146
+    },
+    {
+      "path": "results/agreement.json",
+      "sha256": "1bdad58b4574e82b8bfb5261122da09a023cd2f635ea35595d9dbb5fc6e66334",
+      "bytes": 66864
+    },
+    {
+      "path": "results/agreement.manifest.json",
+      "sha256": "1042b2bcf6c18093daf99e03872ce91868c9de1665c00578edca19dcdf365811",
+      "bytes": 2720
+    },
+    {
+      "path": "configs/deck_page_plan.json",
+      "sha256": "abf4d65cbb8ccc10ca02d81e385d62ea9033db940bc9270417afc286136f34a9",
+      "bytes": 170
+    },
+    {
+      "path": "docs/external-transport-protocol.md",
+      "sha256": "80e886882ca9f0040e1b98de3cbbad0844d460f6499d3911d4ca7b50d44bd526",
+      "bytes": 19529
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/deck_numbers.json",
+      "sha256": "4f3e7a58d5f9368445b276db54da6471306cd670e6e29fa592fe7f150d902e18",
+      "bytes": 601902
+    }
+  ],
+  "notes": {
+    "stage": "report_data",
+    "panels": {
+      "windows": true,
+      "camera_stratified": true,
+      "agreement": true
+    },
+    "generated_at_utc": "2026-12-04T00:32:25.994052+00:00"
+  },
+  "schema_version": 2
+}
