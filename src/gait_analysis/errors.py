@@ -15,6 +15,11 @@ StageName = Literal[
     "stratified",
     "windows",
     "agreement",
+    "report",
+    "visuals",
+    "deck",
+    "script",
+    "health_gait",
     "manifest",
 ]
 
