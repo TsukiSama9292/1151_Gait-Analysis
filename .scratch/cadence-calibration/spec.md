@@ -1,7 +1,7 @@
 # Spec — 步頻量測的可信邊界：受試者層級校準與最終報告
 
 **Feature slug:** `cadence-calibration`
-**Status:** `draft`（待開發者確認後改為 `ready-for-agent`）
+**Status:** `ready-for-agent`
 **Date:** 2026-12-05
 **Branch:** `feat/cadence-calibration`
 **Owner:** 研究者（AI/CV）＋ 臨床評估與研究作業
