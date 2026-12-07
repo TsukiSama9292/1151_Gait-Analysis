@@ -29,11 +29,10 @@ from gait_analysis.calibration import (
 from gait_analysis.manifest import (
     display_path,
     new_run_manifest,
-    sha256_file,
     source_artefact_record,
-    validate_source_artefact,
     write_json_atomic,
 )
+from gait_analysis.source_chain import require_canonical_sources
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INTERNAL = REPO_ROOT / "results" / "internal.json"
@@ -49,77 +48,6 @@ DATASET = {
 
 def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _require_sources(
-    parser: argparse.ArgumentParser,
-    *,
-    internal_path: Path,
-    internal_payload: dict,
-    internal_manifest: dict,
-    fusion_path: Path,
-    fusion_payload: dict,
-    fusion_manifest: dict,
-    reliability_path: Path,
-    reliability_payload: dict,
-    reliability_manifest: dict,
-) -> None:
-    fusion_design = fusion_payload.get("design")
-    checks = (
-        (
-            "internal",
-            internal_path,
-            internal_payload,
-            internal_manifest,
-            isinstance(internal_payload.get("design"), dict)
-            and internal_payload["design"].get("complete") is True,
-        ),
-        (
-            "fusion",
-            fusion_path,
-            fusion_payload,
-            fusion_manifest,
-            isinstance(fusion_design, dict) and fusion_design.get("complete") is True,
-        ),
-        (
-            "reliability",
-            reliability_path,
-            reliability_payload,
-            reliability_manifest,
-            reliability_payload.get("design_complete") is True,
-        ),
-    )
-    problems: list[str] = []
-    for label, path, payload, manifest, complete in checks:
-        problems.extend(
-            validate_source_artefact(
-                payload,
-                manifest,
-                path,
-                label=label,
-                design_complete=complete,
-            )
-        )
-    if problems:
-        parser.error("; ".join(problems))
-
-    reliability_sha = sha256_file(reliability_path)
-    for label, payload in (("fusion", fusion_payload), ("internal", internal_payload)):
-        source = payload.get("source_reliability")
-        if not isinstance(source, dict):
-            parser.error(f"{label} artefact has no source_reliability object")
-        if source.get("sha256") != reliability_sha:
-            parser.error(f"{label} artefact was not built from the supplied reliability artefact")
-        if source.get("run_id") != reliability_payload.get("run_id"):
-            parser.error(f"{label} reliability run_id does not match the supplied artefact")
-
-    source_fusion = internal_payload.get("source_fusion")
-    if not isinstance(source_fusion, dict):
-        parser.error("internal artefact has no source_fusion object")
-    if source_fusion.get("sha256") != sha256_file(fusion_path):
-        parser.error("internal artefact was not built from the supplied fusion artefact")
-    if source_fusion.get("run_id") != fusion_payload.get("run_id"):
-        parser.error("internal fusion run_id does not match the supplied artefact")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -158,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     fusion_manifest = _load(fusion_manifest_path)
     reliability_payload = _load(args.reliability_results)
     reliability_manifest = _load(reliability_manifest_path)
-    _require_sources(
+    require_canonical_sources(
         parser,
         internal_path=args.internal_results,
         internal_payload=internal_payload,

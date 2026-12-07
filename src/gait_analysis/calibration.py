@@ -47,6 +47,7 @@ CalibrationStatus = Literal[
 CalibrationRole = Literal["primary", "sensitivity"]
 DETECTRON = "Detectron"
 DETECTRON_METHOD_ID = "B3"
+P2_METHOD_ID = "P2"
 COMPLETE_MODELS = MODEL_ORDER
 TARGET_LABELS = {0.8: "80", 0.9: "90"}
 RANK_EPSILON = 1e-9
@@ -910,27 +911,24 @@ def load_detectron_subjects(
     )
 
 
-def internal_detectron_subjects(
+def internal_method_subjects(
     internal_payload: Mapping[str, Any],
+    method_id: str,
 ) -> tuple[SubjectError, ...]:
-    """Read the canonical Detectron subject errors from the internal artefact."""
+    """Read one canonical method's subject errors from the internal artefact."""
 
     rows = internal_payload.get("coverage_100")
     if not isinstance(rows, (list, tuple)):
         raise StageError("calibration", "internal artefact has no coverage_100 list")
-    detectron = next(
-        (
-            row
-            for row in rows
-            if isinstance(row, Mapping) and row.get("method") == DETECTRON_METHOD_ID
-        ),
+    method_row = next(
+        (row for row in rows if isinstance(row, Mapping) and row.get("method") == method_id),
         None,
     )
-    if detectron is None:
-        raise StageError("calibration", "internal artefact has no Detectron (B3) row")
-    errors = detectron.get("subject_errors")
+    if method_row is None:
+        raise StageError("calibration", f"internal artefact has no {method_id} row")
+    errors = method_row.get("subject_errors")
     if not isinstance(errors, (list, tuple)):
-        raise StageError("calibration", "internal Detectron row has no subject errors")
+        raise StageError("calibration", f"internal {method_id} row has no subject errors")
     output: list[SubjectError] = []
     seen: set[str] = set()
     for row in errors:
@@ -939,7 +937,7 @@ def internal_detectron_subjects(
             if participant_id in seen:
                 raise StageError(
                     "calibration",
-                    f"internal Detectron row repeats participant {participant_id}",
+                    f"internal {method_id} row repeats participant {participant_id}",
                 )
             seen.add(participant_id)
             output.append(
@@ -953,9 +951,17 @@ def internal_detectron_subjects(
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise StageError(
-                "calibration", f"malformed internal Detectron subject row: {exc}"
+                "calibration", f"malformed internal {method_id} subject row: {exc}"
             ) from exc
     return tuple(output)
+
+
+def internal_detectron_subjects(
+    internal_payload: Mapping[str, Any],
+) -> tuple[SubjectError, ...]:
+    """Read the canonical Detectron subject errors from the internal artefact."""
+
+    return internal_method_subjects(internal_payload, DETECTRON_METHOD_ID)
 
 
 def compare_subject_estimates(
