@@ -125,6 +125,92 @@ def test_main_writes_a_canonical_artefact_on_a_clean_tree(tmp_path: Path) -> Non
     assert manifest["outputs"][0]["path"].endswith("calibration.json")
 
 
+def test_main_writes_the_risk_conditional_panel(tmp_path: Path) -> None:
+    repo = make_repo(tmp_path)
+    copy_sources(tmp_path)
+    out = tmp_path / "calibration.json"
+
+    assert run_main(repo, tmp_path, out) == 0
+
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    risk = payload["risk_conditional"]
+    assert payload["risk_conditional_error"] is None
+    assert risk["role"] == "secondary_descriptive"
+    assert risk["caveat"]
+    assert risk["n_participants"] == 11
+    assert risk["n_score_clips"] == 97
+    assert "88 complete-case clips" in risk["score_clip_set"]
+    assert len(risk["risk_scores"]) == 11
+    assert risk["low"]["n_participants"] == 5
+    assert risk["high"]["n_participants"] == 6
+    assert risk["low"]["size_sufficient"] is True
+    assert risk["high"]["size_sufficient"] is True
+    assert risk["size_gate_passed"] is True
+    assert risk["boundary_tie"] is False
+    assert set(risk["low"]["participants"]) | set(risk["high"]["participants"]) == {
+        row["participant_id"] for row in risk["risk_scores"]
+    }
+
+    low_80, low_90 = risk["low"]["targets"]
+    assert low_80["coverage_target"] == 0.8
+    assert low_80["summary"]["estimable"] is True
+    assert low_80["summary"]["hits"] is not None
+    assert low_80["n_calibration"] == 4
+    assert low_80["quantile_rank"] == 4
+    assert low_80["not_estimable_reason"] is None
+    assert low_90["coverage_target"] == 0.9
+    assert low_90["summary"]["estimable"] is False
+    assert low_90["quantile_rank"] is None
+    assert "第 5 小" in low_90["not_estimable_reason"]
+    assert low_90["intervals"]
+    assert all(not row["estimable"] for row in low_90["intervals"])
+
+    high_80, high_90 = risk["high"]["targets"]
+    assert high_80["summary"]["estimable"] is True
+    assert high_80["n_calibration"] == 5
+    assert high_80["quantile_rank"] == 5
+    assert high_90["summary"]["estimable"] is False
+    assert "第 6 小" in high_90["not_estimable_reason"]
+
+
+def test_main_records_a_risk_panel_failure_without_losing_the_primary_artefact(
+    tmp_path: Path,
+) -> None:
+    repo = make_repo(tmp_path)
+    copy_sources(tmp_path)
+    reliability = json.loads((tmp_path / "reliability.json").read_text(encoding="utf-8"))
+    reliability["predictions"].append(
+        {
+            "clip_key": "P99|top|front|1",
+            "participant_id": "P99",
+            "model": "Detectron",
+            "cadence_steps_min": 100.0,
+            "reference_cadence_steps_min": 100.0,
+            "sigma_hat_steps_min": 1.0,
+        }
+    )
+    rewrite_payload(tmp_path, "reliability", reliability)
+    reliability_sha = hashlib.sha256((tmp_path / "reliability.json").read_bytes()).hexdigest()
+    fusion = json.loads((tmp_path / "fusion.json").read_text(encoding="utf-8"))
+    fusion["source_reliability"]["sha256"] = reliability_sha
+    rewrite_payload(tmp_path, "fusion", fusion)
+    fusion_sha = hashlib.sha256((tmp_path / "fusion.json").read_bytes()).hexdigest()
+    internal = json.loads((tmp_path / "internal.json").read_text(encoding="utf-8"))
+    internal["source_reliability"]["sha256"] = reliability_sha
+    internal["source_fusion"]["sha256"] = fusion_sha
+    rewrite_payload(tmp_path, "internal", internal)
+    out = tmp_path / "calibration.json"
+
+    assert run_main(repo, tmp_path, out) == 0
+
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert payload["artifact_role"] == "canonical"
+    assert payload["design"]["complete"] is True
+    assert payload["risk_conditional"] is None
+    assert payload["risk_conditional_error"] is not None
+    assert "not an expected Detectron clip" in payload["risk_conditional_error"]
+
+
 def test_main_routes_a_dirty_tree_to_the_failed_artefact(tmp_path: Path) -> None:
     repo = make_repo(tmp_path)
     (repo / "untracked.txt").write_text("dirty\n", encoding="utf-8")

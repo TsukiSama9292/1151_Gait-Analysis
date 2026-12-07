@@ -3,10 +3,13 @@ from __future__ import annotations
 import pytest
 
 from gait_analysis.calibration import (
+    RISK_GROUP_MIN_PARTICIPANTS,
     ClipSetSummary,
     ConformalCalibrationConfig,
+    RiskScore,
     bootstrap_mean_interval,
     build_calibration_analysis,
+    build_risk_conditional_analysis,
     build_target_calibration,
     calibration_decision,
     clopper_pearson,
@@ -16,6 +19,7 @@ from gait_analysis.calibration import (
     design_is_complete,
     internal_detectron_subjects,
     load_detectron_subjects,
+    risk_scores_from_reliability,
 )
 from gait_analysis.errors import StageError
 from gait_analysis.evaluation import (
@@ -594,3 +598,224 @@ def test_internal_detectron_subjects_reads_the_b3_row() -> None:
 
     assert rows[0].participant_id == "P01"
     assert rows[0].abs_error_steps_min == pytest.approx(1.0)
+
+
+def _risk_scores(values: dict[str, float]) -> tuple[RiskScore, ...]:
+    return tuple(
+        RiskScore(
+            participant_id=participant_id,
+            n_clips=1,
+            median_predicted_error_steps_min=score,
+        )
+        for participant_id, score in sorted(values.items())
+    )
+
+
+def _prediction(
+    participant_id: str,
+    clip_key: str,
+    sigma: float,
+    model: str = "Detectron",
+) -> dict:
+    return {
+        "participant_id": participant_id,
+        "clip_key": clip_key,
+        "model": model,
+        "sigma_hat_steps_min": sigma,
+    }
+
+
+def test_risk_scores_use_the_median_predicted_error_per_participant() -> None:
+    payload = {
+        "predictions": [
+            _prediction("P01", "P01|a", 1.0),
+            _prediction("P01", "P01|b", 3.0),
+            _prediction("P01", "P01|c", 2.0),
+            _prediction("P02", "P02|a", 5.0),
+            _prediction("P02", "P02|b", 7.0),
+            _prediction("P02", "P02|c", 100.0, model="Alphapose"),
+        ]
+    }
+
+    scores = risk_scores_from_reliability(payload)
+
+    assert [
+        (row.participant_id, row.n_clips, row.median_predicted_error_steps_min) for row in scores
+    ] == [("P01", 3, 2.0), ("P02", 2, 6.0)]
+
+
+def test_risk_scores_require_every_requested_participant() -> None:
+    payload = {
+        "predictions": [
+            _prediction("P01", "P01|a", 1.0),
+            _prediction("P02", "P02|a", 2.0),
+        ]
+    }
+
+    with pytest.raises(StageError):
+        risk_scores_from_reliability(payload, participant_ids=("P01", "P03"))
+
+
+def test_risk_scores_reject_a_missing_or_negative_predicted_error() -> None:
+    missing = {
+        "predictions": [{"participant_id": "P01", "clip_key": "P01|a", "model": "Detectron"}]
+    }
+    negative = {"predictions": [_prediction("P01", "P01|a", -1.0)]}
+
+    with pytest.raises(StageError):
+        risk_scores_from_reliability(missing)
+    with pytest.raises(StageError):
+        risk_scores_from_reliability(negative)
+
+
+def test_risk_split_uses_score_order_and_participant_id_for_ties() -> None:
+    subjects = subjects_from_errors([1.0] * 11)
+    scores = (
+        RiskScore("P06", 1, 5.0),
+        RiskScore("P05", 1, 5.0),
+        RiskScore("P01", 1, 1.0),
+        RiskScore("P02", 1, 2.0),
+        RiskScore("P03", 1, 3.0),
+        RiskScore("P04", 1, 4.0),
+        RiskScore("P07", 1, 6.0),
+        RiskScore("P08", 1, 7.0),
+        RiskScore("P09", 1, 8.0),
+        RiskScore("P10", 1, 9.0),
+        RiskScore("P11", 1, 10.0),
+    )
+
+    analysis = build_risk_conditional_analysis(subjects, scores, score_clip_set="fixture")
+
+    assert analysis.low.participants == ("P01", "P02", "P03", "P04", "P05")
+    assert analysis.high.participants == ("P06", "P07", "P08", "P09", "P10", "P11")
+    assert analysis.boundary_tie is True
+    assert analysis.tied_participants == ("P05", "P06")
+    assert analysis.median_risk_score_steps_min == 5.0
+    assert analysis.role == "secondary_descriptive"
+    assert analysis.size_gate_passed is True
+    assert analysis.caveat
+
+
+def test_risk_split_is_independent_of_input_order() -> None:
+    subjects = subjects_from_errors([1.0] * 10)
+    scores = _risk_scores({f"P{index:02d}": float(index) for index in range(1, 11)})
+
+    first = build_risk_conditional_analysis(subjects, scores, score_clip_set="fixture")
+    second = build_risk_conditional_analysis(
+        subjects, tuple(reversed(scores)), score_clip_set="fixture"
+    )
+
+    assert first.low.participants == second.low.participants
+    assert first.high.participants == second.high.participants
+
+
+def test_risk_groups_below_five_are_not_estimable() -> None:
+    subjects = subjects_from_errors([1.0] * 8)
+    scores = _risk_scores({f"P{index:02d}": float(index) for index in range(1, 9)})
+
+    analysis = build_risk_conditional_analysis(subjects, scores, score_clip_set="fixture")
+
+    assert analysis.low.n_participants == 4
+    assert analysis.high.n_participants == 4
+    assert analysis.low.size_sufficient is False
+    assert analysis.high.size_sufficient is False
+    assert analysis.low.targets == ()
+    assert analysis.high.targets == ()
+    assert analysis.low.size_failure_reason is not None
+    assert f"至少 {RISK_GROUP_MIN_PARTICIPANTS}" in analysis.low.size_failure_reason
+    assert analysis.size_gate_passed is False
+
+
+def test_risk_split_marks_only_the_small_group_not_estimable() -> None:
+    subjects = subjects_from_errors([1.0] * 9)
+    scores = _risk_scores({f"P{index:02d}": float(index) for index in range(1, 10)})
+
+    analysis = build_risk_conditional_analysis(subjects, scores, score_clip_set="fixture")
+
+    assert analysis.low.n_participants == 4
+    assert analysis.high.n_participants == 5
+    assert analysis.low.size_sufficient is False
+    assert analysis.high.size_sufficient is True
+    assert analysis.size_gate_passed is False
+    assert analysis.high.targets[0].summary.estimable is True
+
+
+def test_risk_group_intervals_are_hand_computable() -> None:
+    subjects = subjects_from_errors([float(value) for value in (0, 1, 2, 3, 4, 10, 11, 12, 13, 14)])
+    scores = _risk_scores({f"P{index:02d}": float(index) for index in range(1, 11)})
+
+    analysis = build_risk_conditional_analysis(subjects, scores, score_clip_set="fixture")
+    low = analysis.low
+    target_80 = low.targets[0]
+    target_90 = low.targets[1]
+
+    assert low.size_sufficient is True
+    assert target_80.summary.estimable is True
+    assert target_80.summary.hits == 4
+    assert target_80.summary.coverage == pytest.approx(4 / 5)
+    assert target_80.summary.mean_width_steps_min == pytest.approx(7.6)
+    assert target_80.summary.median_width_steps_min == 8.0
+    assert target_80.summary.min_width_steps_min == 6.0
+    assert target_80.summary.max_width_steps_min == 8.0
+    assert target_80.n_calibration == 4
+    assert target_80.quantile_rank == 4
+    assert target_80.not_estimable_reason is None
+    assert target_80.intervals[0].width_steps_min == 8.0
+    assert target_80.intervals[-1].width_steps_min == 6.0
+    assert target_90.summary.estimable is False
+    assert target_90.summary.hits is None
+    assert target_90.n_calibration == 4
+    assert target_90.quantile_rank is None
+    assert target_90.not_estimable_reason is not None
+    assert "第 5 小" in target_90.not_estimable_reason
+    assert all(not row.estimable for row in target_90.intervals)
+    assert analysis.high.targets[0].summary.hits == 4
+
+
+def test_risk_scores_reject_duplicate_predictions() -> None:
+    payload = {
+        "predictions": [
+            _prediction("P01", "P01|a", 1.0),
+            _prediction("P01", "P01|a", 2.0),
+        ]
+    }
+
+    with pytest.raises(StageError):
+        risk_scores_from_reliability(payload)
+
+
+def test_risk_scores_verify_the_expected_clip_universe() -> None:
+    payload = {
+        "predictions": [
+            _prediction("P01", "P01|a", 1.0),
+            _prediction("P01", "P01|b", 2.0),
+        ]
+    }
+    expected = {"P01|a": "P01", "P01|b": "P01"}
+
+    scores = risk_scores_from_reliability(payload, expected_clip_participants=expected)
+
+    assert scores[0].n_clips == 2
+    with pytest.raises(StageError):
+        risk_scores_from_reliability(payload, expected_clip_participants={"P01|a": "P01"})
+    with pytest.raises(StageError):
+        risk_scores_from_reliability(
+            payload,
+            expected_clip_participants={"P01|a": "P01", "P01|b": "P02"},
+        )
+
+
+def test_risk_group_minimum_is_part_of_the_frozen_config() -> None:
+    config = ConformalCalibrationConfig(risk_group_min_participants=6)
+
+    assert config.risk_group_min_participants == 6
+    with pytest.raises(ValueError):
+        ConformalCalibrationConfig(risk_group_min_participants=0)
+
+
+def test_risk_conditional_rejects_mismatched_participants() -> None:
+    subjects = subjects_from_errors([1.0] * 5)
+    scores = _risk_scores({"P01": 1.0, "P02": 2.0, "P03": 3.0, "P04": 4.0, "P06": 5.0})
+
+    with pytest.raises(StageError):
+        build_risk_conditional_analysis(subjects, scores, score_clip_set="fixture")

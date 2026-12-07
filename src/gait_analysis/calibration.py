@@ -51,6 +51,26 @@ P2_METHOD_ID = "P2"
 COMPLETE_MODELS = MODEL_ORDER
 TARGET_LABELS = {0.8: "80", 0.9: "90"}
 RANK_EPSILON = 1e-9
+RISK_GROUP_MIN_PARTICIPANTS = 5
+RISK_SCORE_DEFINITION = (
+    "per-participant median of leave-one-subject-out predicted absolute error "
+    "(sigma_hat_steps_min) for Detectron clips"
+)
+RISK_CAVEAT = (
+    "Group membership and coverage use the same participants; this is an "
+    "apparent descriptive split, not a conditional coverage guarantee for "
+    "future participants."
+)
+
+
+def risk_split_rule(min_participants: int) -> str:
+    """The frozen median-split rule, including the odd-n assignment."""
+
+    return (
+        "sort by (risk score, participant_id); low = first floor(n/2) participants, "
+        "high = the rest (for odd n the median participant is in the high group); "
+        f"each group needs at least {min_participants} participants"
+    )
 
 
 @dataclass(frozen=True)
@@ -71,6 +91,7 @@ class ConformalCalibrationConfig:
     confidence: float = 0.95
     bootstrap_replicates: int = 10_000
     bootstrap_seed: int = 20261205
+    risk_group_min_participants: int = RISK_GROUP_MIN_PARTICIPANTS
 
     def __post_init__(self) -> None:
         if len(self.coverage_targets) != len(self.min_hits) or len(self.coverage_targets) != len(
@@ -97,6 +118,8 @@ class ConformalCalibrationConfig:
             raise ValueError("confidence must be within (0, 1)")
         if self.bootstrap_replicates < 1:
             raise ValueError("bootstrap_replicates must be at least 1")
+        if self.risk_group_min_participants < 1:
+            raise ValueError("risk_group_min_participants must be at least 1")
 
     def criteria_for(self, coverage_target: float) -> tuple[int, float]:
         try:
@@ -405,6 +428,229 @@ class CalibrationAnalysis:
 
 
 @dataclass(frozen=True)
+class IntervalSummary:
+    """Coverage and width summary shared by primary and risk-group targets."""
+
+    n_participants: int
+    estimable: bool
+    hits: int | None
+    coverage: float | None
+    coverage_interval: BinomialInterval | None
+    mean_width_steps_min: float | None
+    median_width_steps_min: float | None
+    min_width_steps_min: float | None
+    max_width_steps_min: float | None
+
+    def __post_init__(self) -> None:
+        if self.n_participants < 0:
+            raise ValueError("n_participants must not be negative")
+        if self.estimable:
+            if self.n_participants < 1:
+                raise ValueError("an estimable summary needs at least one participant")
+            if (
+                self.hits is None
+                or self.coverage is None
+                or self.coverage_interval is None
+                or self.mean_width_steps_min is None
+                or self.median_width_steps_min is None
+                or self.min_width_steps_min is None
+                or self.max_width_steps_min is None
+            ):
+                raise ValueError("an estimable summary needs hits, coverage, and widths")
+            if not 0 <= self.hits <= self.n_participants:
+                raise ValueError("hits must be within [0, n_participants]")
+            if not math.isclose(
+                self.coverage,
+                self.hits / self.n_participants,
+                rel_tol=0.0,
+                abs_tol=1e-12,
+            ):
+                raise ValueError("coverage must equal hits divided by participants")
+            for name in (
+                "mean_width_steps_min",
+                "median_width_steps_min",
+                "min_width_steps_min",
+                "max_width_steps_min",
+            ):
+                _require_non_negative_finite(name, getattr(self, name))
+            if self.min_width_steps_min > self.max_width_steps_min:
+                raise ValueError("minimum width exceeds maximum width")
+            if not (
+                self.min_width_steps_min <= self.median_width_steps_min <= self.max_width_steps_min
+            ):
+                raise ValueError("median width must lie between the minimum and maximum")
+        elif any(
+            value is not None
+            for value in (
+                self.hits,
+                self.coverage,
+                self.coverage_interval,
+                self.mean_width_steps_min,
+                self.median_width_steps_min,
+                self.min_width_steps_min,
+                self.max_width_steps_min,
+            )
+        ):
+            raise ValueError("a not-estimable summary must not carry coverage or widths")
+
+
+@dataclass(frozen=True)
+class RiskScore:
+    """One participant's frozen reliability-model risk score."""
+
+    participant_id: str
+    n_clips: int
+    median_predicted_error_steps_min: float
+
+    def __post_init__(self) -> None:
+        if not self.participant_id:
+            raise ValueError("participant_id must not be empty")
+        if self.n_clips < 1:
+            raise ValueError("n_clips must be positive")
+        _require_non_negative_finite(
+            "median_predicted_error_steps_min", self.median_predicted_error_steps_min
+        )
+
+
+@dataclass(frozen=True)
+class RiskGroupTarget:
+    """One coverage target inside a risk group; no success threshold."""
+
+    coverage_target: float
+    alpha: float
+    n_calibration: int
+    quantile_rank: int | None
+    summary: IntervalSummary
+    intervals: tuple[ParticipantInterval, ...]
+    not_estimable_reason: str | None
+
+    def __post_init__(self) -> None:
+        if not 0.0 < self.coverage_target < 1.0:
+            raise ValueError("coverage_target must be within (0, 1)")
+        if not math.isclose(self.alpha, 1.0 - self.coverage_target, rel_tol=0.0, abs_tol=1e-12):
+            raise ValueError("alpha must equal one minus the coverage target")
+        if self.n_calibration < 0:
+            raise ValueError("n_calibration must not be negative")
+        if self.summary.n_participants != len(self.intervals):
+            raise ValueError("summary participant count must match the interval rows")
+        if self.n_calibration != max(len(self.intervals) - 1, 0):
+            raise ValueError("n_calibration must be one less than the interval count")
+        if len({row.participant_id for row in self.intervals}) != len(self.intervals):
+            raise ValueError("risk-group intervals must be unique")
+        if self.summary.estimable:
+            if not self.intervals:
+                raise ValueError("an estimable risk-group target needs interval rows")
+            if not all(row.estimable for row in self.intervals):
+                raise ValueError("an estimable target cannot contain a not-estimable interval")
+            if self.quantile_rank is None:
+                raise ValueError("an estimable target needs its conformal rank")
+            if not 1 <= self.quantile_rank <= self.n_calibration:
+                raise ValueError("quantile_rank must be within the calibration residuals")
+            if self.not_estimable_reason is not None:
+                raise ValueError("an estimable target must not carry a failure reason")
+            hits = sum(1 for row in self.intervals if row.covered is True)
+            if hits != self.summary.hits:
+                raise ValueError("summary hits must equal the number of covered intervals")
+        else:
+            if not self.not_estimable_reason:
+                raise ValueError("a not-estimable target needs a reason")
+            if self.intervals and any(row.estimable for row in self.intervals):
+                raise ValueError("a not-estimable target cannot contain an estimable interval")
+
+
+@dataclass(frozen=True)
+class RiskGroup:
+    """The low- or high-risk half of the participant sample."""
+
+    label: Literal["low", "high"]
+    n_participants: int
+    participants: tuple[str, ...]
+    risk_scores: tuple[RiskScore, ...]
+    size_sufficient: bool
+    size_failure_reason: str | None
+    targets: tuple[RiskGroupTarget, ...]
+
+    def __post_init__(self) -> None:
+        if self.label not in ("low", "high"):
+            raise ValueError("risk group label must be 'low' or 'high'")
+        if self.n_participants != len(self.participants):
+            raise ValueError("n_participants must equal the number of participants")
+        if self.n_participants != len(self.risk_scores):
+            raise ValueError("n_participants must equal the number of risk scores")
+        if len(set(self.participants)) != len(self.participants):
+            raise ValueError("risk-group participants must be unique")
+        if [row.participant_id for row in self.risk_scores] != list(self.participants):
+            raise ValueError("risk scores must follow the participant order")
+        if self.size_sufficient:
+            if not self.targets:
+                raise ValueError("a size-sufficient risk group needs at least one target")
+            if self.size_failure_reason is not None:
+                raise ValueError("a size-sufficient risk group must not carry a failure reason")
+        else:
+            if self.targets:
+                raise ValueError("a not-estimable risk group must not carry targets")
+            if not self.size_failure_reason:
+                raise ValueError("a not-estimable risk group needs a reason")
+
+
+@dataclass(frozen=True)
+class RiskConditionalAnalysis:
+    """Secondary, descriptive calibration after a median risk split."""
+
+    role: Literal["secondary_descriptive"]
+    model: str
+    score_definition: str
+    score_clip_set: str
+    n_score_clips: int
+    split_rule: str
+    caveat: str
+    n_participants: int
+    median_risk_score_steps_min: float
+    boundary_tie: bool
+    tied_participants: tuple[str, ...]
+    risk_scores: tuple[RiskScore, ...]
+    low: RiskGroup
+    high: RiskGroup
+    size_gate_passed: bool
+
+    def __post_init__(self) -> None:
+        if self.role != "secondary_descriptive":
+            raise ValueError("risk-conditional calibration is secondary and descriptive")
+        if (
+            not self.model
+            or not self.score_definition
+            or not self.score_clip_set
+            or not self.split_rule
+            or not self.caveat
+        ):
+            raise ValueError("risk-conditional metadata must not be empty")
+        if self.n_score_clips != sum(row.n_clips for row in self.risk_scores):
+            raise ValueError("n_score_clips must equal the risk-score clip counts")
+        if self.n_participants != len(self.risk_scores):
+            raise ValueError("n_participants must equal the number of risk scores")
+        if self.n_participants != self.low.n_participants + self.high.n_participants:
+            raise ValueError("risk groups must cover every participant")
+        low_ids = set(self.low.participants)
+        high_ids = set(self.high.participants)
+        if low_ids & high_ids:
+            raise ValueError("risk groups must not overlap")
+        if low_ids | high_ids != {row.participant_id for row in self.risk_scores}:
+            raise ValueError("risk groups must partition the scored participants")
+        _require_non_negative_finite(
+            "median_risk_score_steps_min", self.median_risk_score_steps_min
+        )
+        if self.boundary_tie:
+            if not self.tied_participants:
+                raise ValueError("a boundary tie must name the tied participants")
+            if not set(self.tied_participants) <= (low_ids | high_ids):
+                raise ValueError("tied participants must belong to a risk group")
+        elif self.tied_participants:
+            raise ValueError("tied participants require a boundary tie")
+        if self.size_gate_passed != (self.low.size_sufficient and self.high.size_sufficient):
+            raise ValueError("size_gate_passed must agree with both risk groups")
+
+
+@dataclass(frozen=True)
 class ParityCheck:
     reference: str
     n_subjects: int
@@ -571,12 +817,11 @@ def calibration_decision(
     )
 
 
-def build_target_calibration(
+def leave_one_out_intervals(
     subjects: Sequence[SubjectError],
     coverage_target: float,
-    config: ConformalCalibrationConfig = ConformalCalibrationConfig(),
-) -> TargetCalibration:
-    """Leave-one-participant-out conformal intervals for one coverage target."""
+) -> tuple[ParticipantInterval, ...]:
+    """Leave-one-participant-out conformal intervals for one target."""
 
     rows = tuple(sorted(subjects, key=lambda row: row.participant_id))
     if not rows:
@@ -622,24 +867,83 @@ def build_target_calibration(
                 estimable=True,
             )
         )
+    return tuple(intervals)
 
-    estimable = all(interval.estimable for interval in intervals)
-    n = len(intervals)
-    if estimable:
-        hits = sum(1 for interval in intervals if interval.covered)
-        coverage = hits / n
-        coverage_interval: BinomialInterval | None = clopper_pearson(hits, n, config.confidence)
+
+def summarize_intervals(
+    intervals: Sequence[ParticipantInterval],
+    config: ConformalCalibrationConfig = ConformalCalibrationConfig(),
+) -> IntervalSummary:
+    """Coverage and width summary without a success threshold."""
+
+    rows = tuple(intervals)
+    n = len(rows)
+    if not rows:
+        return IntervalSummary(
+            n_participants=0,
+            estimable=False,
+            hits=None,
+            coverage=None,
+            coverage_interval=None,
+            mean_width_steps_min=None,
+            median_width_steps_min=None,
+            min_width_steps_min=None,
+            max_width_steps_min=None,
+        )
+    if not all(row.estimable for row in rows):
+        return IntervalSummary(
+            n_participants=n,
+            estimable=False,
+            hits=None,
+            coverage=None,
+            coverage_interval=None,
+            mean_width_steps_min=None,
+            median_width_steps_min=None,
+            min_width_steps_min=None,
+            max_width_steps_min=None,
+        )
+    hits = sum(1 for row in rows if row.covered is True)
+    widths = [float(row.width_steps_min) for row in rows if row.width_steps_min is not None]
+    return IntervalSummary(
+        n_participants=n,
+        estimable=True,
+        hits=hits,
+        coverage=hits / n,
+        coverage_interval=clopper_pearson(hits, n, config.confidence),
+        mean_width_steps_min=float(np.mean(widths)),
+        median_width_steps_min=float(np.median(widths)),
+        min_width_steps_min=float(np.min(widths)),
+        max_width_steps_min=float(np.max(widths)),
+    )
+
+
+def build_target_calibration(
+    subjects: Sequence[SubjectError],
+    coverage_target: float,
+    config: ConformalCalibrationConfig = ConformalCalibrationConfig(),
+) -> TargetCalibration:
+    """Leave-one-participant-out conformal intervals for one coverage target."""
+
+    intervals = leave_one_out_intervals(subjects, coverage_target)
+    summary = summarize_intervals(intervals, config)
+    n = summary.n_participants
+    if summary.estimable:
+        hits = summary.hits
+        coverage = summary.coverage
+        coverage_interval = summary.coverage_interval
+        mean_width = summary.mean_width_steps_min
+        median_width = summary.median_width_steps_min
+        min_width = summary.min_width_steps_min
+        max_width = summary.max_width_steps_min
         widths = [
             float(interval.width_steps_min)
             for interval in intervals
             if interval.width_steps_min is not None
         ]
-        mean_width = float(np.mean(widths))
-        median_width = float(np.median(widths))
-        min_width = float(np.min(widths))
-        max_width = float(np.max(widths))
         width_bootstrap = bootstrap_mean_interval(widths, config)
-        width_bootstrap_degenerate = max_width - min_width <= 1e-12
+        width_bootstrap_degenerate = bool(
+            max_width is not None and min_width is not None and max_width - min_width <= 1e-12
+        )
         width_bootstrap_note = (
             "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計。"
             if width_bootstrap_degenerate
@@ -657,6 +961,7 @@ def build_target_calibration(
         width_bootstrap_degenerate = False
         width_bootstrap_note = None
 
+    residuals = [row.abs_error_steps_min for row in intervals]
     deployment_rank = conformal_rank(n, coverage_target)
     deployment_half = conformal_quantile(residuals, coverage_target)
     deployment = DeploymentInterval(
@@ -690,10 +995,255 @@ def build_target_calibration(
         width_bootstrap_confidence=config.confidence,
         width_bootstrap_degenerate=width_bootstrap_degenerate,
         width_bootstrap_note=width_bootstrap_note,
-        intervals=tuple(intervals),
+        intervals=intervals,
         deployment=deployment,
         decision=decision,
-        estimable=estimable,
+        estimable=summary.estimable,
+    )
+
+
+def build_risk_group_target(
+    subjects: Sequence[SubjectError],
+    coverage_target: float,
+    config: ConformalCalibrationConfig = ConformalCalibrationConfig(),
+) -> RiskGroupTarget:
+    """One risk group's leave-one-participant-out target without a decision."""
+
+    intervals = leave_one_out_intervals(subjects, coverage_target)
+    summary = summarize_intervals(intervals, config)
+    n_calibration = max(len(intervals) - 1, 0)
+    quantile_rank = conformal_rank(n_calibration, coverage_target) if n_calibration >= 1 else None
+    if summary.estimable:
+        not_estimable_reason = None
+    else:
+        percent = TARGET_LABELS.get(coverage_target, f"{coverage_target * 100:g}")
+        required_rank = max(
+            math.ceil((n_calibration + 1) * coverage_target - RANK_EPSILON),
+            1,
+        )
+        not_estimable_reason = (
+            f"{percent}% 區間需要第 {required_rank} 小的留一殘差，"
+            f"但每組只有 {n_calibration} 個留一殘差；無法估計。"
+        )
+    return RiskGroupTarget(
+        coverage_target=coverage_target,
+        alpha=1.0 - coverage_target,
+        n_calibration=n_calibration,
+        quantile_rank=quantile_rank,
+        summary=summary,
+        intervals=intervals,
+        not_estimable_reason=not_estimable_reason,
+    )
+
+
+def risk_scores_from_reliability(
+    reliability_payload: Mapping[str, Any],
+    *,
+    participant_ids: Sequence[str] | None = None,
+    expected_clip_participants: Mapping[str, str] | None = None,
+) -> tuple[RiskScore, ...]:
+    """Median Detectron out-of-fold predicted error per participant.
+
+    The reliability artefact already contains leave-one-subject-out
+    predictions, so this function never trains a model and never sees the
+    target participant's training rows. When ``expected_clip_participants`` is
+    supplied, every scored clip must be present with the same participant,
+    which keeps the 97-clip score universe tied to the fusion artefact.
+    """
+
+    predictions = reliability_payload.get("predictions")
+    if not isinstance(predictions, (list, tuple)):
+        raise StageError("calibration", "reliability artefact has no predictions list")
+    grouped: dict[str, list[float]] = {}
+    seen: set[str] = set()
+    for row in predictions:
+        if not isinstance(row, Mapping):
+            raise StageError("calibration", "malformed reliability prediction row")
+        if row.get("model") != DETECTRON:
+            continue
+        participant_id = row.get("participant_id")
+        clip_key = row.get("clip_key")
+        if (
+            not isinstance(participant_id, str)
+            or not participant_id
+            or not isinstance(clip_key, str)
+            or not clip_key
+        ):
+            raise StageError("calibration", f"{DETECTRON} prediction has an invalid identifier")
+        if clip_key in seen:
+            raise StageError(
+                "calibration", f"duplicate reliability prediction: {clip_key} {DETECTRON}"
+            )
+        seen.add(clip_key)
+        if expected_clip_participants is not None:
+            expected_participant = expected_clip_participants.get(clip_key)
+            if expected_participant is None:
+                raise StageError("calibration", f"{clip_key} is not an expected Detectron clip")
+            if expected_participant != participant_id:
+                raise StageError(
+                    "calibration",
+                    f"{clip_key} participant disagrees with the fusion artefact",
+                )
+        try:
+            sigma = float(row["sigma_hat_steps_min"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise StageError("calibration", f"{clip_key} has no numeric predicted error") from exc
+        try:
+            _require_non_negative_finite("sigma_hat_steps_min", sigma)
+        except ValueError as exc:
+            raise StageError("calibration", f"{clip_key} has a negative predicted error") from exc
+        grouped.setdefault(participant_id, []).append(sigma)
+    if not grouped:
+        raise StageError("calibration", f"no {DETECTRON} predictions found for risk scores")
+    if expected_clip_participants is not None:
+        missing = sorted(set(expected_clip_participants) - seen)
+        extra = sorted(seen - set(expected_clip_participants))
+        if missing or extra:
+            raise StageError(
+                "calibration",
+                f"Detectron risk-score clip set does not match fusion: "
+                f"missing={missing} extra={extra}",
+            )
+    if participant_ids is not None:
+        expected = tuple(str(participant_id) for participant_id in participant_ids)
+        if len(set(expected)) != len(expected):
+            raise StageError("calibration", "risk-score participant ids must be unique")
+        if set(grouped) != set(expected):
+            missing = sorted(set(expected) - set(grouped))
+            extra = sorted(set(grouped) - set(expected))
+            raise StageError(
+                "calibration",
+                f"risk-score participants do not match calibration: "
+                f"missing={missing} extra={extra}",
+            )
+    return tuple(
+        RiskScore(
+            participant_id=participant_id,
+            n_clips=len(values),
+            median_predicted_error_steps_min=float(np.median(values)),
+        )
+        for participant_id, values in sorted(grouped.items())
+    )
+
+
+def _build_risk_group(
+    label: Literal["low", "high"],
+    scores: Sequence[RiskScore],
+    subject_by_id: Mapping[str, SubjectError],
+    config: ConformalCalibrationConfig,
+) -> RiskGroup:
+    participants = tuple(row.participant_id for row in scores)
+    if len(scores) < config.risk_group_min_participants:
+        label_zh = "低風險" if label == "low" else "高風險"
+        return RiskGroup(
+            label=label,
+            n_participants=len(scores),
+            participants=participants,
+            risk_scores=tuple(scores),
+            size_sufficient=False,
+            size_failure_reason=(
+                f"{label_zh}組只有 {len(scores)} 位受試者；"
+                f"至少 {config.risk_group_min_participants} 位才能估計。"
+            ),
+            targets=(),
+        )
+    rows = tuple(subject_by_id[participant_id] for participant_id in participants)
+    return RiskGroup(
+        label=label,
+        n_participants=len(rows),
+        participants=participants,
+        risk_scores=tuple(scores),
+        size_sufficient=True,
+        size_failure_reason=None,
+        targets=tuple(
+            build_risk_group_target(rows, coverage_target, config)
+            for coverage_target in config.coverage_targets
+        ),
+    )
+
+
+def build_risk_conditional_analysis(
+    subjects: Sequence[SubjectError],
+    risk_scores: Sequence[RiskScore],
+    config: ConformalCalibrationConfig = ConformalCalibrationConfig(),
+    *,
+    score_clip_set: str,
+) -> RiskConditionalAnalysis:
+    """Split by the median risk score, then calibrate each half descriptively.
+
+    The split sorts by ``(risk score, participant_id)`` and gives the lower
+    ``floor(n/2)`` participants to the low-risk group. Participant ids break a
+    tie at the boundary, and the tie is recorded. No success threshold is
+    applied and the primary coverage decision is untouched.
+    """
+
+    subject_rows = tuple(subjects)
+    if not subject_rows:
+        raise StageError("calibration", "risk-conditional calibration needs participants")
+    subject_by_id = {row.participant_id: row for row in subject_rows}
+    if len(subject_by_id) != len(subject_rows):
+        raise StageError("calibration", "risk-conditional subjects must be unique")
+    score_rows = tuple(risk_scores)
+    if not score_rows:
+        raise StageError("calibration", "risk-conditional calibration needs risk scores")
+    score_by_id = {row.participant_id: row for row in score_rows}
+    if len(score_by_id) != len(score_rows):
+        raise StageError("calibration", "risk scores must be unique per participant")
+    if set(subject_by_id) != set(score_by_id):
+        raise StageError(
+            "calibration",
+            "risk scores must cover exactly the calibration participants",
+        )
+
+    ordered = tuple(
+        sorted(
+            score_rows,
+            key=lambda row: (row.median_predicted_error_steps_min, row.participant_id),
+        )
+    )
+    if len(ordered) < 2:
+        raise StageError(
+            "calibration", "risk-conditional calibration needs at least two participants"
+        )
+    split_index = len(ordered) // 2
+    low_scores = ordered[:split_index]
+    high_scores = ordered[split_index:]
+    median_score = float(np.median([row.median_predicted_error_steps_min for row in ordered]))
+    boundary_tie = False
+    tied_participants: tuple[str, ...] = ()
+    if len(ordered) >= 2:
+        left = ordered[split_index - 1].median_predicted_error_steps_min
+        right = ordered[split_index].median_predicted_error_steps_min
+        if math.isclose(left, right, rel_tol=0.0, abs_tol=1e-12):
+            boundary_tie = True
+            tied_participants = tuple(
+                row.participant_id
+                for row in ordered
+                if math.isclose(
+                    row.median_predicted_error_steps_min,
+                    left,
+                    rel_tol=0.0,
+                    abs_tol=1e-12,
+                )
+            )
+    low = _build_risk_group("low", low_scores, subject_by_id, config)
+    high = _build_risk_group("high", high_scores, subject_by_id, config)
+    return RiskConditionalAnalysis(
+        role="secondary_descriptive",
+        model=DETECTRON,
+        score_definition=RISK_SCORE_DEFINITION,
+        score_clip_set=score_clip_set,
+        n_score_clips=sum(row.n_clips for row in ordered),
+        split_rule=risk_split_rule(config.risk_group_min_participants),
+        caveat=RISK_CAVEAT,
+        n_participants=len(ordered),
+        median_risk_score_steps_min=median_score,
+        boundary_tie=boundary_tie,
+        tied_participants=tied_participants,
+        risk_scores=ordered,
+        low=low,
+        high=high,
+        size_gate_passed=low.size_sufficient and high.size_sufficient,
     )
 
 

@@ -21,11 +21,14 @@ from pathlib import Path
 from gait_analysis.calibration import (
     ConformalCalibrationConfig,
     build_calibration_analysis,
+    build_risk_conditional_analysis,
     compare_subject_estimates,
     design_is_complete,
     internal_detectron_subjects,
     load_detectron_subjects,
+    risk_scores_from_reliability,
 )
+from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
     display_path,
     new_run_manifest,
@@ -154,8 +157,35 @@ def main(argv: list[str] | None = None) -> int:
         clip_set=sensitivity_set.summary,
         config=config,
     )
-
     design_complete = design_is_complete(primary, sensitivity, config)
+    expected_risk_clips = {
+        str(row["clip_key"]): str(row["participant_id"])
+        for row in fusion_payload["clips"]
+        if "Detectron" in row["models"]
+    }
+    risk_conditional = None
+    risk_conditional_error = None
+    if design_complete:
+        try:
+            risk_scores = risk_scores_from_reliability(
+                reliability_payload,
+                participant_ids=primary.participants,
+                expected_clip_participants=expected_risk_clips,
+            )
+            n_score_clips = sum(score.n_clips for score in risk_scores)
+            risk_conditional = build_risk_conditional_analysis(
+                primary_set.subjects,
+                risk_scores,
+                config=config,
+                score_clip_set=(
+                    f"all {n_score_clips} Detectron clips in the reliability artefact; "
+                    f"primary calibration uses {primary.n_clips} complete-case clips"
+                ),
+            )
+        except StageError as exc:
+            risk_conditional_error = str(exc)
+    else:
+        risk_conditional_error = "design incomplete; risk-conditional panel skipped"
 
     canonical_out = Path(args.out)
     failed_out = canonical_out.with_name(f"{canonical_out.stem}.failed{canonical_out.suffix}")
@@ -184,6 +214,11 @@ def main(argv: list[str] | None = None) -> int:
             "stage": "calibration",
             "primary_estimator": "Detectron",
             "analysis_unit": "participant median of accepted clip cadences",
+            "risk_conditional_role": "secondary_descriptive",
+            "risk_score_source": (
+                "reliability.json predictions[model=Detectron].sigma_hat_steps_min "
+                "(leave-one-subject-out out-of-fold)"
+            ),
             "source_internal": display_path(args.internal_results, args.repo_root),
             "source_fusion": display_path(args.fusion_results, args.repo_root),
             "source_reliability": display_path(args.reliability_results, args.repo_root),
@@ -228,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
         "parity": asdict(parity),
         "primary": asdict(primary),
         "sensitivity": asdict(sensitivity),
+        "risk_conditional": (asdict(risk_conditional) if risk_conditional is not None else None),
+        "risk_conditional_error": risk_conditional_error,
         "artifact_role": (
             "canonical" if design_complete and not manifest.git_dirty else "failed_debug"
         ),
@@ -273,6 +310,32 @@ def main(argv: list[str] | None = None) -> int:
                 for target_row in sensitivity.targets
             ],
         },
+        "risk_conditional": (
+            {
+                "role": risk_conditional.role,
+                "n_participants": risk_conditional.n_participants,
+                "n_score_clips": risk_conditional.n_score_clips,
+                "score_clip_set": risk_conditional.score_clip_set,
+                "low_n": risk_conditional.low.n_participants,
+                "high_n": risk_conditional.high.n_participants,
+                "size_gate_passed": risk_conditional.size_gate_passed,
+                "targets": [
+                    {
+                        "group": group.label,
+                        "coverage_target": target_row.coverage_target,
+                        "estimable": target_row.summary.estimable,
+                        "hits": target_row.summary.hits,
+                        "n": target_row.summary.n_participants,
+                        "mean_width_steps_min": target_row.summary.mean_width_steps_min,
+                    }
+                    for group in (risk_conditional.low, risk_conditional.high)
+                    for target_row in group.targets
+                ],
+            }
+            if risk_conditional is not None
+            else None
+        ),
+        "risk_conditional_error": risk_conditional_error,
         "out": str(target),
     }
     print(json.dumps(summary, indent=2, ensure_ascii=False))
