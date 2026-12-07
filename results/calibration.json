@@ -1,7 +1,7 @@
 {
-  "run_id": "20261207T032827444704Z-a0e17145-956ef7",
-  "created_at_utc": "2026-12-07T03:28:27.444704+00:00",
-  "git_commit": "3169b177b924fbba8f94ef3e2e2269138fa8c91e",
+  "run_id": "20261207T074850035613Z-53e632c7-6752ee",
+  "created_at_utc": "2026-12-07T07:48:50.035613+00:00",
+  "git_commit": "9bfe18e7d5e0f08438169315c89de38fbfec52c6",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
@@ -22,9 +22,10 @@
     "expected_sensitivity_clips": 97,
     "confidence": 0.95,
     "bootstrap_replicates": 10000,
-    "bootstrap_seed": 20261205
+    "bootstrap_seed": 20261205,
+    "risk_group_min_participants": 5
   },
-  "config_sha256": "a0e171452179a280644ac2f8386fa92833e2ca15146bd9013847d32732b610db",
+  "config_sha256": "53e632c705d0331d93f0a245f496875eb5027dfd17e408316c5a1c081366a51e",
   "dataset": {
     "id": "TOAGA",
     "doi": "10.1038/s41597-022-01495-z",
@@ -1236,5 +1237,545 @@
       }
     ]
   },
+  "risk_conditional": {
+    "role": "secondary_descriptive",
+    "model": "Detectron",
+    "score_definition": "per-participant median of leave-one-subject-out predicted absolute error (sigma_hat_steps_min) for Detectron clips",
+    "score_clip_set": "all 97 Detectron clips in the reliability artefact; primary calibration uses 88 complete-case clips",
+    "n_score_clips": 97,
+    "split_rule": "sort by (risk score, participant_id); low = first floor(n/2) participants, high = the rest (for odd n the median participant is in the high group); each group needs at least 5 participants",
+    "caveat": "Group membership and coverage use the same participants; this is an apparent descriptive split, not a conditional coverage guarantee for future participants.",
+    "n_participants": 11,
+    "median_risk_score_steps_min": 1.1941390455608176,
+    "boundary_tie": false,
+    "tied_participants": [],
+    "risk_scores": [
+      {
+        "participant_id": "OAW03",
+        "n_clips": 9,
+        "median_predicted_error_steps_min": 0.8953443744458358
+      },
+      {
+        "participant_id": "OAW11",
+        "n_clips": 8,
+        "median_predicted_error_steps_min": 0.9657251274805965
+      },
+      {
+        "participant_id": "OAW10",
+        "n_clips": 12,
+        "median_predicted_error_steps_min": 0.9660511649898913
+      },
+      {
+        "participant_id": "OAW01",
+        "n_clips": 10,
+        "median_predicted_error_steps_min": 1.0856669903647638
+      },
+      {
+        "participant_id": "OAW06",
+        "n_clips": 8,
+        "median_predicted_error_steps_min": 1.1467368606995543
+      },
+      {
+        "participant_id": "OAW14",
+        "n_clips": 10,
+        "median_predicted_error_steps_min": 1.1941390455608176
+      },
+      {
+        "participant_id": "OAW12",
+        "n_clips": 8,
+        "median_predicted_error_steps_min": 1.2708858475153557
+      },
+      {
+        "participant_id": "OAW13",
+        "n_clips": 4,
+        "median_predicted_error_steps_min": 2.116542875633354
+      },
+      {
+        "participant_id": "OAW05",
+        "n_clips": 10,
+        "median_predicted_error_steps_min": 2.2164035841437437
+      },
+      {
+        "participant_id": "OAW09",
+        "n_clips": 10,
+        "median_predicted_error_steps_min": 2.329081527270751
+      },
+      {
+        "participant_id": "OAW02",
+        "n_clips": 8,
+        "median_predicted_error_steps_min": 4.973142511728786
+      }
+    ],
+    "low": {
+      "label": "low",
+      "n_participants": 5,
+      "participants": [
+        "OAW03",
+        "OAW11",
+        "OAW10",
+        "OAW01",
+        "OAW06"
+      ],
+      "risk_scores": [
+        {
+          "participant_id": "OAW03",
+          "n_clips": 9,
+          "median_predicted_error_steps_min": 0.8953443744458358
+        },
+        {
+          "participant_id": "OAW11",
+          "n_clips": 8,
+          "median_predicted_error_steps_min": 0.9657251274805965
+        },
+        {
+          "participant_id": "OAW10",
+          "n_clips": 12,
+          "median_predicted_error_steps_min": 0.9660511649898913
+        },
+        {
+          "participant_id": "OAW01",
+          "n_clips": 10,
+          "median_predicted_error_steps_min": 1.0856669903647638
+        },
+        {
+          "participant_id": "OAW06",
+          "n_clips": 8,
+          "median_predicted_error_steps_min": 1.1467368606995543
+        }
+      ],
+      "size_sufficient": true,
+      "size_failure_reason": null,
+      "targets": [
+        {
+          "coverage_target": 0.8,
+          "alpha": 0.19999999999999996,
+          "n_calibration": 4,
+          "quantile_rank": 4,
+          "summary": {
+            "n_participants": 5,
+            "estimable": true,
+            "hits": 4,
+            "coverage": 0.8,
+            "coverage_interval": {
+              "successes": 4,
+              "n": 5,
+              "estimate": 0.8,
+              "ci_low": 0.28358206388191054,
+              "ci_high": 0.9949492366205319
+            },
+            "mean_width_steps_min": 5.2815867673910475,
+            "median_width_steps_min": 5.8429701765063555,
+            "min_width_steps_min": 3.0360531309298153,
+            "max_width_steps_min": 5.8429701765063555
+          },
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.67251975417032,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.4355883539377743,
+              "half_width_steps_min": 2.9214850882531778,
+              "width_steps_min": 5.8429701765063555,
+              "low_steps_min": 103.75103466591715,
+              "high_steps_min": 109.5940048424235,
+              "covered": true,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.5180265654649077,
+              "half_width_steps_min": 2.9214850882531778,
+              "width_steps_min": 5.8429701765063555,
+              "low_steps_min": 113.20754716981132,
+              "high_steps_min": 119.05051734631768,
+              "covered": true,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "half_width_steps_min": 1.5180265654649077,
+              "width_steps_min": 3.0360531309298153,
+              "low_steps_min": 114.61100569259959,
+              "high_steps_min": 117.6470588235294,
+              "covered": false,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 0.7444168734491114,
+              "half_width_steps_min": 2.9214850882531778,
+              "width_steps_min": 5.8429701765063555,
+              "low_steps_min": 113.20754716981132,
+              "high_steps_min": 119.05051734631768,
+              "covered": true,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.29729729729729,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.523103748910188,
+              "half_width_steps_min": 2.9214850882531778,
+              "width_steps_min": 5.8429701765063555,
+              "low_steps_min": 94.37581220904411,
+              "high_steps_min": 100.21878238555047,
+              "covered": true,
+              "estimable": true
+            }
+          ],
+          "not_estimable_reason": null
+        },
+        {
+          "coverage_target": 0.9,
+          "alpha": 0.09999999999999998,
+          "n_calibration": 4,
+          "quantile_rank": null,
+          "summary": {
+            "n_participants": 5,
+            "estimable": false,
+            "hits": null,
+            "coverage": null,
+            "coverage_interval": null,
+            "mean_width_steps_min": null,
+            "median_width_steps_min": null,
+            "min_width_steps_min": null,
+            "max_width_steps_min": null
+          },
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.67251975417032,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.4355883539377743,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.5180265654649077,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 0.7444168734491114,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.29729729729729,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.523103748910188,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            }
+          ],
+          "not_estimable_reason": "90% 區間需要第 5 小的留一殘差，但每組只有 4 個留一殘差；無法估計。"
+        }
+      ]
+    },
+    "high": {
+      "label": "high",
+      "n_participants": 6,
+      "participants": [
+        "OAW14",
+        "OAW12",
+        "OAW13",
+        "OAW05",
+        "OAW09",
+        "OAW02"
+      ],
+      "risk_scores": [
+        {
+          "participant_id": "OAW14",
+          "n_clips": 10,
+          "median_predicted_error_steps_min": 1.1941390455608176
+        },
+        {
+          "participant_id": "OAW12",
+          "n_clips": 8,
+          "median_predicted_error_steps_min": 1.2708858475153557
+        },
+        {
+          "participant_id": "OAW13",
+          "n_clips": 4,
+          "median_predicted_error_steps_min": 2.116542875633354
+        },
+        {
+          "participant_id": "OAW05",
+          "n_clips": 10,
+          "median_predicted_error_steps_min": 2.2164035841437437
+        },
+        {
+          "participant_id": "OAW09",
+          "n_clips": 10,
+          "median_predicted_error_steps_min": 2.329081527270751
+        },
+        {
+          "participant_id": "OAW02",
+          "n_clips": 8,
+          "median_predicted_error_steps_min": 4.973142511728786
+        }
+      ],
+      "size_sufficient": true,
+      "size_failure_reason": null,
+      "targets": [
+        {
+          "coverage_target": 0.8,
+          "alpha": 0.19999999999999996,
+          "n_calibration": 5,
+          "quantile_rank": 5,
+          "summary": {
+            "n_participants": 6,
+            "estimable": true,
+            "hits": 5,
+            "coverage": 0.8333333333333334,
+            "coverage_interval": {
+              "successes": 5,
+              "n": 6,
+              "estimate": 0.8333333333333334,
+              "ci_low": 0.3587654210023252,
+              "ci_high": 0.9957892554855106
+            },
+            "mean_width_steps_min": 5.5754590237348935,
+            "median_width_steps_min": 5.911330049261096,
+            "min_width_steps_min": 3.896103896103881,
+            "max_width_steps_min": 5.911330049261096
+          },
+          "intervals": [
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9480519480519405,
+              "half_width_steps_min": 2.955665024630548,
+              "width_steps_min": 5.911330049261096,
+              "low_steps_min": 106.13524406627853,
+              "high_steps_min": 112.04657411553963,
+              "covered": true,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.0,
+              "half_width_steps_min": 2.955665024630548,
+              "width_steps_min": 5.911330049261096,
+              "low_steps_min": 97.04433497536945,
+              "high_steps_min": 102.95566502463055,
+              "covered": true,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.0,
+              "half_width_steps_min": 2.955665024630548,
+              "width_steps_min": 5.911330049261096,
+              "low_steps_min": 106.13524406627853,
+              "high_steps_min": 112.04657411553963,
+              "covered": true,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.8264462809917319,
+              "half_width_steps_min": 2.955665024630548,
+              "width_steps_min": 5.911330049261096,
+              "low_steps_min": 97.04433497536945,
+              "high_steps_min": 102.95566502463055,
+              "covered": true,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 85.71428571428572,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 2.955665024630548,
+              "half_width_steps_min": 1.9480519480519405,
+              "width_steps_min": 3.896103896103881,
+              "low_steps_min": 83.76623376623378,
+              "high_steps_min": 87.66233766233766,
+              "covered": false,
+              "estimable": true
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 112.5,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 0.7075471698113205,
+              "half_width_steps_min": 2.955665024630548,
+              "width_steps_min": 5.911330049261096,
+              "low_steps_min": 109.54433497536945,
+              "high_steps_min": 115.45566502463055,
+              "covered": true,
+              "estimable": true
+            }
+          ],
+          "not_estimable_reason": null
+        },
+        {
+          "coverage_target": 0.9,
+          "alpha": 0.09999999999999998,
+          "n_calibration": 5,
+          "quantile_rank": null,
+          "summary": {
+            "n_participants": 6,
+            "estimable": false,
+            "hits": null,
+            "coverage": null,
+            "coverage_interval": null,
+            "mean_width_steps_min": null,
+            "median_width_steps_min": null,
+            "min_width_steps_min": null,
+            "max_width_steps_min": null
+          },
+          "intervals": [
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9480519480519405,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.0,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.0,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.8264462809917319,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 85.71428571428572,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 2.955665024630548,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 112.5,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 0.7075471698113205,
+              "half_width_steps_min": null,
+              "width_steps_min": null,
+              "low_steps_min": null,
+              "high_steps_min": null,
+              "covered": null,
+              "estimable": false
+            }
+          ],
+          "not_estimable_reason": "90% 區間需要第 6 小的留一殘差，但每組只有 5 個留一殘差；無法估計。"
+        }
+      ]
+    },
+    "size_gate_passed": true
+  },
+  "risk_conditional_error": null,
   "artifact_role": "canonical"
 }
