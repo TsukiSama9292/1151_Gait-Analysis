@@ -8,6 +8,7 @@ StageName = Literal[
     "events",
     "reliability",
     "fusion",
+    "calibration",
     "evaluation",
     "stress",
     "parity",

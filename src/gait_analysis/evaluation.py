@@ -251,6 +251,80 @@ class SubjectError:
 
 
 @dataclass(frozen=True)
+class ParticipantClipValue:
+    """One clip value contributed to a participant-level median estimate.
+
+    Calibration and the weight exploration both aggregate clips to one value
+    per participant. Keeping the aggregation in one typed function prevents the
+    two analyses from silently using different denominators or a different
+    median rule.
+    """
+
+    clip_key: str
+    participant_id: str
+    cadence_steps_min: float
+    reference_cadence_steps_min: float
+
+    def __post_init__(self) -> None:
+        if not self.clip_key or not self.participant_id:
+            raise ValueError("clip and participant identifiers must not be empty")
+        _require_finite("cadence_steps_min", self.cadence_steps_min)
+        _require_finite("reference_cadence_steps_min", self.reference_cadence_steps_min)
+
+
+def participant_estimates(
+    clips: Sequence[ParticipantClipValue],
+) -> tuple[SubjectError, ...]:
+    """Median clip cadence per participant, sorted by participant id.
+
+    The reference cadence must be identical across every clip of a participant;
+    a conflict is a data error rather than something to average away. Duplicate
+    clip keys are rejected so a clip cannot be counted twice.
+    """
+
+    if not clips:
+        raise StageError("evaluation", "participant aggregation needs at least one clip")
+    grouped: dict[str, list[float]] = {}
+    references: dict[str, float] = {}
+    seen: set[str] = set()
+    for clip in clips:
+        if clip.clip_key in seen:
+            raise StageError(
+                "evaluation",
+                f"duplicate clip key in participant aggregation: {clip.clip_key}",
+            )
+        seen.add(clip.clip_key)
+        grouped.setdefault(clip.participant_id, []).append(clip.cadence_steps_min)
+        reference = references.setdefault(clip.participant_id, clip.reference_cadence_steps_min)
+        if not math.isclose(
+            reference,
+            clip.reference_cadence_steps_min,
+            rel_tol=0.0,
+            abs_tol=1e-12,
+        ):
+            raise StageError(
+                "evaluation",
+                f"{clip.participant_id} has conflicting reference cadences",
+            )
+
+    estimates: list[SubjectError] = []
+    for participant_id in sorted(grouped):
+        values = grouped[participant_id]
+        estimate = float(np.median(values))
+        reference = references[participant_id]
+        estimates.append(
+            SubjectError(
+                participant_id=participant_id,
+                n_clips=len(values),
+                estimated_cadence_steps_min=estimate,
+                reference_cadence_steps_min=reference,
+                abs_error_steps_min=abs(estimate - reference),
+            )
+        )
+    return tuple(estimates)
+
+
+@dataclass(frozen=True)
 class MethodMetrics:
     method: str
     label: str
@@ -619,21 +693,24 @@ def _subject_estimates(
 ) -> tuple[tuple[str, ...], np.ndarray, np.ndarray, tuple[int, ...]]:
     """Return sorted participants, their median clip cadence, reference, and n clips."""
 
-    grouped: dict[str, list[float]] = {}
-    references: dict[str, float] = {}
-    for unit in units:
-        grouped.setdefault(unit.participant_id, []).append(unit.value(method))
-        references[unit.participant_id] = unit.reference_cadence_steps_min
-    participants = tuple(sorted(grouped))
-    estimates = np.asarray(
-        [float(np.median(grouped[participant_id])) for participant_id in participants],
-        dtype=float,
+    estimates = participant_estimates(
+        [
+            ParticipantClipValue(
+                clip_key=unit.clip_key,
+                participant_id=unit.participant_id,
+                cadence_steps_min=unit.value(method),
+                reference_cadence_steps_min=unit.reference_cadence_steps_min,
+            )
+            for unit in units
+        ]
     )
-    reference_values = np.asarray(
-        [references[participant_id] for participant_id in participants], dtype=float
+    participants = tuple(row.participant_id for row in estimates)
+    return (
+        participants,
+        np.asarray([row.estimated_cadence_steps_min for row in estimates], dtype=float),
+        np.asarray([row.reference_cadence_steps_min for row in estimates], dtype=float),
+        tuple(row.n_clips for row in estimates),
     )
-    clip_counts = tuple(len(grouped[participant_id]) for participant_id in participants)
-    return participants, estimates, reference_values, clip_counts
 
 
 def compute_metrics(
