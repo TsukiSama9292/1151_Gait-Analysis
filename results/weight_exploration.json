@@ -1,0 +1,5016 @@
+{
+  "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
+  "created_at_utc": "2026-12-07T06:55:57.277388+00:00",
+  "git_commit": "1e3c076fd952466876ec9348e89e456c399ced8c",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config": {
+    "expected_participants": 11,
+    "expected_clips": 88,
+    "expected_unique_clips": 100,
+    "grid_step_percent": 5,
+    "reference_grid_step_percent": 1,
+    "ga_population": 40,
+    "ga_generations": 50,
+    "ga_tournament_size": 3,
+    "ga_crossover_rate": 0.9,
+    "ga_mutation_rate": 0.1,
+    "ga_mutation_scale": 0.1,
+    "ga_elitism": 2,
+    "ga_seeds": [
+      20261205,
+      20261206,
+      20261207,
+      20261208,
+      20261209
+    ],
+    "budget_population": 21,
+    "budget_generations": 11,
+    "budget_seeds": [
+      20261205
+    ],
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261205,
+    "confidence": 0.95,
+    "coverage_targets": [
+      0.8,
+      0.9
+    ],
+    "advantage_threshold_steps_min": 0.1
+  },
+  "config_sha256": "0acb654dc50878ba86af01b69d816ef530f05a0924950af774cdd1fd0f6fccfa",
+  "dataset": {
+    "id": "TOAGA",
+    "doi": "10.1038/s41597-022-01495-z",
+    "reference_doi": "10.5281/zenodo.14039922",
+    "analysis_unit": "participant median of accepted clip cadences",
+    "reference": "Xsens subject cadence in subject_xsens.csv"
+  },
+  "source_internal": {
+    "path": "results/internal.json",
+    "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+    "manifest_path": "results/internal.manifest.json",
+    "manifest_sha256": "2fba18642f012458a14213cbb0957b384e45d04207f0b447f10a82e64ef47f56",
+    "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+    "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+    "git_dirty": false,
+    "artifact_role": "canonical"
+  },
+  "source_fusion": {
+    "path": "results/fusion.json",
+    "sha256": "b80ead8f363c87062c0dc86da7621e2734d67c90a8674d7f5900af285ba8ef0d",
+    "manifest_path": "results/fusion.manifest.json",
+    "manifest_sha256": "3dc5871be3bbd7a918eb4271894e3aa6a057c8dd94f3b6f009e95de7de8b3354",
+    "run_id": "20261117T080628854015Z-d3851b7c-a8c49f",
+    "git_commit": "f435cb16a4e01ec2e813be37081ab7465c9bb3fe",
+    "git_dirty": false,
+    "artifact_role": "canonical"
+  },
+  "source_reliability": {
+    "path": "results/reliability.json",
+    "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+    "manifest_path": "results/reliability.manifest.json",
+    "manifest_sha256": "02300a538c1dfad3c890f4a5d642dd7e9da9d4153acda935c4d4521ab8b99247",
+    "run_id": "20261117T070845665414Z-ff8780a0-a10057",
+    "git_commit": "8524603af46ff99cea747e36b9e91bf4de358e6e",
+    "git_dirty": false,
+    "artifact_role": "canonical"
+  },
+  "clip_set": {
+    "n_unique_clips": 100,
+    "n_complete_triplets": 88,
+    "n_participants": 11,
+    "participants": [
+      "OAW01",
+      "OAW02",
+      "OAW03",
+      "OAW05",
+      "OAW06",
+      "OAW09",
+      "OAW10",
+      "OAW11",
+      "OAW12",
+      "OAW13",
+      "OAW14"
+    ],
+    "excluded_clip_keys": [
+      "OAW01|bottom|front|1",
+      "OAW01|top|back|1",
+      "OAW02|bottom|back|1",
+      "OAW02|top|back|1",
+      "OAW02|top|front|3",
+      "OAW03|bottom|back|2",
+      "OAW03|top|front|2",
+      "OAW05|top|front|3",
+      "OAW06|bottom|front|1",
+      "OAW09|bottom|back|1",
+      "OAW09|bottom|back|2",
+      "OAW14|top|front|2"
+    ],
+    "excluded_clips": [
+      {
+        "clip_key": "OAW01|bottom|front|1",
+        "missing_models": [
+          "Alphapose"
+        ]
+      },
+      {
+        "clip_key": "OAW01|top|back|1",
+        "missing_models": [
+          "Alphapose"
+        ]
+      },
+      {
+        "clip_key": "OAW02|bottom|back|1",
+        "missing_models": [
+          "Detectron"
+        ]
+      },
+      {
+        "clip_key": "OAW02|top|back|1",
+        "missing_models": [
+          "Detectron"
+        ]
+      },
+      {
+        "clip_key": "OAW02|top|front|3",
+        "missing_models": [
+          "Alphapose"
+        ]
+      },
+      {
+        "clip_key": "OAW03|bottom|back|2",
+        "missing_models": [
+          "Detectron",
+          "OpenPose"
+        ]
+      },
+      {
+        "clip_key": "OAW03|top|front|2",
+        "missing_models": [
+          "OpenPose"
+        ]
+      },
+      {
+        "clip_key": "OAW05|top|front|3",
+        "missing_models": [
+          "OpenPose"
+        ]
+      },
+      {
+        "clip_key": "OAW06|bottom|front|1",
+        "missing_models": [
+          "OpenPose"
+        ]
+      },
+      {
+        "clip_key": "OAW09|bottom|back|1",
+        "missing_models": [
+          "Alphapose"
+        ]
+      },
+      {
+        "clip_key": "OAW09|bottom|back|2",
+        "missing_models": [
+          "OpenPose"
+        ]
+      },
+      {
+        "clip_key": "OAW14|top|front|2",
+        "missing_models": [
+          "OpenPose"
+        ]
+      }
+    ],
+    "excluded_reason": "缺少至少一個模型的步頻；逐 clip 記錄缺少的模型。"
+  },
+  "design": {
+    "expected_participants": 11,
+    "expected_clips": 88,
+    "expected_unique_clips": 100,
+    "observed_participants": 11,
+    "observed_clips": 88,
+    "observed_unique_clips": 100,
+    "complete": true,
+    "problems": [],
+    "protocol_complete": true,
+    "protocol_note": "protocol_complete 表示使用凍結的搜尋協定，不只是 clip 計數吻合。"
+  },
+  "parity": {
+    "reference": "internal.json coverage_100 B3 subject_errors",
+    "n_subjects": 11,
+    "match": true,
+    "max_abs_difference_steps_min": 0.0,
+    "mismatches": []
+  },
+  "grid": {
+    "method": "grid",
+    "n_folds": 11,
+    "folds": [
+      {
+        "held_out_participant": "OAW01",
+        "train_participants": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.1252410522754943,
+        "test_abs_error_steps_min": 1.2727661015632918,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW02",
+        "train_participants": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.057712467626628,
+        "test_abs_error_steps_min": 1.9480519480519405,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW03",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.119752552157145,
+        "test_abs_error_steps_min": 1.3276511027467706,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW05",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.252517662431822,
+        "test_abs_error_steps_min": 0.0,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW06",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 0.9603691536065042,
+        "test_abs_error_steps_min": 2.9214850882531778,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW09",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.252517662431822,
+        "test_abs_error_steps_min": 0.0,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW10",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.7,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.0799439383508471,
+        "test_abs_error_steps_min": 1.905707196029752,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW11",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.2258118394611444,
+        "test_abs_error_steps_min": 0.26705822970677673,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW12",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.2239270883867022,
+        "test_abs_error_steps_min": 0.28590574045118444,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW13",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 0.9559787914410947,
+        "test_abs_error_steps_min": 2.9653887099072733,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW14",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ],
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.45,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.1933437491581658,
+        "test_abs_error_steps_min": 1.2884205721241528,
+        "selected_seed": null
+      }
+    ],
+    "fold_weights": {
+      "mean": {
+        "Alphapose": 0.24090909090909093,
+        "Detectron": 0.759090909090909,
+        "OpenPose": 0.0
+      },
+      "median": {
+        "Alphapose": 0.2,
+        "Detectron": 0.8,
+        "OpenPose": 0.0
+      },
+      "detectron_dominant_folds": 10,
+      "dominance_rule": "Detectron 權重為該 fold 最大值；並列也計入。",
+      "n_folds": 11,
+      "note": "mean 是逐座標平均；median 是逐座標中位數，未必正好落在單純形上。"
+    },
+    "search_budget": {
+      "kind": "exhaustive_grid",
+      "population": null,
+      "generations": null,
+      "seeds": [],
+      "restarts": 1,
+      "evaluations_per_restart": 231,
+      "evaluations_per_fold": 231
+    },
+    "out_of_sample": {
+      "mean_abs_error_steps_min": 1.2893122444394836,
+      "median_abs_error_steps_min": 1.2884205721241528,
+      "worst_abs_error_steps_min": 2.9653887099072733
+    },
+    "step_percent": 5,
+    "n_candidates": 231,
+    "calibration": {
+      "method": "grid",
+      "targets": [
+        {
+          "coverage_target": 0.8,
+          "alpha": 0.19999999999999996,
+          "n_participants": 11,
+          "hits": 10,
+          "coverage": 0.9090909090909091,
+          "coverage_interval": {
+            "successes": 10,
+            "n": 11,
+            "estimate": 0.9090909090909091,
+            "ci_low": 0.5872200830116173,
+            "ci_high": 0.9977010277861857
+          },
+          "mean_width_steps_min": 5.8429701765063555,
+          "median_width_steps_min": 5.8429701765063555,
+          "min_width_steps_min": 5.8429701765063555,
+          "max_width_steps_min": 5.8429701765063555,
+          "width_bootstrap_interval": {
+            "estimate": 5.8429701765063555,
+            "ci_low": 5.8429701765063555,
+            "ci_high": 5.8429701765063555,
+            "n_valid": 10000
+          },
+          "width_bootstrap_degenerate": true,
+          "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.8353420065448,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.2727661015632918,
+              "low_steps_min": 103.91385691829163,
+              "high_steps_min": 109.75682709479798,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9480519480519405,
+              "low_steps_min": 106.1694240026559,
+              "high_steps_min": 112.01239417916226,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.31940772078264,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.3276511027467706,
+              "low_steps_min": 113.39792263252946,
+              "high_steps_min": 119.24089280903581,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 97.07851491174682,
+              "high_steps_min": 102.92148508825318,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "low_steps_min": 113.20754716981132,
+              "high_steps_min": 119.05051734631768,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 106.1694240026559,
+              "high_steps_min": 112.01239417916226,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 117.29032258064514,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 1.905707196029752,
+              "low_steps_min": 113.98174071819842,
+              "high_steps_min": 119.82471089470478,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.04125177809388,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.26705822970677673,
+              "low_steps_min": 94.1197666898407,
+              "high_steps_min": 99.96273686634706,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 99.45945945945945,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.28590574045118444,
+              "low_steps_min": 96.53797437120627,
+              "high_steps_min": 102.38094454771263,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 85.72400939956245,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 2.9653887099072733,
+              "low_steps_min": 82.80252431130927,
+              "high_steps_min": 88.64549448781563,
+              "width_steps_min": 5.8429701765063555,
+              "covered": false
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 114.49596774193547,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 1.2884205721241528,
+              "low_steps_min": 110.30432136335972,
+              "high_steps_min": 116.14729153986607,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            }
+          ],
+          "guarantee": "在可交換性假設下，至少 1 − 2α",
+          "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 60%），不是名目上的 80% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+          "estimable": true
+        },
+        {
+          "coverage_target": 0.9,
+          "alpha": 0.09999999999999998,
+          "n_participants": 11,
+          "hits": 11,
+          "coverage": 1.0,
+          "coverage_interval": {
+            "successes": 11,
+            "n": 11,
+            "estimate": 1.0,
+            "ci_low": 0.7150858470818456,
+            "ci_high": 1.0
+          },
+          "mean_width_steps_min": 5.930777419814547,
+          "median_width_steps_min": 5.930777419814547,
+          "min_width_steps_min": 5.930777419814547,
+          "max_width_steps_min": 5.930777419814547,
+          "width_bootstrap_interval": {
+            "estimate": 5.930777419814547,
+            "ci_low": 5.930777419814547,
+            "ci_high": 5.930777419814547,
+            "n_valid": 10000
+          },
+          "width_bootstrap_degenerate": true,
+          "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.8353420065448,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.2727661015632918,
+              "low_steps_min": 103.86995329663753,
+              "high_steps_min": 109.80073071645208,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9480519480519405,
+              "low_steps_min": 106.1255203810018,
+              "high_steps_min": 112.05629780081635,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.31940772078264,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.3276511027467706,
+              "low_steps_min": 113.35401901087536,
+              "high_steps_min": 119.28479643068991,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 97.03461129009273,
+              "high_steps_min": 102.96538870990727,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "low_steps_min": 113.16364354815722,
+              "high_steps_min": 119.09442096797177,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 106.1255203810018,
+              "high_steps_min": 112.05629780081635,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 117.29032258064514,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 1.905707196029752,
+              "low_steps_min": 113.93783709654433,
+              "high_steps_min": 119.86861451635887,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.04125177809388,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.26705822970677673,
+              "low_steps_min": 94.0758630681866,
+              "high_steps_min": 100.00664048800115,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 99.45945945945945,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.28590574045118444,
+              "low_steps_min": 96.49407074955218,
+              "high_steps_min": 102.42484816936673,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 85.72400939956245,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 2.9653887099072733,
+              "low_steps_min": 82.75862068965517,
+              "high_steps_min": 88.68939810946972,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 114.49596774193547,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 1.2884205721241528,
+              "low_steps_min": 110.26041774170562,
+              "high_steps_min": 116.19119516152017,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            }
+          ],
+          "guarantee": "在可交換性假設下，至少 1 − 2α",
+          "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 80%），不是名目上的 90% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+          "estimable": true
+        }
+      ]
+    },
+    "full_sample_selection": {
+      "weights": {
+        "Alphapose": 0.2,
+        "Detectron": 0.8,
+        "OpenPose": 0.0
+      },
+      "train_mean_abs_error_steps_min": 1.138652420392563,
+      "note": "全樣本選出的權重只用於描述，不用於樣本外評估。"
+    },
+    "full_sample_surface": [
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.0,
+          "OpenPose": 1.0
+        },
+        "mean_abs_error_steps_min": 9.9262819274569
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.05,
+          "OpenPose": 0.95
+        },
+        "mean_abs_error_steps_min": 9.480546002175483
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.1,
+          "OpenPose": 0.9
+        },
+        "mean_abs_error_steps_min": 9.034810076894072
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.15,
+          "OpenPose": 0.85
+        },
+        "mean_abs_error_steps_min": 8.589074151612651
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.2,
+          "OpenPose": 0.8
+        },
+        "mean_abs_error_steps_min": 8.146658095749713
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.25,
+          "OpenPose": 0.75
+        },
+        "mean_abs_error_steps_min": 7.733913372814336
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.3,
+          "OpenPose": 0.7
+        },
+        "mean_abs_error_steps_min": 7.3270504384432575
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.35,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.924661244242606
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.4,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.502055794739527
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.45,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.072294510874736
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.5,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.628492476489108
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.55,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.204023694240351
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.6,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.837447975950568
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.65,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.436793866525623
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.7,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 3.9769216645051895
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.75,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.488380897884674
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.8,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.015002660830682
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.85,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.5112781185867914
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.9,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 1.9499173774109744
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 0.95,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.519246368101468
+      },
+      {
+        "weights": {
+          "Alphapose": 0.0,
+          "Detectron": 1.0,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.2345755503182454
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.0,
+          "OpenPose": 0.95
+        },
+        "mean_abs_error_steps_min": 9.478805481934806
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.05,
+          "OpenPose": 0.9
+        },
+        "mean_abs_error_steps_min": 9.028742841591617
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.1,
+          "OpenPose": 0.85
+        },
+        "mean_abs_error_steps_min": 8.5830069163102
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.15,
+          "OpenPose": 0.8
+        },
+        "mean_abs_error_steps_min": 8.140590860447261
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.2,
+          "OpenPose": 0.75
+        },
+        "mean_abs_error_steps_min": 7.727846137511881
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.25,
+          "OpenPose": 0.7
+        },
+        "mean_abs_error_steps_min": 7.315101414576509
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.3,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.914296842428181
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.35,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.503874909030398
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.4,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.081269459527334
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.45,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.64535169773186
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.5,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.213096584167352
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.55,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.827807637211444
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.6,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.437681584311346
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.65,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 3.9652464560579777
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.7,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.4822490027220825
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.75,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 2.99203147806225
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.8,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.4921882506422603
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.85,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 1.9486329038451735
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.9,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.5088360072534654
+      },
+      {
+        "weights": {
+          "Alphapose": 0.05,
+          "Detectron": 0.95,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.2097648004822061
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.0,
+          "OpenPose": 0.9
+        },
+        "mean_abs_error_steps_min": 9.031329036412721
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.05,
+          "OpenPose": 0.85
+        },
+        "mean_abs_error_steps_min": 8.576939681007751
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.1,
+          "OpenPose": 0.8
+        },
+        "mean_abs_error_steps_min": 8.13452362514481
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.15,
+          "OpenPose": 0.75
+        },
+        "mean_abs_error_steps_min": 7.72177890220943
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.2,
+          "OpenPose": 0.7
+        },
+        "mean_abs_error_steps_min": 7.3090341792740565
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.25,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.896289456338686
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.3,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.499972236777574
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.35,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.083088573818207
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.4,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.6622109189746075
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.45,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.2299558054101
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.5,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.818167298472306
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.55,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.45319027686879
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.6,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 3.984813590173856
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.65,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.4946234034547206
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.7,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 2.97133282495527
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.75,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.474232792628093
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.8,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 1.9450488567232016
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.85,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.5085547363308118
+      },
+      {
+        "weights": {
+          "Alphapose": 0.1,
+          "Detectron": 0.9,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.1849540506461693
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.0,
+          "OpenPose": 0.85
+        },
+        "mean_abs_error_steps_min": 8.583852590890624
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.05,
+          "OpenPose": 0.8
+        },
+        "mean_abs_error_steps_min": 8.132638881068742
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.1,
+          "OpenPose": 0.75
+        },
+        "mean_abs_error_steps_min": 7.715711666906977
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.15,
+          "OpenPose": 0.7
+        },
+        "mean_abs_error_steps_min": 7.302966943971601
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.2,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.890222221036233
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.25,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.477610928357317
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.3,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.079101757645618
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.35,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.667800772330338
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.4,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.246815026652846
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.45,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.816460202960536
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.5,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.447462009664673
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.55,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.004380724289743
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.6,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.5190786975389674
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.65,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 2.9975974291921275
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.7,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.4830212879141893
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.75,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 1.9403418794442795
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.8,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.513368131492412
+      },
+      {
+        "weights": {
+          "Alphapose": 0.15,
+          "Detectron": 0.85,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.1601433008101325
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.0,
+          "OpenPose": 0.8
+        },
+        "mean_abs_error_steps_min": 8.139696014787008
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.05,
+          "OpenPose": 0.75
+        },
+        "mean_abs_error_steps_min": 7.718153637892686
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.1,
+          "OpenPose": 0.7
+        },
+        "mean_abs_error_steps_min": 7.296899708669153
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.15,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.884154985733779
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.2,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.471410262798404
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.25,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.0648573323422434
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.3,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.663729812237992
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.35,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.263674247895593
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.4,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.831419134331091
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.45,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.437821670925541
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.5,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.026216678266365
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.55,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.546435446510087
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.6,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.031635293307922
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.65,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.5057710197725993
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.7,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 1.9651657382962484
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.75,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.541430659950069
+      },
+      {
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.138652420392563
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.0,
+          "OpenPose": 0.75
+        },
+        "mean_abs_error_steps_min": 7.725210771610954
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.05,
+          "OpenPose": 0.7
+        },
+        "mean_abs_error_steps_min": 7.303668394716635
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.1,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.882126017822321
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.15,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.465343027495951
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.2,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.052598304560582
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.25,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.656293095355232
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.3,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.259904787651484
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.35,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.8483539829025295
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.4,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.446178344116058
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.45,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.047207257742068
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.5,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.57222330804359
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.55,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.056115471116101
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.6,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.526058475476383
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.65,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 1.989529789450033
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.7,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.5945034586131057
+      },
+      {
+        "weights": {
+          "Alphapose": 0.25,
+          "Detectron": 0.75,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.1468328729025643
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.0,
+          "OpenPose": 0.7
+        },
+        "mean_abs_error_steps_min": 7.310725528434901
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.05,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.889183151540585
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.1,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.4685833804275825
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.15,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.043546150950633
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.2,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.626873903926441
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.25,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.239375699386815
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.3,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.865003787850569
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.35,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.460426509785694
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.4,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.05515290240331
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.45,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.5970471722845874
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.5,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.081433520729887
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.55,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.5423953058326068
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.6,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.0177374216305863
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.65,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.6392983869088638
+      },
+      {
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.7,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.155013325412567
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.0,
+          "OpenPose": 0.65
+        },
+        "mean_abs_error_steps_min": 6.9033621956065705
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.05,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.469513576567297
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.1,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.041262628689583
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.15,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.610271932711966
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.2,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.214368663827807
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.25,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.839859396257858
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.3,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.44812240627121
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.35,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.078444632450215
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.4,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.627894098603642
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.45,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.1147113524969994
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.5,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.5661318618132585
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.55,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.030282066364974
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.6,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.662311192587658
+      },
+      {
+        "weights": {
+          "Alphapose": 0.35,
+          "Detectron": 0.65,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.1776364477526444
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.0,
+          "OpenPose": 0.6
+        },
+        "mean_abs_error_steps_min": 6.497326325696045
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.05,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.057956911662305
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.1,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.618587497628548
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.15,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.213560327507159
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.2,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.8224515832637
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.25,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.4277569170259365
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.3,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.051559207780403
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.35,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.642582561078602
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.4,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.1603998132753772
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.45,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.611943289089683
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.5,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.0395122140617845
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.55,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.665058298643801
+      },
+      {
+        "weights": {
+          "Alphapose": 0.4,
+          "Detectron": 0.6,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.1941081646542684
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.0,
+          "OpenPose": 0.55
+        },
+        "mean_abs_error_steps_min": 6.081458903055631
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.05,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.643261307684443
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.1,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.241220746122746
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.15,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.849535106537706
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.2,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.438929084849871
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.25,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.035007525446227
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.3,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.640022261602195
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.35,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.1939970846954755
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.4,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.6440008549257574
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.45,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.0584924571549923
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.5,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.6744803423544334
+      },
+      {
+        "weights": {
+          "Alphapose": 0.45,
+          "Detectron": 0.55,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.1961320149953538
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.0,
+          "OpenPose": 0.5
+        },
+        "mean_abs_error_steps_min": 5.671090014139548
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.05,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.2725816704741115
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.1,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.8845965366248585
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.15,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.477473343864816
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.2,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.055559467692396
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.25,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.6541819547301073
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.3,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.2570757289432546
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.35,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.6912459027640447
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.4,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.0731304591802133
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.45,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.6881358257293626
+      },
+      {
+        "weights": {
+          "Alphapose": 0.5,
+          "Detectron": 0.5,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.2027134735036678
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.0,
+          "OpenPose": 0.45
+        },
+        "mean_abs_error_steps_min": 5.311125929489062
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.05,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.92314079563981
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.1,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.5101525002404745
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.15,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.090045285148903
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.2,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.6992833250972113
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.25,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.296095069783073
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.3,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.740546250993364
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.35,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.110339592441446
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.4,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.7173583858344676
+      },
+      {
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.45,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.2019870967005282
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.0,
+          "OpenPose": 0.4
+        },
+        "mean_abs_error_steps_min": 4.960009311043522
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.05,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.5398991052964695
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.1,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.131805483624752
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.15,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.7471892926605737
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.2,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.3249376874858467
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.25,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.7841686418285785
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.3,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.1597707450705728
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.35,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.7545463455877475
+      },
+      {
+        "weights": {
+          "Alphapose": 0.6,
+          "Detectron": 0.4,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.2372967724544992
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.0,
+          "OpenPose": 0.35
+        },
+        "mean_abs_error_steps_min": 4.575502623085351
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.05,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.174972238787624
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.1,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.788925294682824
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.15,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.3548753223264254
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.2,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.830515289262103
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.25,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.232659983635837
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.3,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.7945534214290588
+      },
+      {
+        "weights": {
+          "Alphapose": 0.65,
+          "Detectron": 0.35,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.2894476212333048
+      },
+      {
+        "weights": {
+          "Alphapose": 0.7,
+          "Detectron": 0.0,
+          "OpenPose": 0.3
+        },
+        "mean_abs_error_steps_min": 4.219128176757852
+      },
+      {
+        "weights": {
+          "Alphapose": 0.7,
+          "Detectron": 0.05,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.823627785376525
+      },
+      {
+        "weights": {
+          "Alphapose": 0.7,
+          "Detectron": 0.1,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.394882473778992
+      },
+      {
+        "weights": {
+          "Alphapose": 0.7,
+          "Detectron": 0.15,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.8833619516309867
+      },
+      {
+        "weights": {
+          "Alphapose": 0.7,
+          "Detectron": 0.2,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.3098515098268617
+      },
+      {
+        "weights": {
+          "Alphapose": 0.7,
+          "Detectron": 0.25,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.869260513706829
+      },
+      {
+        "weights": {
+          "Alphapose": 0.7,
+          "Detectron": 0.3,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.3451061875495716
+      },
+      {
+        "weights": {
+          "Alphapose": 0.75,
+          "Detectron": 0.0,
+          "OpenPose": 0.25
+        },
+        "mean_abs_error_steps_min": 3.8571134700405953
+      },
+      {
+        "weights": {
+          "Alphapose": 0.75,
+          "Detectron": 0.05,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.4436267862907433
+      },
+      {
+        "weights": {
+          "Alphapose": 0.75,
+          "Detectron": 0.1,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.943155417738123
+      },
+      {
+        "weights": {
+          "Alphapose": 0.75,
+          "Detectron": 0.15,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.3894080347559195
+      },
+      {
+        "weights": {
+          "Alphapose": 0.75,
+          "Detectron": 0.2,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 1.950104626383314
+      },
+      {
+        "weights": {
+          "Alphapose": 0.75,
+          "Detectron": 0.25,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.4267357732371395
+      },
+      {
+        "weights": {
+          "Alphapose": 0.8,
+          "Detectron": 0.0,
+          "OpenPose": 0.2
+        },
+        "mean_abs_error_steps_min": 3.4910095571183772
+      },
+      {
+        "weights": {
+          "Alphapose": 0.8,
+          "Detectron": 0.05,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 2.9995712131288794
+      },
+      {
+        "weights": {
+          "Alphapose": 0.8,
+          "Detectron": 0.1,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.4435039725848795
+      },
+      {
+        "weights": {
+          "Alphapose": 0.8,
+          "Detectron": 0.15,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 2.0416285392518976
+      },
+      {
+        "weights": {
+          "Alphapose": 0.8,
+          "Detectron": 0.2,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.4967960458848004
+      },
+      {
+        "weights": {
+          "Alphapose": 0.85,
+          "Detectron": 0.0,
+          "OpenPose": 0.15
+        },
+        "mean_abs_error_steps_min": 3.0505670252770654
+      },
+      {
+        "weights": {
+          "Alphapose": 0.85,
+          "Detectron": 0.05,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.4944997847330694
+      },
+      {
+        "weights": {
+          "Alphapose": 0.85,
+          "Detectron": 0.1,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 2.1401009346220907
+      },
+      {
+        "weights": {
+          "Alphapose": 0.85,
+          "Detectron": 0.15,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.5668563185324573
+      },
+      {
+        "weights": {
+          "Alphapose": 0.9,
+          "Detectron": 0.0,
+          "OpenPose": 0.1
+        },
+        "mean_abs_error_steps_min": 2.5454955968812554
+      },
+      {
+        "weights": {
+          "Alphapose": 0.9,
+          "Detectron": 0.05,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 2.2208668211071187
+      },
+      {
+        "weights": {
+          "Alphapose": 0.9,
+          "Detectron": 0.1,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.636916591180122
+      },
+      {
+        "weights": {
+          "Alphapose": 0.95,
+          "Detectron": 0.0,
+          "OpenPose": 0.05
+        },
+        "mean_abs_error_steps_min": 2.2902956839600352
+      },
+      {
+        "weights": {
+          "Alphapose": 0.95,
+          "Detectron": 0.05,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.7069768638277791
+      },
+      {
+        "weights": {
+          "Alphapose": 1.0,
+          "Detectron": 0.0,
+          "OpenPose": 0.0
+        },
+        "mean_abs_error_steps_min": 1.7770371364754398
+      }
+    ],
+    "full_sample_surface_note": "全樣本 231 點的誤差曲面只作視覺與描述，不是樣本外估計。"
+  },
+  "reference_grid": {
+    "method": "grid",
+    "n_folds": 11,
+    "folds": [
+      {
+        "held_out_participant": "OAW01",
+        "train_participants": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.1252410522754943,
+        "test_abs_error_steps_min": 1.2727661015632918,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW02",
+        "train_participants": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.057712467626628,
+        "test_abs_error_steps_min": 1.9480519480519405,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW03",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.119752552157145,
+        "test_abs_error_steps_min": 1.3276511027467706,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW05",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.252517662431822,
+        "test_abs_error_steps_min": 0.0,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW06",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 0.9603691536065042,
+        "test_abs_error_steps_min": 2.9214850882531778,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW09",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.252517662431822,
+        "test_abs_error_steps_min": 0.0,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW10",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.3,
+          "Detectron": 0.7,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.0799439383508471,
+        "test_abs_error_steps_min": 1.905707196029752,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW11",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.2258118394611444,
+        "test_abs_error_steps_min": 0.26705822970677673,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW12",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.19,
+          "Detectron": 0.81,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.2230308942876136,
+        "test_abs_error_steps_min": 0.3129327674782161,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW13",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 0.9559787914410947,
+        "test_abs_error_steps_min": 2.9653887099072733,
+        "selected_seed": null
+      },
+      {
+        "held_out_participant": "OAW14",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ],
+        "weights": {
+          "Alphapose": 0.55,
+          "Detectron": 0.45,
+          "OpenPose": 0.0
+        },
+        "train_mean_abs_error_steps_min": 1.1933437491581658,
+        "test_abs_error_steps_min": 1.2884205721241528,
+        "selected_seed": null
+      }
+    ],
+    "fold_weights": {
+      "mean": {
+        "Alphapose": 0.23999999999999996,
+        "Detectron": 0.7599999999999999,
+        "OpenPose": 0.0
+      },
+      "median": {
+        "Alphapose": 0.2,
+        "Detectron": 0.8,
+        "OpenPose": 0.0
+      },
+      "detectron_dominant_folds": 10,
+      "dominance_rule": "Detectron 權重為該 fold 最大值；並列也計入。",
+      "n_folds": 11,
+      "note": "mean 是逐座標平均；median 是逐座標中位數，未必正好落在單純形上。"
+    },
+    "search_budget": {
+      "kind": "exhaustive_grid",
+      "population": null,
+      "generations": null,
+      "seeds": [],
+      "restarts": 1,
+      "evaluations_per_restart": 5151,
+      "evaluations_per_fold": 5151
+    },
+    "out_of_sample": {
+      "mean_abs_error_steps_min": 1.2917692468964865,
+      "median_abs_error_steps_min": 1.2884205721241528,
+      "worst_abs_error_steps_min": 2.9653887099072733
+    },
+    "step_percent": 1,
+    "n_candidates": 5151,
+    "comparison_to_primary": {
+      "mean_difference_steps_min": -0.002457002457002876,
+      "ci_low_steps_min": -0.007371007371008628,
+      "ci_high_steps_min": 0.0,
+      "n_participants": 11,
+      "bootstrap_replicates": 10000,
+      "confidence": 0.95,
+      "verdict": "兩個格子沒有明顯差異（描述性）",
+      "note": "1% 格子只作敏感度參考，不用來取代主要比較。"
+    }
+  },
+  "genetic": {
+    "method": "ga",
+    "n_folds": 11,
+    "folds": [
+      {
+        "held_out_participant": "OAW01",
+        "train_participants": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.17286946703063852,
+          "Detectron": 0.817105005408439,
+          "OpenPose": 0.01002552756092255
+        },
+        "train_mean_abs_error_steps_min": 1.2149256388100569,
+        "test_abs_error_steps_min": 1.2621947149246608,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW02",
+        "train_participants": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.19053366242993303,
+          "Detectron": 0.8004517871838278,
+          "OpenPose": 0.009014550386239273
+        },
+        "train_mean_abs_error_steps_min": 1.1297125800856136,
+        "test_abs_error_steps_min": 1.9631812633854935,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW03",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.17286946703063852,
+          "Detectron": 0.817105005408439,
+          "OpenPose": 0.01002552756092255
+        },
+        "train_mean_abs_error_steps_min": 1.2057975061439308,
+        "test_abs_error_steps_min": 1.353476041585921,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW05",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.19072463460855105,
+          "Detectron": 0.8004329750064836,
+          "OpenPose": 0.008842390384965471
+        },
+        "train_mean_abs_error_steps_min": 1.3153612364664213,
+        "test_abs_error_steps_min": 0.09522574260734018,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW06",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.1905352221886518,
+          "Detectron": 0.8004496784630344,
+          "OpenPose": 0.009015099348313925
+        },
+        "train_mean_abs_error_steps_min": 1.0338863895039991,
+        "test_abs_error_steps_min": 2.9214850882531778,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW09",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.23267681058428527,
+          "Detectron": 0.7553279633780992,
+          "OpenPose": 0.011995226037615679
+        },
+        "train_mean_abs_error_steps_min": 1.318543282150543,
+        "test_abs_error_steps_min": 0.3855248871949897,
+        "selected_seed": 20261209
+      },
+      {
+        "held_out_participant": "OAW10",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.48488031382013275,
+          "Detectron": 0.5093184406116293,
+          "OpenPose": 0.005801245568238016
+        },
+        "train_mean_abs_error_steps_min": 1.1493340795114022,
+        "test_abs_error_steps_min": 2.137981817721254,
+        "selected_seed": 20261207
+      },
+      {
+        "held_out_participant": "OAW11",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.19058496699919175,
+          "Detectron": 0.8004962338817692,
+          "OpenPose": 0.008918799119039221
+        },
+        "train_mean_abs_error_steps_min": 1.288134040783183,
+        "test_abs_error_steps_min": 0.372452483795513,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW12",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.18616958935800212,
+          "Detectron": 0.8052042042930339,
+          "OpenPose": 0.008626206348964084
+        },
+        "train_mean_abs_error_steps_min": 1.2893171990806607,
+        "test_abs_error_steps_min": 0.36249525753173373,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW13",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.19024300220412102,
+          "Detectron": 0.800150379604273,
+          "OpenPose": 0.009606618191606058
+        },
+        "train_mean_abs_error_steps_min": 1.0033008394747156,
+        "test_abs_error_steps_min": 3.267643904889752,
+        "selected_seed": 20261208
+      },
+      {
+        "held_out_participant": "OAW14",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ],
+        "weights": {
+          "Alphapose": 0.5189713900510478,
+          "Detectron": 0.47489056293015064,
+          "OpenPose": 0.006138047018801633
+        },
+        "train_mean_abs_error_steps_min": 1.2495358437442647,
+        "test_abs_error_steps_min": 1.1758167456965083,
+        "selected_seed": 20261207
+      }
+    ],
+    "fold_weights": {
+      "mean": {
+        "Alphapose": 0.24736895693683578,
+        "Detectron": 0.7437211123790163,
+        "OpenPose": 0.008909930684148042
+      },
+      "median": {
+        "Alphapose": 0.1905352221886518,
+        "Detectron": 0.8004496784630344,
+        "OpenPose": 0.009014550386239273
+      },
+      "detectron_dominant_folds": 10,
+      "dominance_rule": "Detectron 權重為該 fold 最大值；並列也計入。",
+      "n_folds": 11,
+      "note": "mean 是逐座標平均；median 是逐座標中位數，未必正好落在單純形上。"
+    },
+    "search_budget": {
+      "population": 40,
+      "generations": 50,
+      "seeds": [
+        20261205,
+        20261206,
+        20261207,
+        20261208,
+        20261209
+      ],
+      "elitism": 2,
+      "kind": "genetic",
+      "restarts": 5,
+      "evaluations_per_restart": 1940,
+      "evaluations_per_fold": 9700
+    },
+    "out_of_sample": {
+      "mean_abs_error_steps_min": 1.3906798134169405,
+      "median_abs_error_steps_min": 1.2621947149246608,
+      "worst_abs_error_steps_min": 3.267643904889752
+    },
+    "parameters": {
+      "population": 40,
+      "generations": 50,
+      "tournament_size": 3,
+      "crossover_rate": 0.9,
+      "mutation_rate": 0.1,
+      "mutation_scale": 0.1,
+      "elitism": 2,
+      "seeds": [
+        20261205,
+        20261206,
+        20261207,
+        20261208,
+        20261209
+      ],
+      "initialisation": "Dirichlet(1, 1, 1)",
+      "mutation_operator": "以 0.1 的尺度把子代往新的 Dirichlet(1, 1, 1) 方向移動，再重新歸一化到單純形。",
+      "seed_aggregation": "5 個種子各自搜尋，取訓練誤差最低者；同分依凍結 tie-break。"
+    },
+    "calibration": {
+      "method": "ga",
+      "targets": [
+        {
+          "coverage_target": 0.8,
+          "alpha": 0.19999999999999996,
+          "n_participants": 11,
+          "hits": 10,
+          "coverage": 0.9090909090909091,
+          "coverage_interval": {
+            "successes": 10,
+            "n": 11,
+            "estimate": 0.9090909090909091,
+            "ci_low": 0.5872200830116173,
+            "ci_high": 0.9977010277861857
+          },
+          "mean_width_steps_min": 5.868328861724027,
+          "median_width_steps_min": 5.8429701765063555,
+          "min_width_steps_min": 5.8429701765063555,
+          "max_width_steps_min": 6.121915713900748,
+          "width_bootstrap_interval": {
+            "estimate": 5.868328861724027,
+            "ci_low": 5.8429701765063555,
+            "ci_high": 5.9190462321593715,
+            "n_valid": 10000
+          },
+          "width_bootstrap_degenerate": false,
+          "width_bootstrap_note": "受試者層級 bootstrap 95% 區間，10,000 次重抽樣、固定種子 20261205。",
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.84591339318344,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.2621947149246608,
+              "low_steps_min": 103.93551867455216,
+              "high_steps_min": 109.77848885105851,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.10603840624263,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9631812633854935,
+              "low_steps_min": 106.18455423932441,
+              "high_steps_min": 112.02752441583077,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.29358278194348,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.353476041585921,
+              "low_steps_min": 113.38891332525267,
+              "high_steps_min": 119.23188350175903,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.09522574260734,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.09522574260734018,
+              "low_steps_min": 97.17560059703636,
+              "high_steps_min": 103.01857077354272,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "low_steps_min": 113.20754716981132,
+              "high_steps_min": 119.05051734631768,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.47643397810407,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.3855248871949897,
+              "low_steps_min": 106.45916803485767,
+              "high_steps_min": 112.30213821136402,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 117.52259720233664,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 2.137981817721254,
+              "low_steps_min": 113.89060660526445,
+              "high_steps_min": 119.73357678177081,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.14664603218262,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.372452483795513,
+              "low_steps_min": 94.22482794141648,
+              "high_steps_min": 100.06779811792283,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 99.53604897654,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.36249525753173373,
+              "low_steps_min": 96.60453257608802,
+              "high_steps_min": 102.44750275259437,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 86.02626459454493,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 3.267643904889752,
+              "low_steps_min": 83.08615341388396,
+              "high_steps_min": 88.92912359039032,
+              "width_steps_min": 5.8429701765063555,
+              "covered": false
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 114.38336391550783,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 1.1758167456965083,
+              "low_steps_min": 110.28607177106035,
+              "high_steps_min": 116.4079874849611,
+              "width_steps_min": 6.121915713900748,
+              "covered": true
+            }
+          ],
+          "guarantee": "在可交換性假設下，至少 1 − 2α",
+          "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 60%），不是名目上的 80% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+          "estimable": true
+        },
+        {
+          "coverage_target": 0.9,
+          "alpha": 0.09999999999999998,
+          "n_participants": 11,
+          "hits": 11,
+          "coverage": 1.0,
+          "coverage_interval": {
+            "successes": 11,
+            "n": 11,
+            "estimate": 1.0,
+            "ci_low": 0.7150858470818456,
+            "ci_high": 1.0
+          },
+          "mean_width_steps_min": 6.535287809779504,
+          "median_width_steps_min": 6.535287809779504,
+          "min_width_steps_min": 6.535287809779504,
+          "max_width_steps_min": 6.535287809779504,
+          "width_bootstrap_interval": {
+            "estimate": 6.535287809779504,
+            "ci_low": 6.535287809779504,
+            "ci_high": 6.535287809779504,
+            "n_valid": 10000
+          },
+          "width_bootstrap_degenerate": true,
+          "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.84591339318344,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.2621947149246608,
+              "low_steps_min": 103.59104886064725,
+              "high_steps_min": 110.12633667042675,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.10603840624263,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9631812633854935,
+              "low_steps_min": 105.83938818158568,
+              "high_steps_min": 112.37467599136518,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.29358278194348,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.353476041585921,
+              "low_steps_min": 113.04247635104225,
+              "high_steps_min": 119.57776416082176,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.09522574260734,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.09522574260734018,
+              "low_steps_min": 96.83581198332756,
+              "high_steps_min": 103.37109979310706,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "low_steps_min": 112.86138835317476,
+              "high_steps_min": 119.39667616295426,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.47643397810407,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.3855248871949897,
+              "low_steps_min": 106.13202055111459,
+              "high_steps_min": 112.6673083608941,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 117.52259720233664,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 2.137981817721254,
+              "low_steps_min": 113.53974088388824,
+              "high_steps_min": 120.07502869366775,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.14664603218262,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.372452483795513,
+              "low_steps_min": 93.87661549023885,
+              "high_steps_min": 100.41190330001835,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 99.53604897654,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.36249525753173373,
+              "low_steps_min": 96.26185226520838,
+              "high_steps_min": 102.79714007498788,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 86.02626459454493,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 3.267643904889752,
+              "low_steps_min": 82.75862068965517,
+              "high_steps_min": 89.29390849943468,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 114.38336391550783,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 1.1758167456965083,
+              "low_steps_min": 109.9399087623222,
+              "high_steps_min": 116.47519657210171,
+              "width_steps_min": 6.535287809779504,
+              "covered": true
+            }
+          ],
+          "guarantee": "在可交換性假設下，至少 1 − 2α",
+          "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 80%），不是名目上的 90% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+          "estimable": true
+        }
+      ]
+    },
+    "full_sample_selection": {
+      "weights": {
+        "Alphapose": 0.1905352221886518,
+        "Detectron": 0.8004496784630344,
+        "OpenPose": 0.009015099348313925
+      },
+      "train_mean_abs_error_steps_min": 1.2054862712084713,
+      "selected_seed": 20261208,
+      "note": "全樣本選出的權重只用於描述，不用於樣本外評估。"
+    }
+  },
+  "budget_aligned": {
+    "method": "ga",
+    "n_folds": 11,
+    "folds": [
+      {
+        "held_out_participant": "OAW01",
+        "train_participants": [
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.1611378743170342,
+          "Detectron": 0.8227020969547622,
+          "OpenPose": 0.01616002872820375
+        },
+        "train_mean_abs_error_steps_min": 1.2619447013882095,
+        "test_abs_error_steps_min": 1.2517620913159817,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW02",
+        "train_participants": [
+          "OAW01",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.18773857942691186,
+          "Detectron": 0.7955349228431831,
+          "OpenPose": 0.01672649772990511
+        },
+        "train_mean_abs_error_steps_min": 1.1812141033551171,
+        "test_abs_error_steps_min": 1.9761243917944427,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW03",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.1611378743170342,
+          "Detectron": 0.8227020969547622,
+          "OpenPose": 0.01616002872820375
+        },
+        "train_mean_abs_error_steps_min": 1.2506566026655803,
+        "test_abs_error_steps_min": 1.3646430785422865,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW05",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.18773857942691186,
+          "Detectron": 0.7955349228431831,
+          "OpenPose": 0.01672649772990511
+        },
+        "train_mean_abs_error_steps_min": 1.360813391133125,
+        "test_abs_error_steps_min": 0.1801315140143629,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW06",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.18773857942691186,
+          "Detectron": 0.7955349228431831,
+          "OpenPose": 0.01672649772990511
+        },
+        "train_mean_abs_error_steps_min": 1.086678033709242,
+        "test_abs_error_steps_min": 2.921485088253192,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW09",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.18773857942691186,
+          "Detectron": 0.7955349228431831,
+          "OpenPose": 0.01672649772990511
+        },
+        "train_mean_abs_error_steps_min": 1.3250678127676765,
+        "test_abs_error_steps_min": 0.5375872976688498,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW10",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW11",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.20052021487544588,
+          "Detectron": 0.7825856797815711,
+          "OpenPose": 0.01689410534298305
+        },
+        "train_mean_abs_error_steps_min": 1.2412911344128958,
+        "test_abs_error_steps_min": 1.4184993129375698,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW11",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW12",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.1611378743170342,
+          "Detectron": 0.8227020969547622,
+          "OpenPose": 0.01616002872820375
+        },
+        "train_mean_abs_error_steps_min": 1.350801762732381,
+        "test_abs_error_steps_min": 0.36319147787426687,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW12",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW13",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.1611378743170342,
+          "Detectron": 0.8227020969547622,
+          "OpenPose": 0.01616002872820375
+        },
+        "train_mean_abs_error_steps_min": 1.3406815916593473,
+        "test_abs_error_steps_min": 0.4643931886046033,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW13",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW14"
+        ],
+        "weights": {
+          "Alphapose": 0.18773857942691186,
+          "Detectron": 0.7955349228431831,
+          "OpenPose": 0.01672649772990511
+        },
+        "train_mean_abs_error_steps_min": 1.0296377329713153,
+        "test_abs_error_steps_min": 3.4918880956324614,
+        "selected_seed": 20261205
+      },
+      {
+        "held_out_participant": "OAW14",
+        "train_participants": [
+          "OAW01",
+          "OAW02",
+          "OAW03",
+          "OAW05",
+          "OAW06",
+          "OAW09",
+          "OAW10",
+          "OAW11",
+          "OAW12",
+          "OAW13"
+        ],
+        "weights": {
+          "Alphapose": 0.1611378743170342,
+          "Detectron": 0.8227020969547622,
+          "OpenPose": 0.01616002872820375
+        },
+        "train_mean_abs_error_steps_min": 1.377729367343673,
+        "test_abs_error_steps_min": 0.09391543176134576,
+        "selected_seed": 20261205
+      }
+    ],
+    "fold_weights": {
+      "mean": {
+        "Alphapose": 0.17680931669047054,
+        "Detectron": 0.8067064344337542,
+        "OpenPose": 0.016484248875775213
+      },
+      "median": {
+        "Alphapose": 0.18773857942691186,
+        "Detectron": 0.7955349228431831,
+        "OpenPose": 0.01672649772990511
+      },
+      "detectron_dominant_folds": 11,
+      "dominance_rule": "Detectron 權重為該 fold 最大值；並列也計入。",
+      "n_folds": 11,
+      "note": "mean 是逐座標平均；median 是逐座標中位數，未必正好落在單純形上。"
+    },
+    "search_budget": {
+      "population": 21,
+      "generations": 11,
+      "seeds": [
+        20261205
+      ],
+      "elitism": 2,
+      "kind": "genetic",
+      "restarts": 1,
+      "evaluations_per_restart": 230,
+      "evaluations_per_fold": 230
+    },
+    "out_of_sample": {
+      "mean_abs_error_steps_min": 1.2785109971272148,
+      "median_abs_error_steps_min": 1.2517620913159817,
+      "worst_abs_error_steps_min": 3.4918880956324614
+    },
+    "parameters": {
+      "population": 21,
+      "generations": 11,
+      "seeds": [
+        20261205
+      ],
+      "elitism": 2
+    },
+    "note": "每次 fold 230 次評估（約 5% 格子的 231 點）；只用來檢查優勢是否只來自搜尋預算。"
+  },
+  "comparison": {
+    "metric": "每位受試者絕對誤差的平均差；格子搜尋誤差減基因演算法誤差，正值代表基因演算法較好。",
+    "grid_vs_genetic": {
+      "mean_difference_steps_min": -0.10136756897745934,
+      "ci_low_steps_min": -0.1880127606840582,
+      "ci_high_steps_min": -0.02238688040749967,
+      "n_participants": 11,
+      "bootstrap_replicates": 10000,
+      "confidence": 0.95,
+      "threshold_steps_min": 0.1,
+      "decision": "no_clear_difference",
+      "algorithm_claim": "no_clear_difference",
+      "observed_direction": "grid_better"
+    },
+    "grid_vs_budget_aligned": {
+      "mean_difference_steps_min": 0.010801247312268846,
+      "ci_low_steps_min": -0.22922595914871954,
+      "ci_high_steps_min": 0.31935418871848414,
+      "n_participants": 11,
+      "bootstrap_replicates": 10000,
+      "confidence": 0.95,
+      "threshold_steps_min": 0.1,
+      "decision": "no_clear_difference"
+    },
+    "selected_method": "grid",
+    "selection_note": "基因演算法沒有達到事先設定的優勢門檻，選比較簡單的格子搜尋。",
+    "per_participant_oof_abs_errors_steps_min": {
+      "Detectron": {
+        "OAW01": 1.4355883539377743,
+        "OAW02": 1.9480519480519405,
+        "OAW03": 1.5180265654649077,
+        "OAW05": 0.0,
+        "OAW06": 2.9214850882531778,
+        "OAW09": 0.0,
+        "OAW10": 0.7444168734491114,
+        "OAW11": 0.523103748910188,
+        "OAW12": 0.8264462809917319,
+        "OAW13": 2.955665024630548,
+        "OAW14": 0.7075471698113205
+      },
+      "grid": {
+        "OAW01": 1.2727661015632776,
+        "OAW02": 1.9480519480519405,
+        "OAW03": 1.3276511027467706,
+        "OAW05": 0.0,
+        "OAW06": 2.9214850882531778,
+        "OAW09": 0.0,
+        "OAW10": 1.905707196029752,
+        "OAW11": 0.26705822970677673,
+        "OAW12": 0.28590574045118444,
+        "OAW13": 2.9653887099072733,
+        "OAW14": 1.288420572124167
+      },
+      "ga": {
+        "OAW01": 1.262194714924675,
+        "OAW02": 1.9631812633854935,
+        "OAW03": 1.353476041585921,
+        "OAW05": 0.09522574260734018,
+        "OAW06": 2.921485088253192,
+        "OAW09": 0.3855248871949897,
+        "OAW10": 2.137981817721254,
+        "OAW11": 0.372452483795513,
+        "OAW12": 0.36249525753173373,
+        "OAW13": 3.267643904889752,
+        "OAW14": 1.1758167456965083
+      },
+      "budget_aligned": {
+        "OAW01": 1.2517620913159817,
+        "OAW02": 1.9761243917944427,
+        "OAW03": 1.3646430785422865,
+        "OAW05": 0.1801315140143771,
+        "OAW06": 2.921485088253192,
+        "OAW09": 0.5375872976688498,
+        "OAW10": 1.4184993129375698,
+        "OAW11": 0.36319147787426687,
+        "OAW12": 0.4643931886046033,
+        "OAW13": 3.4918880956324614,
+        "OAW14": 0.09391543176133155
+      }
+    },
+    "selected": {
+      "method": "grid",
+      "errors_by_participant": {
+        "OAW01": 1.2727661015632776,
+        "OAW02": 1.9480519480519405,
+        "OAW03": 1.3276511027467706,
+        "OAW05": 0.0,
+        "OAW06": 2.9214850882531778,
+        "OAW09": 0.0,
+        "OAW10": 1.905707196029752,
+        "OAW11": 0.26705822970677673,
+        "OAW12": 0.28590574045118444,
+        "OAW13": 2.9653887099072733,
+        "OAW14": 1.288420572124167
+      },
+      "mean_abs_error_steps_min": 1.2893122444394836,
+      "note": "所選方法的逐人樣本外絕對誤差；視覺與報告由此欄位重建。"
+    },
+    "oof_baseline_note": "Detectron 是固定模型，誤差來自全部 88 段，沒有配適；grid、GA 與預算對齊是嵌套留一的樣本外預測。",
+    "weighted_vs_detectron": {
+      "mean_difference_steps_min": -0.05473669412123818,
+      "ci_low_steps_min": -0.3334496615672222,
+      "ci_high_steps_min": 0.1726850860601434,
+      "n_participants": 11,
+      "bootstrap_replicates": 10000,
+      "confidence": 0.95,
+      "direction": "Detectron 誤差減加權估計誤差；正值代表加權較好。",
+      "decision": "no_evidence",
+      "note": "Detectron 沒有配適權重，使用全部 88 段的誤差；加權估計是嵌套留一的樣本外預測，這個比較對加權估計偏保守。"
+    },
+    "weighted_vs_p2": {
+      "mean_difference_steps_min": 0.021550654893383644,
+      "median_difference_steps_min": 0.0,
+      "n_participants": 11,
+      "direction": "P2 誤差減加權估計誤差；正值代表加權較好。",
+      "note": "描述性差異，不做推論，也不改變主要結論。"
+    }
+  },
+  "calibration": {
+    "selected_method": "grid",
+    "algorithm_claim": "no_clear_difference",
+    "budget_confounded": false,
+    "note": "jackknife+ 在可交換性假設下保證至少 1 − 2α，不是 1 − α；所選方法的校準是事後選擇的描述，覆蓋率只作探索性描述。",
+    "by_method": {
+      "grid": {
+        "method": "grid",
+        "targets": [
+          {
+            "coverage_target": 0.8,
+            "alpha": 0.19999999999999996,
+            "n_participants": 11,
+            "hits": 10,
+            "coverage": 0.9090909090909091,
+            "coverage_interval": {
+              "successes": 10,
+              "n": 11,
+              "estimate": 0.9090909090909091,
+              "ci_low": 0.5872200830116173,
+              "ci_high": 0.9977010277861857
+            },
+            "mean_width_steps_min": 5.8429701765063555,
+            "median_width_steps_min": 5.8429701765063555,
+            "min_width_steps_min": 5.8429701765063555,
+            "max_width_steps_min": 5.8429701765063555,
+            "width_bootstrap_interval": {
+              "estimate": 5.8429701765063555,
+              "ci_low": 5.8429701765063555,
+              "ci_high": 5.8429701765063555,
+              "n_valid": 10000
+            },
+            "width_bootstrap_degenerate": true,
+            "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+            "intervals": [
+              {
+                "participant_id": "OAW01",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 106.8353420065448,
+                "reference_cadence_steps_min": 108.1081081081081,
+                "abs_error_steps_min": 1.2727661015632918,
+                "low_steps_min": 103.91385691829163,
+                "high_steps_min": 109.75682709479798,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW02",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 109.09090909090908,
+                "reference_cadence_steps_min": 107.14285714285714,
+                "abs_error_steps_min": 1.9480519480519405,
+                "low_steps_min": 106.1694240026559,
+                "high_steps_min": 112.01239417916226,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW03",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 116.31940772078264,
+                "reference_cadence_steps_min": 117.6470588235294,
+                "abs_error_steps_min": 1.3276511027467706,
+                "low_steps_min": 113.39792263252946,
+                "high_steps_min": 119.24089280903581,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW05",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 100.0,
+                "reference_cadence_steps_min": 100.0,
+                "abs_error_steps_min": 0.0,
+                "low_steps_min": 97.07851491174682,
+                "high_steps_min": 102.92148508825318,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW06",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 116.1290322580645,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 2.9214850882531778,
+                "low_steps_min": 113.20754716981132,
+                "high_steps_min": 119.05051734631768,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW09",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 109.09090909090908,
+                "reference_cadence_steps_min": 109.09090909090908,
+                "abs_error_steps_min": 0.0,
+                "low_steps_min": 106.1694240026559,
+                "high_steps_min": 112.01239417916226,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW10",
+                "n_clips": 12,
+                "estimated_cadence_steps_min": 117.29032258064514,
+                "reference_cadence_steps_min": 115.38461538461539,
+                "abs_error_steps_min": 1.905707196029752,
+                "low_steps_min": 113.98174071819842,
+                "high_steps_min": 119.82471089470478,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW11",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 97.04125177809388,
+                "reference_cadence_steps_min": 96.7741935483871,
+                "abs_error_steps_min": 0.26705822970677673,
+                "low_steps_min": 94.1197666898407,
+                "high_steps_min": 99.96273686634706,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW12",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 99.45945945945945,
+                "reference_cadence_steps_min": 99.17355371900827,
+                "abs_error_steps_min": 0.28590574045118444,
+                "low_steps_min": 96.53797437120627,
+                "high_steps_min": 102.38094454771263,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW13",
+                "n_clips": 4,
+                "estimated_cadence_steps_min": 85.72400939956245,
+                "reference_cadence_steps_min": 82.75862068965517,
+                "abs_error_steps_min": 2.9653887099072733,
+                "low_steps_min": 82.80252431130927,
+                "high_steps_min": 88.64549448781563,
+                "width_steps_min": 5.8429701765063555,
+                "covered": false
+              },
+              {
+                "participant_id": "OAW14",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 114.49596774193547,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 1.2884205721241528,
+                "low_steps_min": 110.30432136335972,
+                "high_steps_min": 116.14729153986607,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              }
+            ],
+            "guarantee": "在可交換性假設下，至少 1 − 2α",
+            "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 60%），不是名目上的 80% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+            "estimable": true
+          },
+          {
+            "coverage_target": 0.9,
+            "alpha": 0.09999999999999998,
+            "n_participants": 11,
+            "hits": 11,
+            "coverage": 1.0,
+            "coverage_interval": {
+              "successes": 11,
+              "n": 11,
+              "estimate": 1.0,
+              "ci_low": 0.7150858470818456,
+              "ci_high": 1.0
+            },
+            "mean_width_steps_min": 5.930777419814547,
+            "median_width_steps_min": 5.930777419814547,
+            "min_width_steps_min": 5.930777419814547,
+            "max_width_steps_min": 5.930777419814547,
+            "width_bootstrap_interval": {
+              "estimate": 5.930777419814547,
+              "ci_low": 5.930777419814547,
+              "ci_high": 5.930777419814547,
+              "n_valid": 10000
+            },
+            "width_bootstrap_degenerate": true,
+            "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+            "intervals": [
+              {
+                "participant_id": "OAW01",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 106.8353420065448,
+                "reference_cadence_steps_min": 108.1081081081081,
+                "abs_error_steps_min": 1.2727661015632918,
+                "low_steps_min": 103.86995329663753,
+                "high_steps_min": 109.80073071645208,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW02",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 109.09090909090908,
+                "reference_cadence_steps_min": 107.14285714285714,
+                "abs_error_steps_min": 1.9480519480519405,
+                "low_steps_min": 106.1255203810018,
+                "high_steps_min": 112.05629780081635,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW03",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 116.31940772078264,
+                "reference_cadence_steps_min": 117.6470588235294,
+                "abs_error_steps_min": 1.3276511027467706,
+                "low_steps_min": 113.35401901087536,
+                "high_steps_min": 119.28479643068991,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW05",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 100.0,
+                "reference_cadence_steps_min": 100.0,
+                "abs_error_steps_min": 0.0,
+                "low_steps_min": 97.03461129009273,
+                "high_steps_min": 102.96538870990727,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW06",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 116.1290322580645,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 2.9214850882531778,
+                "low_steps_min": 113.16364354815722,
+                "high_steps_min": 119.09442096797177,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW09",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 109.09090909090908,
+                "reference_cadence_steps_min": 109.09090909090908,
+                "abs_error_steps_min": 0.0,
+                "low_steps_min": 106.1255203810018,
+                "high_steps_min": 112.05629780081635,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW10",
+                "n_clips": 12,
+                "estimated_cadence_steps_min": 117.29032258064514,
+                "reference_cadence_steps_min": 115.38461538461539,
+                "abs_error_steps_min": 1.905707196029752,
+                "low_steps_min": 113.93783709654433,
+                "high_steps_min": 119.86861451635887,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW11",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 97.04125177809388,
+                "reference_cadence_steps_min": 96.7741935483871,
+                "abs_error_steps_min": 0.26705822970677673,
+                "low_steps_min": 94.0758630681866,
+                "high_steps_min": 100.00664048800115,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW12",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 99.45945945945945,
+                "reference_cadence_steps_min": 99.17355371900827,
+                "abs_error_steps_min": 0.28590574045118444,
+                "low_steps_min": 96.49407074955218,
+                "high_steps_min": 102.42484816936673,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW13",
+                "n_clips": 4,
+                "estimated_cadence_steps_min": 85.72400939956245,
+                "reference_cadence_steps_min": 82.75862068965517,
+                "abs_error_steps_min": 2.9653887099072733,
+                "low_steps_min": 82.75862068965517,
+                "high_steps_min": 88.68939810946972,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW14",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 114.49596774193547,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 1.2884205721241528,
+                "low_steps_min": 110.26041774170562,
+                "high_steps_min": 116.19119516152017,
+                "width_steps_min": 5.930777419814547,
+                "covered": true
+              }
+            ],
+            "guarantee": "在可交換性假設下，至少 1 − 2α",
+            "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 80%），不是名目上的 90% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+            "estimable": true
+          }
+        ]
+      },
+      "ga": {
+        "method": "ga",
+        "targets": [
+          {
+            "coverage_target": 0.8,
+            "alpha": 0.19999999999999996,
+            "n_participants": 11,
+            "hits": 10,
+            "coverage": 0.9090909090909091,
+            "coverage_interval": {
+              "successes": 10,
+              "n": 11,
+              "estimate": 0.9090909090909091,
+              "ci_low": 0.5872200830116173,
+              "ci_high": 0.9977010277861857
+            },
+            "mean_width_steps_min": 5.868328861724027,
+            "median_width_steps_min": 5.8429701765063555,
+            "min_width_steps_min": 5.8429701765063555,
+            "max_width_steps_min": 6.121915713900748,
+            "width_bootstrap_interval": {
+              "estimate": 5.868328861724027,
+              "ci_low": 5.8429701765063555,
+              "ci_high": 5.9190462321593715,
+              "n_valid": 10000
+            },
+            "width_bootstrap_degenerate": false,
+            "width_bootstrap_note": "受試者層級 bootstrap 95% 區間，10,000 次重抽樣、固定種子 20261205。",
+            "intervals": [
+              {
+                "participant_id": "OAW01",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 106.84591339318344,
+                "reference_cadence_steps_min": 108.1081081081081,
+                "abs_error_steps_min": 1.2621947149246608,
+                "low_steps_min": 103.93551867455216,
+                "high_steps_min": 109.77848885105851,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW02",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 109.10603840624263,
+                "reference_cadence_steps_min": 107.14285714285714,
+                "abs_error_steps_min": 1.9631812633854935,
+                "low_steps_min": 106.18455423932441,
+                "high_steps_min": 112.02752441583077,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW03",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 116.29358278194348,
+                "reference_cadence_steps_min": 117.6470588235294,
+                "abs_error_steps_min": 1.353476041585921,
+                "low_steps_min": 113.38891332525267,
+                "high_steps_min": 119.23188350175903,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW05",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 100.09522574260734,
+                "reference_cadence_steps_min": 100.0,
+                "abs_error_steps_min": 0.09522574260734018,
+                "low_steps_min": 97.17560059703636,
+                "high_steps_min": 103.01857077354272,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW06",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 116.1290322580645,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 2.9214850882531778,
+                "low_steps_min": 113.20754716981132,
+                "high_steps_min": 119.05051734631768,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW09",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 109.47643397810407,
+                "reference_cadence_steps_min": 109.09090909090908,
+                "abs_error_steps_min": 0.3855248871949897,
+                "low_steps_min": 106.45916803485767,
+                "high_steps_min": 112.30213821136402,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW10",
+                "n_clips": 12,
+                "estimated_cadence_steps_min": 117.52259720233664,
+                "reference_cadence_steps_min": 115.38461538461539,
+                "abs_error_steps_min": 2.137981817721254,
+                "low_steps_min": 113.89060660526445,
+                "high_steps_min": 119.73357678177081,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW11",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 97.14664603218262,
+                "reference_cadence_steps_min": 96.7741935483871,
+                "abs_error_steps_min": 0.372452483795513,
+                "low_steps_min": 94.22482794141648,
+                "high_steps_min": 100.06779811792283,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW12",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 99.53604897654,
+                "reference_cadence_steps_min": 99.17355371900827,
+                "abs_error_steps_min": 0.36249525753173373,
+                "low_steps_min": 96.60453257608802,
+                "high_steps_min": 102.44750275259437,
+                "width_steps_min": 5.8429701765063555,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW13",
+                "n_clips": 4,
+                "estimated_cadence_steps_min": 86.02626459454493,
+                "reference_cadence_steps_min": 82.75862068965517,
+                "abs_error_steps_min": 3.267643904889752,
+                "low_steps_min": 83.08615341388396,
+                "high_steps_min": 88.92912359039032,
+                "width_steps_min": 5.8429701765063555,
+                "covered": false
+              },
+              {
+                "participant_id": "OAW14",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 114.38336391550783,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 1.1758167456965083,
+                "low_steps_min": 110.28607177106035,
+                "high_steps_min": 116.4079874849611,
+                "width_steps_min": 6.121915713900748,
+                "covered": true
+              }
+            ],
+            "guarantee": "在可交換性假設下，至少 1 − 2α",
+            "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 60%），不是名目上的 80% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+            "estimable": true
+          },
+          {
+            "coverage_target": 0.9,
+            "alpha": 0.09999999999999998,
+            "n_participants": 11,
+            "hits": 11,
+            "coverage": 1.0,
+            "coverage_interval": {
+              "successes": 11,
+              "n": 11,
+              "estimate": 1.0,
+              "ci_low": 0.7150858470818456,
+              "ci_high": 1.0
+            },
+            "mean_width_steps_min": 6.535287809779504,
+            "median_width_steps_min": 6.535287809779504,
+            "min_width_steps_min": 6.535287809779504,
+            "max_width_steps_min": 6.535287809779504,
+            "width_bootstrap_interval": {
+              "estimate": 6.535287809779504,
+              "ci_low": 6.535287809779504,
+              "ci_high": 6.535287809779504,
+              "n_valid": 10000
+            },
+            "width_bootstrap_degenerate": true,
+            "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+            "intervals": [
+              {
+                "participant_id": "OAW01",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 106.84591339318344,
+                "reference_cadence_steps_min": 108.1081081081081,
+                "abs_error_steps_min": 1.2621947149246608,
+                "low_steps_min": 103.59104886064725,
+                "high_steps_min": 110.12633667042675,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW02",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 109.10603840624263,
+                "reference_cadence_steps_min": 107.14285714285714,
+                "abs_error_steps_min": 1.9631812633854935,
+                "low_steps_min": 105.83938818158568,
+                "high_steps_min": 112.37467599136518,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW03",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 116.29358278194348,
+                "reference_cadence_steps_min": 117.6470588235294,
+                "abs_error_steps_min": 1.353476041585921,
+                "low_steps_min": 113.04247635104225,
+                "high_steps_min": 119.57776416082176,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW05",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 100.09522574260734,
+                "reference_cadence_steps_min": 100.0,
+                "abs_error_steps_min": 0.09522574260734018,
+                "low_steps_min": 96.83581198332756,
+                "high_steps_min": 103.37109979310706,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW06",
+                "n_clips": 7,
+                "estimated_cadence_steps_min": 116.1290322580645,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 2.9214850882531778,
+                "low_steps_min": 112.86138835317476,
+                "high_steps_min": 119.39667616295426,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW09",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 109.47643397810407,
+                "reference_cadence_steps_min": 109.09090909090908,
+                "abs_error_steps_min": 0.3855248871949897,
+                "low_steps_min": 106.13202055111459,
+                "high_steps_min": 112.6673083608941,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW10",
+                "n_clips": 12,
+                "estimated_cadence_steps_min": 117.52259720233664,
+                "reference_cadence_steps_min": 115.38461538461539,
+                "abs_error_steps_min": 2.137981817721254,
+                "low_steps_min": 113.53974088388824,
+                "high_steps_min": 120.07502869366775,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW11",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 97.14664603218262,
+                "reference_cadence_steps_min": 96.7741935483871,
+                "abs_error_steps_min": 0.372452483795513,
+                "low_steps_min": 93.87661549023885,
+                "high_steps_min": 100.41190330001835,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW12",
+                "n_clips": 8,
+                "estimated_cadence_steps_min": 99.53604897654,
+                "reference_cadence_steps_min": 99.17355371900827,
+                "abs_error_steps_min": 0.36249525753173373,
+                "low_steps_min": 96.26185226520838,
+                "high_steps_min": 102.79714007498788,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW13",
+                "n_clips": 4,
+                "estimated_cadence_steps_min": 86.02626459454493,
+                "reference_cadence_steps_min": 82.75862068965517,
+                "abs_error_steps_min": 3.267643904889752,
+                "low_steps_min": 82.75862068965517,
+                "high_steps_min": 89.29390849943468,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              },
+              {
+                "participant_id": "OAW14",
+                "n_clips": 9,
+                "estimated_cadence_steps_min": 114.38336391550783,
+                "reference_cadence_steps_min": 113.20754716981132,
+                "abs_error_steps_min": 1.1758167456965083,
+                "low_steps_min": 109.9399087623222,
+                "high_steps_min": 116.47519657210171,
+                "width_steps_min": 6.535287809779504,
+                "covered": true
+              }
+            ],
+            "guarantee": "在可交換性假設下，至少 1 − 2α",
+            "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 80%），不是名目上的 90% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+            "estimable": true
+          }
+        ]
+      }
+    },
+    "selected": {
+      "method": "grid",
+      "targets": [
+        {
+          "coverage_target": 0.8,
+          "alpha": 0.19999999999999996,
+          "n_participants": 11,
+          "hits": 10,
+          "coverage": 0.9090909090909091,
+          "coverage_interval": {
+            "successes": 10,
+            "n": 11,
+            "estimate": 0.9090909090909091,
+            "ci_low": 0.5872200830116173,
+            "ci_high": 0.9977010277861857
+          },
+          "mean_width_steps_min": 5.8429701765063555,
+          "median_width_steps_min": 5.8429701765063555,
+          "min_width_steps_min": 5.8429701765063555,
+          "max_width_steps_min": 5.8429701765063555,
+          "width_bootstrap_interval": {
+            "estimate": 5.8429701765063555,
+            "ci_low": 5.8429701765063555,
+            "ci_high": 5.8429701765063555,
+            "n_valid": 10000
+          },
+          "width_bootstrap_degenerate": true,
+          "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.8353420065448,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.2727661015632918,
+              "low_steps_min": 103.91385691829163,
+              "high_steps_min": 109.75682709479798,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9480519480519405,
+              "low_steps_min": 106.1694240026559,
+              "high_steps_min": 112.01239417916226,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.31940772078264,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.3276511027467706,
+              "low_steps_min": 113.39792263252946,
+              "high_steps_min": 119.24089280903581,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 97.07851491174682,
+              "high_steps_min": 102.92148508825318,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "low_steps_min": 113.20754716981132,
+              "high_steps_min": 119.05051734631768,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 106.1694240026559,
+              "high_steps_min": 112.01239417916226,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 117.29032258064514,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 1.905707196029752,
+              "low_steps_min": 113.98174071819842,
+              "high_steps_min": 119.82471089470478,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.04125177809388,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.26705822970677673,
+              "low_steps_min": 94.1197666898407,
+              "high_steps_min": 99.96273686634706,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 99.45945945945945,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.28590574045118444,
+              "low_steps_min": 96.53797437120627,
+              "high_steps_min": 102.38094454771263,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 85.72400939956245,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 2.9653887099072733,
+              "low_steps_min": 82.80252431130927,
+              "high_steps_min": 88.64549448781563,
+              "width_steps_min": 5.8429701765063555,
+              "covered": false
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 114.49596774193547,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 1.2884205721241528,
+              "low_steps_min": 110.30432136335972,
+              "high_steps_min": 116.14729153986607,
+              "width_steps_min": 5.8429701765063555,
+              "covered": true
+            }
+          ],
+          "guarantee": "在可交換性假設下，至少 1 − 2α",
+          "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 60%），不是名目上的 80% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+          "estimable": true
+        },
+        {
+          "coverage_target": 0.9,
+          "alpha": 0.09999999999999998,
+          "n_participants": 11,
+          "hits": 11,
+          "coverage": 1.0,
+          "coverage_interval": {
+            "successes": 11,
+            "n": 11,
+            "estimate": 1.0,
+            "ci_low": 0.7150858470818456,
+            "ci_high": 1.0
+          },
+          "mean_width_steps_min": 5.930777419814547,
+          "median_width_steps_min": 5.930777419814547,
+          "min_width_steps_min": 5.930777419814547,
+          "max_width_steps_min": 5.930777419814547,
+          "width_bootstrap_interval": {
+            "estimate": 5.930777419814547,
+            "ci_low": 5.930777419814547,
+            "ci_high": 5.930777419814547,
+            "n_valid": 10000
+          },
+          "width_bootstrap_degenerate": true,
+          "width_bootstrap_note": "所有留一區間寬度相同；bootstrap 分布退化，區間等於點估計，不提供額外的寬度不確定性。",
+          "intervals": [
+            {
+              "participant_id": "OAW01",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 106.8353420065448,
+              "reference_cadence_steps_min": 108.1081081081081,
+              "abs_error_steps_min": 1.2727661015632918,
+              "low_steps_min": 103.86995329663753,
+              "high_steps_min": 109.80073071645208,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW02",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 107.14285714285714,
+              "abs_error_steps_min": 1.9480519480519405,
+              "low_steps_min": 106.1255203810018,
+              "high_steps_min": 112.05629780081635,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW03",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 116.31940772078264,
+              "reference_cadence_steps_min": 117.6470588235294,
+              "abs_error_steps_min": 1.3276511027467706,
+              "low_steps_min": 113.35401901087536,
+              "high_steps_min": 119.28479643068991,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW05",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 100.0,
+              "reference_cadence_steps_min": 100.0,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 97.03461129009273,
+              "high_steps_min": 102.96538870990727,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW06",
+              "n_clips": 7,
+              "estimated_cadence_steps_min": 116.1290322580645,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 2.9214850882531778,
+              "low_steps_min": 113.16364354815722,
+              "high_steps_min": 119.09442096797177,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW09",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 109.09090909090908,
+              "reference_cadence_steps_min": 109.09090909090908,
+              "abs_error_steps_min": 0.0,
+              "low_steps_min": 106.1255203810018,
+              "high_steps_min": 112.05629780081635,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW10",
+              "n_clips": 12,
+              "estimated_cadence_steps_min": 117.29032258064514,
+              "reference_cadence_steps_min": 115.38461538461539,
+              "abs_error_steps_min": 1.905707196029752,
+              "low_steps_min": 113.93783709654433,
+              "high_steps_min": 119.86861451635887,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW11",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 97.04125177809388,
+              "reference_cadence_steps_min": 96.7741935483871,
+              "abs_error_steps_min": 0.26705822970677673,
+              "low_steps_min": 94.0758630681866,
+              "high_steps_min": 100.00664048800115,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW12",
+              "n_clips": 8,
+              "estimated_cadence_steps_min": 99.45945945945945,
+              "reference_cadence_steps_min": 99.17355371900827,
+              "abs_error_steps_min": 0.28590574045118444,
+              "low_steps_min": 96.49407074955218,
+              "high_steps_min": 102.42484816936673,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW13",
+              "n_clips": 4,
+              "estimated_cadence_steps_min": 85.72400939956245,
+              "reference_cadence_steps_min": 82.75862068965517,
+              "abs_error_steps_min": 2.9653887099072733,
+              "low_steps_min": 82.75862068965517,
+              "high_steps_min": 88.68939810946972,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            },
+            {
+              "participant_id": "OAW14",
+              "n_clips": 9,
+              "estimated_cadence_steps_min": 114.49596774193547,
+              "reference_cadence_steps_min": 113.20754716981132,
+              "abs_error_steps_min": 1.2884205721241528,
+              "low_steps_min": 110.26041774170562,
+              "high_steps_min": 116.19119516152017,
+              "width_steps_min": 5.930777419814547,
+              "covered": true
+            }
+          ],
+          "guarantee": "在可交換性假設下，至少 1 − 2α",
+          "note": "此方法的 jackknife+ 使用每個 fold 模型對每位受試者的預測與留一殘差；保證至少 1 − 2α（此目標 80%），不是名目上的 90% 保證。若這個方法是被選中的方法，它的校準是事後選擇的描述，不是事先保證。",
+          "estimable": true
+        }
+      ]
+    }
+  },
+  "reproduction": {
+    "kind": "fold_error_recomputation_from_stored_weights",
+    "match": true,
+    "max_abs_difference_steps_min": 5.773159728050814e-15,
+    "checked_fold_evaluations": 44,
+    "checked_folds_per_method": {
+      "grid": 11,
+      "reference_grid": 11,
+      "genetic": 11,
+      "budget_aligned": 11
+    },
+    "mismatches": [],
+    "note": "只重算已存權重的 fold 誤差與 fold 定義；搜尋本身的可重現性由固定種子測試與重跑 runner 驗證。",
+    "checks": {
+      "grid": {
+        "match": true,
+        "max_abs_difference_steps_min": 4.440892098500626e-15
+      },
+      "reference_grid": {
+        "match": true,
+        "max_abs_difference_steps_min": 4.440892098500626e-15
+      },
+      "genetic": {
+        "match": true,
+        "max_abs_difference_steps_min": 5.773159728050814e-15
+      },
+      "budget_aligned": {
+        "match": true,
+        "max_abs_difference_steps_min": 5.773159728050814e-15
+      }
+    }
+  },
+  "conclusion": {
+    "weight_exploration": "基因演算法沒有達到事先設定的優勢門檻；此樣本格子搜尋誤差較低（平均差 -0.10 步/分鐘，95% CI -0.19 到 -0.02），依規則選格子搜尋。",
+    "weighted_vs_detectron": "沒有證據說加權估計比 Detectron 更好。",
+    "weight_pattern": {
+      "method": "grid",
+      "fold_weights": {
+        "mean": {
+          "Alphapose": 0.24090909090909093,
+          "Detectron": 0.759090909090909,
+          "OpenPose": 0.0
+        },
+        "median": {
+          "Alphapose": 0.2,
+          "Detectron": 0.8,
+          "OpenPose": 0.0
+        },
+        "detectron_dominant_folds": 10,
+        "dominance_rule": "Detectron 權重為該 fold 最大值；並列也計入。",
+        "n_folds": 11,
+        "note": "mean 是逐座標平均；median 是逐座標中位數，未必正好落在單純形上。"
+      },
+      "summary": "格子搜尋在 10/11 個 fold 以 Detectron 權重最大；平均權重為 AlphaPose 0.24、Detectron 0.76、OpenPose 0.00。"
+    },
+    "note": "權重探索是次要探索，不改變主要校準結論。"
+  },
+  "artifact_role": "canonical",
+  "claim_role": "exploratory_secondary",
+  "citable": true,
+  "failed_note": null
+}
