@@ -1395,10 +1395,18 @@ def _speaker_notes(
                 )
         else:
             lines.append("- 本頁無數值；狀態文字來自 canonical report sections。")
-    if plan.section == "three_acts" and "transport" in " ".join(plan.content).lower():
-        present = [key for key in TRANSPORT_KEYS if key in report.numbers]
-        if present:
-            lines.append("Transport QA：T1／T2／T3 的 status、n、CI 來自 transport artefact。")
+    transport_sections = {"three_acts", "final_results", "conclusion"}
+    if plan.section in transport_sections and "transport" in " ".join(plan.content).lower():
+        for key in (*TRANSPORT_KEYS, "transport_t2_target_retained"):
+            record = report.numbers.get(key)
+            if record is None:
+                continue
+            source = record.source
+            lines.append(
+                f"- {key} = {format_number(record)} — {source.artifact} "
+                f"run_id={source.run_id} field={source.field_path} "
+                f"sha256={source.sha256[:12] if source.sha256 else 'N/A'}"
+            )
     lines.append(
         "投影片來源：deck_numbers.json；視覺來源：visual_assets.json。"
         "所有百分比與 CI 以 deck_numbers.json 為唯一來源。"

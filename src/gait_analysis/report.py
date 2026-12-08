@@ -5282,14 +5282,11 @@ def _sections(
         f"{text('p2_worst_participant_mae')}，個體差異大於排名差距。",
     )
     purpose_content = (
-        f"從模型排名轉向可信邊界：問題一，Detectron 的受試者層級 80% 共形區間能否達到"
-        f"至少 {text('calibration_primary_80_min_hits')}命中（共 "
-        f"{text('calibration_primary_n_participants')}），且平均寬度不超過 "
-        f"{text('calibration_primary_80_max_mean_width')}？",
-        "問題二，90% 的命中與寬度取捨是什麼？問題三，固定權重能否改善點估計，"
-        "且加權估計本身能否被校準？",
-        f"問題四，在 {text('n_participants')}高齡者、單一資料集下，什麼時候應該停止報告？"
-        "交付物是可重現的區間與事先設定的判定，不是新模型，也不是診斷工具。",
+        f"從模型排名轉向可信邊界。問題一：80% 區間要 "
+        f"{text('calibration_primary_80_min_hits')} 命中、寬度 ≤ "
+        f"{text('calibration_primary_80_max_mean_width')}，做得到嗎？",
+        "問題二：90% 的取捨是什麼？問題三：固定權重能否改善點估計、本身能否被校準？",
+        "問題四：什麼時候應該停止報告？交付物是可重現的區間與判定，不是新模型或診斷工具。",
     )
     methods_content = (
         f"資料：TOAGA {text('n_participants')}高齡者、{text('n_clips')}；"
