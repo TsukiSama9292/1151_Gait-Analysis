@@ -1,8 +1,8 @@
 {
-  "run_id": "20261204T070409372833Z-f49d6eff-cbf8ec",
-  "created_at_utc": "2026-12-04T07:04:09.372833+00:00",
-  "finished_at_utc": "2026-12-04T07:04:09.415036+00:00",
-  "git_commit": "7a5a6a028d3e604c18a51b62816c0c6eda2acd6c",
+  "run_id": "20261208T025705430697Z-ec1eadcb-a6b946",
+  "created_at_utc": "2026-12-08T02:57:05.430697+00:00",
+  "finished_at_utc": "2026-12-08T02:57:05.488078+00:00",
+  "git_commit": "ea037de0cff3a378fceb99f2318cdd23cac03731",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
@@ -16,18 +16,19 @@
     "page_plan": {
       "cover": 1,
       "toc": 1,
+      "background": 2,
+      "motivation": 2,
       "purpose": 1,
-      "motivation": 1,
-      "methods": 4,
-      "results": 9,
-      "limitations": 3,
+      "methods": 2,
+      "three_acts": 10,
+      "final_results": 3,
       "conclusion": 1,
       "references": 1,
       "closing": 1
     },
     "readiness_source_sha256": "80e886882ca9f0040e1b98de3cbbad0844d460f6499d3911d4ca7b50d44bd526"
   },
-  "config_sha256": "f49d6efff0965540ce50fdc9f4258fa1670096c93fab528f23e9e7642a151ba9",
+  "config_sha256": "ec1eadcb1f0ddf921323547daab674e2c0911187818f560240ee42233522fc7c",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -95,6 +96,26 @@
       "bytes": 15975
     },
     {
+      "path": "results/calibration.json",
+      "sha256": "d3cf168c77ca9b352defa8fdde044b4e406c5674f77c88c77608d34ee8defd23",
+      "bytes": 61866
+    },
+    {
+      "path": "results/calibration.manifest.json",
+      "sha256": "368e2ceadc77026d9f30ee09c84e12d5545751b352fe9bf36fa92ad2410dcf09",
+      "bytes": 2907
+    },
+    {
+      "path": "results/weight_exploration.json",
+      "sha256": "c480a315bc55dc99746f0e746946c01898ef251c47b6891e4ee7198540910b1d",
+      "bytes": 154870
+    },
+    {
+      "path": "results/weight_exploration.manifest.json",
+      "sha256": "0dc6e3813fc76ddf4d121bdd57a03633b8fd167030564e0fb0e5c3e8be156905",
+      "bytes": 3091
+    },
+    {
       "path": "results/window_sweep.json",
       "sha256": "049e248a98c46c767402e3882efacde83a7ad33cd357ee2cd399f29037cda9b4",
       "bytes": 3139149
@@ -133,8 +154,8 @@
   "outputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "0f7629857d6bb988bbc86204d2dca912528e71568b0b3adf3775290e31cbef58",
-      "bytes": 796039
+      "sha256": "ee50716b90e1a8e7eeec834cacb47bf0af1ffcce09198f0af89d39f84b11e7af",
+      "bytes": 1031754
     }
   ],
   "notes": {
@@ -144,7 +165,7 @@
       "camera_stratified": true,
       "agreement": true
     },
-    "generated_at_utc": "2026-12-04T07:04:09.372670+00:00"
+    "generated_at_utc": "2026-12-08T02:57:05.430543+00:00"
   },
   "schema_version": 2
 }
