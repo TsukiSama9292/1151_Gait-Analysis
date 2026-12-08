@@ -1,26 +1,26 @@
 {
   "schema_version": "speaker-script/1",
   "artifact_role": "draft",
-  "run_id": "20261204T142138834004Z-e0985280-735975",
-  "created_at_utc": "2026-12-04T14:21:38.834004+00:00",
-  "git_commit": "4c9e526ab3c2a3129880e892c18acca2540eafd3",
+  "run_id": "20261208T025913715870Z-a336be78-5813e9",
+  "created_at_utc": "2026-12-08T02:59:13.715870+00:00",
+  "git_commit": "e7ea2308819d3bfa8e430aa4c6a7609a51110fe8",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
-  "config_sha256": "e0985280034d7d71496d73f39f90966f68abb344945e061c99346e785bffebdc",
+  "config_sha256": "a336be78fdb76cd28519fd6d6015be0596e7b16bb3ea9a28e74531aa33198b31",
   "report": {
     "path": "results/deck_numbers.json",
-    "sha256": "0f7629857d6bb988bbc86204d2dca912528e71568b0b3adf3775290e31cbef58",
+    "sha256": "ee50716b90e1a8e7eeec834cacb47bf0af1ffcce09198f0af89d39f84b11e7af",
     "manifest_path": "results/deck_numbers.manifest.json",
-    "manifest_sha256": "decbd9c55d2eee6975da1a07cf6659ef3b3d4818c3c9e42427b6abb3f3e0a126",
-    "run_id": "20261204T070409372833Z-f49d6eff-cbf8ec",
-    "git_commit": "7a5a6a028d3e604c18a51b62816c0c6eda2acd6c",
+    "manifest_sha256": "bd3e1a101b0526a7118d0bbac8cdc16e03b58f4d8f40d708aacc829fd0ef8559",
+    "run_id": "20261208T025705430697Z-ec1eadcb-a6b946",
+    "git_commit": "ea037de0cff3a378fceb99f2318cdd23cac03731",
     "git_dirty": false,
     "artifact_role": "canonical"
   },
   "speaking_rate_cpm": 220,
   "script_seconds": 446,
   "buffer_seconds": 34,
-  "character_count": 1022,
+  "character_count": 1025,
   "estimated_seconds": 446,
   "rehearsal": {
     "measured_seconds": null,
@@ -31,7 +31,7 @@
   "sections": [
     {
       "key": "cover",
-      "title": "首頁",
+      "title": "封面",
       "seconds": 5,
       "purpose": "建立題目與邊界，不設區段標題。",
       "lines": [
@@ -44,24 +44,21 @@
       "seconds": 5,
       "purpose": "讓聽眾知道行進方向。",
       "lines": [
-        "依序是目的、動機、方法、成果、限制、結論與文獻。"
+        "封面之後依序前進，從背景走到文獻。"
       ]
     },
     {
-      "key": "purpose",
-      "title": "研究目的",
-      "seconds": 40,
-      "purpose": "先說要回答什麼，再談為什麼重要。",
+      "key": "background",
+      "title": "背景",
+      "seconds": 10,
+      "purpose": "用一句話界定步頻與測量邊界。",
       "lines": [
-        "先回答核心問題：視覺步頻測量，在什麼條件下可信？RQ1 問精度，RQ2 問可靠度，RQ3 問敏感度，RQ4 問 cross-camera transport 與 external readiness。先問邊界，再看排名與外推。看證據。",
-        "pose estimation 是從 30.00 Hz 的影像估關節點；cadence 是每分鐘步數，代表 clip 的 Xsens reference 是 107.14 steps/min。",
-        "RQ1–RQ4 共用相同 gates，避免先結論再挑指標。",
-        "交付物是 trust checklist，不是新模型；這不是診斷工具。"
+        "步頻是每分鐘步數，是行動能力的核心時序量；本頁只談測量，不是診斷，也不談治療。"
       ]
     },
     {
       "key": "motivation",
-      "title": "研究動機",
+      "title": "動機",
       "seconds": 70,
       "purpose": "說明為什麼問題不是模型排名。",
       "lines": [
@@ -74,8 +71,20 @@
       ]
     },
     {
+      "key": "purpose",
+      "title": "目的",
+      "seconds": 40,
+      "purpose": "先說要回答什麼，再談為什麼重要。",
+      "lines": [
+        "先回答核心問題：視覺步頻測量，在什麼條件下可信？RQ1 問精度，RQ2 問可靠度，RQ3 問敏感度，RQ4 問 cross-camera transport 與 external readiness。先問邊界，再看排名與外推。看證據。",
+        "pose estimation 是從 30.00 Hz 的影像估關節點；cadence 是每分鐘步數，代表 clip 的 Xsens reference 是 107.14 steps/min。",
+        "RQ1–RQ4 共用相同 gates，避免先結論再挑指標。",
+        "交付物是 trust checklist，不是新模型；這不是診斷工具。"
+      ]
+    },
+    {
       "key": "methods",
-      "title": "研究方法",
+      "title": "方法",
       "seconds": 95,
       "purpose": "先固定分析單位與 gates，再給模型細節。",
       "lines": [
@@ -92,30 +101,30 @@
       ]
     },
     {
-      "key": "results",
-      "title": "研究成果與貢獻",
-      "seconds": 180,
-      "purpose": "回答 RQ1–RQ4，並把不確定性放在數字旁邊。",
+      "key": "three_acts",
+      "title": "三幕",
+      "seconds": 140,
+      "purpose": "依序回答 RQ1–RQ4，並把不確定性放在數字旁邊。",
       "lines": [
         "成果先看 RQ1。MAE 最低的是 B3 1.23 steps/min、P2 1.31 steps/min、B5 1.32 steps/min；AlphaPose 是 1.78 steps/min，OpenPose 是 9.93 steps/min。",
         "P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min；B3、P2、B5 的 CI 重疊，P2 對 B3 的差距只有 0.08 steps/min，配對結果 0 wins／10 ties／1 losses，不能說 B3 顯著奪冠。",
-        "個體 worst-subject MAE 是 2.96 steps/min，個體差異大於排名；B3、P2、B5 的差距小於個體差異，排名不是穩定結論。相機分層只做 descriptive，不做推論。個體差異比排名差距更值得報告，這是小樣本的重要訊息。P2 的 worst-subject 誤差提醒我們，平均值不能代表個人。",
+        "個體 worst-subject MAE 是 2.96 steps/min，個體差異大於排名；B3、P2、B5 的差距小於個體差異，排名不是穩定結論。相機分層只做 descriptive，不做推論；平均值不能代表個人。",
         "RQ2 的 calibration bins 不是單調；低不確定度的 bin 仍有誤差，所以 reliability 只能排序，不能當校準。reliability 與 calibration 不同，不能互相替代。",
-        "coverage 是可保留的比例：retained 58%（58 clips），primary 53%（53 clips），都低於目標 80%；2 位受試者被排除，G2、S1、S2 是 not_estimable。primary MAE 不能當成完整母體表現，這是 coverage shortfall 的後果。coverage 不足是 negative result，不能忽略。",
+        "coverage 是可保留的比例：retained 58%（58 clips），primary 53%（53 clips），都低於目標 80%；2 位受試者被排除，G2、S1、S2 是 not_estimable。primary MAE 不能當成完整母體表現。coverage 不足是 negative result，不能忽略。",
         "RQ2：overall rho 是 0.37，95% CI 0.26–0.49；G4 的點估計 gate 是 pass，但 CI 跨過 0.30，所以是 weak evidence，不能說 calibration。",
         "RQ3 stress：35 conditions 裡有 12 個排名改變，P2 的 MAE 從 0.98 steps/min 到 4.99 steps/min；jitter 與 window shift 最傷。stress 下排名會變，方法選擇本身是條件依賴的。",
         "window 沒有安全長度：最短完整窗口 4.00 s 的 worst-model MAE 仍是 33.06 steps/min；短窗口只能當 descriptive。",
-        "common-mode failure 是所有模型同時往同一方向錯；這次只有 1 例，這是警告，不是 abstention 有效的證明，要小心。",
-        "RQ4 transport 整體 not_supported：T1 not_supported，rho -0.04；T2 not_estimable，coverage 62.5% 低於目標 80%；cross-camera 只換視角，不是 external validation。transport 的 target labels 沒有進訓練，這是 protocol 的要求。",
-        "trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，再決定是否報告。"
+        "common-mode failure 是所有模型同時往同一方向錯；這次只有 1 例，這是警告，不是 abstention 有效的證明，要小心。"
       ]
     },
     {
-      "key": "limitations",
-      "title": "研究限制",
-      "seconds": 25,
-      "purpose": "界定不能回答的部分。",
+      "key": "final_results",
+      "title": "最終研究成果",
+      "seconds": 55,
+      "purpose": "把 transport、checklist 與研究邊界收束成可檢查的條件。",
       "lines": [
+        "RQ4 transport 整體 not_supported：T1 not_supported，rho -0.04；T2 not_estimable，coverage 62.5% 低於目標 80%；cross-camera 只換視角，不是 external validation。transport 的 target labels 沒有進訓練，這是 protocol 的要求。不能外推。",
+        "trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，再決定是否報告。這是邊界。",
         "限制：11 位、單一資料集，不能外推；沒有外部多模型資料集，cross-camera 不是 external validation。Health&Gait 只有 AlphaPose、沒有 RGB，effective sample size 不足，不能測 fusion 或 common-mode；checklist 也還沒有前瞻驗證。所以不能說這個 checklist 已經可以臨床使用，這是邊界。"
       ]
     },
@@ -139,7 +148,7 @@
     },
     {
       "key": "closing",
-      "title": "尾頁",
+      "title": "謝謝",
       "seconds": 3,
       "purpose": "謝謝、Q&A、聯絡方式與邊界提醒。",
       "lines": [
@@ -222,10 +231,10 @@
     }
   ],
   "numbers_used": {
-    "scope_frame_rate_hz": "30.00 Hz",
-    "representative_reference_cadence": "107.14 steps/min",
     "representative_cadence_range": "89.23 steps/min",
+    "representative_reference_cadence": "107.14 steps/min",
     "p2_mae": "1.31 steps/min",
+    "scope_frame_rate_hz": "30.00 Hz",
     "n_participants": "11 位",
     "n_clips": "100 clips",
     "n_complete_case_clips": "88 clips",
@@ -269,7 +278,7 @@
     {
       "name": "sections",
       "ok": true,
-      "detail": "10 sections"
+      "detail": "11 sections"
     },
     {
       "name": "timing",

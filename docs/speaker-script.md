@@ -1,8 +1,8 @@
 # 8 分鐘口頭報告講稿與 Q&A
 
 - 總預算：446 秒（7:26）＋ 34 秒緩衝。
-- 語速模型：每分鐘 220 單位；CJK 字元計 1、Latin／數值 token 計 2。本文 1022 個 CJK 字元，工具估計 446 秒。
-- 來源：`results/deck_numbers.json`，run_id `20261204T070409372833Z-f49d6eff-cbf8ec`，sha256 `0f7629857d6bb988bbc86204d2dca912528e71568b0b3adf3775290e31cbef58`。
+- 語速模型：每分鐘 220 單位；CJK 字元計 1、Latin／數值 token 計 2。本文 1025 個 CJK 字元，工具估計 446 秒。
+- 來源：`results/deck_numbers.json`，run_id `20261208T025705430697Z-ec1eadcb-a6b946`，sha256 `ee50716b90e1a8e7eeec834cacb47bf0af1ffcce09198f0af89d39f84b11e7af`。
 - 所有數字由 `deck_numbers.json` 以 placeholder 帶入；講稿不引入新數字。
 - 排練狀態：尚未實測；需要報告者人工排練並記錄，工具估算不能代替。
 
@@ -10,37 +10,35 @@
 
 | 區段 | 秒數 | 目的 |
 |---|---:|---|
-| 1. 首頁 | 5 | 建立題目與邊界，不設區段標題。 |
+| 1. 封面 | 5 | 建立題目與邊界，不設區段標題。 |
 | 2. 目錄 | 5 | 讓聽眾知道行進方向。 |
-| 3. 研究目的 | 40 | 先說要回答什麼，再談為什麼重要。 |
-| 4. 研究動機 | 70 | 說明為什麼問題不是模型排名。 |
-| 5. 研究方法 | 95 | 先固定分析單位與 gates，再給模型細節。 |
-| 6. 研究成果與貢獻 | 180 | 回答 RQ1–RQ4，並把不確定性放在數字旁邊。 |
-| 7. 研究限制 | 25 | 界定不能回答的部分。 |
-| 8. 結論 | 20 | 帶走核心 lesson。 |
-| 9. 參考文獻 | 3 | 完整書目與 provenance 留在此頁。 |
-| 10. 尾頁 | 3 | 謝謝、Q&A、聯絡方式與邊界提醒。 |
+| 3. 背景 | 10 | 用一句話界定步頻與測量邊界。 |
+| 4. 動機 | 70 | 說明為什麼問題不是模型排名。 |
+| 5. 目的 | 40 | 先說要回答什麼，再談為什麼重要。 |
+| 6. 方法 | 95 | 先固定分析單位與 gates，再給模型細節。 |
+| 7. 三幕 | 140 | 依序回答 RQ1–RQ4，並把不確定性放在數字旁邊。 |
+| 8. 最終研究成果 | 55 | 把 transport、checklist 與研究邊界收束成可檢查的條件。 |
+| 9. 結論 | 20 | 帶走核心 lesson。 |
+| 10. 參考文獻 | 3 | 完整書目與 provenance 留在此頁。 |
+| 11. 謝謝 | 3 | 謝謝、Q&A、聯絡方式與邊界提醒。 |
 
 合計 446 秒；另留 34 秒緩衝。
 
 ## 逐段講稿
 
-### 1. 首頁（5 秒）
+### 1. 封面（5 秒）
 
 晚安，我們報告步頻測量的可信邊界。
 
 ### 2. 目錄（5 秒）
 
-依序是目的、動機、方法、成果、限制、結論與文獻。
+封面之後依序前進，從背景走到文獻。
 
-### 3. 研究目的（40 秒）
+### 3. 背景（10 秒）
 
-先回答核心問題：視覺步頻測量，在什麼條件下可信？RQ1 問精度，RQ2 問可靠度，RQ3 問敏感度，RQ4 問 cross-camera transport 與 external readiness。先問邊界，再看排名與外推。看證據。
-pose estimation 是從 30.00 Hz 的影像估關節點；cadence 是每分鐘步數，代表 clip 的 Xsens reference 是 107.14 steps/min。
-RQ1–RQ4 共用相同 gates，避免先結論再挑指標。
-交付物是 trust checklist，不是新模型；這不是診斷工具。
+步頻是每分鐘步數，是行動能力的核心時序量；本頁只談測量，不是診斷，也不談治療。
 
-### 4. 研究動機（70 秒）
+### 4. 動機（70 秒）
 
 為什麼這件事重要？步頻是高齡者步態的核心時序量，也是行動能力評估常看的數字；但視覺估計的誤差會沿著管線放大，最後變成看起來很精確、其實有條件的數字。
 不同模型可能給出不同答案：代表 clip 的 cross-model range 是 89.23 steps/min，Xsens reference 是 107.14 steps/min。
@@ -49,7 +47,14 @@ MAE 是平均絕對誤差，這次 P2 的 MAE 是 1.31 steps/min；但只看平�
 所以我們要問的不是哪個模型奪冠，而是哪些條件會讓同一模型變得不一樣。
 我們只能說在這個場域、這個族群、這個 pipeline 下，數字才成立。重點。
 
-### 5. 研究方法（95 秒）
+### 5. 目的（40 秒）
+
+先回答核心問題：視覺步頻測量，在什麼條件下可信？RQ1 問精度，RQ2 問可靠度，RQ3 問敏感度，RQ4 問 cross-camera transport 與 external readiness。先問邊界，再看排名與外推。看證據。
+pose estimation 是從 30.00 Hz 的影像估關節點；cadence 是每分鐘步數，代表 clip 的 Xsens reference 是 107.14 steps/min。
+RQ1–RQ4 共用相同 gates，避免先結論再挑指標。
+交付物是 trust checklist，不是新模型；這不是診斷工具。
+
+### 6. 方法（95 秒）
 
 方法先固定分析單位與 gates，再談模型細節。
 資料是 TOAGA：11 位受試者、100 clips，其中 88 clips 是完整三元組，涵蓋 3 個姿勢模型；Health&Gait 只作 single-model portability appendix。
@@ -62,33 +67,33 @@ agreement 看 cross-model range、within-subject rho 與 common-mode；common-mo
 隨機性固定 seed，rerun 必須得到相同測量；數字由 deck_numbers.json 管理，deck 與講稿共用相同 canonical report。
 外部 harness 要求多個 pose models、reference cadence、participant ID、fps、view；缺欄位就 fail closed，也不做外部推論。
 
-### 6. 研究成果與貢獻（180 秒）
+### 7. 三幕（140 秒）
 
 成果先看 RQ1。MAE 最低的是 B3 1.23 steps/min、P2 1.31 steps/min、B5 1.32 steps/min；AlphaPose 是 1.78 steps/min，OpenPose 是 9.93 steps/min。
 P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min；B3、P2、B5 的 CI 重疊，P2 對 B3 的差距只有 0.08 steps/min，配對結果 0 wins／10 ties／1 losses，不能說 B3 顯著奪冠。
-個體 worst-subject MAE 是 2.96 steps/min，個體差異大於排名；B3、P2、B5 的差距小於個體差異，排名不是穩定結論。相機分層只做 descriptive，不做推論。個體差異比排名差距更值得報告，這是小樣本的重要訊息。P2 的 worst-subject 誤差提醒我們，平均值不能代表個人。
+個體 worst-subject MAE 是 2.96 steps/min，個體差異大於排名；B3、P2、B5 的差距小於個體差異，排名不是穩定結論。相機分層只做 descriptive，不做推論；平均值不能代表個人。
 RQ2 的 calibration bins 不是單調；低不確定度的 bin 仍有誤差，所以 reliability 只能排序，不能當校準。reliability 與 calibration 不同，不能互相替代。
-coverage 是可保留的比例：retained 58%（58 clips），primary 53%（53 clips），都低於目標 80%；2 位受試者被排除，G2、S1、S2 是 not_estimable。primary MAE 不能當成完整母體表現，這是 coverage shortfall 的後果。coverage 不足是 negative result，不能忽略。
+coverage 是可保留的比例：retained 58%（58 clips），primary 53%（53 clips），都低於目標 80%；2 位受試者被排除，G2、S1、S2 是 not_estimable。primary MAE 不能當成完整母體表現。coverage 不足是 negative result，不能忽略。
 RQ2：overall rho 是 0.37，95% CI 0.26–0.49；G4 的點估計 gate 是 pass，但 CI 跨過 0.30，所以是 weak evidence，不能說 calibration。
 RQ3 stress：35 conditions 裡有 12 個排名改變，P2 的 MAE 從 0.98 steps/min 到 4.99 steps/min；jitter 與 window shift 最傷。stress 下排名會變，方法選擇本身是條件依賴的。
 window 沒有安全長度：最短完整窗口 4.00 s 的 worst-model MAE 仍是 33.06 steps/min；短窗口只能當 descriptive。
 common-mode failure 是所有模型同時往同一方向錯；這次只有 1 例，這是警告，不是 abstention 有效的證明，要小心。
-RQ4 transport 整體 not_supported：T1 not_supported，rho -0.04；T2 not_estimable，coverage 62.5% 低於目標 80%；cross-camera 只換視角，不是 external validation。transport 的 target labels 沒有進訓練，這是 protocol 的要求。
-trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，再決定是否報告。
 
-### 7. 研究限制（25 秒）
+### 8. 最終研究成果（55 秒）
 
+RQ4 transport 整體 not_supported：T1 not_supported，rho -0.04；T2 not_estimable，coverage 62.5% 低於目標 80%；cross-camera 只換視角，不是 external validation。transport 的 target labels 沒有進訓練，這是 protocol 的要求。不能外推。
+trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，再決定是否報告。這是邊界。
 限制：11 位、單一資料集，不能外推；沒有外部多模型資料集，cross-camera 不是 external validation。Health&Gait 只有 AlphaPose、沒有 RGB，effective sample size 不足，不能測 fusion 或 common-mode；checklist 也還沒有前瞻驗證。所以不能說這個 checklist 已經可以臨床使用，這是邊界。
 
-### 8. 結論（20 秒）
+### 9. 結論（20 秒）
 
 fusion 不是唯一瓶頸，reliability 不等於 calibration，domain 是最上游的條件。信任是條件式的：先檢查邊界，再決定是否報告。下一步是 external test protocol 與前瞻驗證；資料不足時，停止報告比補數字重要。
 
-### 9. 參考文獻（3 秒）
+### 10. 參考文獻（3 秒）
 
 完整書目與 provenance 見文獻頁。
 
-### 10. 尾頁（3 秒）
+### 11. 謝謝（3 秒）
 
 謝謝，歡迎問題與討論。
 
@@ -170,6 +175,6 @@ participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames�
 
 1. 目前狀態：尚未實測；需要報告者人工排練並記錄，工具估算不能代替。
 2. 至少排練三次並計時；最後一次錄音或錄影，檢查語速、停頓與轉場。
-3. 目標 446–480 秒；超過 8:00 時先砍研究動機與研究方法的細節，不砍成果區段的證據。
+3. 目標 446–480 秒；超過 8:00 時先砍動機與方法的細節，不砍成果區段的證據。
 4. 10 分鐘版本只加解釋與停頓，不新增主題或數字。
 5. 實測後以 `uv run python scripts/build_speaker_script.py --rehearsal-seconds <秒數>` 重跑；實測通過才標成 canonical。

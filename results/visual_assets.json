@@ -1,16 +1,16 @@
 {
-  "visuals_git_commit": "2317d78228d0c407dec484a490d9e6967fea1117",
+  "visuals_git_commit": "e7ea2308819d3bfa8e430aa4c6a7609a51110fe8",
   "visuals_git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
-  "source_report_run_id": "20261204T070409372833Z-f49d6eff-cbf8ec",
-  "source_report_git_commit": "7a5a6a028d3e604c18a51b62816c0c6eda2acd6c",
-  "generated_at_utc": "2026-12-04T07:05:18.172628+00:00",
-  "source_report_sha256": "0f7629857d6bb988bbc86204d2dca912528e71568b0b3adf3775290e31cbef58",
+  "source_report_run_id": "20261208T025705430697Z-ec1eadcb-a6b946",
+  "source_report_git_commit": "ea037de0cff3a378fceb99f2318cdd23cac03731",
+  "generated_at_utc": "2026-12-08T02:58:23.626053+00:00",
+  "source_report_sha256": "ee50716b90e1a8e7eeec834cacb47bf0af1ffcce09198f0af89d39f84b11e7af",
   "source_report_path": "results/deck_numbers.json",
   "assets": [
     {
       "id": "mae_dot_plot",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#methods",
       "license": "repo-internal",
@@ -46,7 +46,7 @@
     },
     {
       "id": "per_subject_errors",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#methods[P2]",
       "license": "repo-internal",
@@ -64,7 +64,7 @@
     },
     {
       "id": "bland_altman",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#methods[P2]",
       "license": "repo-internal",
@@ -82,7 +82,7 @@
     },
     {
       "id": "calibration_bins",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#reliability.bins",
       "license": "repo-internal",
@@ -100,7 +100,7 @@
     },
     {
       "id": "reliability_ranking",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#reliability.points",
       "license": "repo-internal",
@@ -118,7 +118,7 @@
     },
     {
       "id": "coverage_curve",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#coverage.points",
       "license": "repo-internal",
@@ -136,7 +136,7 @@
     },
     {
       "id": "stress_family_plot",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#stress.conditions",
       "license": "repo-internal",
@@ -154,7 +154,7 @@
     },
     {
       "id": "window_curve",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#window.conditions",
       "license": "repo-internal",
@@ -172,7 +172,7 @@
     },
     {
       "id": "agreement_scatter",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#agreement.points",
       "license": "repo-internal",
@@ -190,7 +190,7 @@
     },
     {
       "id": "camera_stratified",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#camera.cells",
       "license": "repo-internal",
@@ -208,7 +208,7 @@
     },
     {
       "id": "transport_dumbbell",
-      "section": "results",
+      "section": "three_acts",
       "type": "data_chart",
       "source": "results/deck_numbers.json#transport.participants",
       "license": "repo-internal",
@@ -226,7 +226,7 @@
     },
     {
       "id": "dataset_readiness_matrix",
-      "section": "limitations",
+      "section": "final_results",
       "type": "data_chart",
       "source": "docs/external-transport-protocol.md#7-dataset-readiness-matrix",
       "license": "repo-internal",
@@ -370,7 +370,7 @@
     },
     {
       "id": "synthetic_skeleton",
-      "section": "motivation",
+      "section": "background",
       "type": "synthetic_pose",
       "source": "src/gait_analysis/visuals.py#synthetic_skeleton_fixture",
       "license": "repo-internal",
@@ -410,8 +410,8 @@
       "type": "data_structure",
       "source": "results/deck_numbers.json#provenance",
       "license": "repo-internal",
-      "sha256": "5a1b3257d5cab2f93f7361cbf6dda9d02a25d9ae41d40e72aa7540c0d431dc23",
-      "alt_text": "Provenance panel with report run id, code commit, config hash, uv lock hash, and truncated hashes for 8 canonical artefacts.",
+      "sha256": "da76cceb36d1942061b58171198eef694e911b4e9da7e794695ea13615f8137a",
+      "alt_text": "Provenance panel with report run id, code commit, config hash, uv lock hash, and truncated hashes for 10 canonical artefacts.",
       "synthetic": false,
       "path": "results/visuals/provenance_manifest.png",
       "caption": "Run manifest 與 canonical artefact hashes（路徑 redact）",
