@@ -1,0 +1,304 @@
+{
+  "schema_version": "speaker-script/1",
+  "artifact_role": "draft",
+  "run_id": "20261208T031110226106Z-0b19e27d-fb8e19",
+  "created_at_utc": "2026-12-08T03:11:10.226106+00:00",
+  "git_commit": "da25c9c1b0a63960f751ee2b0e048671e8838df5",
+  "git_dirty": false,
+  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "config_sha256": "0b19e27d521388bac6cf4c81dc7a15d5b88ab6d027a343b23b13656c96477a11",
+  "report": {
+    "path": "results/deck_numbers.json",
+    "sha256": "73c80118c931c0909ab90b9568154814bc370e368d12457e45d043748fb77f9d",
+    "manifest_path": "results/deck_numbers.manifest.json",
+    "manifest_sha256": "08ef529f23e505d1dd297005e548498f9daeb2711737397a56e72d8c74c71ce5",
+    "run_id": "20261208T030958619686Z-ec1eadcb-044c32",
+    "git_commit": "297d9e39891d2224ba30ed981ae990c60de5d3df",
+    "git_dirty": false,
+    "artifact_role": "canonical"
+  },
+  "speaking_rate_cpm": 220,
+  "script_seconds": 446,
+  "buffer_seconds": 34,
+  "character_count": 1025,
+  "estimated_seconds": 446,
+  "rehearsal": {
+    "measured_seconds": null,
+    "ok": null,
+    "detail": "not recorded; a human rehearsal is required before the presentation",
+    "status": "pending_human"
+  },
+  "sections": [
+    {
+      "key": "cover",
+      "title": "封面",
+      "seconds": 5,
+      "purpose": "建立題目與邊界，不設區段標題。",
+      "lines": [
+        "晚安，我們報告步頻測量的可信邊界。"
+      ]
+    },
+    {
+      "key": "toc",
+      "title": "目錄",
+      "seconds": 5,
+      "purpose": "讓聽眾知道行進方向。",
+      "lines": [
+        "封面之後依序前進，從背景走到文獻。"
+      ]
+    },
+    {
+      "key": "background",
+      "title": "背景",
+      "seconds": 10,
+      "purpose": "用一句話界定步頻與測量邊界。",
+      "lines": [
+        "步頻是每分鐘步數，是行動能力的核心時序量；本頁只談測量，不是診斷，也不談治療。"
+      ]
+    },
+    {
+      "key": "motivation",
+      "title": "動機",
+      "seconds": 70,
+      "purpose": "說明為什麼問題不是模型排名。",
+      "lines": [
+        "為什麼這件事重要？步頻是高齡者步態的核心時序量，也是行動能力評估常看的數字；但視覺估計的誤差會沿著管線放大，最後變成看起來很精確、其實有條件的數字。",
+        "不同模型可能給出不同答案：代表 clip 的 cross-model range 是 89.23 steps/min，Xsens reference 是 107.14 steps/min。",
+        "這不是模型誰比較潮的問題，而是同一測量在不同條件下會變。文獻多只報平均精度，較少報何時不可信、何時該停止。",
+        "MAE 是平均絕對誤差，這次 P2 的 MAE 是 1.31 steps/min；但只看平均，會把個體、相機與場域差異藏起來。",
+        "所以我們要問的不是哪個模型奪冠，而是哪些條件會讓同一模型變得不一樣。",
+        "我們只能說在這個場域、這個族群、這個 pipeline 下，數字才成立。重點。"
+      ]
+    },
+    {
+      "key": "purpose",
+      "title": "目的",
+      "seconds": 40,
+      "purpose": "先說要回答什麼，再談為什麼重要。",
+      "lines": [
+        "先回答核心問題：視覺步頻測量，在什麼條件下可信？RQ1 問精度，RQ2 問可靠度，RQ3 問敏感度，RQ4 問 cross-camera transport 與 external readiness。先問邊界，再看排名與外推。看證據。",
+        "pose estimation 是從 30.00 Hz 的影像估關節點；cadence 是每分鐘步數，代表 clip 的 Xsens reference 是 107.14 steps/min。",
+        "RQ1–RQ4 共用相同 gates，避免先結論再挑指標。",
+        "交付物是 trust checklist，不是新模型；這不是診斷工具。"
+      ]
+    },
+    {
+      "key": "methods",
+      "title": "方法",
+      "seconds": 95,
+      "purpose": "先固定分析單位與 gates，再給模型細節。",
+      "lines": [
+        "方法先固定分析單位與 gates，再談模型細節。",
+        "資料是 TOAGA：11 位受試者、100 clips，其中 88 clips 是完整三元組，涵蓋 3 個姿勢模型；Health&Gait 只作 single-model portability appendix。",
+        "管線從 ingest 到 report，每個階段有 typed boundary、config 與 manifest，任何階段失敗都會回傳具名錯誤，不會默默補值。",
+        "分析單位是受試者層級，採 participant-level split、固定 gates、participant-clustered bootstrap；test set 在建模前就凍結。",
+        "gate 門檻與狀態都寫進 manifest，狀態不會漂移。",
+        "reliability 用 LOSO ridge，特徵是品質訊號，目標是預測絕對誤差排序；stress 跑 35 conditions，看排名與誤差怎麼變。",
+        "window 比較 12 conditions 與 paired full-clip reference；event detector 要求 4 stride intervals，且 3 events per side。",
+        "agreement 看 cross-model range、within-subject rho 與 common-mode；common-mode 是共享系統偏差；transport 做 camera-disjoint 的 T1、T2、T3。",
+        "隨機性固定 seed，rerun 必須得到相同測量；數字由 deck_numbers.json 管理，deck 與講稿共用相同 canonical report。",
+        "外部 harness 要求多個 pose models、reference cadence、participant ID、fps、view；缺欄位就 fail closed，也不做外部推論。"
+      ]
+    },
+    {
+      "key": "three_acts",
+      "title": "三幕",
+      "seconds": 140,
+      "purpose": "依序回答 RQ1–RQ4，並把不確定性放在數字旁邊。",
+      "lines": [
+        "成果先看 RQ1。MAE 最低的是 B3 1.23 steps/min、P2 1.31 steps/min、B5 1.32 steps/min；AlphaPose 是 1.78 steps/min，OpenPose 是 9.93 steps/min。",
+        "P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min；B3、P2、B5 的 CI 重疊，P2 對 B3 的差距只有 0.08 steps/min，配對結果 0 wins／10 ties／1 losses，不能說 B3 顯著奪冠。",
+        "個體 worst-subject MAE 是 2.96 steps/min，個體差異大於排名；B3、P2、B5 的差距小於個體差異，排名不是穩定結論。相機分層只做 descriptive，不做推論；平均值不能代表個人。",
+        "RQ2 的 calibration bins 不是單調；低不確定度的 bin 仍有誤差，所以 reliability 只能排序，不能當校準。reliability 與 calibration 不同，不能互相替代。",
+        "coverage 是可保留的比例：retained 58%（58 clips），primary 53%（53 clips），都低於目標 80%；2 位受試者被排除，G2、S1、S2 是 not_estimable。primary MAE 不能當成完整母體表現。coverage 不足是 negative result，不能忽略。",
+        "RQ2：overall rho 是 0.37，95% CI 0.26–0.49；G4 的點估計 gate 是 pass，但 CI 跨過 0.30，所以是 weak evidence，不能說 calibration。",
+        "RQ3 stress：35 conditions 裡有 12 個排名改變，P2 的 MAE 從 0.98 steps/min 到 4.99 steps/min；jitter 與 window shift 最傷。stress 下排名會變，方法選擇本身是條件依賴的。",
+        "window 沒有安全長度：最短完整窗口 4.00 s 的 worst-model MAE 仍是 33.06 steps/min；短窗口只能當 descriptive。",
+        "common-mode failure 是所有模型同時往同一方向錯；這次只有 1 例，這是警告，不是 abstention 有效的證明，要小心。"
+      ]
+    },
+    {
+      "key": "final_results",
+      "title": "最終研究成果",
+      "seconds": 55,
+      "purpose": "把 transport、checklist 與研究邊界收束成可檢查的條件。",
+      "lines": [
+        "RQ4 transport 整體 not_supported：T1 not_supported，rho -0.04；T2 not_estimable，coverage 62.5% 低於目標 80%；cross-camera 只換視角，不是 external validation。transport 的 target labels 沒有進訓練，這是 protocol 的要求。不能外推。",
+        "trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，再決定是否報告。這是邊界。",
+        "限制：11 位、單一資料集，不能外推；沒有外部多模型資料集，cross-camera 不是 external validation。Health&Gait 只有 AlphaPose、沒有 RGB，effective sample size 不足，不能測 fusion 或 common-mode；checklist 也還沒有前瞻驗證。所以不能說這個 checklist 已經可以臨床使用，這是邊界。"
+      ]
+    },
+    {
+      "key": "conclusion",
+      "title": "結論",
+      "seconds": 20,
+      "purpose": "帶走核心 lesson。",
+      "lines": [
+        "fusion 不是唯一瓶頸，reliability 不等於 calibration，domain 是最上游的條件。信任是條件式的：先檢查邊界，再決定是否報告。下一步是 external test protocol 與前瞻驗證；資料不足時，停止報告比補數字重要。"
+      ]
+    },
+    {
+      "key": "references",
+      "title": "參考文獻",
+      "seconds": 3,
+      "purpose": "完整書目與 provenance 留在此頁。",
+      "lines": [
+        "完整書目與 provenance 見文獻頁。"
+      ]
+    },
+    {
+      "key": "closing",
+      "title": "謝謝",
+      "seconds": 3,
+      "purpose": "謝謝、Q&A、聯絡方式與邊界提醒。",
+      "lines": [
+        "謝謝，歡迎問題與討論。"
+      ]
+    }
+  ],
+  "qa": [
+    {
+      "topic": "sample_size",
+      "question": "為什麼只有 11 位？",
+      "answer": "TOAGA 釋出的參與者比可分析母體多，但只有 11 位 位有 Xsens reference，完整三元組是 88 clips／100 clips。這是可分析母體，不是我們挑掉的結果。小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。",
+      "boundary": "不能說這 11 位 位代表所有高齡者。"
+    },
+    {
+      "topic": "cross_camera",
+      "question": "cross-camera transport 為何不是 external validation？",
+      "answer": "它只換相機視角，資料集、reference、protocol 都相同；participant 是 disjoint，但場域沒有換。整體結果是 not_supported：T1 not_supported，rho -0.04；T2 not_estimable，coverage 62.5%，低於目標 80%。external validation 需要新的資料集、新的場域與獨立 reference。",
+      "boundary": "我們只能說在 TOAGA 內，相機視角 transport 未獲支持。"
+    },
+    {
+      "topic": "p2_ranking",
+      "question": "P2 為何沒有贏？",
+      "answer": "P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min。P2 對 B3 的差距只有 0.08 steps/min，配對結果是 0 wins、10 ties、1 losses，CI 也重疊。重點不是誰奪冠，而是 B3、P2、B5 幾乎打平，個體差異更大。",
+      "boundary": "不能說 B3 顯著較好。"
+    },
+    {
+      "topic": "no_video",
+      "question": "為什麼不用真實影片？",
+      "answer": "這是隱私與研究設計的選擇：真實影片、frames、個別 skeleton 都可能重新識別參與者。簡報只用 aggregate 圖表與 synthetic pose 示意，足以說明方法與結果。要看影片才能相信的 claim，我們就不放進主證據。",
+      "boundary": "沒有影片不等於沒有驗證，但影片也不是本研究的展示素材。"
+    },
+    {
+      "topic": "health_gait",
+      "question": "Health&Gait 為何不能測 full scheme？",
+      "answer": "它只釋出 AlphaPose、沒有來源 RGB，所以只能跑單一模型；effective sample size 不足，無法估計。沒有多模型就沒有 fusion、ESS 或 common-mode，不能回答 RQ4 的 full scheme。它最多是 single-model portability appendix，不是 L4。",
+      "boundary": "不能把 single-model 結果說成 external transport。"
+    },
+    {
+      "topic": "clinical",
+      "question": "這能不能臨床使用？",
+      "answer": "不行，這是測量與決策支援研究，不是診斷、跌倒預測或治療建議。樣本只有 11 位、單一資料集，checklist 也還沒有前瞻驗證。臨床使用需要場域驗證、同意與監管審查。",
+      "boundary": "這不是診斷工具；這個結果不支持臨床決策。我們只能說在這個場域、這個族群、這個 pipeline 下，結果成立。"
+    },
+    {
+      "topic": "common_mode",
+      "question": "common-mode 只有 1 例，還能說什麼？",
+      "answer": "我們只能說偵測到 1 例 common-mode failure，failure rate 不可估計。這是警告訊號，不是 abstention 有效的證明。下一步要更大的樣本與更多失效案例。",
+      "boundary": "不能說我們解決了 common-mode。"
+    },
+    {
+      "topic": "coverage",
+      "question": "coverage 只有 53%，夠嗎？",
+      "answer": "不夠；目標是 80%，實際 retained 是 58%（58 clips），primary 是 53%（53 clips）。2 位受試者被排除，所以 G2、S1、S2 是 not_estimable，不能把 primary MAE 當成完整覆蓋。這是 negative result，也是報告的邊界。",
+      "boundary": "低 coverage 下的 MAE 不能外推成高 coverage 的表現。"
+    },
+    {
+      "topic": "g4_ci",
+      "question": "G4 的 CI 跨過門檻，算通過嗎？",
+      "answer": "點估計是 0.37，門檻是 0.30，gate 狀態是 pass，但 95% CI 是 0.26–0.49，跨過門檻。所以我們說 weak evidence，不說 calibration 或強證據。可靠度能排序誤差，但不保證校準。",
+      "boundary": "不能把點估計通過說成確定通過。"
+    },
+    {
+      "topic": "should_downgrade",
+      "question": "Should 面板降級會怎樣？",
+      "answer": "canonical layout 需要 Should 面板；缺 panel 時 canonical builder 會 fail closed，不能產生看起來完整的 deck。降級時要刪掉該 panel，或在該主題標 exploratory 並在 limitation 說明；不能把 exploratory 數字當 canonical。這是研究誠信的紅線。",
+      "boundary": "降級不是刪掉證據，而是把 claim 縮到資料支持的範圍。"
+    },
+    {
+      "topic": "reproducibility",
+      "question": "數字要怎麼重跑？",
+      "answer": "每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，deck_numbers.json 是唯一數字來源。clean checkout 加上相同 config，才能重現相同數字。",
+      "boundary": "口頭數字或手改結果都不算 canonical。"
+    },
+    {
+      "topic": "privacy",
+      "question": "參與者隱私怎麼保護？",
+      "answer": "participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames、pose dumps 都不進版控。簡報只用 aggregate 與 synthetic 素材，沒有可識別影像。派生資料也當成敏感資料處理。",
+      "boundary": "不能把 participant data 貼進 prompt、issue 或 commit。"
+    }
+  ],
+  "numbers_used": {
+    "representative_cadence_range": "89.23 steps/min",
+    "representative_reference_cadence": "107.14 steps/min",
+    "p2_mae": "1.31 steps/min",
+    "scope_frame_rate_hz": "30.00 Hz",
+    "n_participants": "11 位",
+    "n_clips": "100 clips",
+    "n_complete_case_clips": "88 clips",
+    "n_models": "3 個",
+    "stress_n_conditions": "35 conditions",
+    "window_n_conditions": "12 conditions",
+    "window_event_min_stride_intervals": "4 stride intervals",
+    "window_event_min_events_per_side": "3 events per side",
+    "b3_mae": "1.23 steps/min",
+    "b5_mae": "1.32 steps/min",
+    "b1_mae": "1.78 steps/min",
+    "b2_mae": "9.93 steps/min",
+    "g1_value": "1.31 steps/min",
+    "g1_threshold": "1.20 steps/min",
+    "head_to_head_p2_vs_b3_mae_difference": "0.08 steps/min",
+    "head_to_head_p2_vs_b3_wins": "0 wins",
+    "head_to_head_p2_vs_b3_ties": "10 ties",
+    "head_to_head_p2_vs_b3_losses": "1 losses",
+    "p2_worst_participant_mae": "2.96 steps/min",
+    "coverage_actual": "58%",
+    "coverage_retained": "58 clips",
+    "coverage_primary": "53%",
+    "coverage_primary_clips": "53 clips",
+    "coverage_target": "80%",
+    "coverage_excluded_participants": "2 位",
+    "reliability_overall_rho": "0.37",
+    "reliability_overall_ci_low": "0.26",
+    "reliability_overall_ci_high": "0.49",
+    "reliability_g4_threshold": "0.30",
+    "stress_n_ranking_changes": "12",
+    "stress_p2_mae_min": "0.98 steps/min",
+    "stress_p2_mae_max": "4.99 steps/min",
+    "window_first_complete_coverage_duration": "4.00 s",
+    "window_first_complete_worst_model_mae": "33.06 steps/min",
+    "agreement_common_mode_cases": "1 例",
+    "transport_t1_rho": "-0.04",
+    "transport_t2_coverage": "62.5%",
+    "transport_t2_target_coverage": "80%"
+  },
+  "checks": [
+    {
+      "name": "sections",
+      "ok": true,
+      "detail": "11 sections"
+    },
+    {
+      "name": "timing",
+      "ok": true,
+      "detail": "estimated 446s within 446–480s"
+    },
+    {
+      "name": "numbers",
+      "ok": true,
+      "detail": "all spoken numbers are rendered from deck_numbers.json"
+    },
+    {
+      "name": "qa",
+      "ok": true,
+      "detail": "12 Q&A items"
+    },
+    {
+      "name": "terms",
+      "ok": true,
+      "detail": "five terms explained with a number"
+    }
+  ]
+}
