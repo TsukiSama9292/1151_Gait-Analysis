@@ -4,6 +4,7 @@ import pytest
 
 from gait_analysis.calibration import (
     RISK_GROUP_MIN_PARTICIPANTS,
+    CalibrationDecision,
     ClipSetSummary,
     ConformalCalibrationConfig,
     RiskScore,
@@ -251,6 +252,33 @@ def test_decision_distinguishes_supported_from_too_wide() -> None:
     assert ninety_supported.status == "supported"
     assert ninety_below.status == "coverage_below_target"
     assert ninety_below.message.startswith("接近但未達 90%")
+
+
+def test_decision_status_must_match_its_thresholds() -> None:
+    with pytest.raises(ValueError, match="coverage_below_target"):
+        CalibrationDecision(
+            coverage_target=0.8,
+            status="coverage_below_target",
+            hits=9,
+            n=11,
+            coverage=9 / 11,
+            mean_width_steps_min=4.0,
+            min_hits=9,
+            max_mean_width_steps_min=5.0,
+            message="inconsistent",
+        )
+    with pytest.raises(ValueError, match="supported_too_wide"):
+        CalibrationDecision(
+            coverage_target=0.8,
+            status="supported_too_wide",
+            hits=9,
+            n=11,
+            coverage=9 / 11,
+            mean_width_steps_min=4.0,
+            min_hits=9,
+            max_mean_width_steps_min=5.0,
+            message="inconsistent",
+        )
 
 
 def test_not_estimable_target_does_not_use_the_maximum_residual() -> None:

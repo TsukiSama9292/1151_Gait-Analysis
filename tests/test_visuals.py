@@ -9,6 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from canonical_report import canonical_report_payload
 
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import RunManifest
@@ -28,13 +29,13 @@ from gait_analysis.visuals import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = REPO_ROOT / "results" / "deck_numbers.json"
-RELIABILITY_PATH = REPO_ROOT / "results" / "reliability.json"
 SECTIONS = (
-    "purpose",
+    "background",
     "motivation",
+    "purpose",
     "methods",
-    "results",
-    "limitations",
+    "three_acts",
+    "final_results",
     "conclusion",
     "references",
 )
@@ -79,7 +80,7 @@ def _asset(tmp_path: Path, section: str) -> dict[str, object]:
     return {
         "id": f"asset_{section}",
         "section": section,
-        "type": "data_structure" if section != "results" else "data_chart",
+        "type": "data_structure" if section != "three_acts" else "data_chart",
         "source": "results/deck_numbers.json#test",
         "license": "repo-internal",
         "sha256": _sha256(path),
@@ -87,9 +88,9 @@ def _asset(tmp_path: Path, section: str) -> dict[str, object]:
         "synthetic": False,
         "path": str(path.relative_to(tmp_path)),
         "caption": "Test caption",
-        "n": 3 if section == "results" else None,
-        "units": "steps/min" if section == "results" else None,
-        "takeaway": "Test takeaway" if section == "results" else None,
+        "n": 3 if section == "three_acts" else None,
+        "units": "steps/min" if section == "three_acts" else None,
+        "takeaway": "Test takeaway" if section == "three_acts" else None,
         "width_px": _png_size(path)[0],
         "height_px": _png_size(path)[1],
         "contains_identifiable_media": False,
@@ -281,17 +282,17 @@ def test_registry_rejects_unknown_report_visual_ids(tmp_path: Path) -> None:
 def test_registry_rejects_visual_in_wrong_section(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
 
-    with pytest.raises(StageError, match="is in section results"):
+    with pytest.raises(StageError, match="is in section three_acts"):
         _validate(
             payload,
             tmp_path,
-            expected_visual_sections={"asset_results": ("motivation",)},
+            expected_visual_sections={"asset_three_acts": ("motivation",)},
         )
 
 
 def test_data_chart_requires_n_units_and_takeaway(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
-    results = next(asset for asset in payload["assets"] if asset["section"] == "results")  # type: ignore[index]
+    results = next(asset for asset in payload["assets"] if asset["section"] == "three_acts")  # type: ignore[index]
     results["units"] = None
 
     with pytest.raises(StageError, match="no units"):
@@ -369,36 +370,9 @@ def test_manifest_schema_covers_every_run_manifest_field() -> None:
 
 
 def _report_payload() -> dict:
-    """Load the canonical report payload, completing legacy reliability rows.
+    """Assemble the canonical report payload from the committed artefacts."""
 
-    ``results/deck_numbers.json`` predates the per-prediction reliability
-    points. The strict decoder requires them, so the test fixture fills them
-    from the canonical ``reliability.json`` artifact without weakening the
-    production decoder.
-    """
-
-    payload = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
-    reliability = payload["reliability"]
-    if "points" in reliability:
-        return payload
-    source = reliability["source"]
-    rows = json.loads(RELIABILITY_PATH.read_text(encoding="utf-8"))["predictions"]
-    reliability["points"] = [
-        {
-            "clip_key": row["clip_key"],
-            "participant_id": row["participant_id"],
-            "model": row["model"],
-            "sigma_hat_steps_min": row["sigma_hat_steps_min"],
-            "abs_error_steps_min": row["abs_error_steps_min"],
-            "source": {
-                **source,
-                "field_path": f"predictions[{index}]",
-                "derivation": "filled from results/reliability.json for tests",
-            },
-        }
-        for index, row in enumerate(rows)
-    ]
-    return payload
+    return canonical_report_payload()
 
 
 def _write_report(path: Path) -> dict:

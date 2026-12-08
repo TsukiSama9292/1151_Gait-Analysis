@@ -20,44 +20,94 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, is_dataclass, replace
 from typing import Any, Literal, Union, get_args, get_origin, get_type_hints
 
+from .calibration import (
+    CalibrationDecision,
+    CalibrationStatus,
+    ConformalCalibrationConfig,
+    DeploymentInterval,
+)
 from .errors import StageError
+from .weights import WeightExplorationConfig
 
 SECTION_ORDER = (
     "cover",
     "toc",
-    "purpose",
+    "background",
     "motivation",
+    "purpose",
     "methods",
-    "results",
-    "limitations",
+    "three_acts",
+    "final_results",
     "conclusion",
     "references",
     "closing",
 )
 CONTENT_SECTIONS = (
-    "purpose",
+    "background",
     "motivation",
+    "purpose",
     "methods",
-    "results",
-    "limitations",
+    "three_acts",
+    "final_results",
     "conclusion",
     "references",
 )
 SECTION_TITLES = {
-    "cover": "首頁",
+    "cover": "封面",
     "toc": "目錄",
-    "purpose": "研究目的",
-    "motivation": "研究動機",
-    "methods": "研究方法",
-    "results": "研究成果與貢獻",
-    "limitations": "研究限制",
+    "background": "背景",
+    "motivation": "動機",
+    "purpose": "目的",
+    "methods": "方法",
+    "three_acts": "三幕",
+    "final_results": "最終研究成果",
     "conclusion": "結論",
     "references": "參考文獻",
-    "closing": "尾頁",
+    "closing": "謝謝",
 }
 MIN_DECK_PAGES = 20
 MAX_DECK_PAGES = 27
-REQUIRED_ARTIFACTS = ("internal", "reliability", "fusion", "stress_pose", "transport")
+THREE_ACT_PAGE_COUNTS = (3, 3, 4)
+CALIBRATION_STATUSES = frozenset(get_args(CalibrationStatus))
+_DEFAULT_CALIBRATION = ConformalCalibrationConfig()
+_DEFAULT_WEIGHTS = WeightExplorationConfig()
+CALIBRATION_TARGET_LEVELS = dict(
+    zip(_DEFAULT_CALIBRATION.coverage_targets, _DEFAULT_CALIBRATION.min_hits, strict=True)
+)
+CALIBRATION_WIDTH_LIMITS = dict(
+    zip(
+        _DEFAULT_CALIBRATION.coverage_targets,
+        _DEFAULT_CALIBRATION.max_mean_width_steps_min,
+        strict=True,
+    )
+)
+CALIBRATION_METHOD_LABELS = {
+    "grid": "格子搜尋",
+    "ga": "基因演算法",
+    "genetic": "基因演算法",
+    "budget_aligned": "預算對齊",
+}
+CALIBRATION_STATUS_LABELS = {
+    "supported": "supported（達標）",
+    "supported_too_wide": "supported_too_wide（校準有效，但區間太寬）",
+    "coverage_below_target": "coverage_below_target（未達命中門檻）",
+    "not_estimable": "not_estimable（無法估計）",
+}
+DECK_TITLE = "步頻量測的可信邊界"
+DECK_SUBTITLE = "高齡者影片步頻分析的可重現性、不確定性與校準"
+DECK_THESIS = (
+    "視覺步頻量測的價值，不在於選出哪一個模型，"
+    "而在於能否說清楚這個數字在什麼條件下可信、什麼時候應該停止報告。"
+)
+REQUIRED_ARTIFACTS = (
+    "internal",
+    "reliability",
+    "fusion",
+    "stress_pose",
+    "transport",
+    "calibration",
+    "weights",
+)
 SHOULD_ARTIFACTS = {
     "windows": "window_sweep",
     "camera_stratified": "camera_stratified",
@@ -136,11 +186,12 @@ class DeckPagePlan:
 
     cover: int
     toc: int
-    purpose: int
+    background: int
     motivation: int
+    purpose: int
     methods: int
-    results: int
-    limitations: int
+    three_acts: int
+    final_results: int
     conclusion: int
     references: int
     closing: int
@@ -174,7 +225,7 @@ class DeckPagePlan:
         if extra or missing:
             raise StageError(
                 "report",
-                f"page plan must contain exactly the ten sections; "
+                f"page plan must contain exactly the eleven sections; "
                 f"missing={sorted(missing)} extra={sorted(extra)}",
             )
         return cls(**{name: counts[name] for name in SECTION_ORDER})
@@ -195,53 +246,51 @@ class Section:
 # derived from this layout by :data:`CANONICAL_PAGE_PLAN`, never repeated in a
 # separate config file.
 CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
+    "background": {
+        "content": ((0,), (1,)),
+        "visuals": (("synthetic_skeleton",), ("pipeline_diagram",)),
+    },
+    "motivation": {
+        "content": ((0,), (1,)),
+        "visuals": (("model_disagreement",), ("per_subject_errors",)),
+    },
     "purpose": {
         "content": ((0, 1, 2),),
         "visuals": (("four_layer_diagram", "dataset_readiness_matrix"),),
     },
-    "motivation": {
-        "content": ((0, 1, 2),),
-        "visuals": (("model_disagreement", "synthetic_skeleton"),),
-    },
     "methods": {
-        "content": ((0, 1), (2, 3), (4, 5, 6, 7), (8, 9)),
+        "content": ((0, 1, 2), (3, 4, 5)),
         "visuals": (
-            ("pipeline_diagram", "folder_tree"),
-            ("csv_schema", "manifest_schema"),
-            ("camera_stratified", "synthetic_skeleton"),
-            ("transport_harness",),
+            ("dataset_readiness_matrix", "pipeline_diagram"),
+            ("folder_tree", "csv_schema"),
         ),
     },
-    "results": {
-        "content": (
-            (0, 1),
-            (10,),
-            (2,),
-            (3, 4),
-            (5, 6),
-            (7,),
-            (8,),
-            (9,),
-            (11,),
-        ),
+    # The three-act section is one report section split into three story acts:
+    # 3 pages of initial findings, 3 pages of diagnosis, 4 pages of adjusted
+    # results. Visual ids are the pre-calibration placeholders; ticket 05 swaps
+    # in the dedicated calibration and weight visuals.
+    "three_acts": {
+        "content": ((0,), (1,), (2,), (3,), (4,), (5,), (6,), (7,), (8,), (9,)),
+        "acts": ((0, 1, 2), (3, 4, 5), (6, 7, 8, 9)),
         "visuals": (
-            ("mae_dot_plot", "per_subject_errors"),
-            ("camera_stratified",),
+            ("mae_dot_plot",),
+            ("per_subject_errors", "bland_altman"),
             ("reliability_ranking", "calibration_bins"),
-            ("coverage_curve", "bland_altman"),
-            ("trust_checklist", "coverage_curve"),
-            ("stress_family_plot",),
-            ("window_curve", "stress_family_plot"),
-            ("agreement_scatter",),
-            ("transport_dumbbell", "agreement_scatter"),
+            ("coverage_curve", "window_curve"),
+            ("transport_dumbbell", "transport_harness"),
+            ("agreement_scatter", "camera_stratified"),
+            ("trust_checklist", "manifest_schema"),
+            ("four_layer_diagram",),
+            ("calibration_bins", "coverage_curve"),
+            ("mae_dot_plot", "stress_family_plot"),
         ),
     },
-    "limitations": {
-        "content": ((0, 1, 2), (3, 4, 5, 6), (7, 8, 9)),
+    "final_results": {
+        "content": ((0,), (1,), (2,)),
         "visuals": (
-            ("dataset_readiness_matrix",),
             ("coverage_curve",),
-            ("transport_dumbbell",),
+            ("dataset_readiness_matrix", "coverage_curve"),
+            ("trust_checklist",),
         ),
     },
     "conclusion": {
@@ -389,6 +438,376 @@ class ReliabilitySummary:
                 point.abs_error_steps_min
             ):
                 raise StageError("report", "reliability prediction row has a non-finite value")
+
+
+@dataclass(frozen=True)
+class CalibrationInterval:
+    """One participant's jackknife+ interval at a fixed coverage target."""
+
+    participant_id: str
+    n_clips: int
+    estimated_cadence_steps_min: float
+    reference_cadence_steps_min: float
+    abs_error_steps_min: float
+    half_width_steps_min: float
+    width_steps_min: float
+    low_steps_min: float
+    high_steps_min: float
+    covered: bool
+    estimable: bool
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class CalibrationTarget:
+    """Coverage and width for one target level of the primary calibration."""
+
+    coverage_target: float
+    alpha: float
+    n_participants: int
+    hits: int
+    coverage: float
+    coverage_ci_low: float
+    coverage_ci_high: float
+    mean_width_steps_min: float
+    median_width_steps_min: float
+    min_width_steps_min: float
+    max_width_steps_min: float
+    width_ci_low: float
+    width_ci_high: float
+    width_bootstrap_n_valid: int
+    width_bootstrap_degenerate: bool
+    decision: CalibrationDecision
+    deployment: DeploymentInterval
+    intervals: tuple[CalibrationInterval, ...]
+    source: SourceRef
+
+    def __post_init__(self) -> None:
+        if len(self.intervals) != self.n_participants:
+            raise StageError(
+                "report",
+                f"calibration target {self.coverage_target:g} has "
+                f"{len(self.intervals)} intervals but reports n={self.n_participants}",
+            )
+        hits = sum(1 for interval in self.intervals if interval.covered)
+        if hits != self.hits:
+            raise StageError(
+                "report",
+                f"calibration target {self.coverage_target:g} reports {self.hits} hits "
+                f"but its intervals contain {hits}",
+            )
+        if not all(interval.estimable for interval in self.intervals):
+            raise StageError(
+                "report",
+                f"calibration target {self.coverage_target:g} has a not-estimable interval",
+            )
+        if self.decision.status not in CALIBRATION_STATUSES:
+            raise StageError(
+                "report",
+                f"calibration target {self.coverage_target:g} has unknown decision "
+                f"{self.decision.status!r}",
+            )
+        if self.decision.status == "not_estimable":
+            raise StageError(
+                "report",
+                f"calibration target {self.coverage_target:g} is not estimable",
+            )
+        if not math.isclose(
+            self.decision.coverage_target, self.coverage_target, rel_tol=0.0, abs_tol=1e-12
+        ):
+            raise StageError("report", "calibration decision coverage target does not match")
+        if self.decision.hits != self.hits or self.decision.n != self.n_participants:
+            raise StageError("report", "calibration decision counts do not match the target")
+        if self.decision.coverage is None or not math.isclose(
+            self.decision.coverage, self.coverage, rel_tol=0.0, abs_tol=1e-12
+        ):
+            raise StageError("report", "calibration decision coverage does not match the target")
+        if self.decision.mean_width_steps_min is None or not math.isclose(
+            self.decision.mean_width_steps_min,
+            self.mean_width_steps_min,
+            rel_tol=0.0,
+            abs_tol=1e-12,
+        ):
+            raise StageError("report", "calibration decision width does not match the target")
+        expected_hits = CALIBRATION_TARGET_LEVELS.get(round(self.coverage_target, 3))
+        if expected_hits is None or self.decision.min_hits != expected_hits:
+            raise StageError(
+                "report",
+                f"calibration target {self.coverage_target:g} has an unexpected hit threshold",
+            )
+        expected_width = CALIBRATION_WIDTH_LIMITS[round(self.coverage_target, 3)]
+        if not math.isclose(
+            self.decision.max_mean_width_steps_min,
+            expected_width,
+            rel_tol=0.0,
+            abs_tol=1e-12,
+        ):
+            raise StageError(
+                "report",
+                f"calibration target {self.coverage_target:g} has an unexpected width threshold",
+            )
+        if not math.isclose(
+            self.deployment.coverage_target, self.coverage_target, rel_tol=0.0, abs_tol=1e-12
+        ):
+            raise StageError("report", "calibration deployment coverage target does not match")
+        if self.deployment.n_calibration != self.n_participants:
+            raise StageError(
+                "report",
+                "calibration deployment must use every participant in the target",
+            )
+
+
+@dataclass(frozen=True)
+class CalibrationSplit:
+    label: str
+    n_clips: int
+    n_participants: int
+    targets: tuple[CalibrationTarget, ...]
+    source: SourceRef
+
+    def __post_init__(self) -> None:
+        if self.label not in {"primary", "sensitivity"}:
+            raise StageError("report", f"unknown calibration split label {self.label!r}")
+        if self.n_clips < 1 or self.n_participants < 1:
+            raise StageError(
+                "report", f"calibration split {self.label} has no clips or participants"
+            )
+        if len(self.targets) != 2:
+            raise StageError("report", f"calibration split {self.label} needs two targets")
+        levels = tuple(round(target.coverage_target, 3) for target in self.targets)
+        if levels != (0.8, 0.9):
+            raise StageError(
+                "report",
+                f"calibration split {self.label} must target 80% and 90%, got {levels}",
+            )
+        for target in self.targets:
+            if target.n_participants != self.n_participants:
+                raise StageError(
+                    "report",
+                    f"calibration split {self.label} target participant count does not match",
+                )
+
+    def target(self, coverage_target: float) -> CalibrationTarget:
+        for item in self.targets:
+            if math.isclose(item.coverage_target, coverage_target, abs_tol=1e-9):
+                return item
+        raise StageError(
+            "report",
+            f"calibration split {self.label} has no target {coverage_target:g}",
+        )
+
+
+@dataclass(frozen=True)
+class RiskGroupTarget:
+    coverage_target: float
+    alpha: float
+    n_calibration: int
+    quantile_rank: int | None
+    estimable: bool
+    hits: int | None
+    coverage: float | None
+    coverage_ci_low: float | None
+    coverage_ci_high: float | None
+    mean_width_steps_min: float | None
+    median_width_steps_min: float | None
+    min_width_steps_min: float | None
+    max_width_steps_min: float | None
+    not_estimable_reason: str | None
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class RiskGroup:
+    label: str
+    n_participants: int
+    participants: tuple[str, ...]
+    size_sufficient: bool
+    targets: tuple[RiskGroupTarget, ...]
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class RiskConditionalSummary:
+    role: str
+    model: str
+    score_clip_set: str
+    n_score_clips: int
+    n_participants: int
+    median_risk_score_steps_min: float
+    boundary_tie: bool
+    tied_participants: tuple[str, ...]
+    size_gate_passed: bool
+    low: RiskGroup
+    high: RiskGroup
+    caveat: str
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class CalibrationSummary:
+    primary: CalibrationSplit
+    sensitivity: CalibrationSplit
+    risk_conditional: RiskConditionalSummary | None
+    risk_conditional_error: str | None
+    source: SourceRef
+
+    def __post_init__(self) -> None:
+        if self.primary.label != "primary" or self.sensitivity.label != "sensitivity":
+            raise StageError(
+                "report", "calibration splits must be labelled primary and sensitivity"
+            )
+        if self.primary.n_clips != _DEFAULT_CALIBRATION.expected_primary_clips:
+            raise StageError(
+                "report",
+                "primary calibration must use the "
+                f"{_DEFAULT_CALIBRATION.expected_primary_clips} complete triples",
+            )
+        if self.sensitivity.n_clips != _DEFAULT_CALIBRATION.expected_sensitivity_clips:
+            raise StageError(
+                "report",
+                "sensitivity calibration must use the "
+                f"{_DEFAULT_CALIBRATION.expected_sensitivity_clips} Detectron clips",
+            )
+        expected_participants = _DEFAULT_CALIBRATION.expected_participants
+        if (
+            self.primary.n_participants != expected_participants
+            or self.sensitivity.n_participants != expected_participants
+        ):
+            raise StageError(
+                "report",
+                f"calibration splits must use all {expected_participants} participants",
+            )
+
+
+@dataclass(frozen=True)
+class ModelWeights:
+    alphapose: float
+    detectron: float
+    openpose: float
+
+
+@dataclass(frozen=True)
+class WeightFold:
+    held_out_participant: str
+    alphapose: float
+    detectron: float
+    openpose: float
+    train_mean_abs_error_steps_min: float
+    test_abs_error_steps_min: float
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class WeightMethodSummary:
+    method: str
+    n_folds: int
+    mean_abs_error_steps_min: float
+    median_abs_error_steps_min: float
+    worst_abs_error_steps_min: float
+    fold_weights_mean: ModelWeights
+    detectron_dominant_folds: int
+    folds: tuple[WeightFold, ...]
+    source: SourceRef
+
+    def __post_init__(self) -> None:
+        if len(self.folds) != self.n_folds:
+            raise StageError(
+                "report",
+                f"weight method {self.method} has {len(self.folds)} folds but reports "
+                f"n={self.n_folds}",
+            )
+
+
+@dataclass(frozen=True)
+class WeightComparison:
+    mean_difference_steps_min: float
+    ci_low_steps_min: float
+    ci_high_steps_min: float
+    n_participants: int
+    threshold_steps_min: float | None
+    decision: str
+    observed_direction: str | None
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class WeightedCalibrationInterval:
+    participant_id: str
+    n_clips: int
+    estimated_cadence_steps_min: float
+    reference_cadence_steps_min: float
+    abs_error_steps_min: float
+    width_steps_min: float
+    low_steps_min: float
+    high_steps_min: float
+    covered: bool
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class WeightedCalibrationTarget:
+    coverage_target: float
+    n_participants: int
+    hits: int
+    coverage: float
+    coverage_ci_low: float
+    coverage_ci_high: float
+    mean_width_steps_min: float
+    median_width_steps_min: float
+    min_width_steps_min: float
+    max_width_steps_min: float
+    width_ci_low: float
+    width_ci_high: float
+    width_bootstrap_degenerate: bool
+    width_bootstrap_note: str | None
+    intervals: tuple[WeightedCalibrationInterval, ...]
+    source: SourceRef
+
+
+@dataclass(frozen=True)
+class WeightCalibration:
+    selected_method: str
+    algorithm_claim: str
+    budget_confounded: bool
+    note: str
+    selected: tuple[WeightedCalibrationTarget, ...]
+    by_method: Mapping[str, tuple[WeightedCalibrationTarget, ...]]
+    source: SourceRef
+
+    def target(self, coverage_target: float) -> WeightedCalibrationTarget:
+        for item in self.selected:
+            if math.isclose(item.coverage_target, coverage_target, abs_tol=1e-9):
+                return item
+        raise StageError(
+            "report",
+            f"weighted calibration has no selected target {coverage_target:g}",
+        )
+
+
+@dataclass(frozen=True)
+class WeightSummary:
+    selected_method: str
+    selection_note: str
+    grid: WeightMethodSummary
+    genetic: WeightMethodSummary
+    budget_aligned: WeightMethodSummary
+    grid_vs_genetic: WeightComparison
+    grid_vs_budget_aligned: WeightComparison
+    weighted_vs_detectron: WeightComparison
+    calibration: WeightCalibration
+    reproduction_match: bool
+    claim_role: str
+    source: SourceRef
+
+    def __post_init__(self) -> None:
+        if self.claim_role != "exploratory_secondary":
+            raise StageError(
+                "report", "weight summary must stay exploratory_secondary, never a primary claim"
+            )
+        if self.calibration.selected_method != self.selected_method:
+            raise StageError(
+                "report", "weight calibration method does not match the selected comparison method"
+            )
 
 
 @dataclass(frozen=True)
@@ -726,6 +1145,12 @@ class Provenance:
 
 @dataclass(frozen=True)
 class ReportData:
+    """Typed deck payload.
+
+    ``limitations`` is retained as a machine-readable audit trail; the rendered
+    limitation copy lives in the final_results and conclusion sections.
+    """
+
     title: str
     subtitle: str
     thesis: str
@@ -739,6 +1164,8 @@ class ReportData:
     reliability: ReliabilitySummary
     coverage: CoverageSummary
     stress: StressSummary
+    calibration: CalibrationSummary
+    weights: WeightSummary
     window: WindowSummary | None
     camera: CameraSummary | None
     agreement: AgreementSummary | None
@@ -825,12 +1252,9 @@ def build_report_data(
     readiness_source: ReadinessSource,
     page_plan: DeckPagePlan,
     git_dirty: bool,
-    title: str = "從姿勢估計到步態測量",
-    subtitle: str = "TOAGA 高齡者步頻分析的可重現性、不確定性與邊界",
-    thesis: str = (
-        "視覺步態分析可以提供可重現的測量與不確定性，"
-        "但在這個資料集與樣本規模下，不能支持診斷或臨床決策。"
-    ),
+    title: str = DECK_TITLE,
+    subtitle: str = DECK_SUBTITLE,
+    thesis: str = DECK_THESIS,
 ) -> ReportData:
     """Validate canonical inputs and assemble the typed report payload."""
 
@@ -866,12 +1290,16 @@ def build_report_data(
     fusion = artifacts["fusion"]
     stress = artifacts["stress_pose"]
     transport = artifacts["transport"]
+    calibration = artifacts["calibration"]
+    weights = artifacts["weights"]
 
     _validate_internal(internal)
     _validate_reliability(reliability)
     _validate_fusion(fusion)
     _validate_stress(stress)
     _validate_transport(transport)
+    _validate_calibration(calibration)
+    _validate_weights(weights)
     _validate_sources(
         artifacts,
         panels,
@@ -880,6 +1308,8 @@ def build_report_data(
         fusion=fusion,
         stress=stress,
         transport=transport,
+        calibration=calibration,
+        weights=weights,
     )
     if panels["agreement"].enabled:
         _validate_agreement(artifacts["agreement"])
@@ -899,6 +1329,8 @@ def build_report_data(
     )
     coverage = _guard("coverage summary", _coverage_summary, internal, numbers)
     stress_summary = _guard("stress summary", _stress_summary, stress, numbers)
+    calibration_summary = _guard("calibration summary", _calibration_summary, calibration, numbers)
+    weight_summary = _guard("weight summary", _weights_summary, weights, numbers)
     window_summary = (
         _guard("window summary", _window_summary, artifacts["window_sweep"], numbers)
         if panels["windows"].enabled
@@ -969,12 +1401,13 @@ def build_report_data(
         reliability_summary,
         coverage,
         stress_summary,
+        calibration_summary,
+        weight_summary,
         window_summary,
         camera_summary,
         agreement_summary,
         representative_clip,
         transport_summary,
-        limitations,
         references,
         title,
         subtitle,
@@ -998,6 +1431,8 @@ def build_report_data(
         reliability=reliability_summary,
         coverage=coverage,
         stress=stress_summary,
+        calibration=calibration_summary,
+        weights=weight_summary,
         window=window_summary,
         camera=camera_summary,
         agreement=agreement_summary,
@@ -1011,7 +1446,7 @@ def build_report_data(
         numbers=numbers,
         panels=tuple(panels.values()),
     )
-    _validate_source_refs(report)
+    _validate_source_refs(report, artifacts)
     return report
 
 
@@ -1072,7 +1507,10 @@ def report_from_payload(payload: Mapping[str, Any]) -> ReportData:
 
     body = dict(payload)
     envelope = {key: body.pop(key) for key in ENVELOPE_KEYS if key in body}
-    report = _decode_dataclass(ReportData, body)
+    try:
+        report = _decode_dataclass(ReportData, body)
+    except (TypeError, ValueError) as exc:
+        raise StageError("report", f"cannot decode report payload: {exc}") from exc
     _validate_envelope(report.provenance, envelope)
     _validate_source_refs(report)
     for key, record in report.numbers.items():
@@ -1408,6 +1846,457 @@ def _validate_transport(artifact: Artifact) -> None:
             raise StageError("report", f"transport artefact has no {key} block")
 
 
+def _validate_calibration(artifact: Artifact) -> None:
+    _validate_common(artifact)
+    _validate_manifest(artifact)
+    if not _design_complete(artifact, ("design", "complete")):
+        raise StageError("report", "calibration artefact is not design-complete")
+    design = artifact.payload.get("design")
+    if not isinstance(design, Mapping):
+        raise StageError("report", "calibration artefact has no design block")
+    expected = {
+        "observed_primary_clips": _DEFAULT_CALIBRATION.expected_primary_clips,
+        "observed_sensitivity_clips": _DEFAULT_CALIBRATION.expected_sensitivity_clips,
+        "observed_participants": _DEFAULT_CALIBRATION.expected_participants,
+    }
+    for key, value in expected.items():
+        if design.get(key) != value:
+            raise StageError(
+                "report",
+                f"calibration artefact {key}={design.get(key)!r}; expected {value}",
+            )
+    parity = artifact.payload.get("parity")
+    if not isinstance(parity, Mapping) or parity.get("match") is not True:
+        raise StageError("report", "calibration artefact parity did not match")
+    participants = int(design["observed_participants"])
+    for label, expected_clips in (("primary", 88), ("sensitivity", 97)):
+        split = artifact.payload.get(label)
+        if not isinstance(split, Mapping):
+            raise StageError("report", f"calibration artefact has no {label} split")
+        if split.get("n_clips") != expected_clips:
+            raise StageError(
+                "report",
+                f"calibration {label} split has {split.get('n_clips')} clips; "
+                f"expected {expected_clips}",
+            )
+        if split.get("n_participants") != participants:
+            raise StageError(
+                "report",
+                f"calibration {label} split has {split.get('n_participants')} participants; "
+                f"expected {participants}",
+            )
+        targets = split.get("targets")
+        if not isinstance(targets, list) or len(targets) != 2:
+            raise StageError("report", f"calibration {label} split needs two targets")
+        levels = set()
+        for target in targets:
+            if not isinstance(target, Mapping):
+                raise StageError("report", f"calibration {label} target is not an object")
+            coverage_target = target.get("coverage_target")
+            if not isinstance(coverage_target, (int, float)):
+                raise StageError("report", f"calibration {label} target has no coverage target")
+            coverage_target = float(coverage_target)
+            levels.add(round(coverage_target, 3))
+            intervals = target.get("intervals")
+            if not isinstance(intervals, list) or target.get("n_participants") != len(intervals):
+                raise StageError(
+                    "report",
+                    f"calibration {label} target interval count does not match participants",
+                )
+            if target.get("n_participants") != participants:
+                raise StageError(
+                    "report",
+                    f"calibration {label} target participant count does not match the split",
+                )
+            decision = target.get("decision")
+            if not isinstance(decision, Mapping):
+                raise StageError("report", f"calibration {label} target has no decision block")
+            status = decision.get("status")
+            if status not in CALIBRATION_STATUSES:
+                raise StageError(
+                    "report",
+                    f"calibration {label} target has unknown decision status {status!r}",
+                )
+            if status == "not_estimable":
+                # Hard contract: the deck renders only estimable primary and
+                # sensitivity panels, so a partial calibration artefact fails
+                # closed here rather than rendering a placeholder result.
+                raise StageError(
+                    "report", f"calibration {label} target must be estimable at 80% and 90%"
+                )
+            if decision.get("coverage_target") != coverage_target:
+                raise StageError(
+                    "report",
+                    f"calibration {label} decision coverage target does not match",
+                )
+            if decision.get("hits") != target.get("hits"):
+                raise StageError("report", f"calibration {label} decision hits do not match")
+            if decision.get("n") != participants:
+                raise StageError("report", f"calibration {label} decision n does not match")
+            coverage = target.get("coverage")
+            decision_coverage = decision.get("coverage")
+            if (
+                not isinstance(coverage, (int, float))
+                or not isinstance(decision_coverage, (int, float))
+                or not math.isclose(
+                    float(decision_coverage),
+                    float(coverage),
+                    rel_tol=0.0,
+                    abs_tol=1e-12,
+                )
+            ):
+                raise StageError("report", f"calibration {label} decision coverage does not match")
+            width = target.get("mean_width_steps_min")
+            decision_width = decision.get("mean_width_steps_min")
+            if (
+                not isinstance(width, (int, float))
+                or not isinstance(decision_width, (int, float))
+                or not math.isclose(
+                    float(decision_width),
+                    float(width),
+                    rel_tol=0.0,
+                    abs_tol=1e-12,
+                )
+            ):
+                raise StageError("report", f"calibration {label} decision width does not match")
+            expected_hits = CALIBRATION_TARGET_LEVELS.get(round(coverage_target, 3))
+            if expected_hits is None or decision.get("min_hits") != expected_hits:
+                raise StageError(
+                    "report", f"calibration {label} target has an unexpected hit threshold"
+                )
+            expected_width = CALIBRATION_WIDTH_LIMITS[round(coverage_target, 3)]
+            if not math.isclose(
+                float(decision.get("max_mean_width_steps_min", -1.0)),
+                expected_width,
+                rel_tol=0.0,
+                abs_tol=1e-12,
+            ):
+                raise StageError(
+                    "report", f"calibration {label} target has an unexpected width threshold"
+                )
+            deployment = target.get("deployment")
+            if not isinstance(deployment, Mapping):
+                raise StageError("report", f"calibration {label} target has no deployment block")
+            if deployment.get("coverage_target") != coverage_target:
+                raise StageError(
+                    "report", f"calibration {label} deployment coverage target does not match"
+                )
+            if deployment.get("n_calibration") != participants:
+                raise StageError(
+                    "report", f"calibration {label} deployment calibration size does not match"
+                )
+            if deployment.get("estimable") is not True:
+                raise StageError(
+                    "report", f"calibration {label} deployment interval is not estimable"
+                )
+            quantile_rank = deployment.get("quantile_rank")
+            if not isinstance(quantile_rank, int) or not 1 <= quantile_rank <= participants:
+                raise StageError(
+                    "report", f"calibration {label} deployment quantile rank is invalid"
+                )
+            half_width = deployment.get("half_width_steps_min")
+            width = deployment.get("width_steps_min")
+            if not isinstance(half_width, (int, float)) or not isinstance(width, (int, float)):
+                raise StageError("report", f"calibration {label} deployment width is missing")
+            if not math.isclose(float(width), 2.0 * float(half_width), rel_tol=0.0, abs_tol=1e-12):
+                raise StageError("report", f"calibration {label} deployment width is inconsistent")
+        if levels != {0.8, 0.9}:
+            raise StageError(
+                "report", f"calibration {label} targets must be 80% and 90%, got {sorted(levels)}"
+            )
+    risk = artifact.payload.get("risk_conditional")
+    risk_error = artifact.payload.get("risk_conditional_error")
+    if risk is None and not risk_error:
+        raise StageError(
+            "report",
+            "calibration artefact has neither a risk-conditional panel nor an error reason",
+        )
+    if risk is not None:
+        if not isinstance(risk, Mapping):
+            raise StageError("report", "risk-conditional panel is not an object")
+        if risk.get("role") != "secondary_descriptive":
+            raise StageError("report", "risk-conditional panel is not secondary descriptive")
+        if risk.get("n_score_clips") != _DEFAULT_CALIBRATION.expected_sensitivity_clips:
+            raise StageError("report", "risk-conditional panel must use all 97 score clips")
+        if risk.get("score_clip_set") is None:
+            raise StageError("report", "risk-conditional panel has no score_clip_set note")
+        for label in ("low", "high"):
+            group = risk.get(label)
+            if not isinstance(group, Mapping):
+                raise StageError("report", f"risk-conditional panel has no {label} group")
+            participants = group.get("participants")
+            if not isinstance(participants, list) or group.get("n_participants") != len(
+                participants
+            ):
+                raise StageError(
+                    "report", f"risk-conditional {label} participant count does not match"
+                )
+            targets = group.get("targets")
+            if not isinstance(targets, list) or len(targets) != 2:
+                raise StageError("report", f"risk-conditional {label} group needs two targets")
+            for target in targets:
+                if not isinstance(target, Mapping):
+                    raise StageError("report", f"risk-conditional {label} target is not an object")
+                summary = target.get("summary")
+                if not isinstance(summary, Mapping):
+                    raise StageError("report", f"risk-conditional {label} target has no summary")
+                estimable = summary.get("estimable")
+                if not isinstance(estimable, bool):
+                    raise StageError(
+                        "report", f"risk-conditional {label} target has no estimable flag"
+                    )
+                if estimable and any(
+                    summary.get(key) is None for key in ("hits", "coverage", "mean_width_steps_min")
+                ):
+                    raise StageError(
+                        "report",
+                        f"risk-conditional {label} target is estimable but misses values",
+                    )
+                if not estimable and target.get("not_estimable_reason") is None:
+                    raise StageError(
+                        "report",
+                        f"risk-conditional {label} target has no not-estimable reason",
+                    )
+
+
+def _weight_target_signature(target: Any, context: str) -> tuple[Any, ...]:
+    if not isinstance(target, Mapping):
+        raise StageError("report", f"{context} is not an object")
+    try:
+        return (
+            round(float(target["coverage_target"]), 6),
+            int(target["n_participants"]),
+            int(target["hits"]),
+            round(float(target["coverage"]), 9),
+            round(float(target["mean_width_steps_min"]), 9),
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise StageError("report", f"{context} has a malformed summary") from exc
+
+
+def _validate_weight_target(target: Any, context: str) -> None:
+    if not isinstance(target, Mapping):
+        raise StageError("report", f"{context} is not an object")
+    for key in (
+        "coverage_target",
+        "n_participants",
+        "hits",
+        "coverage",
+        "mean_width_steps_min",
+        "median_width_steps_min",
+        "min_width_steps_min",
+        "max_width_steps_min",
+        "width_bootstrap_degenerate",
+    ):
+        if key not in target:
+            raise StageError("report", f"{context} has no {key}")
+    for interval_key in ("coverage_interval", "width_bootstrap_interval"):
+        interval = target.get(interval_key)
+        if not isinstance(interval, Mapping) or not all(
+            isinstance(interval.get(key), (int, float)) for key in ("ci_low", "ci_high")
+        ):
+            raise StageError("report", f"{context} has no {interval_key}")
+    intervals = target.get("intervals")
+    if not isinstance(intervals, list) or not intervals:
+        raise StageError("report", f"{context} has no participant intervals")
+    for row in intervals:
+        if not isinstance(row, Mapping) or not all(
+            key in row
+            for key in (
+                "participant_id",
+                "n_clips",
+                "estimated_cadence_steps_min",
+                "reference_cadence_steps_min",
+                "abs_error_steps_min",
+                "low_steps_min",
+                "high_steps_min",
+                "width_steps_min",
+                "covered",
+            )
+        ):
+            raise StageError("report", f"{context} has a malformed participant interval")
+
+
+def _validate_weights(artifact: Artifact) -> None:
+    _validate_common(artifact)
+    _validate_manifest(artifact)
+    if not _design_complete(artifact, ("design", "complete")):
+        raise StageError("report", "weight artefact is not design-complete")
+    if artifact.payload.get("claim_role") != "exploratory_secondary":
+        raise StageError(
+            "report",
+            "weight artefact claim_role must be exploratory_secondary, never a primary claim",
+        )
+    if artifact.payload.get("citable") is not True:
+        raise StageError("report", "weight artefact is not marked citable")
+    design = artifact.payload.get("design")
+    if not isinstance(design, Mapping):
+        raise StageError("report", "weight artefact has no design block")
+    if design.get("protocol_complete") is not True:
+        raise StageError("report", "weight artefact did not use the frozen search protocol")
+    if design.get("problems") != []:
+        raise StageError(
+            "report", f"weight artefact design has problems: {design.get('problems')!r}"
+        )
+    expected = {
+        "observed_participants": _DEFAULT_WEIGHTS.expected_participants,
+        "observed_clips": _DEFAULT_WEIGHTS.expected_clips,
+        "observed_unique_clips": _DEFAULT_WEIGHTS.expected_unique_clips,
+    }
+    for key, value in expected.items():
+        if design.get(key) != value:
+            raise StageError(
+                "report",
+                f"weight artefact {key}={design.get(key)!r}; expected {value}",
+            )
+    parity = artifact.payload.get("parity")
+    if not isinstance(parity, Mapping) or parity.get("match") is not True:
+        raise StageError("report", "weight artefact parity did not match")
+    reproduction = artifact.payload.get("reproduction")
+    if not isinstance(reproduction, Mapping) or reproduction.get("match") is not True:
+        raise StageError("report", "weight artefact fold recomputation did not match")
+    for method in ("grid", "genetic", "budget_aligned"):
+        block = artifact.payload.get(method)
+        if not isinstance(block, Mapping):
+            raise StageError("report", f"weight artefact has no {method} block")
+        folds = block.get("folds")
+        if (
+            block.get("n_folds") != _DEFAULT_WEIGHTS.expected_participants
+            or not isinstance(folds, list)
+            or len(folds) != _DEFAULT_WEIGHTS.expected_participants
+        ):
+            raise StageError("report", f"weight method {method} must have 11 folds")
+        for fold in folds:
+            if not isinstance(fold, Mapping) or not isinstance(fold.get("weights"), Mapping):
+                raise StageError("report", f"weight method {method} has a malformed fold")
+            weights = fold["weights"]
+            try:
+                total = sum(float(weights[name]) for name in ("Alphapose", "Detectron", "OpenPose"))
+            except (KeyError, TypeError, ValueError) as exc:
+                raise StageError(
+                    "report", f"weight method {method} fold has invalid weights"
+                ) from exc
+            if not math.isclose(total, 1.0, rel_tol=0.0, abs_tol=1e-9):
+                raise StageError(
+                    "report", f"weight method {method} fold weights do not sum to 100%"
+                )
+        out_of_sample = block.get("out_of_sample")
+        if not isinstance(out_of_sample, Mapping):
+            raise StageError("report", f"weight method {method} has no out-of-sample block")
+        for key in (
+            "mean_abs_error_steps_min",
+            "median_abs_error_steps_min",
+            "worst_abs_error_steps_min",
+        ):
+            if not isinstance(out_of_sample.get(key), (int, float)):
+                raise StageError("report", f"weight method {method} has no {key}")
+    comparison = artifact.payload.get("comparison")
+    if not isinstance(comparison, Mapping):
+        raise StageError("report", "weight artefact has no comparison block")
+    selected = comparison.get("selected_method")
+    if selected not in {"grid", "ga"}:
+        raise StageError("report", "weight artefact selected_method must be 'grid' or 'ga'")
+    selection_note = comparison.get("selection_note")
+    if not isinstance(selection_note, str) or not selection_note.strip():
+        raise StageError("report", "weight artefact has no selection note")
+    comparison_selected = comparison.get("selected")
+    if (
+        not isinstance(comparison_selected, Mapping)
+        or comparison_selected.get("method") != selected
+    ):
+        raise StageError(
+            "report", "weight comparison selected block does not match selected_method"
+        )
+    for key in ("grid_vs_genetic", "grid_vs_budget_aligned", "weighted_vs_detectron"):
+        block = comparison.get(key)
+        if not isinstance(block, Mapping):
+            raise StageError("report", f"weight comparison {key} is missing")
+        if block.get("decision") not in {
+            "exploratory_advantage",
+            "budget_confounded",
+            "no_clear_difference",
+            "exploratory_signal",
+            "negative_signal",
+            "no_evidence",
+        }:
+            raise StageError("report", f"weight comparison {key} has an unknown decision")
+        for field_name in ("mean_difference_steps_min", "ci_low_steps_min", "ci_high_steps_min"):
+            if not isinstance(block.get(field_name), (int, float)):
+                raise StageError("report", f"weight comparison {key} has no {field_name}")
+        threshold = block.get("threshold_steps_min")
+        if threshold is not None and (
+            not isinstance(threshold, (int, float))
+            or not math.isclose(
+                float(threshold),
+                _DEFAULT_WEIGHTS.advantage_threshold_steps_min,
+                abs_tol=1e-9,
+            )
+        ):
+            raise StageError(
+                "report",
+                f"weight comparison {key} threshold does not match the frozen protocol",
+            )
+    calibration = artifact.payload.get("calibration")
+    if not isinstance(calibration, Mapping):
+        raise StageError("report", "weight artefact has no calibration block")
+    if calibration.get("selected_method") != selected:
+        raise StageError("report", "weight calibration selected_method must match the comparison")
+    algorithm_claim = calibration.get("algorithm_claim")
+    if algorithm_claim not in {
+        "exploratory_advantage",
+        "budget_confounded",
+        "no_clear_difference",
+    }:
+        raise StageError("report", "weight calibration has an unknown algorithm claim")
+    if comparison["grid_vs_genetic"].get("algorithm_claim") != algorithm_claim:
+        raise StageError(
+            "report", "weight comparison and calibration disagree on the algorithm claim"
+        )
+    if not isinstance(calibration.get("budget_confounded"), bool):
+        raise StageError("report", "weight calibration has no budget_confounded flag")
+    calibration_note = calibration.get("note")
+    if not isinstance(calibration_note, str) or not calibration_note.strip():
+        raise StageError("report", "weight calibration has no note")
+    selected_block = calibration.get("selected")
+    if not isinstance(selected_block, Mapping) or selected_block.get("method") != selected:
+        raise StageError(
+            "report", "weight calibration selected block does not match selected_method"
+        )
+    selected_targets = selected_block.get("targets")
+    if not isinstance(selected_targets, list) or len(selected_targets) != 2:
+        raise StageError("report", "weight calibration needs two selected targets")
+    by_method = calibration.get("by_method")
+    if not isinstance(by_method, Mapping) or selected not in by_method:
+        raise StageError(
+            "report", f"weight calibration has no targets for selected method {selected}"
+        )
+    method_block = by_method[selected]
+    method_targets = method_block.get("targets") if isinstance(method_block, Mapping) else None
+    if not isinstance(method_targets, list) or len(method_targets) != 2:
+        raise StageError("report", f"weight calibration method {selected} needs two targets")
+    for target in selected_targets:
+        _validate_weight_target(target, "weight calibration selected target")
+    for target in method_targets:
+        _validate_weight_target(target, f"weight calibration {selected} target")
+    selected_signatures = sorted(
+        _weight_target_signature(target, "weight calibration selected target")
+        for target in selected_targets
+    )
+    method_signatures = sorted(
+        _weight_target_signature(target, f"weight calibration {selected} target")
+        for target in method_targets
+    )
+    if selected_signatures != method_signatures:
+        raise StageError(
+            "report", "weight calibration selected targets must match the selected method"
+        )
+    if {signature[0] for signature in selected_signatures} != {0.8, 0.9}:
+        raise StageError("report", "weight calibration targets must be 80% and 90%")
+    checked = artifact.payload.get("reproduction", {}).get("checked_fold_evaluations")
+    if isinstance(checked, bool) or not isinstance(checked, int) or checked <= 0:
+        raise StageError("report", "weight artefact reproduction has no checked fold evaluations")
+
+
 def _validate_agreement(artifact: Artifact) -> None:
     _validate_common(artifact)
     _validate_manifest(artifact)
@@ -1449,6 +2338,8 @@ def _validate_sources(
     fusion: Artifact,
     stress: Artifact,
     transport: Artifact,
+    calibration: Artifact,
+    weights: Artifact,
 ) -> None:
     pairs = [
         (internal, "source_reliability", reliability),
@@ -1457,6 +2348,12 @@ def _validate_sources(
         (stress, "source_internal", internal),
         (transport, "source_reliability", reliability),
         (transport, "source_fusion", fusion),
+        (calibration, "source_reliability", reliability),
+        (calibration, "source_fusion", fusion),
+        (calibration, "source_internal", internal),
+        (weights, "source_reliability", reliability),
+        (weights, "source_fusion", fusion),
+        (weights, "source_internal", internal),
     ]
     if panels["windows"].enabled:
         pairs.append((artifacts["window_sweep"], "source_reliability", reliability))
@@ -2317,6 +3214,628 @@ def _stress_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Str
             ),
         )
     return summary
+
+
+def _calibration_summary(
+    artifact: Artifact,
+    numbers: dict[str, NumberRecord],
+) -> CalibrationSummary:
+    payload = artifact.payload
+
+    def target_path(label: str, target: Mapping[str, Any]) -> str:
+        return f"{label}.targets[coverage_target={float(target['coverage_target']):g}]"
+
+    def build_target(label: str, target: Mapping[str, Any]) -> CalibrationTarget:
+        path = target_path(label, target)
+        coverage_target = float(target["coverage_target"])
+        pct = int(round(coverage_target * 100))
+        prefix = f"calibration_{label}_{pct}"
+        intervals = tuple(
+            CalibrationInterval(
+                participant_id=str(row["participant_id"]),
+                n_clips=int(row["n_clips"]),
+                estimated_cadence_steps_min=float(row["estimated_cadence_steps_min"]),
+                reference_cadence_steps_min=float(row["reference_cadence_steps_min"]),
+                abs_error_steps_min=float(row["abs_error_steps_min"]),
+                half_width_steps_min=float(row["half_width_steps_min"]),
+                width_steps_min=float(row["width_steps_min"]),
+                low_steps_min=float(row["low_steps_min"]),
+                high_steps_min=float(row["high_steps_min"]),
+                covered=bool(row["covered"]),
+                estimable=bool(row["estimable"]),
+                source=_source(
+                    artifact,
+                    f"{path}.intervals[participant_id={row['participant_id']}]",
+                ),
+            )
+            for row in target["intervals"]
+        )
+        coverage_interval = target["coverage_interval"]
+        width_interval = target["width_bootstrap_interval"]
+        decision_payload = target["decision"]
+        deployment_payload = target["deployment"]
+        decision = CalibrationDecision(
+            coverage_target=float(decision_payload["coverage_target"]),
+            status=str(decision_payload["status"]),
+            hits=int(decision_payload["hits"]),
+            n=int(decision_payload["n"]),
+            coverage=float(decision_payload["coverage"]),
+            mean_width_steps_min=float(decision_payload["mean_width_steps_min"]),
+            min_hits=int(decision_payload["min_hits"]),
+            max_mean_width_steps_min=float(decision_payload["max_mean_width_steps_min"]),
+            message=str(decision_payload["message"]),
+        )
+        deployment = DeploymentInterval(
+            coverage_target=float(deployment_payload["coverage_target"]),
+            n_calibration=int(deployment_payload["n_calibration"]),
+            quantile_rank=(
+                None
+                if deployment_payload.get("quantile_rank") is None
+                else int(deployment_payload["quantile_rank"])
+            ),
+            half_width_steps_min=_optional_float(deployment_payload.get("half_width_steps_min")),
+            width_steps_min=_optional_float(deployment_payload.get("width_steps_min")),
+            estimable=bool(deployment_payload["estimable"]),
+        )
+        result = CalibrationTarget(
+            coverage_target=coverage_target,
+            alpha=float(target["alpha"]),
+            n_participants=int(target["n_participants"]),
+            hits=int(target["hits"]),
+            coverage=float(target["coverage"]),
+            coverage_ci_low=float(coverage_interval["ci_low"]),
+            coverage_ci_high=float(coverage_interval["ci_high"]),
+            mean_width_steps_min=float(target["mean_width_steps_min"]),
+            median_width_steps_min=float(target["median_width_steps_min"]),
+            min_width_steps_min=float(target["min_width_steps_min"]),
+            max_width_steps_min=float(target["max_width_steps_min"]),
+            width_ci_low=float(width_interval["ci_low"]),
+            width_ci_high=float(width_interval["ci_high"]),
+            width_bootstrap_n_valid=int(width_interval["n_valid"]),
+            width_bootstrap_degenerate=bool(target["width_bootstrap_degenerate"]),
+            decision=decision,
+            deployment=deployment,
+            intervals=intervals,
+            source=_source(artifact, path),
+        )
+        _record(numbers, f"{prefix}_hits", result.hits, "位", _source(artifact, f"{path}.hits"))
+        _record(
+            numbers,
+            f"{prefix}_coverage",
+            result.coverage,
+            None,
+            _source(artifact, f"{path}.coverage"),
+            format="percent",
+        )
+        _record(
+            numbers,
+            f"{prefix}_coverage_ci_low",
+            result.coverage_ci_low,
+            None,
+            _source(artifact, f"{path}.coverage_interval.ci_low"),
+            format="percent",
+        )
+        _record(
+            numbers,
+            f"{prefix}_coverage_ci_high",
+            result.coverage_ci_high,
+            None,
+            _source(artifact, f"{path}.coverage_interval.ci_high"),
+            format="percent",
+        )
+        _record(
+            numbers,
+            f"{prefix}_mean_width",
+            result.mean_width_steps_min,
+            "steps/min",
+            _source(artifact, f"{path}.mean_width_steps_min"),
+        )
+        _record(
+            numbers,
+            f"{prefix}_width_ci_low",
+            result.width_ci_low,
+            "steps/min",
+            _source(artifact, f"{path}.width_bootstrap_interval.ci_low"),
+        )
+        _record(
+            numbers,
+            f"{prefix}_width_ci_high",
+            result.width_ci_high,
+            "steps/min",
+            _source(artifact, f"{path}.width_bootstrap_interval.ci_high"),
+        )
+        _record(
+            numbers,
+            f"{prefix}_min_hits",
+            result.decision.min_hits,
+            "位",
+            _source(artifact, f"{path}.decision.min_hits"),
+        )
+        _record(
+            numbers,
+            f"{prefix}_max_mean_width",
+            result.decision.max_mean_width_steps_min,
+            "steps/min",
+            _source(artifact, f"{path}.decision.max_mean_width_steps_min"),
+        )
+        if result.deployment.quantile_rank is not None:
+            _record(
+                numbers,
+                f"{prefix}_deployment_quantile_rank",
+                result.deployment.quantile_rank,
+                "residuals",
+                _source(artifact, f"{path}.deployment.quantile_rank"),
+            )
+        if (
+            result.deployment.half_width_steps_min is not None
+            and result.deployment.width_steps_min is not None
+        ):
+            _record(
+                numbers,
+                f"{prefix}_deployment_half_width",
+                result.deployment.half_width_steps_min,
+                "steps/min",
+                _source(artifact, f"{path}.deployment.half_width_steps_min"),
+            )
+            _record(
+                numbers,
+                f"{prefix}_deployment_width",
+                result.deployment.width_steps_min,
+                "steps/min",
+                _source(artifact, f"{path}.deployment.width_steps_min"),
+            )
+        return result
+
+    def build_split(label: str) -> CalibrationSplit:
+        split = payload[label]
+        targets = tuple(build_target(label, target) for target in split["targets"])
+        prefix = f"calibration_{label}"
+        _record(
+            numbers,
+            f"{prefix}_n_clips",
+            int(split["n_clips"]),
+            "clips",
+            _source(artifact, f"{label}.n_clips"),
+        )
+        _record(
+            numbers,
+            f"{prefix}_n_participants",
+            int(split["n_participants"]),
+            "位",
+            _source(artifact, f"{label}.n_participants"),
+        )
+        return CalibrationSplit(
+            label=label,
+            n_clips=int(split["n_clips"]),
+            n_participants=int(split["n_participants"]),
+            targets=targets,
+            source=_source(artifact, label),
+        )
+
+    primary = build_split("primary")
+    sensitivity = build_split("sensitivity")
+    risk_payload = payload.get("risk_conditional")
+    risk_error = payload.get("risk_conditional_error")
+    risk_summary = None
+    if risk_payload is not None:
+
+        def build_group(label: str) -> RiskGroup:
+            group = risk_payload[label]
+            prefix = f"calibration_risk_{label}"
+            targets: list[RiskGroupTarget] = []
+            for target in group["targets"]:
+                coverage_target = float(target["coverage_target"])
+                path = f"risk_conditional.{label}.targets[coverage_target={coverage_target:g}]"
+                pct = int(round(coverage_target * 100))
+                summary = target["summary"]
+                estimable = bool(summary["estimable"])
+                coverage_interval = summary.get("coverage_interval") or {}
+                result = RiskGroupTarget(
+                    coverage_target=coverage_target,
+                    alpha=float(target["alpha"]),
+                    n_calibration=int(target["n_calibration"]),
+                    quantile_rank=(
+                        None
+                        if target.get("quantile_rank") is None
+                        else int(target["quantile_rank"])
+                    ),
+                    estimable=estimable,
+                    hits=None if summary.get("hits") is None else int(summary["hits"]),
+                    coverage=(
+                        None if summary.get("coverage") is None else float(summary["coverage"])
+                    ),
+                    coverage_ci_low=(
+                        None
+                        if coverage_interval.get("ci_low") is None
+                        else float(coverage_interval["ci_low"])
+                    ),
+                    coverage_ci_high=(
+                        None
+                        if coverage_interval.get("ci_high") is None
+                        else float(coverage_interval["ci_high"])
+                    ),
+                    mean_width_steps_min=_optional_float(summary.get("mean_width_steps_min")),
+                    median_width_steps_min=_optional_float(summary.get("median_width_steps_min")),
+                    min_width_steps_min=_optional_float(summary.get("min_width_steps_min")),
+                    max_width_steps_min=_optional_float(summary.get("max_width_steps_min")),
+                    not_estimable_reason=target.get("not_estimable_reason"),
+                    source=_source(artifact, path),
+                )
+                targets.append(result)
+                if result.estimable:
+                    if (
+                        result.hits is None
+                        or result.coverage is None
+                        or result.mean_width_steps_min is None
+                    ):
+                        raise StageError(
+                            "report",
+                            f"risk-conditional {label} target {pct}% is estimable "
+                            "but is missing hits, coverage, or width",
+                        )
+                    _record(
+                        numbers,
+                        f"{prefix}_{pct}_hits",
+                        result.hits,
+                        "位",
+                        _source(artifact, f"{path}.summary.hits"),
+                    )
+                    _record(
+                        numbers,
+                        f"{prefix}_{pct}_coverage",
+                        result.coverage,
+                        None,
+                        _source(artifact, f"{path}.summary.coverage"),
+                        format="percent",
+                    )
+                    _record(
+                        numbers,
+                        f"{prefix}_{pct}_mean_width",
+                        result.mean_width_steps_min,
+                        "steps/min",
+                        _source(artifact, f"{path}.summary.mean_width_steps_min"),
+                    )
+            _record(
+                numbers,
+                f"{prefix}_n_participants",
+                int(group["n_participants"]),
+                "位",
+                _source(artifact, f"risk_conditional.{label}.n_participants"),
+            )
+            return RiskGroup(
+                label=label,
+                n_participants=int(group["n_participants"]),
+                participants=tuple(str(item) for item in group["participants"]),
+                size_sufficient=bool(group["size_sufficient"]),
+                targets=tuple(targets),
+                source=_source(artifact, f"risk_conditional.{label}"),
+            )
+
+        risk_summary = RiskConditionalSummary(
+            role=str(risk_payload["role"]),
+            model=str(risk_payload["model"]),
+            score_clip_set=str(risk_payload["score_clip_set"]),
+            n_score_clips=int(risk_payload["n_score_clips"]),
+            n_participants=int(risk_payload["n_participants"]),
+            median_risk_score_steps_min=float(risk_payload["median_risk_score_steps_min"]),
+            boundary_tie=bool(risk_payload["boundary_tie"]),
+            tied_participants=tuple(str(item) for item in risk_payload["tied_participants"]),
+            size_gate_passed=bool(risk_payload["size_gate_passed"]),
+            low=build_group("low"),
+            high=build_group("high"),
+            caveat=str(risk_payload["caveat"]),
+            source=_source(artifact, "risk_conditional"),
+        )
+        _record(
+            numbers,
+            "calibration_risk_n_score_clips",
+            risk_summary.n_score_clips,
+            "clips",
+            _source(artifact, "risk_conditional.n_score_clips"),
+        )
+        _record(
+            numbers,
+            "calibration_risk_n_participants",
+            risk_summary.n_participants,
+            "位",
+            _source(artifact, "risk_conditional.n_participants"),
+        )
+    return CalibrationSummary(
+        primary=primary,
+        sensitivity=sensitivity,
+        risk_conditional=risk_summary,
+        risk_conditional_error=None if risk_error is None else str(risk_error),
+        source=_source(artifact, "primary"),
+    )
+
+
+def _weights_summary(
+    artifact: Artifact,
+    numbers: dict[str, NumberRecord],
+) -> WeightSummary:
+    payload = artifact.payload
+
+    def model_weights(raw: Mapping[str, Any]) -> ModelWeights:
+        return ModelWeights(
+            alphapose=float(raw["Alphapose"]),
+            detectron=float(raw["Detectron"]),
+            openpose=float(raw["OpenPose"]),
+        )
+
+    def method_summary(method_key: str, number_key: str) -> WeightMethodSummary:
+        block = payload[method_key]
+        out_of_sample = block["out_of_sample"]
+        folds = tuple(
+            WeightFold(
+                held_out_participant=str(fold["held_out_participant"]),
+                alphapose=float(fold["weights"]["Alphapose"]),
+                detectron=float(fold["weights"]["Detectron"]),
+                openpose=float(fold["weights"]["OpenPose"]),
+                train_mean_abs_error_steps_min=float(fold["train_mean_abs_error_steps_min"]),
+                test_abs_error_steps_min=float(fold["test_abs_error_steps_min"]),
+                source=_source(
+                    artifact,
+                    f"{method_key}.folds[held_out_participant={fold['held_out_participant']}]",
+                ),
+            )
+            for fold in block["folds"]
+        )
+        result = WeightMethodSummary(
+            method=str(block["method"]),
+            n_folds=int(block["n_folds"]),
+            mean_abs_error_steps_min=float(out_of_sample["mean_abs_error_steps_min"]),
+            median_abs_error_steps_min=float(out_of_sample["median_abs_error_steps_min"]),
+            worst_abs_error_steps_min=float(out_of_sample["worst_abs_error_steps_min"]),
+            fold_weights_mean=model_weights(block["fold_weights"]["mean"]),
+            detectron_dominant_folds=int(block["fold_weights"]["detectron_dominant_folds"]),
+            folds=folds,
+            source=_source(artifact, method_key),
+        )
+        _record(
+            numbers,
+            f"weights_{number_key}_oof_mae",
+            result.mean_abs_error_steps_min,
+            "steps/min",
+            _source(artifact, f"{method_key}.out_of_sample.mean_abs_error_steps_min"),
+        )
+        return result
+
+    grid = method_summary("grid", "grid")
+    genetic = method_summary("genetic", "ga")
+    budget_aligned = method_summary("budget_aligned", "budget_aligned")
+    _record(
+        numbers,
+        "weights_grid_fold_detectron_dominant",
+        grid.detectron_dominant_folds,
+        "folds",
+        _source(artifact, "grid.fold_weights.detectron_dominant_folds"),
+    )
+    _record(
+        numbers,
+        "weights_grid_n_folds",
+        grid.n_folds,
+        "folds",
+        _source(artifact, "grid.n_folds"),
+    )
+    _record(
+        numbers,
+        "weights_grid_weight_alphapose",
+        grid.fold_weights_mean.alphapose,
+        "fraction",
+        _source(artifact, "grid.fold_weights.mean.Alphapose"),
+    )
+    _record(
+        numbers,
+        "weights_grid_weight_detectron",
+        grid.fold_weights_mean.detectron,
+        "fraction",
+        _source(artifact, "grid.fold_weights.mean.Detectron"),
+    )
+    _record(
+        numbers,
+        "weights_grid_weight_openpose",
+        grid.fold_weights_mean.openpose,
+        "fraction",
+        _source(artifact, "grid.fold_weights.mean.OpenPose"),
+    )
+
+    def comparison(path: str) -> WeightComparison:
+        block = payload["comparison"][path]
+        return WeightComparison(
+            mean_difference_steps_min=float(block["mean_difference_steps_min"]),
+            ci_low_steps_min=float(block["ci_low_steps_min"]),
+            ci_high_steps_min=float(block["ci_high_steps_min"]),
+            n_participants=int(block["n_participants"]),
+            threshold_steps_min=(
+                None
+                if block.get("threshold_steps_min") is None
+                else float(block["threshold_steps_min"])
+            ),
+            decision=str(block["decision"]),
+            observed_direction=(
+                None
+                if block.get("observed_direction") is None
+                else str(block["observed_direction"])
+            ),
+            source=_source(artifact, f"comparison.{path}"),
+        )
+
+    grid_vs_genetic = comparison("grid_vs_genetic")
+    grid_vs_budget = comparison("grid_vs_budget_aligned")
+    weighted_vs_detectron = comparison("weighted_vs_detectron")
+    for prefix, item in (
+        ("grid_vs_ga", grid_vs_genetic),
+        ("grid_vs_budget", grid_vs_budget),
+        ("weighted_vs_detectron", weighted_vs_detectron),
+    ):
+        block_path = {
+            "grid_vs_ga": "comparison.grid_vs_genetic",
+            "grid_vs_budget": "comparison.grid_vs_budget_aligned",
+            "weighted_vs_detectron": "comparison.weighted_vs_detectron",
+        }[prefix]
+        _record(
+            numbers,
+            f"weights_{prefix}_difference",
+            item.mean_difference_steps_min,
+            "steps/min",
+            _source(artifact, f"{block_path}.mean_difference_steps_min"),
+        )
+        _record(
+            numbers,
+            f"weights_{prefix}_ci_low",
+            item.ci_low_steps_min,
+            "steps/min",
+            _source(artifact, f"{block_path}.ci_low_steps_min"),
+        )
+        _record(
+            numbers,
+            f"weights_{prefix}_ci_high",
+            item.ci_high_steps_min,
+            "steps/min",
+            _source(artifact, f"{block_path}.ci_high_steps_min"),
+        )
+        if item.threshold_steps_min is not None:
+            _record(
+                numbers,
+                f"weights_{prefix}_threshold",
+                item.threshold_steps_min,
+                "steps/min",
+                _source(artifact, f"{block_path}.threshold_steps_min"),
+            )
+
+    def weighted_target(
+        method_path: str,
+        target: Mapping[str, Any],
+    ) -> WeightedCalibrationTarget:
+        coverage_target = float(target["coverage_target"])
+        path = f"{method_path}[coverage_target={coverage_target:g}]"
+        intervals = tuple(
+            WeightedCalibrationInterval(
+                participant_id=str(row["participant_id"]),
+                n_clips=int(row["n_clips"]),
+                estimated_cadence_steps_min=float(row["estimated_cadence_steps_min"]),
+                reference_cadence_steps_min=float(row["reference_cadence_steps_min"]),
+                abs_error_steps_min=float(row["abs_error_steps_min"]),
+                width_steps_min=float(row["width_steps_min"]),
+                low_steps_min=float(row["low_steps_min"]),
+                high_steps_min=float(row["high_steps_min"]),
+                covered=bool(row["covered"]),
+                source=_source(
+                    artifact,
+                    f"{path}.intervals[participant_id={row['participant_id']}]",
+                ),
+            )
+            for row in target["intervals"]
+        )
+        coverage_interval = target["coverage_interval"]
+        width_interval = target["width_bootstrap_interval"]
+        return WeightedCalibrationTarget(
+            coverage_target=coverage_target,
+            n_participants=int(target["n_participants"]),
+            hits=int(target["hits"]),
+            coverage=float(target["coverage"]),
+            coverage_ci_low=float(coverage_interval["ci_low"]),
+            coverage_ci_high=float(coverage_interval["ci_high"]),
+            mean_width_steps_min=float(target["mean_width_steps_min"]),
+            median_width_steps_min=float(target["median_width_steps_min"]),
+            min_width_steps_min=float(target["min_width_steps_min"]),
+            max_width_steps_min=float(target["max_width_steps_min"]),
+            width_ci_low=float(width_interval["ci_low"]),
+            width_ci_high=float(width_interval["ci_high"]),
+            width_bootstrap_degenerate=bool(target["width_bootstrap_degenerate"]),
+            width_bootstrap_note=target.get("width_bootstrap_note"),
+            intervals=intervals,
+            source=_source(artifact, path),
+        )
+
+    calibration_block = payload["calibration"]
+    selected = tuple(
+        weighted_target("calibration.selected.targets", target)
+        for target in calibration_block["selected"]["targets"]
+    )
+    by_method = {
+        str(method): tuple(
+            weighted_target(f"calibration.by_method.{method}.targets", target)
+            for target in block["targets"]
+        )
+        for method, block in calibration_block["by_method"].items()
+    }
+    weight_calibration = WeightCalibration(
+        selected_method=str(calibration_block["selected_method"]),
+        algorithm_claim=str(calibration_block["algorithm_claim"]),
+        budget_confounded=bool(calibration_block["budget_confounded"]),
+        note=str(calibration_block["note"]),
+        selected=selected,
+        by_method=by_method,
+        source=_source(artifact, "calibration"),
+    )
+    _record(
+        numbers,
+        "weights_selected_n_participants",
+        selected[0].n_participants,
+        "位",
+        _source(artifact, "calibration.selected.targets[0].n_participants"),
+    )
+    for target in selected:
+        pct = int(round(target.coverage_target * 100))
+        path = f"calibration.selected.targets[coverage_target={target.coverage_target:g}]"
+        _record(
+            numbers,
+            f"weights_selected_{pct}_hits",
+            target.hits,
+            "位",
+            _source(artifact, f"{path}.hits"),
+        )
+        _record(
+            numbers,
+            f"weights_selected_{pct}_coverage",
+            target.coverage,
+            None,
+            _source(artifact, f"{path}.coverage"),
+            format="percent",
+        )
+        _record(
+            numbers,
+            f"weights_selected_{pct}_mean_width",
+            target.mean_width_steps_min,
+            "steps/min",
+            _source(artifact, f"{path}.mean_width_steps_min"),
+        )
+        _record(
+            numbers,
+            f"weights_selected_{pct}_width_ci_low",
+            target.width_ci_low,
+            "steps/min",
+            _source(artifact, f"{path}.width_bootstrap_interval.ci_low"),
+        )
+        _record(
+            numbers,
+            f"weights_selected_{pct}_width_ci_high",
+            target.width_ci_high,
+            "steps/min",
+            _source(artifact, f"{path}.width_bootstrap_interval.ci_high"),
+        )
+    _record(
+        numbers,
+        "weights_reproduction_checked_folds",
+        int(payload["reproduction"]["checked_fold_evaluations"]),
+        "folds",
+        _source(artifact, "reproduction.checked_fold_evaluations"),
+    )
+    return WeightSummary(
+        selected_method=str(payload["comparison"]["selected_method"]),
+        selection_note=str(payload["comparison"]["selection_note"]),
+        grid=grid,
+        genetic=genetic,
+        budget_aligned=budget_aligned,
+        grid_vs_genetic=grid_vs_genetic,
+        grid_vs_budget_aligned=grid_vs_budget,
+        weighted_vs_detectron=weighted_vs_detectron,
+        calibration=weight_calibration,
+        reproduction_match=bool(payload["reproduction"]["match"]),
+        claim_role=str(payload["claim_role"]),
+        source=_source(artifact, "comparison"),
+    )
 
 
 def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> WindowSummary:
@@ -3578,12 +5097,12 @@ def _limitations(
             f"Coverage 只有 {text('coverage_primary')}（目標 {text('coverage_target')}）；"
             f"{text('coverage_excluded_participants')}受試者被排除"
             f"（{text('coverage_participant_exclusion_fraction')}），"
-            "G2/S1/S2 因此 not_estimable。"
+            "選擇性輸出、敏感度與共同失效門檻因此無法估計。"
         )
     else:
         coverage_row = (
             f"Coverage 為 {text('coverage_primary')}（目標 {text('coverage_target')}），"
-            "primary set 已達門檻；G2/S1/S2 不因覆蓋率不足而降級。"
+            "主要集合已達門檻；選擇性輸出、敏感度與共同失效門檻不因覆蓋率不足而降級。"
         )
     return (
         f"{text('n_participants')}高齡者、單一 TOAGA 資料集；不能外推為臨床或族群結論。",
@@ -3592,10 +5111,10 @@ def _limitations(
         "Health&Gait 只有 AlphaPose、沒有來源 RGB；ESS=1，不能測試 fusion、ESS 或 "
         "common-mode；synthetic perturbations 也不是真實場域失效模式。",
         f"{camera_note}；checklist 未經前瞻驗證，不能當作決策規則。",
-        f"G4 點估計 ρ={text('reliability_overall_rho')}，但 95% CI "
+        f"可靠度排序的點估計 ρ={text('reliability_overall_rho')}，但 95% CI "
         f"{text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')} "
-        f"跨過 {text('reliability_g4_threshold')}，屬弱證據。",
-        f"P2 的 MAE {text('p2_mae')} 未達 G1 {text('g1_threshold')}，與 Detectron "
+        f"跨過預先設定的 {text('reliability_g4_threshold')} 門檻，屬弱證據。",
+        f"P2 的 MAE {text('p2_mae')} 未達整體精度門檻 {text('g1_threshold')}，與 Detectron "
         f"{text('b3_mae')} 的差距小於不確定性。",
         coverage_row,
         common_mode,
@@ -3717,12 +5236,13 @@ def _sections(
     reliability: ReliabilitySummary,
     coverage: CoverageSummary,
     stress: StressSummary,
+    calibration: CalibrationSummary,
+    weights: WeightSummary,
     window: WindowSummary | None,
     camera: CameraSummary | None,
     agreement: AgreementSummary | None,
     representative: RepresentativeClip | None,
     transport: TransportSummary,
-    limitations: Sequence[str],
     references: Sequence[str],
     title: str,
     subtitle: str,
@@ -3734,239 +5254,166 @@ def _sections(
     p2 = _method(methods, "P2")
     b3 = _method(methods, "B3")
     b1 = _method(methods, "B1")
-    ranked_methods = sorted(
-        (row for row in methods if not row.is_oracle),
-        key=lambda row: (row.mae_steps_min, row.method),
-    )
-    top_three = ranked_methods[:3]
-    top_three_text = "、".join(
-        f"{row.method} {row.label} {text(f'{row.method.lower()}_mae')}" for row in top_three
-    )
-    head_to_head_text = "；".join(
-        f"{row.method} vs {row.reference_method} {row.wins}/{row.ties}/{row.losses}"
-        for row in head_to_head
-    )
+    b2 = _method(methods, "B2")
     gate_status = {row.gate: row.status for row in gates}
     missing_gates = [gate for gate in GATE_CODES if gate not in gate_status]
     if missing_gates:
         raise StageError("report", f"report is missing gates: {', '.join(missing_gates)}")
-    not_estimable = [gate for gate in GATE_CODES if gate_status[gate] == "not_estimable"]
 
     frame_rate = "未記錄" if scope.frame_rate_hz is None else text("scope_frame_rate_hz")
-    methods_content = [
-        f"TOAGA：{text('n_participants')}高齡者、{text('n_clips')}、"
+    background_content = (
+        "高齡者步態與步頻：步頻是每分鐘步數，是行動能力的核心時序量；這一頁只談測量，不是診斷。",
+        f"從影片到步頻：解碼、姿勢估計、追蹤、步態事件與聚合；"
+        f"{text('n_clips')}、{text('n_participants')}高齡者，每個階段都會引入誤差。",
+    )
+    if representative is not None:
+        motivation_disagreement = (
+            f"同一個動作，不同模型可能給出不同步頻；代表 clip 的 cross-model range 是 "
+            f"{text('representative_cadence_range')}，Xsens reference 是 "
+            f"{text('representative_reference_cadence')}。"
+        )
+    else:
+        motivation_disagreement = (
+            "同一個動作，不同模型可能給出不同步頻；agreement panel 停用，沒有代表 clip。"
+        )
+    motivation_content = (
+        motivation_disagreement,
+        f"平均誤差會藏住個體與條件；P2 的 worst-participant MAE 是 "
+        f"{text('p2_worst_participant_mae')}，個體差異大於排名差距。",
+    )
+    purpose_content = (
+        f"從模型排名轉向可信邊界：問題一，Detectron 的受試者層級 80% 共形區間能否達到"
+        f"至少 {text('calibration_primary_80_min_hits')}命中（共 "
+        f"{text('calibration_primary_n_participants')}），且平均寬度不超過 "
+        f"{text('calibration_primary_80_max_mean_width')}？",
+        "問題二，90% 的命中與寬度取捨是什麼？問題三，固定權重能否改善點估計，"
+        "且加權估計本身能否被校準？",
+        f"問題四，在 {text('n_participants')}高齡者、單一資料集下，什麼時候應該停止報告？"
+        "交付物是可重現的區間與事先設定的判定，不是新模型，也不是診斷工具。",
+    )
+    methods_content = (
+        f"資料：TOAGA {text('n_participants')}高齡者、{text('n_clips')}；"
         f"完整三元組 {text('n_complete_case_clips')}、{text('n_models')}姿勢模型。",
-        f"量測範圍：{scope.camera_view}；frame rate {frame_rate}；"
-        f"calibration {scope.calibration_status}；座標框 {scope.coordinate_frame}。",
-        f"缺失資料：{text('scope_n_incomplete_clips')}/{text('scope_n_fusion_clips')} "
-        f"不完整，complete fraction {text('scope_complete_fraction')}。",
-        "分析單位為受試者層級；participant-level split、固定 gates、"
+        "分析單位：受試者層級；participant-level split、固定 gates、"
         "participant-clustered bootstrap。",
-        f"Reliability：LOSO ridge；stress：{text('stress_n_conditions')}（pose-level）。",
-    ]
-    methods_visuals = ["pipeline_diagram", "csv_schema", "manifest_schema"]
-    if window is not None:
-        methods_content.append(
-            f"Window：{text('window_n_conditions')}，paired full-clip reference；"
-            f"event detector 需 ≥{text('window_event_min_stride_intervals')}、"
-            f"≥{text('window_event_min_events_per_side')}。"
-        )
-        methods_visuals.append("window_curve")
-    if agreement is not None:
-        methods_content.append(
-            "Agreement：cross-model range、within-subject ρ 與 common-mode 觀察。"
-        )
-        methods_visuals.append("agreement_scatter")
-    if camera is not None:
-        methods_content.append("Camera：top/bottom 與 direction 的 secondary descriptive 分層。")
-        methods_visuals.append("camera_stratified")
-    methods_content.extend(
-        (
-            "Transport：top/bottom 相機、participant-disjoint、camera-disjoint；"
-            "T1／T2／T3 為預先登記的 secondary checks。",
-            "External harness 的資料契約要求 ≥2 個 pose models、reference cadence、"
-            "participant ID、fps、view；缺欄位時 fail closed。",
-        )
+        f"評估範圍：{scope.camera_view}；frame rate {frame_rate}；"
+        f"calibration {scope.calibration_status}。",
+        "三幕設計：初步做法與發現、診斷、調整後的做法與結果；判定規則事先寫好。",
+        "校準：每位受試者輪流當考官，留一人、用其餘受試者定寬度；80% 與 90% 分開報告。",
+        "權重探索：固定權重、5% 格子、基因演算法與預算對齊；結果標為 exploratory secondary。",
     )
-    methods_visuals.append("transport_harness")
-
-    gate_sentence = (
-        "Gates：" + "、".join(f"{gate} {gate_status[gate]}" for gate in GATE_CODES) + "。"
-    )
-    if not_estimable:
-        gate_sentence += (
-            f"{'、'.join(not_estimable)} 為 not_estimable，因 primary coverage 只有 "
-            f"{text('coverage_primary')}。"
-        )
-
-    results_content = [
-        f"P2 subject-level MAE 為 {text('p2_mae')}"
-        f"（95% CI {text('p2_mae_ci_low')} 到 {text('p2_mae_ci_high')}），"
-        f"Detectron 為 {text('b3_mae')}，AlphaPose 為 {text('b1_mae')}，"
-        f"OpenPose 為 {text('b2_mae')}。",
-        f"前三名依 MAE 為 {top_three_text}；head-to-head（wins/ties/losses）："
-        f"{head_to_head_text}。",
-        "Reliability 與誤差相關：overall ρ="
-        f"{text('reliability_overall_rho')}"
-        f"（95% CI {text('reliability_overall_ci_low')} 到 "
-        f"{text('reliability_overall_ci_high')}）、"
-        f"within-subject ρ={text('reliability_within_rho')}；"
-        "G4 只測 ranking，不測 calibration。",
-        f"Coverage 目標 {text('coverage_target')}，"
-        f"實際 {text('coverage_actual')}"
-        f"（{text('coverage_retained')}）；primary 為 {text('coverage_primary')}"
-        f"（{text('coverage_primary_clips')}）；G1 狀態為 {gate_status['G1']}。",
-        f"Coverage curve：100% universe（{text('coverage_point_0_n_clips')}）"
-        f"P2 MAE {text('coverage_point_0_p2_mae')}；"
-        f"primary set（{text('coverage_point_1_n_clips')}）"
-        f"P2 MAE {text('coverage_point_1_p2_mae')}；retained set 為 "
-        f"{text('coverage_retained')}，沒有獨立 retained-set MAE；"
-        "不把 primary MAE 說成 80% MAE。",
-        f"False-confidence：{text('false_confidence_numerator_clips')}/"
-        f"{text('false_confidence_denominator_clips')} clips，threshold "
-        f"{text('false_confidence_threshold')}、ESS≥{text('false_confidence_min_ess')}；"
-        "n=1，不能估計 failure rate。",
-        gate_sentence,
-        f"Stress：{text('stress_n_conditions')}，"
-        f"clean 排序第一為 {stress.best_label}"
-        f"（MAE {text('stress_best_mae')}）；"
-        f"P2 MAE 範圍 {text('stress_p2_mae_min')}–{text('stress_p2_mae_max')}；"
-        f"最佳方法改變 {text('stress_n_ranking_changes')} 次；"
-        f"Detectron top {text('stress_detectron_top_count')}、"
-        f"P2 top {text('stress_p2_top_count')}；"
-        f"P2 mean rank {text('stress_p2_mean_rank')}、worst rank "
-        f"{text('stress_p2_worst_rank')}。",
-    ]
-    if window is not None:
-        if window.selected_duration_s is not None:
-            results_content.append(
-                f"Window：選定 {text('window_selected_duration')}；"
-                f"paired MAE 門檻 {text('window_paired_mae_max')}。"
-            )
-        elif window.first_complete_coverage_duration_s is not None:
-            results_content.append(
-                f"Window：{text('window_n_conditions')}；"
-                f"最短完整覆蓋為 {text('window_first_complete_coverage_duration')}，"
-                f"failure rate {text('window_first_complete_failure_rate_all')}、"
-                f"attempted {text('window_first_complete_n_attempted')}、"
-                f"ok {text('window_first_complete_n_ok')}、"
-                f"observed stride cycles "
-                f"{text('window_first_complete_observed_stride_cycles_median')}，"
-                f"但 worst-model MAE {text('window_first_complete_worst_model_mae')} 未達 "
-                f"{text('window_mae_max')}、paired MAE "
-                f"{text('window_first_complete_worst_paired_mae')} 未達 "
-                f"{text('window_paired_mae_max')}，因此沒有選定安全長度。"
-            )
-        else:
-            results_content.append(
-                f"Window：{text('window_n_conditions')}；"
-                "沒有完整覆蓋的長度，"
-                f"paired MAE 門檻 {text('window_paired_mae_max')}。"
-            )
-    else:
-        results_content.append("Window panel 已停用。")
     if agreement is not None:
-        results_content.append(
-            f"Agreement：overall ρ={text('agreement_overall_rho')}"
-            f"（95% CI {text('agreement_overall_ci_low')} 到 "
-            f"{text('agreement_overall_ci_high')}）、"
-            f"within ρ={text('agreement_within_rho')}；"
-            f"median cross-model range {text('agreement_median_cadence_range')}；"
-            f"common-mode 觀察 n={text('agreement_common_mode_cases')}"
-            f"（{agreement.detection_status}）；"
-            "agreement 是 warning，不是 proof。"
+        common_mode_line = (
+            f"跨相機與共同失效：transport 整體 {transport.overall_status}；"
+            f"common-mode 觀察 n={text('agreement_common_mode_cases')}，是警告不是證明。"
         )
     else:
-        results_content.append("Agreement panel 已停用。")
-    if camera is not None:
-        top = next((row for row in camera.rows if row.camera == "top"), None)
-        bottom = next((row for row in camera.rows if row.camera == "bottom"), None)
-        if top is None or bottom is None:
-            raise StageError("report", "camera summary is missing top or bottom marginal")
-        if "camera_top_p2_mae" in numbers and "camera_bottom_p2_mae" in numbers:
-            results_content.append(
-                f"Camera：P2 MAE top {text('camera_top_p2_mae')}、"
-                f"bottom {text('camera_bottom_p2_mae')}；"
-                f"{text('camera_n_clips')}／{text('camera_n_participants')}；"
-                "secondary descriptive。"
-            )
-        else:
-            results_content.append(
-                "Camera：top/bottom 的 P2 cell 不足以估計，僅保留 descriptive 分層；"
-                "secondary descriptive。"
-            )
-    else:
-        results_content.append("Camera-stratified panel 已停用。")
-    transport_text = (
-        f"Cross-camera transport 整體狀態為 {transport.overall_status}；T1 {transport.t1_status}"
-    )
-    if transport.t1_spearman is not None:
-        transport_text += (
-            f"（ρ={text('transport_t1_rho')}，95% CI "
-            f"{text('transport_t1_ci_low')}–{text('transport_t1_ci_high')}）"
+        common_mode_line = (
+            f"跨相機與共同失效：transport 整體 {transport.overall_status}；"
+            "agreement panel 停用，common-mode 無法估計。"
         )
-    transport_text += (
-        f"、T2 {transport.t2_status}（coverage={text('transport_t2_coverage')}，"
-        f"target={text('transport_t2_target_coverage')}，"
-        f"retained {text('transport_t2_retained')}/{text('transport_t2_target_retained')}；"
-        f"ESS excluded {text('transport_t2_ess_excluded')}、"
-        f"common-mode excluded {text('transport_t2_common_mode_excluded')}、"
-        f"both {text('transport_t2_both_excluded')}）"
-        f"、T3 {transport.t3_status}"
+    primary_80 = calibration.primary.target(0.8)
+    primary_90 = calibration.primary.target(0.9)
+    status_80 = CALIBRATION_STATUS_LABELS[primary_80.decision.status]
+    status_90 = CALIBRATION_STATUS_LABELS[primary_90.decision.status]
+    if primary_80.decision.status == "supported_too_wide":
+        width_80_clause = (
+            f"平均寬度 {text('calibration_primary_80_mean_width')}，超過實用門檻 "
+            f"{text('calibration_primary_80_max_mean_width')}；"
+            "限制是資料量與尾端誤差，不是把門檻放寬；"
+            f"判定 {status_80}。"
+        )
+        width_80_limitation = "80% 的限制是資料量與尾端誤差，不是把門檻放寬。"
+    elif primary_80.decision.status == "supported":
+        width_80_clause = (
+            f"平均寬度 {text('calibration_primary_80_mean_width')}，未超過實用門檻 "
+            f"{text('calibration_primary_80_max_mean_width')}；判定 {status_80}。"
+        )
+        width_80_limitation = ""
+    else:
+        width_80_clause = (
+            f"平均寬度 {text('calibration_primary_80_mean_width')}（門檻 "
+            f"{text('calibration_primary_80_max_mean_width')}）；判定 {status_80}。"
+        )
+        width_80_limitation = ""
+    selected_weight_label = CALIBRATION_METHOD_LABELS.get(
+        weights.selected_method, weights.selected_method
     )
-    if transport.t3_median_delta_mae is not None:
-        if transport.t3_ci_low is not None and transport.t3_ci_high is not None:
-            transport_text += (
-                f"（ΔMAE={text('transport_t3_median_delta')}，95% CI "
-                f"{text('transport_t3_ci_low')}–{text('transport_t3_ci_high')}）"
-            )
-        else:
-            transport_text += f"（ΔMAE={text('transport_t3_median_delta')}，CI not estimable）"
-    transport_text += "。"
-    results_content.append(transport_text)
+    three_acts_content = (
+        f"初步做法：三個模型與融合的點估計；P2 MAE {text('p2_mae')}、"
+        f"Detectron {text('b3_mae')}、AlphaPose {text('b1_mae')}、OpenPose {text('b2_mae')}。",
+        "排名不穩定：前三名差距小於不確定性；head-to-head 多為 ties，不能宣稱誰顯著較好。",
+        f"可靠度能排序，但不能保證：overall ρ={text('reliability_overall_rho')}，"
+        f"95% CI {text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')}。",
+        f"診斷的三個瓶頸：排名、覆蓋率、共同失效；coverage 是 "
+        f"{text('coverage_primary')}，目標 {text('coverage_target')}。",
+        common_mode_line,
+        "問題收斂：可信邊界不是單一分數，而是資料、模型、場域與 provenance 的聯合條件。",
+        "校準設計：每位受試者輪流當考官；每個人用其餘受試者的留一殘差決定區間寬度。",
+        f"80% 校準結果：{text('calibration_primary_80_hits')}命中、共 "
+        f"{text('calibration_primary_n_participants')}，覆蓋率 "
+        f"{text('calibration_primary_80_coverage')}（95% CI "
+        f"{text('calibration_primary_80_coverage_ci_low')}–"
+        f"{text('calibration_primary_80_coverage_ci_high')}），{width_80_clause}"
+        f"部署區間寬度 {text('calibration_primary_80_deployment_width')}。",
+        f"逐人結果與 90% 取捨：{text('calibration_primary_90_hits')}命中、共 "
+        f"{text('calibration_primary_n_participants')}，覆蓋率 "
+        f"{text('calibration_primary_90_coverage')}（95% CI "
+        f"{text('calibration_primary_90_coverage_ci_low')}–"
+        f"{text('calibration_primary_90_coverage_ci_high')}），平均寬度 "
+        f"{text('calibration_primary_90_mean_width')}；判定 {status_90}；逐人表放備份。",
+        f"權重探索：格子搜尋 OOF MAE {text('weights_grid_oof_mae')}，"
+        f"基因演算法 {text('weights_ga_oof_mae')}；依規則選 {selected_weight_label}；"
+        "只作 exploratory secondary，不改變主要結論。",
+    )
+    final_results_content = (
+        f"解決了什麼：從點估計到區間；80% {text('calibration_primary_80_hits')}命中、共 "
+        f"{text('calibration_primary_n_participants')}，判定 {status_80}，平均寬度 "
+        f"{text('calibration_primary_80_mean_width')}（門檻 "
+        f"{text('calibration_primary_80_max_mean_width')}）；90% "
+        f"{text('calibration_primary_90_hits')}命中、共 "
+        f"{text('calibration_primary_n_participants')}，判定 {status_90}，平均寬度 "
+        f"{text('calibration_primary_90_mean_width')}。80% 部署區間寬度 "
+        f"{text('calibration_primary_80_deployment_width')}。{width_80_limitation}",
+        f"還沒解決什麼：{text('n_participants')}高齡者、單一資料集；coverage 只有 "
+        f"{text('coverage_primary')}（目標 {text('coverage_target')}）；cross-camera transport "
+        f"為 {transport.overall_status}，不能外推。",
+        "實務上的三個檢查：分析單位與 clip 集合、80% 區間與寬度、"
+        "資料與場域邊界；這是使用步頻數字前的最小檢查。",
+    )
+    conclusion_content = (
+        "三句話帶走：點估計需要區間；區間需要邊界；邊界需要 provenance。",
+        "信任是條件式的：先檢查量測條件、模型選擇、品質訊號與場域，再決定是否報告。",
+        "下一步是 external test protocol 與前瞻驗證；trust checklist 未經前瞻驗證，"
+        "不能當作決策規則。",
+    )
 
-    results_visuals = [
-        "mae_dot_plot",
-        "per_subject_errors",
-        "bland_altman",
-        "calibration_bins",
-        "reliability_ranking",
-        "coverage_curve",
-        "stress_family_plot",
+    method_visuals = [
+        "dataset_readiness_matrix",
+        "pipeline_diagram",
+        "folder_tree",
+        "csv_schema",
+        "manifest_schema",
+        "transport_harness",
+        "synthetic_skeleton",
     ]
-    if window is not None:
-        results_visuals.append("window_curve")
-    if agreement is not None:
-        results_visuals.append("agreement_scatter")
     if camera is not None:
-        results_visuals.append("camera_stratified")
-    results_visuals.extend(("transport_dumbbell", "trust_checklist"))
-
-    motivation_content = [
-        "步頻是高齡者步態的核心時序量，但姿勢估計誤差會沿管線放大。",
-        "同一個動作、不同模型可能給出不同答案；現有文獻多只報平均精度，較少報何時不可信。",
-        (
-            f"代表 clip 的 cross-model range 為 {text('representative_cadence_range')}，"
-            f"Xsens reference 為 {text('representative_reference_cadence')}；"
-            "選取規則寫在 deck data。"
-            if representative is not None
-            else "agreement panel 停用，沒有代表 clip。"
-        ),
-    ]
-
-    limitations_sources = [
-        dataset.source,
-        coverage.source,
-        reliability.source,
-        stress.source,
-        transport.source,
-    ]
-    if window is not None:
-        limitations_sources.append(window.source)
-    if agreement is not None:
-        limitations_sources.append(agreement.source)
-    if camera is not None:
-        limitations_sources.append(camera.source)
+        method_visuals.append("camera_stratified")
+    # Keep the section inventory derived from the one structural source so the
+    # report and the deck builder cannot drift apart.
+    three_act_visuals = list(
+        dict.fromkeys(
+            visual_id
+            for slide_visuals in CANONICAL_DECK_LAYOUT["three_acts"]["visuals"]
+            for visual_id in slide_visuals
+        )
+    )
+    if agreement is None:
+        three_act_visuals.remove("agreement_scatter")
+    if window is None:
+        three_act_visuals.remove("window_curve")
+    if camera is None:
+        three_act_visuals.remove("camera_stratified")
 
     sections = (
         _section(
@@ -3978,72 +5425,76 @@ def _sections(
         ),
         _section(
             "toc",
-            ("七個內容區段與起始頁碼由 deck builder 依最終頁數計算。",),
+            ("八個內容段落與起始頁碼由 deck builder 依最終頁數計算。",),
             (dataset.source,),
             (),
             numbers,
         ),
         _section(
+            "background",
+            background_content,
+            (dataset.source, scope.source),
+            ("synthetic_skeleton", "pipeline_diagram"),
+            numbers,
+        ),
+        _section(
+            "motivation",
+            motivation_content,
+            (dataset.source, representative.source if representative else dataset.source),
+            ("model_disagreement", "per_subject_errors"),
+            numbers,
+        ),
+        _section(
             "purpose",
-            (
-                "回答三件事：視覺步頻測量是否可重現、不確定性是否被如實報告、"
-                "以及哪些結論超出資料支持範圍。",
-                "RQ1 精度基準、RQ2 可靠度與選擇性預測、RQ3 敏感度與失效、"
-                "RQ4 cross-camera transport 與 external readiness。",
-                "交付物是 evidence-graded trust checklist，不是新模型，也不是診斷工具。",
-            ),
+            purpose_content,
             (dataset.source, scope.source),
             ("four_layer_diagram", "dataset_readiness_matrix"),
             numbers,
         ),
         _section(
-            "motivation",
-            tuple(motivation_content),
-            (dataset.source, representative.source if representative else dataset.source),
-            ("model_disagreement", "synthetic_skeleton"),
-            numbers,
-        ),
-        _section(
             "methods",
-            tuple(methods_content),
+            methods_content,
             (dataset.source, scope.source, p2.source, stress.source, transport.source),
-            tuple(methods_visuals),
+            tuple(method_visuals),
             numbers,
         ),
         _section(
-            "results",
-            tuple(results_content),
+            "three_acts",
+            three_acts_content,
             (
                 p2.source,
                 b3.source,
                 b1.source,
+                b2.source,
                 reliability.source,
                 coverage.source,
                 stress.source,
+                calibration.source,
+                weights.source,
                 transport.source,
+                agreement.source if agreement else dataset.source,
             ),
-            tuple(results_visuals),
+            tuple(three_act_visuals),
             numbers,
         ),
         _section(
-            "limitations",
-            tuple(limitations),
-            tuple(limitations_sources),
-            ("dataset_readiness_matrix", "coverage_curve"),
+            "final_results",
+            final_results_content,
+            (
+                calibration.source,
+                coverage.source,
+                dataset.source,
+                transport.source,
+                reliability.source,
+            ),
+            ("coverage_curve", "dataset_readiness_matrix", "trust_checklist"),
             numbers,
         ),
         _section(
             "conclusion",
-            (
-                "三個 lesson：fusion 不是唯一瓶頸、reliability≠calibration、"
-                "domain 與量測條件是第一階。",
-                "條件式信任：先檢查量測條件、模型選擇、品質訊號、場域與 provenance，"
-                "再決定要不要報告這個步頻值。",
-                "下一步是 external test protocol 與前瞻驗證；"
-                "不是把 negative result 包裝成臨床工具。",
-            ),
+            conclusion_content,
             (p2.source, reliability.source, transport.source, stress.source),
-            ("trust_checklist", "transport_dumbbell"),
+            ("trust_checklist",),
             numbers,
         ),
         _section(
@@ -4117,8 +5568,17 @@ def _iter_source_refs(value: Any, path: str) -> Sequence[tuple[SourceRef, str]]:
     return tuple(refs)
 
 
-def _validate_source_refs(report: ReportData) -> None:
-    """Require every summary and section source to name a known canonical artefact."""
+def _validate_source_refs(
+    report: ReportData,
+    artifacts: Mapping[str, Artifact] | None = None,
+) -> None:
+    """Require every summary and section source to name a known canonical artefact.
+
+    When the artifact payloads are available, every field path must resolve
+    against its source. The serialized report only carries hashes, so loading
+    from ``deck_numbers.json`` checks presence and provenance but cannot
+    re-resolve the payloads.
+    """
 
     known = {ref.artifact: ref.sha256 for ref in report.provenance.artifacts}
     for ref, path in _iter_source_refs(report, "report"):
@@ -4131,11 +5591,37 @@ def _validate_source_refs(report: ReportData) -> None:
                 "report",
                 f"{path} source {ref.artifact} is not in the report provenance",
             )
+        if artifacts is None:
+            _split_field_path(ref.field_path)
+            continue
+        artifact = artifacts.get(ref.artifact)
+        if artifact is None:
+            raise StageError("report", f"{path} source {ref.artifact} is not loaded")
+        try:
+            resolve_field_path(artifact.payload, ref.field_path)
+        except StageError as exc:
+            raise StageError(
+                "report",
+                f"{path} source {ref.artifact}:{ref.field_path} does not resolve: {exc}",
+            ) from exc
 
 
 def _validate_sections(sections: Sequence[Section], numbers: Mapping[str, NumberRecord]) -> None:
     if tuple(section.name for section in sections) != SECTION_ORDER:
         raise StageError("report", "report sections are missing or out of order")
+    three_acts = next(section for section in sections if section.name == "three_acts")
+    if len(three_acts.content) != sum(THREE_ACT_PAGE_COUNTS):
+        raise StageError(
+            "report",
+            f"three-act section has {len(three_acts.content)} pages; "
+            f"expected {sum(THREE_ACT_PAGE_COUNTS)}",
+        )
+    acts = CANONICAL_DECK_LAYOUT["three_acts"].get("acts")
+    if not isinstance(acts, tuple) or tuple(len(act) for act in acts) != THREE_ACT_PAGE_COUNTS:
+        raise StageError("report", "three-act layout must define 3/3/4 page groups")
+    flat_acts = tuple(index for act in acts for index in act)
+    if flat_acts != tuple(range(len(three_acts.content))):
+        raise StageError("report", "three-act page groups must partition the section")
     for section in sections:
         if not section.content or any(not text.strip() for text in section.content):
             raise StageError("report", f"section {section.name} has empty content")
@@ -4169,7 +5655,7 @@ def _validate_sections(sections: Sequence[Section], numbers: Mapping[str, Number
 
 def _validate_toc(toc: Sequence[TocEntry]) -> None:
     if tuple(entry.section for entry in toc) != CONTENT_SECTIONS:
-        raise StageError("report", "toc does not list the seven content sections in order")
+        raise StageError("report", "toc does not list the eight content sections in order")
     for entry in toc:
         if entry.start_page < 1:
             raise StageError("report", f"toc entry {entry.section} has an invalid start page")

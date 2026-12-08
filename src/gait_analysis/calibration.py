@@ -312,6 +312,13 @@ class CalibrationDecision:
             and self.mean_width_steps_min > self.max_mean_width_steps_min + 1e-12
         ):
             raise ValueError("supported requires the pre-registered width threshold")
+        if self.status == "coverage_below_target" and self.hits >= self.min_hits:
+            raise ValueError("coverage_below_target requires fewer than the pre-registered hits")
+        if self.status == "supported_too_wide":
+            if self.hits < self.min_hits:
+                raise ValueError("supported_too_wide requires the pre-registered hit count")
+            if self.mean_width_steps_min <= self.max_mean_width_steps_min + 1e-12:
+                raise ValueError("supported_too_wide requires a width above the threshold")
 
 
 @dataclass(frozen=True)

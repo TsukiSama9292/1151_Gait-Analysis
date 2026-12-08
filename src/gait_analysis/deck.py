@@ -152,29 +152,35 @@ class DeckBuild:
 # Presentation copy. These are one-sentence slide takeaways, not measurements;
 # every number on a slide still comes from the report payload or visual metadata.
 _TAKEAWAY_TEXT: Mapping[str, tuple[str, ...]] = {
+    "background": (
+        "步頻是行動能力的核心時序量，但影片估計會引入誤差。",
+        "從影片到步頻的每個階段，都可能改變最後的數字。",
+    ),
+    "motivation": (
+        "同一個動作，三個模型可能給出完全不同的步頻。",
+        "平均誤差會藏住個體與條件差異。",
+    ),
     "purpose": ("先界定可信任的條件，再談模型排名。",),
-    "motivation": ("同一個動作，三個模型可能給出完全不同的步頻。",),
     "methods": (
-        "先固定分析單位與 gates，再比較方法。",
-        "型別化邊界讓每個階段可檢查、可重跑。",
-        "Reliability、stress、window 與 agreement 各自回答不同問題。",
-        "External harness 以 fail-closed 契約界定可測試範圍。",
+        "先固定分析單位、clip 集合與評估範圍。",
+        "三幕設計與校準協定在跑結果前就寫好。",
     ),
-    "results": (
-        "前三名幾乎打平，個體差異大於排名差距。",
-        "相機分層只描述，不做跨視角推論。",
+    "three_acts": (
+        "三個模型與融合的點估計要放在同一把尺上比較。",
+        "排名會隨個體與條件改變，差距要看不確定性。",
         "可靠度能排序，但不能保證校準。",
-        "Coverage 與誤差必須一起看，不能把 primary MAE 當成完整覆蓋的結果。",
-        "Gates 顯示目前只能選擇性報告，不能承諾穩定覆蓋。",
-        "壓力測試下，最佳方法會隨條件改變。",
-        "最短完整窗口仍不達誤差門檻，沒有安全長度。",
-        "Agreement 是警告訊號，不是正確性證明。",
-        "在 TOAGA 內，cross-camera transport 未獲支持；這不是外部驗證。",
+        "三個瓶頸：排名、覆蓋率、共同失效。",
+        "跨相機與共同失效界定場域邊界。",
+        "問題收斂：可信邊界不是單一分數。",
+        "校準設計：每個人輪流當考官，用其餘受試者決定區間寬度。",
+        "80% 區間同時看命中與寬度，判定依事先設定的門檻。",
+        "90% 與 80% 分開報告；逐人表放備份。",
+        "權重探索只作次要分析，選哪個方法依事先規則。",
     ),
-    "limitations": (
-        "樣本與場域限制了外推範圍。",
-        "證據薄弱之處要明說，不能包裝成安全保證。",
-        "Window 與 transport 的 negative result 界定可用範圍。",
+    "final_results": (
+        "從點估計到區間：主要結果是覆蓋率與寬度。",
+        "資料與場域邊界仍然限制外推。",
+        "實務上的三個檢查，決定什麼時候停止報告。",
     ),
     "conclusion": ("可信度是條件式的：先檢查邊界，再決定是否報告。",),
     "references": ("完整書目與 provenance 可回溯至 canonical artefacts。",),
@@ -730,15 +736,15 @@ def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
     _add_text(
         slide,
         x=1.2,
-        y=2.5,
+        y=2.35,
         w=10.8,
-        h=4.15,
+        h=4.55,
         text=_toc_body(report),
-        font_pt=24,
+        font_pt=22,
         bold=True,
         color=NAVY,
         name="body",
-        line_spacing=1.35,
+        line_spacing=1.3,
     )
 
 
@@ -1375,7 +1381,7 @@ def _speaker_notes(
             )
             if asset.takeaway:
                 lines.append(f"- {asset.id} takeaway：{asset.takeaway}")
-    if plan.section in {"results", "conclusion"}:
+    if plan.section in {"three_acts", "final_results", "conclusion"}:
         keys = _number_keys_on_slide(report, plan)
         lines.append("數字來源（deck_numbers.json）：")
         if keys:
@@ -1389,7 +1395,7 @@ def _speaker_notes(
                 )
         else:
             lines.append("- 本頁無數值；狀態文字來自 canonical report sections。")
-    if plan.section == "results" and "transport" in " ".join(plan.content).lower():
+    if plan.section == "three_acts" and "transport" in " ".join(plan.content).lower():
         present = [key for key in TRANSPORT_KEYS if key in report.numbers]
         if present:
             lines.append("Transport QA：T1／T2／T3 的 status、n、CI 來自 transport artefact。")
@@ -1416,7 +1422,7 @@ def _number_keys_on_slide(report: DeckReport, plan: SlidePlan) -> tuple[str, ...
             continue
         if any(_rendered_matches(rendered, line) for line in lines):
             keys.append(key)
-    if plan.section == "results":
+    if plan.section in {"three_acts", "final_results"}:
         artifacts = {ref.artifact for ref in section.sources}
         for key, record in report.numbers.items():
             if not key.startswith("head_to_head_") or key in keys:
@@ -1975,10 +1981,10 @@ def _audit_notes(
         expected = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
         if notes != expected:
             problems.append(f"p{index} speaker notes do not match the generated source")
-        if slide_plan.section != "results":
+        if slide_plan.section not in {"three_acts", "final_results", "conclusion"}:
             continue
         if "數字來源" not in notes or "run_id=" not in notes:
-            problems.append(f"p{index} results notes have no number source")
+            problems.append(f"p{index} six-acts notes have no number source")
         for key in _number_keys_on_slide(report, slide_plan):
             if f"- {key} =" not in notes:
                 problems.append(f"p{index} notes missing number source for {key}")
@@ -1992,7 +1998,7 @@ def _audit_notes(
                 and "transport_t2_target_retained" not in notes
             ):
                 problems.append(f"p{index} transport notes missing retained target n")
-    return not problems, "; ".join(problems) or "results and transport notes cite sources"
+    return not problems, "; ".join(problems) or "six-acts notes cite sources"
 
 
 def _is_textbox(shape: Any) -> bool:

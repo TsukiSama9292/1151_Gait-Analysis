@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -30,11 +31,12 @@ def _page_counts() -> dict[str, int]:
     return {
         "cover": 1,
         "toc": 1,
-        "purpose": 2,
+        "background": 1,
         "motivation": 2,
-        "methods": 4,
-        "results": 6,
-        "limitations": 1,
+        "purpose": 2,
+        "methods": 3,
+        "three_acts": 6,
+        "final_results": 2,
         "conclusion": 1,
         "references": 1,
         "closing": 1,
@@ -366,6 +368,253 @@ def _readiness() -> ReadinessSource:
         sha256=hashlib.sha256(text.encode()).hexdigest(),
         text=text,
     )
+
+
+def _calibration_interval(
+    participant_id: str,
+    estimated: float,
+    reference: float,
+    half_width: float,
+    *,
+    covered: bool,
+) -> dict[str, Any]:
+    return {
+        "participant_id": participant_id,
+        "n_clips": 8,
+        "estimated_cadence_steps_min": estimated,
+        "reference_cadence_steps_min": reference,
+        "abs_error_steps_min": abs(estimated - reference),
+        "half_width_steps_min": half_width,
+        "width_steps_min": 2 * half_width,
+        "low_steps_min": estimated - half_width,
+        "high_steps_min": estimated + half_width,
+        "covered": covered,
+        "estimable": True,
+    }
+
+
+CALIBRATION_MIN_HITS = {0.8: 9, 0.9: 10}
+CALIBRATION_MAX_WIDTH = {0.8: 5.0, 0.9: 8.0}
+
+
+def _calibration_target(
+    coverage_target: float,
+    intervals: list[dict[str, Any]],
+) -> dict[str, Any]:
+    hits = sum(1 for row in intervals if row["covered"])
+    widths = [float(row["width_steps_min"]) for row in intervals]
+    n = len(intervals)
+    mean_width = sum(widths) / n
+    min_hits = CALIBRATION_MIN_HITS[coverage_target]
+    max_width = CALIBRATION_MAX_WIDTH[coverage_target]
+    if hits < min_hits:
+        status = "coverage_below_target"
+    elif mean_width > max_width:
+        status = "supported_too_wide"
+    else:
+        status = "supported"
+    quantile_rank = min(n, math.ceil((n + 1) * coverage_target))
+    deployment_half_width = round(mean_width / 2, 6)
+    return {
+        "coverage_target": coverage_target,
+        "alpha": 1.0 - coverage_target,
+        "n_participants": n,
+        "hits": hits,
+        "coverage": hits / n,
+        "coverage_interval": {"ci_low": 0.1, "ci_high": 0.9},
+        "mean_width_steps_min": mean_width,
+        "median_width_steps_min": sorted(widths)[n // 2],
+        "min_width_steps_min": min(widths),
+        "max_width_steps_min": max(widths),
+        "width_bootstrap_interval": {"ci_low": 1.0, "ci_high": 3.0, "n_valid": 1000},
+        "width_bootstrap_degenerate": False,
+        "decision": {
+            "coverage_target": coverage_target,
+            "status": status,
+            "hits": hits,
+            "n": n,
+            "coverage": hits / n,
+            "mean_width_steps_min": mean_width,
+            "min_hits": min_hits,
+            "max_mean_width_steps_min": max_width,
+            "message": f"{status} fixture decision",
+        },
+        "deployment": {
+            "coverage_target": coverage_target,
+            "n_calibration": n,
+            "quantile_rank": quantile_rank,
+            "half_width_steps_min": deployment_half_width,
+            "width_steps_min": 2 * deployment_half_width,
+            "estimable": True,
+        },
+        "intervals": intervals,
+    }
+
+
+def _calibration_rows(
+    coverage_target: float,
+    half_width: float,
+    n_participants: int = 11,
+) -> list[dict[str, Any]]:
+    hits = CALIBRATION_MIN_HITS[coverage_target]
+    return [
+        _calibration_interval(
+            f"OAW{index:02d}",
+            100.0 + index,
+            100.0,
+            half_width,
+            covered=index <= hits,
+        )
+        for index in range(1, n_participants + 1)
+    ]
+
+
+def _calibration_split(
+    label: str,
+    n_clips: int,
+    intervals_80: list[dict[str, Any]],
+    intervals_90: list[dict[str, Any]],
+) -> dict[str, Any]:
+    return {
+        "label": label,
+        "n_clips": n_clips,
+        "n_participants": len(intervals_80),
+        "targets": [
+            _calibration_target(0.8, intervals_80),
+            _calibration_target(0.9, intervals_90),
+        ],
+    }
+
+
+def _risk_target(
+    coverage_target: float,
+    *,
+    estimable: bool,
+    hits: int | None,
+    n_calibration: int,
+) -> dict[str, Any]:
+    summary: dict[str, Any] = {
+        "estimable": estimable,
+        "n_participants": 1,
+        "hits": hits,
+        "coverage": None if hits is None else float(hits),
+        "coverage_interval": None if hits is None else {"ci_low": 0.2, "ci_high": 1.0},
+        "mean_width_steps_min": None if hits is None else 4.0,
+        "median_width_steps_min": None if hits is None else 4.0,
+        "min_width_steps_min": None if hits is None else 3.0,
+        "max_width_steps_min": None if hits is None else 5.0,
+    }
+    return {
+        "coverage_target": coverage_target,
+        "alpha": 1.0 - coverage_target,
+        "n_calibration": n_calibration,
+        "quantile_rank": 4,
+        "not_estimable_reason": None if estimable else "n_calibration is too small",
+        "summary": summary,
+        "intervals": [],
+    }
+
+
+def _risk_group(label: str, participant: str) -> dict[str, Any]:
+    return {
+        "label": label,
+        "n_participants": 1,
+        "participants": [participant],
+        "size_sufficient": False,
+        "targets": [
+            _risk_target(0.8, estimable=True, hits=1, n_calibration=1),
+            _risk_target(0.9, estimable=False, hits=None, n_calibration=1),
+        ],
+    }
+
+
+def _weight_fold(participant_id: str, *, detectron: float) -> dict[str, Any]:
+    return {
+        "held_out_participant": participant_id,
+        "weights": {
+            "Alphapose": 1.0 - detectron,
+            "Detectron": detectron,
+            "OpenPose": 0.0,
+        },
+        "train_mean_abs_error_steps_min": 1.2,
+        "test_abs_error_steps_min": 1.3,
+    }
+
+
+def _weight_method(method: str, mae: float) -> dict[str, Any]:
+    folds = [_weight_fold(f"P{index:02d}", detectron=0.8) for index in range(1, 12)]
+    return {
+        "method": method,
+        "n_folds": 11,
+        "folds": folds,
+        "out_of_sample": {
+            "mean_abs_error_steps_min": mae,
+            "median_abs_error_steps_min": mae,
+            "worst_abs_error_steps_min": mae + 0.5,
+        },
+        "fold_weights": {
+            "mean": {"Alphapose": 0.2, "Detectron": 0.8, "OpenPose": 0.0},
+            "median": {"Alphapose": 0.2, "Detectron": 0.8, "OpenPose": 0.0},
+            "detectron_dominant_folds": 10,
+        },
+    }
+
+
+def _weight_comparison(mean: float, low: float, high: float) -> dict[str, Any]:
+    return {
+        "mean_difference_steps_min": mean,
+        "ci_low_steps_min": low,
+        "ci_high_steps_min": high,
+        "n_participants": 11,
+        "threshold_steps_min": 0.1,
+        "decision": "no_clear_difference",
+        "observed_direction": "grid_better",
+    }
+
+
+def _weighted_target(
+    coverage_target: float,
+    intervals: list[dict[str, Any]],
+) -> dict[str, Any]:
+    hits = sum(1 for row in intervals if row["covered"])
+    widths = [float(row["width_steps_min"]) for row in intervals]
+    n = len(intervals)
+    return {
+        "coverage_target": coverage_target,
+        "n_participants": n,
+        "hits": hits,
+        "coverage": hits / n,
+        "coverage_interval": {"ci_low": 0.1, "ci_high": 0.9},
+        "mean_width_steps_min": sum(widths) / n,
+        "median_width_steps_min": sorted(widths)[n // 2],
+        "min_width_steps_min": min(widths),
+        "max_width_steps_min": max(widths),
+        "width_bootstrap_interval": {"ci_low": 1.0, "ci_high": 3.0, "n_valid": 1000},
+        "width_bootstrap_degenerate": False,
+        "width_bootstrap_note": None,
+        "intervals": intervals,
+    }
+
+
+def _weighted_interval(
+    participant_id: str,
+    estimated: float,
+    reference: float,
+    width: float,
+    *,
+    covered: bool,
+) -> dict[str, Any]:
+    return {
+        "participant_id": participant_id,
+        "n_clips": 8,
+        "estimated_cadence_steps_min": estimated,
+        "reference_cadence_steps_min": reference,
+        "abs_error_steps_min": abs(estimated - reference),
+        "width_steps_min": width,
+        "low_steps_min": estimated - width / 2,
+        "high_steps_min": estimated + width / 2,
+        "covered": covered,
+    }
 
 
 def _artifacts() -> dict[str, Artifact]:
@@ -773,12 +1022,126 @@ def _artifacts() -> dict[str, Artifact]:
             "source_fusion": _source(fusion),
         },
     )
+    primary_80 = _calibration_rows(0.8, 2.75)
+    primary_90 = _calibration_rows(0.9, 3.0)
+    sensitivity_80 = _calibration_rows(0.8, 2.0)
+    sensitivity_90 = _calibration_rows(0.9, 2.5)
+    calibration = _artifact(
+        "calibration",
+        {
+            **_base("calibration", "run-calibration"),
+            "design": {
+                "complete": True,
+                "observed_primary_clips": 88,
+                "observed_sensitivity_clips": 97,
+                "observed_participants": 11,
+            },
+            "parity": {"match": True},
+            "primary": _calibration_split("primary", 88, primary_80, primary_90),
+            "sensitivity": _calibration_split("sensitivity", 97, sensitivity_80, sensitivity_90),
+            "risk_conditional": {
+                "role": "secondary_descriptive",
+                "model": "P2",
+                "score_clip_set": "all 97 Detectron OOF clips",
+                "n_score_clips": 97,
+                "n_participants": 2,
+                "median_risk_score_steps_min": 1.5,
+                "boundary_tie": False,
+                "tied_participants": [],
+                "size_gate_passed": False,
+                "low": _risk_group("low", "P1"),
+                "high": _risk_group("high", "P2"),
+                "caveat": "descriptive only; not a validated decision rule",
+            },
+            "risk_conditional_error": None,
+            "source_reliability": _source(reliability),
+            "source_fusion": _source(fusion),
+            "source_internal": _source(internal),
+        },
+    )
+    weighted_80 = [
+        _weighted_interval("P1", 100.0, 101.0, 4.0, covered=True),
+        _weighted_interval("P2", 102.0, 100.0, 4.0, covered=True),
+    ]
+    weighted_90 = [
+        _weighted_interval("P1", 100.0, 101.0, 5.0, covered=True),
+        _weighted_interval("P2", 102.0, 100.0, 5.0, covered=True),
+    ]
+    weights = _artifact(
+        "weights",
+        {
+            **_base("weights", "run-weights"),
+            "claim_role": "exploratory_secondary",
+            "citable": True,
+            "design": {
+                "complete": True,
+                "protocol_complete": True,
+                "problems": [],
+                "observed_participants": 11,
+                "observed_clips": 88,
+                "observed_unique_clips": 100,
+            },
+            "parity": {"match": True},
+            "reproduction": {"match": True, "checked_fold_evaluations": 44},
+            "grid": _weight_method("grid", 1.2893),
+            "genetic": _weight_method("genetic", 1.3907),
+            "budget_aligned": _weight_method("budget_aligned", 1.2785),
+            "comparison": {
+                "selected_method": "grid",
+                "selection_note": "no method cleared the pre-registered advantage threshold",
+                "grid_vs_genetic": {
+                    **_weight_comparison(-0.1014, -0.1880, -0.0224),
+                    "algorithm_claim": "no_clear_difference",
+                },
+                "grid_vs_budget_aligned": _weight_comparison(-0.0108, -0.0900, 0.0700),
+                "weighted_vs_detectron": _weight_comparison(-0.0547, -0.3334, 0.1727),
+                "selected": {
+                    "method": "grid",
+                    "errors_by_participant": {"P1": 1.0, "P2": 2.0},
+                    "mean_abs_error_steps_min": 1.5,
+                    "note": "selected method out-of-sample errors",
+                },
+            },
+            "calibration": {
+                "selected_method": "grid",
+                "algorithm_claim": "no_clear_difference",
+                "budget_confounded": True,
+                "note": "grid and genetic search budgets differ; treat as descriptive",
+                "selected": {
+                    "method": "grid",
+                    "targets": [
+                        _weighted_target(0.8, weighted_80),
+                        _weighted_target(0.9, weighted_90),
+                    ],
+                },
+                "by_method": {
+                    "grid": {
+                        "targets": [
+                            _weighted_target(0.8, weighted_80),
+                            _weighted_target(0.9, weighted_90),
+                        ]
+                    },
+                    "ga": {
+                        "targets": [
+                            _weighted_target(0.8, weighted_80),
+                            _weighted_target(0.9, weighted_90),
+                        ]
+                    },
+                },
+            },
+            "source_reliability": _source(reliability),
+            "source_fusion": _source(fusion),
+            "source_internal": _source(internal),
+        },
+    )
     return {
         "internal": internal,
         "reliability": reliability,
         "fusion": fusion,
         "stress_pose": stress,
         "transport": transport,
+        "calibration": calibration,
+        "weights": weights,
         "window_sweep": window,
         "camera_stratified": camera,
         "agreement": agreement,
@@ -810,34 +1173,39 @@ def _build(artifacts: Mapping[str, Artifact] | None = None, **overrides: Any):
     return build_report_data(values, **options)
 
 
-def test_report_has_ten_sections_numbers_and_toc_pages() -> None:
+def test_report_has_eleven_sections_numbers_and_toc_pages() -> None:
     report = _build()
 
     assert [section.name for section in report.sections] == [
         "cover",
         "toc",
-        "purpose",
+        "background",
         "motivation",
+        "purpose",
         "methods",
-        "results",
-        "limitations",
+        "three_acts",
+        "final_results",
         "conclusion",
         "references",
         "closing",
     ]
-    assert report.toc[0].section == "purpose"
+    assert report.toc[0].section == "background"
     assert report.toc[0].start_page == 3
-    assert report.toc[2].section == "methods"
-    assert report.toc[2].start_page == 7
-    assert report.toc[3].section == "results"
-    assert report.toc[3].start_page == 11
+    assert report.toc[2].section == "purpose"
+    assert report.toc[2].start_page == 6
+    assert report.toc[3].section == "methods"
+    assert report.toc[3].start_page == 8
+    assert report.toc[4].section == "three_acts"
+    assert report.toc[4].start_page == 11
+    assert report.toc[5].section == "final_results"
+    assert report.toc[5].start_page == 17
     assert report.number_text("p2_mae") == "1.31 steps/min"
     assert report.number_text("n_participants") == "11 位"
     assert report.numbers["p2_mae"].source.field_path == "coverage_100[method=P2].mae_steps_min"
     assert report.numbers["p2_mae"].source.run_id == "run-internal"
     assert all(record.source.field_path for record in report.numbers.values())
-    assert len(report.toc) == 7
-    assert report.toc[-1].start_page == 19
+    assert len(report.toc) == 8
+    assert report.toc[-1].start_page == 20
 
 
 def test_report_round_trips_through_deck_payload() -> None:
@@ -915,7 +1283,7 @@ def test_window_summary_separates_coverage_from_tolerance() -> None:
     assert report.window.first_complete_coverage_worst_model_mae_steps_min == pytest.approx(33.06)
     assert report.window.first_satisfying_duration_s is None
     assert report.window.selected_duration_s is None
-    assert any("沒有選定安全長度" in row for row in report.section("results").content)
+    assert any("window sweep 沒有安全長度" in row for row in report.limitations)
 
 
 def test_agreement_summary_exposes_points_and_common_mode() -> None:
@@ -947,6 +1315,328 @@ def test_transport_summary_exposes_targets_and_participants() -> None:
     assert report.transport.t3_n_zero == 5
 
 
+def test_calibration_panel_separates_primary_and_sensitivity() -> None:
+    report = _build()
+
+    calibration = report.calibration
+    assert calibration.primary.n_clips == 88
+    assert calibration.sensitivity.n_clips == 97
+    assert calibration.primary.n_participants == 11
+    assert calibration.sensitivity.n_participants == 11
+    assert calibration.primary.target(0.8).hits == 9
+    assert calibration.primary.target(0.9).hits == 10
+    assert calibration.sensitivity.target(0.8).hits == 9
+    assert calibration.sensitivity.target(0.9).hits == 10
+
+    assert report.number_text("calibration_primary_n_clips") == "88 clips"
+    assert report.number_text("calibration_sensitivity_n_clips") == "97 clips"
+    assert report.number_text("calibration_primary_n_participants") == "11 位"
+    assert report.numbers["calibration_primary_80_hits"].source.field_path == (
+        "primary.targets[coverage_target=0.8].hits"
+    )
+    assert report.numbers["calibration_sensitivity_80_hits"].source.field_path == (
+        "sensitivity.targets[coverage_target=0.8].hits"
+    )
+
+
+def test_calibration_target_carries_decision_and_deployment() -> None:
+    report = _build()
+
+    target_80 = report.calibration.primary.target(0.8)
+    assert target_80.decision.status == "supported_too_wide"
+    assert target_80.decision.min_hits == 9
+    assert target_80.decision.max_mean_width_steps_min == 5.0
+    assert target_80.decision.coverage == pytest.approx(9 / 11)
+    assert target_80.deployment.n_calibration == 11
+    assert target_80.deployment.quantile_rank == 10
+    assert target_80.deployment.estimable is True
+    assert target_80.deployment.width_steps_min == pytest.approx(
+        2 * target_80.deployment.half_width_steps_min
+    )
+    assert report.numbers["calibration_primary_80_deployment_width"].source.field_path == (
+        "primary.targets[coverage_target=0.8].deployment.width_steps_min"
+    )
+
+    target_90 = report.calibration.primary.target(0.9)
+    assert target_90.decision.status == "supported"
+    assert target_90.decision.min_hits == 10
+    assert target_90.decision.max_mean_width_steps_min == 8.0
+
+    sensitivity_80 = report.calibration.sensitivity.target(0.8)
+    assert sensitivity_80.mean_width_steps_min == pytest.approx(4.0)
+    assert sensitivity_80.decision.status == "supported"
+
+
+def test_weights_panel_is_exploratory_secondary() -> None:
+    report = _build()
+
+    weights = report.weights
+    assert weights.claim_role == "exploratory_secondary"
+    assert weights.selected_method == "grid"
+    assert weights.grid.mean_abs_error_steps_min == pytest.approx(1.2893)
+    assert weights.genetic.mean_abs_error_steps_min == pytest.approx(1.3907)
+    assert weights.budget_aligned.mean_abs_error_steps_min == pytest.approx(1.2785)
+    assert weights.reproduction_match is True
+    assert weights.calibration.selected_method == "grid"
+    assert weights.calibration.target(0.8).hits == 2
+    assert weights.calibration.target(0.9).hits == 2
+    assert report.numbers["weights_grid_oof_mae"].source.field_path == (
+        "grid.out_of_sample.mean_abs_error_steps_min"
+    )
+
+
+def test_calibration_design_incomplete_or_mismatched_fails() -> None:
+    artifacts = _artifacts()
+    calibration = artifacts["calibration"]
+
+    incomplete = {
+        **calibration.payload,
+        "design": {**calibration.payload["design"], "complete": False},
+    }
+    with pytest.raises(StageError, match="calibration artefact is not design-complete"):
+        _build(
+            {
+                **artifacts,
+                "calibration": _with_payload(calibration, design=incomplete["design"]),
+            }
+        )
+
+    mismatched = {
+        **calibration.payload,
+        "design": {**calibration.payload["design"], "observed_sensitivity_clips": 88},
+    }
+    with pytest.raises(StageError, match="observed_sensitivity_clips"):
+        _build(
+            {
+                **artifacts,
+                "calibration": _with_payload(calibration, design=mismatched["design"]),
+            }
+        )
+
+
+def test_calibration_parity_failure_fails_closed() -> None:
+    artifacts = _artifacts()
+    calibration = artifacts["calibration"]
+
+    with pytest.raises(StageError, match="calibration artefact parity did not match"):
+        _build({**artifacts, "calibration": _with_payload(calibration, parity={"match": False})})
+
+
+def test_missing_calibration_decision_fails_closed() -> None:
+    artifacts = _artifacts()
+    calibration = artifacts["calibration"]
+    primary = calibration.payload["primary"]
+    targets = [
+        {key: value for key, value in target.items() if key != "decision"}
+        for target in primary["targets"]
+    ]
+
+    with pytest.raises(StageError, match="calibration primary target has no decision block"):
+        _build(
+            {
+                **artifacts,
+                "calibration": _with_payload(calibration, primary={**primary, "targets": targets}),
+            }
+        )
+
+
+def test_weights_must_not_be_a_primary_claim() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+
+    with pytest.raises(StageError, match="exploratory_secondary"):
+        _build({**artifacts, "weights": _with_payload(weights, claim_role="primary")})
+
+    design = {**weights.payload["design"], "complete": False}
+    with pytest.raises(StageError, match="weight artefact is not design-complete"):
+        _build({**artifacts, "weights": _with_payload(weights, design=design)})
+
+
+def test_weights_require_the_frozen_protocol_and_no_design_problems() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+
+    design = {**weights.payload["design"], "protocol_complete": False}
+    with pytest.raises(StageError, match="frozen search protocol"):
+        _build({**artifacts, "weights": _with_payload(weights, design=design)})
+
+    design = {**weights.payload["design"], "problems": ["fold mismatch"]}
+    with pytest.raises(StageError, match="design has problems"):
+        _build({**artifacts, "weights": _with_payload(weights, design=design)})
+
+
+def test_weights_selected_method_must_match_the_calibration_panel() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    comparison = {
+        **weights.payload["comparison"],
+        "selected_method": "ga",
+        "selected": {**weights.payload["comparison"]["selected"], "method": "ga"},
+    }
+
+    with pytest.raises(StageError, match="calibration selected_method must match"):
+        _build({**artifacts, "weights": _with_payload(weights, comparison=comparison)})
+
+
+def test_weights_accept_ga_as_the_selected_method() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    comparison = {
+        **weights.payload["comparison"],
+        "selected_method": "ga",
+        "selected": {**weights.payload["comparison"]["selected"], "method": "ga"},
+    }
+    calibration = {
+        **weights.payload["calibration"],
+        "selected_method": "ga",
+        "selected": {**weights.payload["calibration"]["selected"], "method": "ga"},
+    }
+
+    report = _build(
+        {
+            **artifacts,
+            "weights": _with_payload(weights, comparison=comparison, calibration=calibration),
+        }
+    )
+
+    assert report.weights.selected_method == "ga"
+    assert report.weights.calibration.selected_method == "ga"
+    assert report.weights.calibration.target(0.8).hits == 2
+
+
+def test_calibration_primary_and_sensitivity_cannot_be_swapped() -> None:
+    artifacts = _artifacts()
+    calibration = artifacts["calibration"]
+
+    with pytest.raises(StageError, match="calibration primary split has 97 clips"):
+        _build(
+            {
+                **artifacts,
+                "calibration": _with_payload(
+                    calibration,
+                    primary=calibration.payload["sensitivity"],
+                    sensitivity=calibration.payload["primary"],
+                ),
+            }
+        )
+
+
+def test_calibration_not_estimable_fails_closed_at_the_report_boundary() -> None:
+    artifacts = _artifacts()
+    calibration = artifacts["calibration"]
+    primary = calibration.payload["primary"]
+    targets = [
+        {**target, "decision": {**target["decision"], "status": "not_estimable"}}
+        for target in primary["targets"]
+    ]
+
+    with pytest.raises(StageError, match="must be estimable at 80% and 90%"):
+        _build(
+            {
+                **artifacts,
+                "calibration": _with_payload(calibration, primary={**primary, "targets": targets}),
+            }
+        )
+
+
+def test_calibration_malformed_target_intervals_fail_closed() -> None:
+    artifacts = _artifacts()
+    calibration = artifacts["calibration"]
+    primary = calibration.payload["primary"]
+    targets = [{**target, "intervals": None} for target in primary["targets"]]
+
+    with pytest.raises(StageError, match="interval count does not match"):
+        _build(
+            {
+                **artifacts,
+                "calibration": _with_payload(calibration, primary={**primary, "targets": targets}),
+            }
+        )
+
+
+def test_80_percent_copy_follows_the_decision_status() -> None:
+    report = _build()
+    assert any("不是把門檻放寬" in line for line in report.section("three_acts").content)
+    assert any("不是把門檻放寬" in line for line in report.section("final_results").content)
+
+    artifacts = _artifacts()
+    calibration = artifacts["calibration"]
+    supported_primary = _calibration_split(
+        "primary",
+        88,
+        _calibration_rows(0.8, 2.0),
+        _calibration_rows(0.9, 3.0),
+    )
+    supported = _build(
+        {
+            **artifacts,
+            "calibration": _with_payload(calibration, primary=supported_primary),
+        }
+    )
+
+    assert supported.calibration.primary.target(0.8).decision.status == "supported"
+    assert not any("不是把門檻放寬" in line for line in supported.section("three_acts").content)
+    assert any("未超過實用門檻" in line for line in supported.section("three_acts").content)
+
+
+def test_serialized_report_rejects_swapped_calibration_splits() -> None:
+    payload = json.loads(json.dumps(report_to_payload(_build())))
+    calibration = payload["calibration"]
+    calibration["primary"], calibration["sensitivity"] = (
+        calibration["sensitivity"],
+        calibration["primary"],
+    )
+
+    with pytest.raises(StageError, match="calibration splits must be labelled"):
+        report_from_payload(payload)
+
+
+def test_serialized_report_rejects_a_primary_weight_claim() -> None:
+    payload = json.loads(json.dumps(report_to_payload(_build())))
+    payload["weights"]["claim_role"] = "primary"
+
+    with pytest.raises(StageError, match="exploratory_secondary"):
+        report_from_payload(payload)
+
+
+def test_serialized_report_rejects_a_weight_method_mismatch() -> None:
+    payload = json.loads(json.dumps(report_to_payload(_build())))
+    payload["weights"]["calibration"]["selected_method"] = "ga"
+
+    with pytest.raises(StageError, match="does not match the selected comparison method"):
+        report_from_payload(payload)
+
+
+def test_canonical_page_plan_uses_twenty_five_pages_and_three_act_layout() -> None:
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+
+    assert CANONICAL_PAGE_PLAN.total_pages == 25
+    assert CANONICAL_PAGE_PLAN.counts()["three_acts"] == 10
+    assert CANONICAL_PAGE_PLAN.counts()["final_results"] == 3
+    acts = CANONICAL_DECK_LAYOUT["three_acts"]["acts"]
+    assert tuple(len(act) for act in acts) == (3, 3, 4)
+    assert [entry.section for entry in report.toc] == [
+        "background",
+        "motivation",
+        "purpose",
+        "methods",
+        "three_acts",
+        "final_results",
+        "conclusion",
+        "references",
+    ]
+    assert [(entry.section, entry.start_page) for entry in report.toc] == [
+        ("background", 3),
+        ("motivation", 5),
+        ("purpose", 7),
+        ("methods", 8),
+        ("three_acts", 10),
+        ("final_results", 20),
+        ("conclusion", 23),
+        ("references", 24),
+    ]
+
+
 def test_canonical_page_plan_matches_the_generated_sections() -> None:
     from gait_analysis.deck import build_slide_plan
 
@@ -962,7 +1652,7 @@ def test_canonical_page_plan_matches_the_generated_sections() -> None:
 
     plan = build_slide_plan(report, CANONICAL_PAGE_PLAN, available_visual_ids=available)
 
-    assert CANONICAL_PAGE_PLAN.total_pages == 23
+    assert CANONICAL_PAGE_PLAN.total_pages == 25
     assert len(plan) == CANONICAL_PAGE_PLAN.total_pages
     for name, layout in CANONICAL_DECK_LAYOUT.items():
         section = report.section(name)
@@ -1111,11 +1801,12 @@ def test_toc_requires_every_section_and_positive_page_count() -> None:
             {
                 "cover": 1,
                 "toc": 1,
-                "purpose": 0,
+                "background": 1,
                 "motivation": 1,
+                "purpose": 0,
                 "methods": 1,
-                "results": 1,
-                "limitations": 1,
+                "three_acts": 1,
+                "final_results": 1,
                 "conclusion": 1,
                 "references": 1,
                 "closing": 1,
@@ -1170,9 +1861,11 @@ def test_t1_not_estimable_does_not_require_a_rho() -> None:
 
     report = _build(artifacts)
 
+    assert report.transport.t1_status == "not_estimable"
     assert report.transport.t1_spearman is None
     assert "transport_t1_rho" not in report.numbers
-    assert any("T1 not_estimable" in row for row in report.section("results").content)
+    final_results = " ".join(report.section("final_results").content)
+    assert "{" not in final_results
 
 
 def test_disabled_panels_are_not_advertised_in_visuals_or_methods() -> None:
@@ -1182,10 +1875,10 @@ def test_disabled_panels_are_not_advertised_in_visuals_or_methods() -> None:
 
     report = _build(artifacts, panel_config=_panels(enabled=False))
 
-    assert "window_curve" not in report.section("results").visual_ids
+    assert "window_curve" not in report.section("three_acts").visual_ids
     assert "agreement_scatter" not in report.section("methods").visual_ids
-    assert "camera_stratified" not in report.section("results").visual_ids
-    assert any("Window panel 已停用" in row for row in report.section("results").content)
+    assert "camera_stratified" not in report.section("three_acts").visual_ids
+    assert any("window-length panel 已停用" in row for row in report.limitations)
 
 
 def test_checklist_rows_are_the_six_d12_conditions() -> None:
@@ -1261,6 +1954,8 @@ def test_provenance_records_report_run_identity() -> None:
         "fusion",
         "stress_pose",
         "transport",
+        "calibration",
+        "weights",
         "window_sweep",
         "camera_stratified",
         "agreement",

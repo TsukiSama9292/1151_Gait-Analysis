@@ -227,7 +227,7 @@ def build_visual_assets(
     _render_mae_dot(report, out_dir / "mae_dot_ci.png")
     builder.add(
         asset_id="mae_dot_plot",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "mae_dot_ci.png",
         source="results/deck_numbers.json#methods",
@@ -273,7 +273,7 @@ def build_visual_assets(
     _render_subject_errors(report, out_dir / "subject_errors_p2.png")
     builder.add(
         asset_id="per_subject_errors",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "subject_errors_p2.png",
         source="results/deck_numbers.json#methods[P2]",
@@ -286,7 +286,7 @@ def build_visual_assets(
     _render_bland_altman(report, out_dir / "bland_altman_p2.png")
     builder.add(
         asset_id="bland_altman",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "bland_altman_p2.png",
         source="results/deck_numbers.json#methods[P2]",
@@ -299,7 +299,7 @@ def build_visual_assets(
     _render_calibration_bins(report, out_dir / "calibration_bins.png")
     builder.add(
         asset_id="calibration_bins",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "calibration_bins.png",
         source="results/deck_numbers.json#reliability.bins",
@@ -312,7 +312,7 @@ def build_visual_assets(
     _render_reliability_ranking(report, out_dir / "reliability_ranking.png")
     builder.add(
         asset_id="reliability_ranking",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "reliability_ranking.png",
         source="results/deck_numbers.json#reliability.points",
@@ -333,7 +333,7 @@ def build_visual_assets(
     _render_coverage_curve(report, out_dir / "coverage_curve.png")
     builder.add(
         asset_id="coverage_curve",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "coverage_curve.png",
         source="results/deck_numbers.json#coverage.points",
@@ -347,7 +347,7 @@ def build_visual_assets(
     stress_shown = min(8, len(report.stress.conditions))
     builder.add(
         asset_id="stress_family_plot",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "stress_family.png",
         source="results/deck_numbers.json#stress.conditions",
@@ -367,7 +367,7 @@ def build_visual_assets(
         _render_window_curve(report, out_dir / "window_curve.png")
         builder.add(
             asset_id="window_curve",
-            section="results",
+            section="three_acts",
             asset_type="data_chart",
             path=out_dir / "window_curve.png",
             source="results/deck_numbers.json#window.conditions",
@@ -385,7 +385,7 @@ def build_visual_assets(
         )
         builder.add(
             asset_id="window_curve",
-            section="results",
+            section="three_acts",
             asset_type="data_structure",
             path=out_dir / "window_curve.png",
             source="report panel config",
@@ -400,7 +400,7 @@ def build_visual_assets(
         _render_agreement_scatter(report, out_dir / "agreement_scatter.png")
         builder.add(
             asset_id="agreement_scatter",
-            section="results",
+            section="three_acts",
             asset_type="data_chart",
             path=out_dir / "agreement_scatter.png",
             source="results/deck_numbers.json#agreement.points",
@@ -418,7 +418,7 @@ def build_visual_assets(
         )
         builder.add(
             asset_id="agreement_scatter",
-            section="results",
+            section="three_acts",
             asset_type="data_structure",
             path=out_dir / "agreement_scatter.png",
             source="report panel config",
@@ -433,7 +433,7 @@ def build_visual_assets(
         _render_camera_stratified(report, out_dir / "camera_stratified.png")
         builder.add(
             asset_id="camera_stratified",
-            section="results",
+            section="three_acts",
             asset_type="data_chart",
             path=out_dir / "camera_stratified.png",
             source="results/deck_numbers.json#camera.cells",
@@ -451,7 +451,7 @@ def build_visual_assets(
         )
         builder.add(
             asset_id="camera_stratified",
-            section="results",
+            section="three_acts",
             asset_type="data_structure",
             path=out_dir / "camera_stratified.png",
             source="report panel config",
@@ -465,7 +465,7 @@ def build_visual_assets(
     _render_transport_dumbbell(report, out_dir / "transport_dumbbell.png")
     builder.add(
         asset_id="transport_dumbbell",
-        section="results",
+        section="three_acts",
         asset_type="data_chart",
         path=out_dir / "transport_dumbbell.png",
         source="results/deck_numbers.json#transport.participants",
@@ -478,7 +478,7 @@ def build_visual_assets(
     _render_readiness_matrix(report, out_dir / "readiness_matrix.png")
     builder.add(
         asset_id="dataset_readiness_matrix",
-        section="limitations",
+        section="final_results",
         asset_type="data_chart",
         path=out_dir / "readiness_matrix.png",
         source="docs/external-transport-protocol.md#7-dataset-readiness-matrix",
@@ -589,7 +589,7 @@ def build_visual_assets(
     _render_synthetic_skeleton(out_dir / "synthetic_skeleton.png")
     builder.add(
         asset_id="synthetic_skeleton",
-        section="motivation",
+        section="background",
         asset_type="synthetic_pose",
         path=out_dir / "synthetic_skeleton.png",
         source="src/gait_analysis/visuals.py#synthetic_skeleton_fixture",

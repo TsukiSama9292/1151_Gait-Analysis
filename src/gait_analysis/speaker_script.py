@@ -44,6 +44,7 @@ _CN_NUMERAL_ALLOWED = (
     "唯一",
     "一起",
     "三元組",
+    "三幕",
     "不一樣",
     "下一步",
 )
@@ -157,7 +158,7 @@ class SpeakerScript:
 _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
     (
         "cover",
-        "首頁",
+        "封面",
         5,
         "建立題目與邊界，不設區段標題。",
         ("晚安，我們報告步頻測量的可信邊界。",),
@@ -167,26 +168,18 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
         "目錄",
         5,
         "讓聽眾知道行進方向。",
-        ("依序是目的、動機、方法、成果、限制、結論與文獻。",),
+        ("封面之後依序前進，從背景走到文獻。",),
     ),
     (
-        "purpose",
-        "研究目的",
-        40,
-        "先說要回答什麼，再談為什麼重要。",
-        (
-            "先回答核心問題：視覺步頻測量，在什麼條件下可信？RQ1 問精度，RQ2 問可靠度，"
-            "RQ3 問敏感度，RQ4 問 cross-camera transport 與 external readiness。"
-            "先問邊界，再看排名與外推。看證據。",
-            "pose estimation 是從 {scope_frame_rate_hz} 的影像估關節點；cadence 是每分鐘步數，"
-            "代表 clip 的 Xsens reference 是 {representative_reference_cadence}。",
-            "RQ1–RQ4 共用相同 gates，避免先結論再挑指標。",
-            "交付物是 trust checklist，不是新模型；這不是診斷工具。",
-        ),
+        "background",
+        "背景",
+        10,
+        "用一句話界定步頻與測量邊界。",
+        ("步頻是每分鐘步數，是行動能力的核心時序量；本頁只談測量，不是診斷，也不談治療。",),
     ),
     (
         "motivation",
-        "研究動機",
+        "動機",
         70,
         "說明為什麼問題不是模型排名。",
         (
@@ -203,8 +196,23 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
         ),
     ),
     (
+        "purpose",
+        "目的",
+        40,
+        "先說要回答什麼，再談為什麼重要。",
+        (
+            "先回答核心問題：視覺步頻測量，在什麼條件下可信？RQ1 問精度，RQ2 問可靠度，"
+            "RQ3 問敏感度，RQ4 問 cross-camera transport 與 external readiness。"
+            "先問邊界，再看排名與外推。看證據。",
+            "pose estimation 是從 {scope_frame_rate_hz} 的影像估關節點；cadence 是每分鐘步數，"
+            "代表 clip 的 Xsens reference 是 {representative_reference_cadence}。",
+            "RQ1–RQ4 共用相同 gates，避免先結論再挑指標。",
+            "交付物是 trust checklist，不是新模型；這不是診斷工具。",
+        ),
+    ),
+    (
         "methods",
-        "研究方法",
+        "方法",
         95,
         "先固定分析單位與 gates，再給模型細節。",
         (
@@ -231,10 +239,10 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
         ),
     ),
     (
-        "results",
-        "研究成果與貢獻",
-        180,
-        "回答 RQ1–RQ4，並把不確定性放在數字旁邊。",
+        "three_acts",
+        "三幕",
+        140,
+        "依序回答 RQ1–RQ4，並把不確定性放在數字旁邊。",
         (
             "成果先看 RQ1。MAE 最低的是 B3 {b3_mae}、P2 {p2_mae}、B5 {b5_mae}；"
             "AlphaPose 是 {b1_mae}，OpenPose 是 {b2_mae}。",
@@ -244,16 +252,14 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
             "vs_b3_losses}，不能說 B3 顯著奪冠。",
             "個體 worst-subject MAE 是 {p2_worst_participant_mae}，個體差異大於排名；"
             "B3、P2、B5 的差距小於個體差異，排名不是穩定結論。相機分層只做 descriptive，"
-            "不做推論。個體差異比排名差距更值得報告，這是小樣本的重要訊息。"
-            "P2 的 worst-subject 誤差提醒我們，平均值不能代表個人。",
+            "不做推論；平均值不能代表個人。",
             "RQ2 的 calibration bins 不是單調；低不確定度的 bin 仍有誤差，"
             "所以 reliability 只能排序，不能當校準。reliability 與 calibration 不同，"
             "不能互相替代。",
             "coverage 是可保留的比例：retained {coverage_actual}（{coverage_retained}），"
             "primary {coverage_primary}（{coverage_primary_clips}），都低於目標 {coverage_target}；"
             "{coverage_excluded_participants}受試者被排除，G2、S1、S2 是 not_estimable。"
-            "primary MAE 不能當成完整母體表現，這是 coverage shortfall 的後果。"
-            "coverage 不足是 negative result，不能忽略。",
+            "primary MAE 不能當成完整母體表現。coverage 不足是 negative result，不能忽略。",
             "RQ2：overall rho 是 {reliability_overall_rho}，"
             "95% CI {reliability_overall_ci_low}–{reliability_overall_ci_high}；"
             "G4 的點估計 gate 是 pass，但 CI 跨過 {reliability_g4_threshold}，"
@@ -266,20 +272,20 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
             "common-mode failure 是所有模型同時往同一方向錯；"
             "這次只有 {agreement_common_mode_cases}，這是警告，"
             "不是 abstention 有效的證明，要小心。",
-            "RQ4 transport 整體 not_supported：T1 not_supported，rho {transport_t1_rho}；"
-            "T2 not_estimable，coverage {transport_t2_coverage} 低於目標 {transport_t2_target_cover"
-            "age}；cross-camera 只換視角，不是 external validation。"
-            "transport 的 target labels 沒有進訓練，這是 protocol 的要求。",
-            "trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，"
-            "再決定是否報告。",
         ),
     ),
     (
-        "limitations",
-        "研究限制",
-        25,
-        "界定不能回答的部分。",
+        "final_results",
+        "最終研究成果",
+        55,
+        "把 transport、checklist 與研究邊界收束成可檢查的條件。",
         (
+            "RQ4 transport 整體 not_supported：T1 not_supported，rho {transport_t1_rho}；"
+            "T2 not_estimable，coverage {transport_t2_coverage} 低於目標 {transport_t2_target_cover"
+            "age}；cross-camera 只換視角，不是 external validation。"
+            "transport 的 target labels 沒有進訓練，這是 protocol 的要求。不能外推。",
+            "trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，"
+            "再決定是否報告。這是邊界。",
             "限制：{n_participants}、單一資料集，不能外推；沒有外部多模型資料集，"
             "cross-camera 不是 external validation。Health&Gait 只有 AlphaPose、沒有 RGB，"
             "effective sample size 不足，不能測 fusion 或 common-mode；checklist 也還沒有前瞻驗證。"
@@ -306,7 +312,7 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
     ),
     (
         "closing",
-        "尾頁",
+        "謝謝",
         3,
         "謝謝、Q&A、聯絡方式與邊界提醒。",
         ("謝謝，歡迎問題與討論。",),
@@ -835,7 +841,7 @@ def render_markdown(script: SpeakerScript, rehearsal: Rehearsal | None = None) -
             f"1. 目前狀態：{_rehearsal_line(rehearsal)}",
             "2. 至少排練三次並計時；最後一次錄音或錄影，檢查語速、停頓與轉場。",
             f"3. 目標 {MIN_REHEARSAL_SECONDS}–{MAX_REHEARSAL_SECONDS} 秒；"
-            "超過 8:00 時先砍研究動機與研究方法的細節，不砍成果區段的證據。",
+            "超過 8:00 時先砍動機與方法的細節，不砍成果區段的證據。",
             "4. 10 分鐘版本只加解釋與停頓，不新增主題或數字。",
             "5. 實測後以 `uv run python scripts/build_speaker_script.py "
             "--rehearsal-seconds <秒數>` 重跑；實測通過才標成 canonical。",

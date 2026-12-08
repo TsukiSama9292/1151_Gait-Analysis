@@ -60,8 +60,8 @@ VISUALS_PATH = "results/visual_assets.json"
 ASSET_SECTIONS = {
     "cover_camera_view": "cover",
     "four_layer_diagram": "purpose",
-    "dataset_readiness_matrix": "purpose",
-    "synthetic_skeleton": "motivation",
+    "dataset_readiness_matrix": "final_results",
+    "synthetic_skeleton": "background",
     "model_disagreement": "motivation",
     "pipeline_diagram": "methods",
     "folder_tree": "methods",
@@ -69,17 +69,17 @@ ASSET_SECTIONS = {
     "manifest_schema": "methods",
     "camera_stratified": "methods",
     "transport_harness": "methods",
-    "mae_dot_plot": "results",
-    "per_subject_errors": "results",
-    "calibration_bins": "results",
-    "reliability_ranking": "results",
-    "bland_altman": "results",
-    "coverage_curve": "results",
-    "trust_checklist": "results",
-    "stress_family_plot": "results",
-    "window_curve": "results",
-    "agreement_scatter": "results",
-    "transport_dumbbell": "results",
+    "mae_dot_plot": "three_acts",
+    "per_subject_errors": "three_acts",
+    "calibration_bins": "three_acts",
+    "reliability_ranking": "three_acts",
+    "bland_altman": "three_acts",
+    "coverage_curve": "three_acts",
+    "trust_checklist": "conclusion",
+    "stress_family_plot": "three_acts",
+    "window_curve": "three_acts",
+    "agreement_scatter": "three_acts",
+    "transport_dumbbell": "three_acts",
     "provenance_manifest": "references",
 }
 DATA_CHART_IDS = {
@@ -100,32 +100,23 @@ DATA_CHART_IDS = {
 VISUALS_BY_SECTION = {
     "cover": ("cover_camera_view",),
     "toc": (),
+    "background": ("synthetic_skeleton", "pipeline_diagram"),
+    "motivation": ("model_disagreement", "per_subject_errors"),
     "purpose": ("four_layer_diagram", "dataset_readiness_matrix"),
-    "motivation": ("model_disagreement", "synthetic_skeleton"),
-    "methods": (
-        "pipeline_diagram",
-        "folder_tree",
-        "csv_schema",
-        "manifest_schema",
-        "camera_stratified",
-        "synthetic_skeleton",
-        "transport_harness",
-    ),
-    "results": (
+    "methods": ("dataset_readiness_matrix", "pipeline_diagram"),
+    "three_acts": (
         "mae_dot_plot",
         "per_subject_errors",
-        "camera_stratified",
-        "calibration_bins",
         "reliability_ranking",
-        "bland_altman",
+        "calibration_bins",
         "coverage_curve",
-        "trust_checklist",
-        "stress_family_plot",
-        "window_curve",
-        "agreement_scatter",
         "transport_dumbbell",
+        "agreement_scatter",
+        "trust_checklist",
+        "four_layer_diagram",
+        "stress_family_plot",
     ),
-    "limitations": ("dataset_readiness_matrix", "coverage_curve"),
+    "final_results": ("coverage_curve", "dataset_readiness_matrix", "trust_checklist"),
     "conclusion": ("trust_checklist",),
     "references": ("provenance_manifest",),
     "closing": (),
@@ -133,35 +124,30 @@ VISUALS_BY_SECTION = {
 SECTION_CONTENT = {
     "cover": ("從姿勢估計到步態測量",),
     "toc": (),
+    "background": (
+        "高齡者步態與步頻：步頻是每分鐘步數，是行動能力的核心時序量。",
+        "從影片到步頻：解碼、姿勢估計、追蹤、步態事件與聚合，每個階段都會引入誤差。",
+    ),
+    "motivation": (
+        "同一個動作，不同模型可能給出不同步頻。",
+        "平均誤差會藏住個體與條件差異。",
+    ),
     "purpose": (
         "建立可重現的視覺步態測量流程",
         "讓每個數字都附帶品質與不確定性",
         "以四層架構串接資料、模型、測量與報告",
     ),
-    "motivation": (
-        "高齡者步態測量需要可信任的證據",
-        "不同姿勢模型在高齡者資料上可能分歧",
-        "代表 clip 顯示同一個動作的三模型差異",
-    ),
     "methods": (
         "TOAGA：11 位高齡者、100 clips、完整三元組 88 clips、3 個姿勢模型。",
-        "量測範圍：top/bottom dual-camera; cameras are not hardware-synchronised；"
-        "frame rate 30.00 Hz；calibration not_applicable；"
-        "座標框 not_applicable; cadence is a temporal measure。",
+        "量測範圍：top/bottom dual-camera；frame rate 30.00 Hz；calibration not_applicable。",
         "缺失資料：12 clips/100 clips 不完整，complete fraction 88%。",
         "分析單位為受試者層級；participant-level split、固定 gates、"
         "participant-clustered bootstrap。",
         "Reliability：LOSO ridge；stress：35 conditions（pose-level）。",
         "Window：12 conditions，paired full-clip reference；event detector 需 "
         "≥4 stride intervals、≥3 events per side。",
-        "Agreement：cross-model range、within-subject ρ 與 common-mode 觀察。",
-        "Camera：top/bottom 與 direction 的 secondary descriptive 分層。",
-        "Transport：top/bottom 相機、participant-disjoint、camera-disjoint；"
-        "T1／T2／T3 為預先登記的 secondary checks。",
-        "External harness 的資料契約要求 ≥2 個 pose models、reference cadence、"
-        "participant ID、fps、view；缺欄位時 fail closed。",
     ),
-    "results": (
+    "three_acts": (
         "主要方法 MAE 為 1.23 steps/min；替代方法為 9.93 steps/min。",
         "Oracle 提供上界參考而非部署模型",
         "校準分箱呈現誤差與樣本分布",
@@ -172,20 +158,11 @@ SECTION_CONTENT = {
         "共同模式需要獨立評估",
         "外部資料檢驗跨場域可用性",
         "外部結論保持保守",
-        "相機分層只做描述",
-        "結果支持測量而非診斷",
     ),
-    "limitations": (
+    "final_results": (
         "樣本數與參與者數仍然有限",
         "攝影機視角與場域尚未全面外推",
         "校準缺失時只能回報正規化單位",
-        "遮擋與輔具會降低追蹤品質",
-        "影格率限制事件偵測精度",
-        "外部資料的分布與母群不同",
-        "共同模式可能掩蓋方法差異",
-        "融合策略需要更多獨立驗證",
-        "壓力測試只涵蓋已記錄條件",
-        "品質旗標不能取代人工檢視",
     ),
     "conclusion": (
         "視覺步態測量可以成為可重現的決策支援",
@@ -265,7 +242,7 @@ def _report(**updates: object) -> FakeReport:
                 content=SECTION_CONTENT[name],
                 sources=(_source(),) if name in CONTENT_SECTIONS else (),
                 visual_ids=VISUALS_BY_SECTION[name],
-                number_keys=("demo_mae", "demo_alt") if name == "results" else (),
+                number_keys=("demo_mae", "demo_alt") if name == "three_acts" else (),
             )
             for name in PAGE_PLAN.counts()
         ),
@@ -278,6 +255,9 @@ def _report(**updates: object) -> FakeReport:
             "b5_mae": _number("b5_mae", 1.32),
             "b1_mae": _number("b1_mae", 1.41),
             "b2_mae": _number("b2_mae", 1.51),
+            "transport_t1_rho": _number("transport_t1_rho", 0.12),
+            "transport_t2_coverage": _number("transport_t2_coverage", 0.63),
+            "transport_t2_target_coverage": _number("transport_t2_target_coverage", 0.8),
             "n_participants": NumberRecord(
                 key="n_participants",
                 value=11,
@@ -434,16 +414,17 @@ def test_slide_plan_uses_the_canonical_layout() -> None:
     }
     assert counts == PAGE_PLAN.counts()
     assert plan[0].section == "cover"
-    assert plan[2].section == "purpose"
+    assert plan[2].section == "background"
     assert plan[2].page == 3
-    assert plan[2].title == SECTION_TITLES["purpose"]
-    assert plan[3].section == "motivation"
-    assert plan[4].section == "methods"
-    assert plan[8].section == "results"
-    assert plan[10].visual_ids == ("reliability_ranking", "calibration_bins")
-    assert plan[17].section == "limitations"
-    assert plan[20].section == "conclusion"
-    assert plan[21].section == "references"
+    assert plan[2].title == SECTION_TITLES["background"]
+    assert plan[4].section == "motivation"
+    assert plan[6].section == "purpose"
+    assert plan[7].section == "methods"
+    assert plan[9].section == "three_acts"
+    assert plan[11].visual_ids == ("reliability_ranking", "calibration_bins")
+    assert plan[19].section == "final_results"
+    assert plan[22].section == "conclusion"
+    assert plan[23].section == "references"
     assert plan[-1].section == "closing"
     assert plan[-1].title == "謝謝"
     assert all(slide.visual_ids for slide in plan if slide.section in CONTENT_SECTIONS)
@@ -465,10 +446,10 @@ def test_slide_plan_covers_every_content_line() -> None:
 
 def test_slide_plan_rejects_unknown_and_undersized_plans() -> None:
     report = _report()
-    with pytest.raises(StageError, match="exactly the ten sections"):
+    with pytest.raises(StageError, match="exactly the eleven sections"):
         DeckPagePlan.from_counts({**PAGE_PLAN.counts(), "appendix": 1})
     with pytest.raises(StageError, match="expected 20-27"):
-        DeckPagePlan.from_counts({**PAGE_PLAN.counts(), "results": 1})
+        DeckPagePlan.from_counts({**PAGE_PLAN.counts(), "three_acts": 1})
     with pytest.raises(StageError, match="must be a DeckPagePlan"):
         build_slide_plan(
             report,
@@ -491,7 +472,7 @@ def test_slide_plan_rejects_a_stale_toc() -> None:
 def test_slide_plan_rejects_a_content_section_without_visuals() -> None:
     report = _report()
     sections = tuple(
-        replace(section, visual_ids=()) if section.name == "results" else section
+        replace(section, visual_ids=()) if section.name == "three_acts" else section
         for section in report.sections
     )
     with pytest.raises(StageError, match="has no registered visual"):
@@ -506,15 +487,17 @@ def test_slide_plan_falls_back_when_a_canonical_visual_is_missing() -> None:
     plan = build_slide_plan(
         _report(),
         PAGE_PLAN,
-        available_visual_ids=tuple(asset for asset in ASSET_SECTIONS if asset != "window_curve"),
+        available_visual_ids=tuple(
+            asset for asset in ASSET_SECTIONS if asset != "calibration_bins"
+        ),
     )
     assert len(plan) == TOTAL_PAGES
-    assert any(slide.visual_ids for slide in plan if slide.section == "results")
+    assert any(slide.visual_ids for slide in plan if slide.section == "three_acts")
 
 
 def test_slide_plan_rejects_a_content_section_without_available_visuals() -> None:
     report = _report()
-    result_visuals = set(VISUALS_BY_SECTION["results"])
+    result_visuals = set(VISUALS_BY_SECTION["three_acts"])
     with pytest.raises(StageError, match="has no available visual"):
         build_slide_plan(
             report,
@@ -532,7 +515,7 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
         if section.name == "methods":
             section = replace(
                 section,
-                content=section.content[:7],
+                content=section.content[:5],
                 visual_ids=(
                     "pipeline_diagram",
                     "folder_tree",
@@ -541,7 +524,7 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
                     "transport_harness",
                 ),
             )
-        elif section.name == "results":
+        elif section.name == "three_acts":
             section = replace(
                 section,
                 visual_ids=tuple(
@@ -564,7 +547,7 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
 def test_slide_plan_rejects_a_report_section_title() -> None:
     report = _report()
     sections = tuple(
-        replace(section, title="隨意的 claim title") if section.name == "results" else section
+        replace(section, title="隨意的 claim title") if section.name == "three_acts" else section
         for section in report.sections
     )
     with pytest.raises(StageError, match="title"):
@@ -580,7 +563,7 @@ def test_build_deck_passes_every_qa_gate(valid_build) -> None:
     assert len(valid_build.plan) == TOTAL_PAGES
     assert valid_build.pdf_path is not None
     assert valid_build.pdf_page_count == TOTAL_PAGES
-    assert len(valid_build.used_visual_ids) == len(ASSET_SECTIONS)
+    assert set(valid_build.used_visual_ids) == set(ASSET_SECTIONS)
     failed = [check for check in valid_build.qa if not check.ok]
     assert not failed, failed
     checks = {check.name for check in valid_build.qa}
@@ -602,12 +585,12 @@ def test_build_deck_passes_every_qa_gate(valid_build) -> None:
     } <= checks
 
     prs = Presentation(valid_build.pptx_path)
-    for index in range(9, 18):
+    for index in range(10, 19):
         notes = prs.slides[index - 1].notes_slide.notes_text_frame.text
         assert "數字來源" in notes
         assert "run_id=" in notes
-    assert "demo_mae" in prs.slides[8].notes_slide.notes_text_frame.text
-    assert "takeaway：" in prs.slides[8].notes_slide.notes_text_frame.text
+    assert "demo_mae" in prs.slides[9].notes_slide.notes_text_frame.text
+    assert "takeaway：" in prs.slides[9].notes_slide.notes_text_frame.text
 
 
 @requires_pdf_tools
@@ -892,7 +875,7 @@ def test_qa_catches_a_same_slide_number_substitution(
     png: Path,
 ) -> None:
     def swap_number(prs) -> None:
-        body = _body(prs.slides[8])
+        body = _body(prs.slides[9])
         body.text_frame.text = body.text_frame.text.replace("1.23", "9.93")
 
     path = _tampered(valid_build, tmp_path / "number-swap.pptx", swap_number)
@@ -913,7 +896,7 @@ def test_qa_catches_a_semantic_text_tamper(
     png: Path,
 ) -> None:
     def swap_status(prs) -> None:
-        body = _body(prs.slides[15])
+        body = _body(prs.slides[18])
         body.text_frame.text = body.text_frame.text.replace("保持保守", "已證實有效")
 
     path = _tampered(valid_build, tmp_path / "status.pptx", swap_status)
@@ -969,7 +952,7 @@ def test_qa_catches_notes_with_an_unknown_number(
 @requires_pdf_tools
 def test_qa_catches_a_note_value_swap(valid_build, tmp_path: Path, png: Path) -> None:
     def swap_note_value(prs) -> None:
-        frame = prs.slides[8].notes_slide.notes_text_frame
+        frame = prs.slides[9].notes_slide.notes_text_frame
         frame.text = frame.text.replace("1.23", "9.93")
 
     path = _tampered(valid_build, tmp_path / "notes-swap.pptx", swap_note_value)
@@ -1006,7 +989,7 @@ def test_qa_catches_missing_per_figure_metadata(
     png: Path,
 ) -> None:
     def strip_source(prs) -> None:
-        meta = _shape(prs.slides[8], "visual-meta:mae_dot_plot")
+        meta = _shape(prs.slides[9], "visual-meta:mae_dot_plot")
         meta.text_frame.text = meta.text_frame.text.replace(
             "來源 deck#methods[P2]",
             "來源 unknown",
@@ -1030,7 +1013,7 @@ def test_qa_catches_a_visual_area_below_minimum(
     png: Path,
 ) -> None:
     def shrink_picture(prs) -> None:
-        picture = _picture(prs.slides[8])
+        picture = _picture(prs.slides[9])
         picture.width = Inches(1)
         picture.height = Inches(1)
 
@@ -1058,13 +1041,13 @@ def test_qa_catches_a_wrong_pptx_page_count(valid_build, png: Path) -> None:
 
 
 @requires_pdf_tools
-def test_qa_catches_missing_number_sources_in_results_notes(
+def test_qa_catches_missing_number_sources_in_three_acts_notes(
     valid_build,
     tmp_path: Path,
     png: Path,
 ) -> None:
     def strip_run_id(prs) -> None:
-        frame = prs.slides[8].notes_slide.notes_text_frame
+        frame = prs.slides[9].notes_slide.notes_text_frame
         frame.text = frame.text.replace("run_id=", "run=")
 
     path = _tampered(valid_build, tmp_path / "notes.pptx", strip_run_id)
