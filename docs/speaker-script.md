@@ -2,7 +2,7 @@
 
 - 總預算：570 秒（9:30）＋ 30 秒緩衝。
 - 語速模型：每分鐘 220 單位；CJK 字元計 1、Latin／數值 token 計 2。本文 1505 個 CJK 字元，工具估計 570 秒。
-- 來源：`results/deck_numbers.json`，run_id `20261209T045352187524Z-ec1eadcb-3587fa`，sha256 `3015859701ddc0d445e27f4c686e3c26e9d2ee4626f5d1e188379a7ff2fc2255`。
+- 來源：`results/deck_numbers.json`，run_id `20261209T070631757337Z-ec1eadcb-458c39`，sha256 `d7323dbe0076406ae18cff04763f0338e52546d16a5848ef81aaa7473c72fd16`。
 - 所有數字由 `deck_numbers.json` 以 placeholder 帶入；講稿不引入新數字。
 - 排練狀態：尚未實測；需要報告者人工排練並記錄，工具估算不能代替。
 
