@@ -93,6 +93,21 @@ CALIBRATION_STATUS_LABELS = {
     "coverage_below_target": "coverage_below_target（未達命中門檻）",
     "not_estimable": "not_estimable（無法估計）",
 }
+CALIBRATION_SCOPE_LABELS = {
+    "calibrated": "已校準（calibrated）",
+    "normalized_only": "僅正規化（normalized_only）",
+    "pixels_only": "僅像素（pixels_only）",
+    "not_applicable": "不適用（not_applicable）",
+    "unknown": "未知（unknown）",
+}
+WEIGHT_DECISION_LABELS = {
+    "exploratory_advantage": "exploratory_advantage（探索性優勢）",
+    "budget_confounded": "budget_confounded（預算混淆）",
+    "no_clear_difference": "no_clear_difference（無明確差異）",
+    "exploratory_signal": "exploratory_signal（探索性訊號）",
+    "negative_signal": "negative_signal（負向訊號）",
+    "no_evidence": "no_evidence（無證據支持更優）",
+}
 DECK_TITLE = "步頻量測的可信邊界"
 DECK_SUBTITLE = "高齡者影片步頻分析的可重現性、不確定性與校準"
 DECK_THESIS = (
@@ -256,46 +271,46 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     },
     "purpose": {
         "content": ((0, 1, 2),),
-        "visuals": (("four_layer_diagram", "dataset_readiness_matrix"),),
+        "visuals": (("three_act_map",),),
     },
     "methods": {
         "content": ((0, 1, 2), (3, 4, 5)),
         "visuals": (
-            ("dataset_readiness_matrix", "pipeline_diagram"),
-            ("folder_tree", "csv_schema"),
+            ("dataset_readiness_matrix",),
+            ("three_act_map",),
         ),
     },
     # The three-act section is one report section split into three story acts:
     # 3 pages of initial findings, 3 pages of diagnosis, 4 pages of adjusted
-    # results. Visual ids are the pre-calibration placeholders; ticket 05 swaps
-    # in the dedicated calibration and weight visuals.
+    # results. The adjusted-results act carries the calibration and weight
+    # visuals; the diagnosis act ends on the trust boundary.
     "three_acts": {
         "content": ((0,), (1,), (2,), (3,), (4,), (5,), (6,), (7,), (8,), (9,)),
         "acts": ((0, 1, 2), (3, 4, 5), (6, 7, 8, 9)),
         "visuals": (
             ("mae_dot_plot",),
-            ("per_subject_errors", "bland_altman"),
+            ("per_subject_errors",),
             ("reliability_ranking", "calibration_bins"),
-            ("coverage_curve", "window_curve"),
-            ("transport_dumbbell", "transport_harness"),
-            ("agreement_scatter", "camera_stratified"),
-            ("trust_checklist", "manifest_schema"),
-            ("four_layer_diagram",),
-            ("calibration_bins", "coverage_curve"),
-            ("mae_dot_plot", "stress_family_plot"),
+            ("coverage_curve",),
+            ("transport_dumbbell", "agreement_scatter"),
+            ("trust_boundary",),
+            ("calibration_loo_diagram",),
+            ("calibration_intervals_80",),
+            ("calibration_per_participant", "calibration_tradeoff_80_90"),
+            ("weight_simplex_grid", "weight_oof_comparison"),
         ),
     },
     "final_results": {
         "content": ((0,), (1,), (2,)),
         "visuals": (
-            ("coverage_curve",),
+            ("calibration_intervals_80",),
             ("dataset_readiness_matrix", "coverage_curve"),
             ("trust_checklist",),
         ),
     },
     "conclusion": {
         "content": ((0, 1, 2),),
-        "visuals": (("trust_checklist",),),
+        "visuals": (("trust_boundary",),),
     },
     "references": {
         "content": "all",
@@ -307,6 +322,16 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
 def _layout_page_count(layout: Mapping[str, Any]) -> int:
     content = layout["content"]
     return 1 if content == "all" else len(content)
+
+
+def _layout_visual_ids(section_name: str) -> tuple[str, ...]:
+    return tuple(
+        dict.fromkeys(
+            visual_id
+            for slide_visuals in CANONICAL_DECK_LAYOUT[section_name]["visuals"]
+            for visual_id in slide_visuals
+        )
+    )
 
 
 CANONICAL_PAGE_PLAN = DeckPagePlan.from_counts(
@@ -719,6 +744,48 @@ class WeightMethodSummary:
 
 
 @dataclass(frozen=True)
+class WeightSurfacePoint:
+    """One point on the full-sample three-model weight simplex."""
+
+    alphapose: float
+    detectron: float
+    openpose: float
+    mean_abs_error_steps_min: float
+    source: SourceRef
+
+    def __post_init__(self) -> None:
+        weights = (self.alphapose, self.detectron, self.openpose)
+        if any(not math.isfinite(weight) or weight < 0.0 for weight in weights):
+            raise StageError("report", "weight surface point has invalid weights")
+        if not math.isclose(sum(weights), 1.0, rel_tol=0.0, abs_tol=1e-9):
+            raise StageError("report", "weight surface point weights do not sum to 100%")
+        if not math.isfinite(self.mean_abs_error_steps_min) or self.mean_abs_error_steps_min < 0.0:
+            raise StageError("report", "weight surface point has an invalid error")
+
+
+@dataclass(frozen=True)
+class WeightOofPoint:
+    """Per-participant out-of-sample absolute error for the compared methods."""
+
+    participant_id: str
+    detectron_abs_error_steps_min: float
+    grid_abs_error_steps_min: float
+    genetic_abs_error_steps_min: float
+    source: SourceRef
+
+    def __post_init__(self) -> None:
+        if not self.participant_id:
+            raise StageError("report", "weight OOF point has no participant id")
+        for value in (
+            self.detectron_abs_error_steps_min,
+            self.grid_abs_error_steps_min,
+            self.genetic_abs_error_steps_min,
+        ):
+            if not math.isfinite(value) or value < 0.0:
+                raise StageError("report", "weight OOF point has an invalid error")
+
+
+@dataclass(frozen=True)
 class WeightComparison:
     mean_difference_steps_min: float
     ci_low_steps_min: float
@@ -795,6 +862,10 @@ class WeightSummary:
     grid_vs_budget_aligned: WeightComparison
     weighted_vs_detectron: WeightComparison
     calibration: WeightCalibration
+    full_sample_weights: ModelWeights
+    surface: tuple[WeightSurfacePoint, ...]
+    oof: tuple[WeightOofPoint, ...]
+    grid_step_percent: int
     reproduction_match: bool
     claim_role: str
     source: SourceRef
@@ -808,6 +879,21 @@ class WeightSummary:
             raise StageError(
                 "report", "weight calibration method does not match the selected comparison method"
             )
+        weights = (
+            self.full_sample_weights.alphapose,
+            self.full_sample_weights.detectron,
+            self.full_sample_weights.openpose,
+        )
+        if any(not math.isfinite(weight) or weight < 0.0 for weight in weights):
+            raise StageError("report", "full-sample weights are invalid")
+        if not math.isclose(sum(weights), 1.0, rel_tol=0.0, abs_tol=1e-9):
+            raise StageError("report", "full-sample weights do not sum to 100%")
+        if not self.surface:
+            raise StageError("report", "weight summary has no full-sample surface")
+        if not self.oof:
+            raise StageError("report", "weight summary has no per-participant OOF errors")
+        if len({point.participant_id for point in self.oof}) != len(self.oof):
+            raise StageError("report", "weight OOF points repeat a participant")
 
 
 @dataclass(frozen=True)
@@ -1403,8 +1489,6 @@ def build_report_data(
         stress_summary,
         calibration_summary,
         weight_summary,
-        window_summary,
-        camera_summary,
         agreement_summary,
         representative_clip,
         transport_summary,
@@ -2117,6 +2201,142 @@ def _validate_weight_target(target: Any, context: str) -> None:
             raise StageError("report", f"{context} has a malformed participant interval")
 
 
+def _validate_weight_surface(grid: Mapping[str, Any]) -> None:
+    selection = grid.get("full_sample_selection")
+    if not isinstance(selection, Mapping) or not isinstance(selection.get("weights"), Mapping):
+        raise StageError("report", "grid search has no full-sample selection")
+    if not isinstance(selection.get("note"), str) or not selection["note"].strip():
+        raise StageError("report", "grid search full-sample selection has no note")
+    surface = grid.get("full_sample_surface")
+    if not isinstance(surface, list) or not surface:
+        raise StageError("report", "grid search has no full-sample surface")
+    step = _DEFAULT_WEIGHTS.grid_step_percent
+    if step <= 0 or 100 % step:
+        raise StageError("report", "grid search step is not a divisor of 100")
+    declared_step = grid.get("step_percent")
+    if declared_step != step:
+        raise StageError(
+            "report",
+            f"grid search step_percent={declared_step!r}; expected {step}",
+        )
+    grid_steps = 100 // step
+    expected_points = (grid_steps + 1) * (grid_steps + 2) // 2
+    if grid.get("n_candidates") != expected_points:
+        raise StageError(
+            "report",
+            f"grid search n_candidates={grid.get('n_candidates')!r}; expected {expected_points}",
+        )
+    if len(surface) != expected_points:
+        raise StageError(
+            "report",
+            f"grid surface has {len(surface)} points; expected {expected_points}",
+        )
+    seen: set[tuple[float, float, float]] = set()
+    for index, point in enumerate(surface):
+        if not isinstance(point, Mapping) or not isinstance(point.get("weights"), Mapping):
+            raise StageError("report", f"grid surface point {index} is malformed")
+        weights = point["weights"]
+        try:
+            triple = tuple(float(weights[name]) for name in ("Alphapose", "Detectron", "OpenPose"))
+            error = float(point["mean_abs_error_steps_min"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise StageError("report", f"grid surface point {index} is malformed") from exc
+        if any(
+            isinstance(weights[name], bool) for name in ("Alphapose", "Detectron", "OpenPose")
+        ) or isinstance(point["mean_abs_error_steps_min"], bool):
+            raise StageError("report", f"grid surface point {index} is malformed")
+        if any(not math.isfinite(value) or value < 0.0 for value in triple):
+            raise StageError("report", f"grid surface point {index} has invalid weights")
+        if not math.isclose(sum(triple), 1.0, rel_tol=0.0, abs_tol=1e-9):
+            raise StageError("report", f"grid surface point {index} weights do not sum to 100%")
+        for value in triple:
+            lattice_steps = value * grid_steps
+            if not math.isclose(lattice_steps, round(lattice_steps), rel_tol=0.0, abs_tol=1e-6):
+                raise StageError(
+                    "report",
+                    f"grid surface point {index} is off the {step}% lattice",
+                )
+        if not math.isfinite(error) or error < 0.0:
+            raise StageError("report", f"grid surface point {index} has an invalid error")
+        signature = tuple(round(value, 9) for value in triple)
+        if signature in seen:
+            raise StageError("report", f"grid surface point {index} duplicates a weight triple")
+        seen.add(signature)
+    selected = selection["weights"]
+    try:
+        selected_triple = tuple(
+            float(selected[name]) for name in ("Alphapose", "Detectron", "OpenPose")
+        )
+        selected_error = float(selection["train_mean_abs_error_steps_min"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise StageError("report", "grid full-sample selection is malformed") from exc
+    if any(
+        isinstance(selected[name], bool) for name in ("Alphapose", "Detectron", "OpenPose")
+    ) or isinstance(selection["train_mean_abs_error_steps_min"], bool):
+        raise StageError("report", "grid full-sample selection is malformed")
+    signature = tuple(round(value, 9) for value in selected_triple)
+    matching = [
+        float(point["mean_abs_error_steps_min"])
+        for point in surface
+        if tuple(
+            round(float(point["weights"][name]), 9)
+            for name in ("Alphapose", "Detectron", "OpenPose")
+        )
+        == signature
+    ]
+    if len(matching) != 1 or not math.isclose(
+        matching[0], selected_error, rel_tol=0.0, abs_tol=1e-9
+    ):
+        raise StageError("report", "grid full-sample selection does not match its surface point")
+
+
+def _validate_weight_oof(comparison: Mapping[str, Any]) -> None:
+    block = comparison.get("per_participant_oof_abs_errors_steps_min")
+    if not isinstance(block, Mapping):
+        raise StageError("report", "weight comparison has no per-participant OOF errors")
+    expected = _DEFAULT_WEIGHTS.expected_participants
+    key_sets: dict[str, set[str]] = {}
+    for model in ("Detectron", "grid", "ga"):
+        rows = block.get(model)
+        if not isinstance(rows, Mapping) or len(rows) != expected:
+            raise StageError(
+                "report",
+                f"weight comparison {model} OOF errors must cover {expected} participants",
+            )
+        key_sets[model] = {str(participant_id) for participant_id in rows}
+        for participant_id, value in rows.items():
+            if (
+                not str(participant_id).strip()
+                or isinstance(value, bool)
+                or not isinstance(value, (int, float))
+            ):
+                raise StageError("report", f"weight comparison {model} OOF row is malformed")
+            if not math.isfinite(float(value)) or float(value) < 0.0:
+                raise StageError("report", f"weight comparison {model} OOF row is invalid")
+    reference = key_sets["Detectron"]
+    for model, keys in key_sets.items():
+        if keys != reference:
+            mismatch = ", ".join(sorted(keys.symmetric_difference(reference)))
+            raise StageError(
+                "report",
+                f"weight comparison {model} OOF participants disagree: {mismatch}",
+            )
+    selected = str(comparison["selected_method"])
+    selected_block = comparison.get("selected")
+    selected_errors = (
+        selected_block.get("errors_by_participant") if isinstance(selected_block, Mapping) else None
+    )
+    if not isinstance(selected_errors, Mapping) or set(selected_errors) != set(block[selected]):
+        raise StageError("report", "weight comparison selected errors do not match the OOF map")
+    for participant_id, value in selected_errors.items():
+        if (isinstance(value, bool) or not isinstance(value, (int, float))) or not math.isclose(
+            float(value), float(block[selected][participant_id]), rel_tol=0.0, abs_tol=1e-9
+        ):
+            raise StageError(
+                "report", "weight comparison selected errors disagree with the OOF map"
+            )
+
+
 def _validate_weights(artifact: Artifact) -> None:
     _validate_common(artifact)
     _validate_manifest(artifact)
@@ -2190,6 +2410,8 @@ def _validate_weights(artifact: Artifact) -> None:
         ):
             if not isinstance(out_of_sample.get(key), (int, float)):
                 raise StageError("report", f"weight method {method} has no {key}")
+        if method == "grid":
+            _validate_weight_surface(block)
     comparison = artifact.payload.get("comparison")
     if not isinstance(comparison, Mapping):
         raise StageError("report", "weight artefact has no comparison block")
@@ -2236,6 +2458,7 @@ def _validate_weights(artifact: Artifact) -> None:
                 "report",
                 f"weight comparison {key} threshold does not match the frozen protocol",
             )
+    _validate_weight_oof(comparison)
     calibration = artifact.payload.get("calibration")
     if not isinstance(calibration, Mapping):
         raise StageError("report", "weight artefact has no calibration block")
@@ -3822,6 +4045,72 @@ def _weights_summary(
         "folds",
         _source(artifact, "reproduction.checked_fold_evaluations"),
     )
+    selection = payload["grid"]["full_sample_selection"]
+    full_sample_weights = model_weights(selection["weights"])
+    _record(
+        numbers,
+        "weights_full_sample_weight_alphapose",
+        full_sample_weights.alphapose,
+        "fraction",
+        _source(artifact, "grid.full_sample_selection.weights.Alphapose"),
+    )
+    _record(
+        numbers,
+        "weights_full_sample_weight_detectron",
+        full_sample_weights.detectron,
+        "fraction",
+        _source(artifact, "grid.full_sample_selection.weights.Detectron"),
+    )
+    _record(
+        numbers,
+        "weights_full_sample_weight_openpose",
+        full_sample_weights.openpose,
+        "fraction",
+        _source(artifact, "grid.full_sample_selection.weights.OpenPose"),
+    )
+    surface = tuple(
+        WeightSurfacePoint(
+            alphapose=float(point["weights"]["Alphapose"]),
+            detectron=float(point["weights"]["Detectron"]),
+            openpose=float(point["weights"]["OpenPose"]),
+            mean_abs_error_steps_min=float(point["mean_abs_error_steps_min"]),
+            source=_source(artifact, f"grid.full_sample_surface[{index}]"),
+        )
+        for index, point in enumerate(payload["grid"]["full_sample_surface"])
+    )
+    _record(
+        numbers,
+        "weights_grid_surface_points",
+        len(surface),
+        "points",
+        _source(
+            artifact,
+            "grid.full_sample_surface",
+            derivation="len(grid.full_sample_surface)",
+        ),
+    )
+    oof_block = payload["comparison"]["per_participant_oof_abs_errors_steps_min"]
+    oof = tuple(
+        WeightOofPoint(
+            participant_id=participant_id,
+            detectron_abs_error_steps_min=float(oof_block["Detectron"][participant_id]),
+            grid_abs_error_steps_min=float(oof_block["grid"][participant_id]),
+            genetic_abs_error_steps_min=float(oof_block["ga"][participant_id]),
+            source=_source(artifact, "comparison.per_participant_oof_abs_errors_steps_min"),
+        )
+        for participant_id in sorted(oof_block["Detectron"])
+    )
+    _record(
+        numbers,
+        "weights_oof_n_participants",
+        len(oof),
+        "位",
+        _source(
+            artifact,
+            "comparison.per_participant_oof_abs_errors_steps_min",
+            derivation="len(comparison.per_participant_oof_abs_errors_steps_min.Detectron)",
+        ),
+    )
     return WeightSummary(
         selected_method=str(payload["comparison"]["selected_method"]),
         selection_note=str(payload["comparison"]["selection_note"]),
@@ -3832,6 +4121,10 @@ def _weights_summary(
         grid_vs_budget_aligned=grid_vs_budget,
         weighted_vs_detectron=weighted_vs_detectron,
         calibration=weight_calibration,
+        full_sample_weights=full_sample_weights,
+        surface=surface,
+        oof=oof,
+        grid_step_percent=int(payload["grid"]["step_percent"]),
         reproduction_match=bool(payload["reproduction"]["match"]),
         claim_role=str(payload["claim_role"]),
         source=_source(artifact, "comparison"),
@@ -5238,8 +5531,6 @@ def _sections(
     stress: StressSummary,
     calibration: CalibrationSummary,
     weights: WeightSummary,
-    window: WindowSummary | None,
-    camera: CameraSummary | None,
     agreement: AgreementSummary | None,
     representative: RepresentativeClip | None,
     transport: TransportSummary,
@@ -5294,7 +5585,8 @@ def _sections(
         "分析單位：受試者層級；participant-level split、固定 gates、"
         "participant-clustered bootstrap。",
         f"評估範圍：{scope.camera_view}；frame rate {frame_rate}；"
-        f"calibration {scope.calibration_status}。",
+        f"calibration "
+        f"{CALIBRATION_SCOPE_LABELS.get(scope.calibration_status, scope.calibration_status)}。",
         "三幕設計：初步做法與發現、診斷、調整後的做法與結果；判定規則事先寫好。",
         "校準：每位受試者輪流當考官，留一人、用其餘受試者定寬度；80% 與 90% 分開報告。",
         "權重探索：固定權重、5% 格子、基因演算法與預算對齊；結果標為 exploratory secondary。",
@@ -5385,32 +5677,15 @@ def _sections(
         "不能當作決策規則。",
     )
 
-    method_visuals = [
-        "dataset_readiness_matrix",
-        "pipeline_diagram",
-        "folder_tree",
-        "csv_schema",
-        "manifest_schema",
-        "transport_harness",
-        "synthetic_skeleton",
-    ]
-    if camera is not None:
-        method_visuals.append("camera_stratified")
+    method_visuals = list(_layout_visual_ids("methods"))
     # Keep the section inventory derived from the one structural source so the
     # report and the deck builder cannot drift apart.
-    three_act_visuals = list(
-        dict.fromkeys(
-            visual_id
-            for slide_visuals in CANONICAL_DECK_LAYOUT["three_acts"]["visuals"]
-            for visual_id in slide_visuals
-        )
-    )
+    three_act_visuals = list(_layout_visual_ids("three_acts"))
     if agreement is None:
         three_act_visuals.remove("agreement_scatter")
-    if window is None:
-        three_act_visuals.remove("window_curve")
-    if camera is None:
-        three_act_visuals.remove("camera_stratified")
+    purpose_visuals = _layout_visual_ids("purpose")
+    final_results_visuals = _layout_visual_ids("final_results")
+    conclusion_visuals = _layout_visual_ids("conclusion")
 
     sections = (
         _section(
@@ -5445,7 +5720,7 @@ def _sections(
             "purpose",
             purpose_content,
             (dataset.source, scope.source),
-            ("four_layer_diagram", "dataset_readiness_matrix"),
+            purpose_visuals,
             numbers,
         ),
         _section(
@@ -5484,14 +5759,14 @@ def _sections(
                 transport.source,
                 reliability.source,
             ),
-            ("coverage_curve", "dataset_readiness_matrix", "trust_checklist"),
+            final_results_visuals,
             numbers,
         ),
         _section(
             "conclusion",
             conclusion_content,
             (p2.source, reliability.source, transport.source, stress.source),
-            ("trust_checklist",),
+            conclusion_visuals,
             numbers,
         ),
         _section(
@@ -5745,6 +6020,12 @@ _DERIVATION_CHECKS: Mapping[str, Callable[[Mapping[str, Mapping[str, Any]]], flo
         _first_window_check(payloads, "satisfies")["duration_s"]
     ),
     "transport_n_participants": lambda payloads: len(payloads["transport"]["participants"]),
+    "weights_grid_surface_points": lambda payloads: len(
+        payloads["weights"]["grid"]["full_sample_surface"]
+    ),
+    "weights_oof_n_participants": lambda payloads: len(
+        payloads["weights"]["comparison"]["per_participant_oof_abs_errors_steps_min"]["Detectron"]
+    ),
 }
 
 

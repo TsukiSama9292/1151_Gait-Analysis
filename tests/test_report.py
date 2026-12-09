@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -541,9 +542,51 @@ def _weight_fold(participant_id: str, *, detectron: float) -> dict[str, Any]:
     }
 
 
+def _weight_oof_map() -> dict[str, dict[str, float]]:
+    participants = [f"P{index:02d}" for index in range(1, 12)]
+    return {
+        "Detectron": {
+            participant_id: 1.4 + 0.01 * index for index, participant_id in enumerate(participants)
+        },
+        "grid": {
+            participant_id: 1.2 + 0.01 * index for index, participant_id in enumerate(participants)
+        },
+        "ga": {
+            participant_id: 1.3 + 0.01 * index for index, participant_id in enumerate(participants)
+        },
+        "budget_aligned": {
+            participant_id: 1.25 + 0.01 * index for index, participant_id in enumerate(participants)
+        },
+    }
+
+
+def _weight_surface() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    surface: list[dict[str, Any]] = []
+    for alpha_steps in range(21):
+        for detectron_steps in range(21 - alpha_steps):
+            openpose_steps = 20 - alpha_steps - detectron_steps
+            weights = {
+                "Alphapose": alpha_steps / 20,
+                "Detectron": detectron_steps / 20,
+                "OpenPose": openpose_steps / 20,
+            }
+            error = 1.0 + (alpha_steps / 20) ** 2 + (openpose_steps / 20) ** 2
+            surface.append({"weights": weights, "mean_abs_error_steps_min": error})
+    selection = next(
+        point
+        for point in surface
+        if point["weights"] == {"Alphapose": 0.2, "Detectron": 0.8, "OpenPose": 0.0}
+    )
+    return surface, {
+        "weights": selection["weights"],
+        "train_mean_abs_error_steps_min": selection["mean_abs_error_steps_min"],
+        "note": "full-sample selection is descriptive only",
+    }
+
+
 def _weight_method(method: str, mae: float) -> dict[str, Any]:
     folds = [_weight_fold(f"P{index:02d}", detectron=0.8) for index in range(1, 12)]
-    return {
+    result = {
         "method": method,
         "n_folds": 11,
         "folds": folds,
@@ -558,6 +601,13 @@ def _weight_method(method: str, mae: float) -> dict[str, Any]:
             "detectron_dominant_folds": 10,
         },
     }
+    if method == "grid":
+        surface, selection = _weight_surface()
+        result["step_percent"] = 5
+        result["n_candidates"] = len(surface)
+        result["full_sample_surface"] = surface
+        result["full_sample_selection"] = selection
+    return result
 
 
 def _weight_comparison(mean: float, low: float, high: float) -> dict[str, Any]:
@@ -1095,9 +1145,10 @@ def _artifacts() -> dict[str, Artifact]:
                 },
                 "grid_vs_budget_aligned": _weight_comparison(-0.0108, -0.0900, 0.0700),
                 "weighted_vs_detectron": _weight_comparison(-0.0547, -0.3334, 0.1727),
+                "per_participant_oof_abs_errors_steps_min": _weight_oof_map(),
                 "selected": {
                     "method": "grid",
-                    "errors_by_participant": {"P1": 1.0, "P2": 2.0},
+                    "errors_by_participant": _weight_oof_map()["grid"],
                     "mean_abs_error_steps_min": 1.5,
                     "note": "selected method out-of-sample errors",
                 },
@@ -1468,10 +1519,15 @@ def test_weights_require_the_frozen_protocol_and_no_design_problems() -> None:
 def test_weights_selected_method_must_match_the_calibration_panel() -> None:
     artifacts = _artifacts()
     weights = artifacts["weights"]
+    oof = weights.payload["comparison"]["per_participant_oof_abs_errors_steps_min"]
     comparison = {
         **weights.payload["comparison"],
         "selected_method": "ga",
-        "selected": {**weights.payload["comparison"]["selected"], "method": "ga"},
+        "selected": {
+            **weights.payload["comparison"]["selected"],
+            "method": "ga",
+            "errors_by_participant": oof["ga"],
+        },
     }
 
     with pytest.raises(StageError, match="calibration selected_method must match"):
@@ -1481,10 +1537,15 @@ def test_weights_selected_method_must_match_the_calibration_panel() -> None:
 def test_weights_accept_ga_as_the_selected_method() -> None:
     artifacts = _artifacts()
     weights = artifacts["weights"]
+    oof = weights.payload["comparison"]["per_participant_oof_abs_errors_steps_min"]
     comparison = {
         **weights.payload["comparison"],
         "selected_method": "ga",
-        "selected": {**weights.payload["comparison"]["selected"], "method": "ga"},
+        "selected": {
+            **weights.payload["comparison"]["selected"],
+            "method": "ga",
+            "errors_by_participant": oof["ga"],
+        },
     }
     calibration = {
         **weights.payload["calibration"],
@@ -1502,6 +1563,98 @@ def test_weights_accept_ga_as_the_selected_method() -> None:
     assert report.weights.selected_method == "ga"
     assert report.weights.calibration.selected_method == "ga"
     assert report.weights.calibration.target(0.8).hits == 2
+    assert report.weights.grid_step_percent == 5
+    assert len(report.weights.surface) == 231
+    assert len(report.weights.oof) == 11
+    full = report.weights.full_sample_weights
+    assert full.alphapose + full.detectron + full.openpose == pytest.approx(1.0)
+
+    numbers = report.numbers
+    assert numbers["weights_grid_surface_points"].value == 231
+    assert numbers["weights_oof_n_participants"].value == 11
+
+
+def test_weights_surface_must_declare_the_frozen_grid_step() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    grid = {**weights.payload["grid"], "step_percent": 4}
+
+    with pytest.raises(StageError, match="step_percent=4"):
+        _build({**artifacts, "weights": _with_payload(weights, grid=grid)})
+
+
+def test_weights_surface_must_declare_candidate_count() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    grid = {**weights.payload["grid"], "n_candidates": 230}
+
+    with pytest.raises(StageError, match="n_candidates=230"):
+        _build({**artifacts, "weights": _with_payload(weights, grid=grid)})
+
+
+def test_weights_oof_rejects_boolean_errors() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    comparison = copy.deepcopy(weights.payload["comparison"])
+    comparison["per_participant_oof_abs_errors_steps_min"]["grid"]["P01"] = True
+
+    with pytest.raises(StageError, match="OOF row is malformed"):
+        _build({**artifacts, "weights": _with_payload(weights, comparison=comparison)})
+
+
+def test_weights_surface_must_stay_on_the_declared_lattice() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    grid = copy.deepcopy(weights.payload["grid"])
+    grid["full_sample_surface"][0]["weights"] = {
+        "Alphapose": 0.21,
+        "Detectron": 0.79,
+        "OpenPose": 0.0,
+    }
+
+    with pytest.raises(StageError, match="5% lattice"):
+        _build({**artifacts, "weights": _with_payload(weights, grid=grid)})
+
+
+def test_weights_surface_must_not_repeat_a_weight_triple() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    grid = copy.deepcopy(weights.payload["grid"])
+    grid["full_sample_surface"][1]["weights"] = grid["full_sample_surface"][0]["weights"]
+
+    with pytest.raises(StageError, match="duplicates a weight triple"):
+        _build({**artifacts, "weights": _with_payload(weights, grid=grid)})
+
+
+def test_weights_full_sample_selection_must_match_its_surface_point() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    grid = copy.deepcopy(weights.payload["grid"])
+    grid["full_sample_selection"]["train_mean_abs_error_steps_min"] += 0.5
+
+    with pytest.raises(StageError, match="selection does not match its surface point"):
+        _build({**artifacts, "weights": _with_payload(weights, grid=grid)})
+
+
+def test_weights_oof_maps_must_cover_the_same_participants() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    comparison = copy.deepcopy(weights.payload["comparison"])
+    oof = comparison["per_participant_oof_abs_errors_steps_min"]
+    oof["ga"]["P99"] = oof["ga"].pop("P11")
+
+    with pytest.raises(StageError, match="OOF participants disagree: P11, P99"):
+        _build({**artifacts, "weights": _with_payload(weights, comparison=comparison)})
+
+
+def test_weights_selected_errors_must_match_the_oof_map() -> None:
+    artifacts = _artifacts()
+    weights = artifacts["weights"]
+    comparison = copy.deepcopy(weights.payload["comparison"])
+    comparison["selected"]["errors_by_participant"]["P01"] += 0.25
+
+    with pytest.raises(StageError, match="selected errors disagree with the OOF map"):
+        _build({**artifacts, "weights": _with_payload(weights, comparison=comparison)})
 
 
 def test_calibration_primary_and_sensitivity_cannot_be_swapped() -> None:
@@ -1875,9 +2028,8 @@ def test_disabled_panels_are_not_advertised_in_visuals_or_methods() -> None:
 
     report = _build(artifacts, panel_config=_panels(enabled=False))
 
-    assert "window_curve" not in report.section("three_acts").visual_ids
-    assert "agreement_scatter" not in report.section("methods").visual_ids
-    assert "camera_stratified" not in report.section("three_acts").visual_ids
+    assert "agreement_scatter" not in report.section("three_acts").visual_ids
+    assert "calibration_intervals_80" in report.section("three_acts").visual_ids
     assert any("window-length panel 已停用" in row for row in report.limitations)
 
 

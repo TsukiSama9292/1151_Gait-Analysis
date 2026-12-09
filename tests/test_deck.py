@@ -59,51 +59,51 @@ VISUALS_PATH = "results/visual_assets.json"
 # One asset per canonical layout slot. Reused ids are listed once.
 ASSET_SECTIONS = {
     "cover_camera_view": "cover",
-    "four_layer_diagram": "purpose",
-    "dataset_readiness_matrix": "final_results",
     "synthetic_skeleton": "background",
+    "pipeline_diagram": "background",
     "model_disagreement": "motivation",
-    "pipeline_diagram": "methods",
-    "folder_tree": "methods",
-    "csv_schema": "methods",
-    "manifest_schema": "methods",
-    "camera_stratified": "methods",
-    "transport_harness": "methods",
-    "mae_dot_plot": "three_acts",
     "per_subject_errors": "three_acts",
-    "calibration_bins": "three_acts",
+    "three_act_map": "purpose",
+    "dataset_readiness_matrix": "final_results",
+    "mae_dot_plot": "three_acts",
     "reliability_ranking": "three_acts",
-    "bland_altman": "three_acts",
+    "calibration_bins": "three_acts",
     "coverage_curve": "three_acts",
-    "trust_checklist": "conclusion",
-    "stress_family_plot": "three_acts",
-    "window_curve": "three_acts",
-    "agreement_scatter": "three_acts",
     "transport_dumbbell": "three_acts",
+    "agreement_scatter": "three_acts",
+    "trust_boundary": "conclusion",
+    "calibration_loo_diagram": "three_acts",
+    "calibration_intervals_80": "three_acts",
+    "calibration_per_participant": "three_acts",
+    "calibration_tradeoff_80_90": "three_acts",
+    "weight_simplex_grid": "three_acts",
+    "weight_oof_comparison": "three_acts",
+    "trust_checklist": "final_results",
     "provenance_manifest": "references",
 }
 DATA_CHART_IDS = {
     "model_disagreement",
     "dataset_readiness_matrix",
-    "camera_stratified",
     "mae_dot_plot",
     "per_subject_errors",
     "calibration_bins",
     "reliability_ranking",
-    "bland_altman",
     "coverage_curve",
-    "stress_family_plot",
-    "window_curve",
     "agreement_scatter",
     "transport_dumbbell",
+    "calibration_intervals_80",
+    "calibration_per_participant",
+    "calibration_tradeoff_80_90",
+    "weight_simplex_grid",
+    "weight_oof_comparison",
 }
 VISUALS_BY_SECTION = {
     "cover": ("cover_camera_view",),
     "toc": (),
     "background": ("synthetic_skeleton", "pipeline_diagram"),
     "motivation": ("model_disagreement", "per_subject_errors"),
-    "purpose": ("four_layer_diagram", "dataset_readiness_matrix"),
-    "methods": ("dataset_readiness_matrix", "pipeline_diagram"),
+    "purpose": ("three_act_map",),
+    "methods": ("dataset_readiness_matrix", "three_act_map"),
     "three_acts": (
         "mae_dot_plot",
         "per_subject_errors",
@@ -112,12 +112,21 @@ VISUALS_BY_SECTION = {
         "coverage_curve",
         "transport_dumbbell",
         "agreement_scatter",
-        "trust_checklist",
-        "four_layer_diagram",
-        "stress_family_plot",
+        "trust_boundary",
+        "calibration_loo_diagram",
+        "calibration_intervals_80",
+        "calibration_per_participant",
+        "calibration_tradeoff_80_90",
+        "weight_simplex_grid",
+        "weight_oof_comparison",
     ),
-    "final_results": ("coverage_curve", "dataset_readiness_matrix", "trust_checklist"),
-    "conclusion": ("trust_checklist",),
+    "final_results": (
+        "calibration_intervals_80",
+        "dataset_readiness_matrix",
+        "coverage_curve",
+        "trust_checklist",
+    ),
+    "conclusion": ("trust_boundary",),
     "references": ("provenance_manifest",),
     "closing": (),
 }
@@ -488,7 +497,7 @@ def test_slide_plan_falls_back_when_a_canonical_visual_is_missing() -> None:
         _report(),
         PAGE_PLAN,
         available_visual_ids=tuple(
-            asset for asset in ASSET_SECTIONS if asset != "calibration_bins"
+            asset for asset in ASSET_SECTIONS if asset != "calibration_intervals_80"
         ),
     )
     assert len(plan) == TOTAL_PAGES
@@ -516,21 +525,13 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
             section = replace(
                 section,
                 content=section.content[:5],
-                visual_ids=(
-                    "pipeline_diagram",
-                    "folder_tree",
-                    "csv_schema",
-                    "manifest_schema",
-                    "transport_harness",
-                ),
+                visual_ids=("dataset_readiness_matrix", "three_act_map"),
             )
         elif section.name == "three_acts":
             section = replace(
                 section,
                 visual_ids=tuple(
-                    visual
-                    for visual in section.visual_ids
-                    if visual not in {"window_curve", "agreement_scatter", "camera_stratified"}
+                    visual for visual in section.visual_ids if visual != "agreement_scatter"
                 ),
             )
         sections.append(section)

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import copy
 import json
-from dataclasses import fields as dataclass_fields
 from dataclasses import replace
 from pathlib import Path
 
@@ -12,16 +11,13 @@ import pytest
 from canonical_report import canonical_report_payload
 
 from gait_analysis.errors import StageError
-from gait_analysis.manifest import RunManifest
 from gait_analysis.report import report_from_payload
 from gait_analysis.visuals import (
-    _CSV_COLUMNS,
-    _CSV_ROWS,
-    _manifest_schema_lines,
     _png_size,
-    _render_four_layer,
+    _render_trust_boundary,
     _sha256,
     build_visual_assets,
+    report_visual_expectations,
     synthetic_skeleton_fixture,
     validate_visual_registry,
     visual_registry_to_payload,
@@ -40,26 +36,32 @@ SECTIONS = (
     "references",
 )
 EXTRA_VISUAL_IDS = {
-    "folder_tree",
     "cover_camera_view",
-    # The deck's canonical layout uses this ranking panel even though the
-    # legacy report sections do not reference it directly.
-    "reliability_ranking",
 }
 REQUIRED_A_VISUALS = {
     "mae_dot_plot",
     "per_subject_errors",
-    "bland_altman",
     "calibration_bins",
     "reliability_ranking",
     "coverage_curve",
-    "stress_family_plot",
-    "window_curve",
     "agreement_scatter",
     "transport_dumbbell",
     "dataset_readiness_matrix",
+    "model_disagreement",
+    "calibration_intervals_80",
+    "calibration_per_participant",
+    "calibration_tradeoff_80_90",
+    "weight_simplex_grid",
+    "weight_oof_comparison",
 }
-REQUIRED_B_VISUALS = {"folder_tree", "csv_schema", "manifest_schema"}
+REQUIRED_B_VISUALS = {
+    "pipeline_diagram",
+    "three_act_map",
+    "calibration_loo_diagram",
+    "trust_boundary",
+    "trust_checklist",
+    "provenance_manifest",
+}
 REQUIRED_C_VISUALS = {"synthetic_skeleton"}
 
 
@@ -71,7 +73,7 @@ def _make_png(tmp_path: Path) -> Path:
     path = _asset_root(tmp_path) / "panel.png"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        _render_four_layer(path)
+        _render_trust_boundary(path)
     return path
 
 
@@ -231,7 +233,7 @@ def test_registry_rejects_path_outside_repository(tmp_path: Path) -> None:
 def test_registry_rejects_path_outside_asset_root(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
     other = tmp_path / "other.png"
-    _render_four_layer(other)
+    _render_trust_boundary(other)
     payload["assets"][0]["path"] = "other.png"  # type: ignore[index]
 
     with pytest.raises(StageError, match="outside the asset output directory"):
@@ -242,7 +244,7 @@ def test_registry_rejects_asset_under_data_directory(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
     data_png = tmp_path / "data" / "panel.png"
     data_png.parent.mkdir(parents=True, exist_ok=True)
-    _render_four_layer(data_png)
+    _render_trust_boundary(data_png)
     payload["assets"][0]["path"] = "data/panel.png"  # type: ignore[index]
     payload["assets"][0]["sha256"] = _sha256(data_png)  # type: ignore[index]
     payload["assets"][0]["width_px"] = _png_size(data_png)[0]  # type: ignore[index]
@@ -277,6 +279,25 @@ def test_registry_rejects_unknown_report_visual_ids(tmp_path: Path) -> None:
 
     with pytest.raises(StageError, match="unknown visual assets: missing_chart"):
         _validate(payload, tmp_path, expected_visual_ids=("missing_chart",))
+
+
+def test_registry_section_map_also_requires_the_asset(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+
+    with pytest.raises(StageError, match="unknown visual assets: missing_chart"):
+        _validate(
+            payload,
+            tmp_path,
+            expected_visual_sections={"missing_chart": ("methods",)},
+        )
+
+
+def test_registry_rejects_duplicate_asset_id(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    payload["assets"].append(copy.deepcopy(payload["assets"][0]))  # type: ignore[index]
+
+    with pytest.raises(StageError, match="id is duplicated"):
+        _validate(payload, tmp_path)
 
 
 def test_registry_rejects_visual_in_wrong_section(tmp_path: Path) -> None:
@@ -356,19 +377,6 @@ def test_payload_copy_is_not_mutated_by_validation(tmp_path: Path) -> None:
     assert payload == original
 
 
-def test_csv_figure_and_alt_share_one_schema() -> None:
-    assert len(_CSV_COLUMNS) == 10
-    assert len(_CSV_ROWS) == 5
-    assert all(len(row.split(", ")) == len(_CSV_COLUMNS) for row in _CSV_ROWS)
-
-
-def test_manifest_schema_covers_every_run_manifest_field() -> None:
-    lines = "\n".join(_manifest_schema_lines())
-
-    for field in dataclass_fields(RunManifest):
-        assert f'"{field.name}"' in lines
-
-
 def _report_payload() -> dict:
     """Assemble the canonical report payload from the committed artefacts."""
 
@@ -402,6 +410,7 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
 
     registry_payload = visual_registry_to_payload(registry)
     referenced = {visual_id for section in report.sections for visual_id in section.visual_ids}
+    expected_ids, expected_sections = report_visual_expectations(report)
     validate_visual_registry(
         registry_payload,
         repo_root=tmp_path,
@@ -409,13 +418,8 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
         expected_source_run_id=report.provenance.run_id,
         expected_source_report_sha256=_sha256(report_path),
         expected_source_report_path=report_path,
-        expected_visual_ids=tuple(referenced),
-        expected_visual_sections={
-            visual_id: tuple(
-                section.name for section in report.sections if visual_id in section.visual_ids
-            )
-            for visual_id in referenced
-        },
+        expected_visual_ids=expected_ids,
+        expected_visual_sections=expected_sections,
     )
     registered = {asset.id for asset in registry.assets}
     assert referenced <= registered
@@ -423,7 +427,12 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert registered >= REQUIRED_B_VISUALS
     assert registered >= REQUIRED_C_VISUALS
     assert registered == referenced | EXTRA_VISUAL_IDS
-    assert {asset.section for asset in registry.assets} == set(SECTIONS) | {"cover"}
+    # Assets own one primary section but may be reused by other deck sections,
+    # so section coverage is a property of the report, not of ownership.
+    owned_sections = {asset.section for asset in registry.assets}
+    used_sections = {section.name for section in report.sections if section.visual_ids}
+    assert used_sections == set(SECTIONS)
+    assert owned_sections <= set(SECTIONS) | {"cover"}
     for asset in registry.assets:
         if asset.type == "data_chart":
             assert abs(asset.width_px / asset.height_px - 16 / 9) < 0.01, asset.id
@@ -433,6 +442,11 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert ranking.type == "data_chart"
     assert ranking.n == len(report.reliability.points)
     assert ranking.n == report.reliability.n_predictions
+    for visual_id in ("three_act_map", "calibration_loo_diagram", "trust_boundary"):
+        asset = next(asset for asset in registry.assets if asset.id == visual_id)
+        assert asset.synthetic is True
+        assert asset.n is None and asset.units is None
+        assert "illustrative" in f"{asset.alt_text} {asset.caption}".lower()
 
 
 def test_build_visual_assets_rejects_dirty_report(tmp_path: Path) -> None:
