@@ -1,12 +1,12 @@
 {
   "schema_version": "speaker-script/1",
   "artifact_role": "draft",
-  "run_id": "20261209T045501101998Z-c67095ca-998032",
-  "created_at_utc": "2026-12-09T04:55:01.101998+00:00",
-  "git_commit": "ee1abb1b93795b48dbed1c97a60ce43af8c6deb1",
+  "run_id": "20261209T061835686098Z-7aab9926-a238ef",
+  "created_at_utc": "2026-12-09T06:18:35.686098+00:00",
+  "git_commit": "2309c72bfe7b1bdac4afc7990c331d5384d3526f",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
-  "config_sha256": "c67095cacc1c61c006c62d9ae38966f00bde68faed9bcd79494bd1e4d329bf80",
+  "config_sha256": "7aab9926857f445749ec9d53dd3147b751834e583131a4a95b6662d7c166f3c6",
   "report": {
     "path": "results/deck_numbers.json",
     "sha256": "3015859701ddc0d445e27f4c686e3c26e9d2ee4626f5d1e188379a7ff2fc2255",
@@ -18,10 +18,10 @@
     "artifact_role": "canonical"
   },
   "speaking_rate_cpm": 220,
-  "script_seconds": 446,
-  "buffer_seconds": 34,
-  "character_count": 1025,
-  "estimated_seconds": 446,
+  "script_seconds": 570,
+  "buffer_seconds": 30,
+  "character_count": 1501,
+  "estimated_seconds": 570,
   "rehearsal": {
     "measured_seconds": null,
     "ok": null,
@@ -59,7 +59,7 @@
     {
       "key": "motivation",
       "title": "動機",
-      "seconds": 70,
+      "seconds": 82,
       "purpose": "說明為什麼問題不是模型排名。",
       "lines": [
         "為什麼這件事重要？步頻是高齡者步態的核心時序量，也是行動能力評估常看的數字；但視覺估計的誤差會沿著管線放大，最後變成看起來很精確、其實有條件的數字。",
@@ -67,7 +67,8 @@
         "這不是模型誰比較潮的問題，而是同一測量在不同條件下會變。文獻多只報平均精度，較少報何時不可信、何時該停止。",
         "MAE 是平均絕對誤差，這次 P2 的 MAE 是 1.31 steps/min；但只看平均，會把個體、相機與場域差異藏起來。",
         "所以我們要問的不是哪個模型奪冠，而是哪些條件會讓同一模型變得不一樣。",
-        "我們只能說在這個場域、這個族群、這個 pipeline 下，數字才成立。重點。"
+        "我們只能說在這個場域、這個族群、這個 pipeline 下，數字才成立。重點。",
+        "平均值會把個體差異藏起來，所以用受試者層級的誤差來看，而不是只報總表數字，還要看分布與最差個體。"
       ]
     },
     {
@@ -85,56 +86,68 @@
     {
       "key": "methods",
       "title": "方法",
-      "seconds": 95,
+      "seconds": 126,
       "purpose": "先固定分析單位與 gates，再給模型細節。",
       "lines": [
         "方法先固定分析單位與 gates，再談模型細節。",
         "資料是 TOAGA：11 位受試者、100 clips，其中 88 clips 是完整三元組，涵蓋 3 個姿勢模型；Health&Gait 只作 single-model portability appendix。",
-        "管線從 ingest 到 report，每個階段有 typed boundary、config 與 manifest，任何階段失敗都會回傳具名錯誤，不會默默補值。",
+        "管線每階段有 typed boundary 與 manifest，失敗就回傳具名錯誤，不默默補值。",
         "分析單位是受試者層級，採 participant-level split、固定 gates、participant-clustered bootstrap；test set 在建模前就凍結。",
-        "gate 門檻與狀態都寫進 manifest，狀態不會漂移。",
         "reliability 用 LOSO ridge，特徵是品質訊號，目標是預測絕對誤差排序；stress 跑 35 conditions，看排名與誤差怎麼變。",
         "window 比較 12 conditions 與 paired full-clip reference；event detector 要求 4 stride intervals，且 3 events per side。",
+        "校準用留出式 split conformal：輪流留出，用其餘受試者的殘差定寬度；低目標與高目標分開報告，重點是命中數與平均寬度。",
+        "權重探索只作 exploratory secondary：固定權重、格子搜尋與基因演算法，全部用嵌套留回式評估，選哪個方法依事先規則。",
+        "聚焦問題：低目標校準區間能不能至少命中事先定的下限，且平均寬度不超過事先定的上限？",
         "agreement 看 cross-model range、within-subject rho 與 common-mode；common-mode 是共享系統偏差；transport 做 camera-disjoint 的 T1、T2、T3。",
         "隨機性固定 seed，rerun 必須得到相同測量；數字由 deck_numbers.json 管理，deck 與講稿共用相同 canonical report。",
-        "外部 harness 要求多個 pose models、reference cadence、participant ID、fps、view；缺欄位就 fail closed，也不做外部推論。"
+        "外部 harness 缺欄位就 fail closed，也不做外部推論。",
+        "gate 門檻事先固定，不事後調整；結果出來時沒有討價還價的空間，對各組一律相同。"
       ]
     },
     {
       "key": "three_acts",
       "title": "三幕",
-      "seconds": 140,
+      "seconds": 193,
       "purpose": "依序回答 RQ1–RQ4，並把不確定性放在數字旁邊。",
       "lines": [
         "成果先看 RQ1。MAE 最低的是 B3 1.23 steps/min、P2 1.31 steps/min、B5 1.32 steps/min；AlphaPose 是 1.78 steps/min，OpenPose 是 9.93 steps/min。",
-        "P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min；B3、P2、B5 的 CI 重疊，P2 對 B3 的差距只有 0.08 steps/min，配對結果 0 wins／10 ties／1 losses，不能說 B3 顯著奪冠。",
+        "P2 的整體精度值是 1.31 steps/min，未達整體精度門檻 1.20 steps/min，彼此 CI 重疊，差距只有 0.08 steps/min，不能說 B3 顯著奪冠。",
         "個體 worst-subject MAE 是 2.96 steps/min，個體差異大於排名；B3、P2、B5 的差距小於個體差異，排名不是穩定結論。相機分層只做 descriptive，不做推論；平均值不能代表個人。",
         "RQ2 的 calibration bins 不是單調；低不確定度的 bin 仍有誤差，所以 reliability 只能排序，不能當校準。reliability 與 calibration 不同，不能互相替代。",
-        "coverage 是可保留的比例：retained 58%（58 clips），primary 53%（53 clips），都低於目標 80%；2 位受試者被排除，G2、S1、S2 是 not_estimable。primary MAE 不能當成完整母體表現。coverage 不足是 negative result，不能忽略。",
-        "RQ2：overall rho 是 0.37，95% CI 0.26–0.49；G4 的點估計 gate 是 pass，但 CI 跨過 0.30，所以是 weak evidence，不能說 calibration。",
-        "RQ3 stress：35 conditions 裡有 12 個排名改變，P2 的 MAE 從 0.98 steps/min 到 4.99 steps/min；jitter 與 window shift 最傷。stress 下排名會變，方法選擇本身是條件依賴的。",
-        "window 沒有安全長度：最短完整窗口 4.00 s 的 worst-model MAE 仍是 33.06 steps/min；短窗口只能當 descriptive。",
-        "common-mode failure 是所有模型同時往同一方向錯；這次只有 1 例，這是警告，不是 abstention 有效的證明，要小心。"
+        "coverage 是可保留的比例：retained 58%（58 clips），primary 53%（53 clips），都低於目標 80%；2 位受試者被排除，選擇性輸出門檻與敏感度項目是 not_estimable。primary MAE 不能當成完整母體表現。coverage 不足是 negative result，不能忽略。",
+        "RQ2：overall rho 是 0.37，95% CI 0.26–0.49；可靠度排序門檻的點估計 gate 是 pass，但 CI 跨過 0.30，所以是 weak evidence，不能說 calibration。",
+        "校準結果：主要分析 88 clips、受試者 11 位；低目標命中 9 位，平均寬度 5.49 steps/min，門檻是至少 9 位 命中且寬度不超過 5.00 steps/min，所以 supported_too_wide（校準有效，但區間太寬）。",
+        "逐人結果只在備份頁：命中 9 位、未命中用文字標示，不只靠顏色；部署寬度 5.84 steps/min 另報，與評估寬度分開。",
+        "權重探索是負結果：格子 1.29 steps/min、基因演算法 1.39 steps/min，差異 -0.05 steps/min，信賴區間含無值就說沒有證據更好。",
+        "全樣本表面有 231 points，星號是 AlphaPose 0.20 fraction、Detectron 0.80 fraction、OpenPose 0.00 fraction；這只是描述，不作樣本外評估。",
+        "權重估計的校準只作 exploratory，保證弱於名目水準，不能宣稱達標。",
+        "共同失效門檻看所有模型同向錯的比例；這次只有 1 例，這是警告，不是 abstention 有效的證明，要小心。",
+        "個體差異比排名差距更大，所以平均值不能代表每位受試者，也不能代表新受試者。",
+        "校準把「能不能用」換成「命中數與平均寬度」，這才是可以檢查、可以事前寫下的承諾。"
       ]
     },
     {
       "key": "final_results",
       "title": "最終研究成果",
-      "seconds": 55,
+      "seconds": 73,
       "purpose": "把 transport、checklist 與研究邊界收束成可檢查的條件。",
       "lines": [
         "RQ4 transport 整體 not_supported：T1 not_supported，rho -0.04；T2 not_estimable，coverage 62.5% 低於目標 80%；cross-camera 只換視角，不是 external validation。transport 的 target labels 沒有進訓練，這是 protocol 的要求。不能外推。",
         "trust checklist：先檢查資料長度、缺失、時間窗、模型選擇、跨模型一致、相機與場域，再決定是否報告。這是邊界。",
-        "限制：11 位、單一資料集，不能外推；沒有外部多模型資料集，cross-camera 不是 external validation。Health&Gait 只有 AlphaPose、沒有 RGB，effective sample size 不足，不能測 fusion 或 common-mode；checklist 也還沒有前瞻驗證。所以不能說這個 checklist 已經可以臨床使用，這是邊界。"
+        "限制：11 位、單一資料集，不能外推；沒有外部多模型資料集，cross-camera 不是 external validation。Health&Gait 只有 AlphaPose、沒有 RGB，effective sample size 不足，不能測 fusion 或 common-mode；checklist 也還沒有前瞻驗證。所以不能說這個 checklist 已經可以臨床使用，這是邊界。",
+        "實務檢查先看資料長度與缺失，再看時間窗與模型一致性，最後才決定是否報告。",
+        "檢查不過就停，不補數字；停下來也是誠實的檢查結果，要留下紀錄供日後查考。"
       ]
     },
     {
       "key": "conclusion",
       "title": "結論",
-      "seconds": 20,
+      "seconds": 30,
       "purpose": "帶走核心 lesson。",
       "lines": [
-        "fusion 不是唯一瓶頸，reliability 不等於 calibration，domain 是最上游的條件。信任是條件式的：先檢查邊界，再決定是否報告。下一步是 external test protocol 與前瞻驗證；資料不足時，停止報告比補數字重要。"
+        "fusion 不是唯一瓶頸，reliability 不等於 calibration，domain 是最上游的條件。信任是條件式的：先檢查邊界，再決定是否報告。下一步是 external test protocol 與前瞻驗證；資料不足時，停止報告比補數字重要。",
+        "信任是條件式的：先檢查邊界，再決定是否報告。",
+        "資料不足時，停止報告比補數字重要。"
       ]
     },
     {
@@ -172,7 +185,7 @@
     {
       "topic": "p2_ranking",
       "question": "P2 為何沒有贏？",
-      "answer": "P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min。P2 對 B3 的差距只有 0.08 steps/min，配對結果是 0 wins、10 ties、1 losses，CI 也重疊。重點不是誰奪冠，而是 B3、P2、B5 幾乎打平，個體差異更大。",
+      "answer": "P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；P2 的整體精度值是 1.31 steps/min，未達整體精度門檻 1.20 steps/min。P2 對 B3 的差距只有 0.08 steps/min，配對結果是 0 wins、10 ties、1 losses，CI 也重疊。重點不是誰奪冠，而是 B3、P2、B5 幾乎打平，個體差異更大。",
       "boundary": "不能說 B3 顯著較好。"
     },
     {
@@ -202,13 +215,13 @@
     {
       "topic": "coverage",
       "question": "coverage 只有 53%，夠嗎？",
-      "answer": "不夠；目標是 80%，實際 retained 是 58%（58 clips），primary 是 53%（53 clips）。2 位受試者被排除，所以 G2、S1、S2 是 not_estimable，不能把 primary MAE 當成完整覆蓋。這是 negative result，也是報告的邊界。",
+      "answer": "不夠；目標是 80%，實際 retained 是 58%（58 clips），primary 是 53%（53 clips）。2 位受試者被排除，所以選擇性輸出門檻與敏感度項目是 not_estimable，不能把 primary MAE 當成完整覆蓋。這是 negative result，也是報告的邊界。",
       "boundary": "低 coverage 下的 MAE 不能外推成高 coverage 的表現。"
     },
     {
       "topic": "g4_ci",
-      "question": "G4 的 CI 跨過門檻，算通過嗎？",
-      "answer": "點估計是 0.37，門檻是 0.30，gate 狀態是 pass，但 95% CI 是 0.26–0.49，跨過門檻。所以我們說 weak evidence，不說 calibration 或強證據。可靠度能排序誤差，但不保證校準。",
+      "question": "可靠度排序門檻的 CI 跨過門檻，算通過嗎？",
+      "answer": "點估計是 0.37，可靠度排序門檻是 0.30，gate 狀態是 pass，但 95% CI 是 0.26–0.49，跨過門檻。所以我們說 weak evidence，不說 calibration 或強證據。可靠度能排序誤差，但不保證校準。",
       "boundary": "不能把點估計通過說成確定通過。"
     },
     {
@@ -228,6 +241,18 @@
       "question": "參與者隱私怎麼保護？",
       "answer": "participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames、pose dumps 都不進版控。簡報只用 aggregate 與 synthetic 素材，沒有可識別影像。派生資料也當成敏感資料處理。",
       "boundary": "不能把 participant data 貼進 prompt、issue 或 commit。"
+    },
+    {
+      "topic": "calibration_decision",
+      "question": "校準判定 supported_too_wide，算通過嗎？",
+      "answer": "低目標命中 9 位、寬度 5.49 steps/min，門檻要求至少 9 位 命中且寬度不超過上限，所以是supported_too_wide（校準有效，但區間太寬）。不能說可部署。",
+      "boundary": "寬度超過門檻時不能宣稱可部署，只能說校準形式成立。"
+    },
+    {
+      "topic": "weights_negative",
+      "question": "權重探索沒贏，為什麼還要做？",
+      "answer": "格子 1.29 steps/min、基因演算法 1.39 steps/min，與未加權的差異 -0.05 steps/min，信賴區間含無值，所以沒有證據說加權更好。全樣本表面 231 points 只是描述。",
+      "boundary": "負結果也照報：權重探索只作 exploratory secondary，不升為主要結果。"
     }
   ],
   "numbers_used": {
@@ -250,9 +275,6 @@
     "g1_value": "1.31 steps/min",
     "g1_threshold": "1.20 steps/min",
     "head_to_head_p2_vs_b3_mae_difference": "0.08 steps/min",
-    "head_to_head_p2_vs_b3_wins": "0 wins",
-    "head_to_head_p2_vs_b3_ties": "10 ties",
-    "head_to_head_p2_vs_b3_losses": "1 losses",
     "p2_worst_participant_mae": "2.96 steps/min",
     "coverage_actual": "58%",
     "coverage_retained": "58 clips",
@@ -264,15 +286,27 @@
     "reliability_overall_ci_low": "0.26",
     "reliability_overall_ci_high": "0.49",
     "reliability_g4_threshold": "0.30",
-    "stress_n_ranking_changes": "12",
-    "stress_p2_mae_min": "0.98 steps/min",
-    "stress_p2_mae_max": "4.99 steps/min",
-    "window_first_complete_coverage_duration": "4.00 s",
-    "window_first_complete_worst_model_mae": "33.06 steps/min",
+    "calibration_primary_n_clips": "88 clips",
+    "calibration_primary_n_participants": "11 位",
+    "calibration_primary_80_hits": "9 位",
+    "calibration_primary_80_mean_width": "5.49 steps/min",
+    "calibration_primary_80_min_hits": "9 位",
+    "calibration_primary_80_max_mean_width": "5.00 steps/min",
+    "calibration_primary_80_deployment_width": "5.84 steps/min",
+    "weights_grid_oof_mae": "1.29 steps/min",
+    "weights_ga_oof_mae": "1.39 steps/min",
+    "weights_weighted_vs_detectron_difference": "-0.05 steps/min",
+    "weights_grid_surface_points": "231 points",
+    "weights_full_sample_weight_alphapose": "0.20 fraction",
+    "weights_full_sample_weight_detectron": "0.80 fraction",
+    "weights_full_sample_weight_openpose": "0.00 fraction",
     "agreement_common_mode_cases": "1 例",
     "transport_t1_rho": "-0.04",
     "transport_t2_coverage": "62.5%",
-    "transport_t2_target_coverage": "80%"
+    "transport_t2_target_coverage": "80%",
+    "head_to_head_p2_vs_b3_wins": "0 wins",
+    "head_to_head_p2_vs_b3_ties": "10 ties",
+    "head_to_head_p2_vs_b3_losses": "1 losses"
   },
   "checks": [
     {
@@ -283,7 +317,7 @@
     {
       "name": "timing",
       "ok": true,
-      "detail": "estimated 446s within 446–480s"
+      "detail": "estimated 570s within 570–600s"
     },
     {
       "name": "numbers",
@@ -293,7 +327,7 @@
     {
       "name": "qa",
       "ok": true,
-      "detail": "12 Q&A items"
+      "detail": "14 Q&A items"
     },
     {
       "name": "terms",

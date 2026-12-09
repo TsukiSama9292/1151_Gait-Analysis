@@ -17,7 +17,7 @@ TOAGA 釋出的參與者比可分析母體多，但只有 11 位 位有 Xsens re
 
 ## 3. P2 為何沒有贏？
 
-P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min。P2 對 B3 的差距只有 0.08 steps/min，配對結果是 0 wins、10 ties、1 losses，CI 也重疊。重點不是誰奪冠，而是 B3、P2、B5 幾乎打平，個體差異更大。
+P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；P2 的整體精度值是 1.31 steps/min，未達整體精度門檻 1.20 steps/min。P2 對 B3 的差距只有 0.08 steps/min，配對結果是 0 wins、10 ties、1 losses，CI 也重疊。重點不是誰奪冠，而是 B3、P2、B5 幾乎打平，個體差異更大。
 
 **邊界句：** 不能說 B3 顯著較好。
 
@@ -47,13 +47,13 @@ P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；
 
 ## 8. coverage 只有 53%，夠嗎？
 
-不夠；目標是 80%，實際 retained 是 58%（58 clips），primary 是 53%（53 clips）。2 位受試者被排除，所以 G2、S1、S2 是 not_estimable，不能把 primary MAE 當成完整覆蓋。這是 negative result，也是報告的邊界。
+不夠；目標是 80%，實際 retained 是 58%（58 clips），primary 是 53%（53 clips）。2 位受試者被排除，所以選擇性輸出門檻與敏感度項目是 not_estimable，不能把 primary MAE 當成完整覆蓋。這是 negative result，也是報告的邊界。
 
 **邊界句：** 低 coverage 下的 MAE 不能外推成高 coverage 的表現。
 
-## 9. G4 的 CI 跨過門檻，算通過嗎？
+## 9. 可靠度排序門檻的 CI 跨過門檻，算通過嗎？
 
-點估計是 0.37，門檻是 0.30，gate 狀態是 pass，但 95% CI 是 0.26–0.49，跨過門檻。所以我們說 weak evidence，不說 calibration 或強證據。可靠度能排序誤差，但不保證校準。
+點估計是 0.37，可靠度排序門檻是 0.30，gate 狀態是 pass，但 95% CI 是 0.26–0.49，跨過門檻。所以我們說 weak evidence，不說 calibration 或強證據。可靠度能排序誤差，但不保證校準。
 
 **邊界句：** 不能把點估計通過說成確定通過。
 
@@ -74,6 +74,18 @@ canonical layout 需要 Should 面板；缺 panel 時 canonical builder 會 fail
 participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames、pose dumps 都不進版控。簡報只用 aggregate 與 synthetic 素材，沒有可識別影像。派生資料也當成敏感資料處理。
 
 **邊界句：** 不能把 participant data 貼進 prompt、issue 或 commit。
+
+## 13. 校準判定 supported_too_wide，算通過嗎？
+
+低目標命中 9 位、寬度 5.49 steps/min，門檻要求至少 9 位 命中且寬度不超過上限，所以是supported_too_wide（校準有效，但區間太寬）。不能說可部署。
+
+**邊界句：** 寬度超過門檻時不能宣稱可部署，只能說校準形式成立。
+
+## 14. 權重探索沒贏，為什麼還要做？
+
+格子 1.29 steps/min、基因演算法 1.39 steps/min，與未加權的差異 -0.05 steps/min，信賴區間含無值，所以沒有證據說加權更好。全樣本表面 231 points 只是描述。
+
+**邊界句：** 負結果也照報：權重探索只作 exploratory secondary，不升為主要結果。
 
 ## 固定邊界句
 
