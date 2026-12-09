@@ -1,9 +1,9 @@
 {
   "schema_version": "speaker-script/1",
   "artifact_role": "draft",
-  "run_id": "20261209T062917052549Z-7aab9926-d4d71c",
-  "created_at_utc": "2026-12-09T06:29:17.052549+00:00",
-  "git_commit": "0e1eb4b1c6302eea716b63039d9051761066d9a0",
+  "run_id": "20261209T065415273737Z-7aab9926-65fe4e",
+  "created_at_utc": "2026-12-09T06:54:15.273737+00:00",
+  "git_commit": "b4dcc97d432d52ccf05597943232c0994e65009a",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config_sha256": "7aab9926857f445749ec9d53dd3147b751834e583131a4a95b6662d7c166f3c6",
@@ -253,6 +253,24 @@
       "question": "權重探索沒贏，為什麼還要做？",
       "answer": "格子 1.29 steps/min、基因演算法 1.39 steps/min，與未加權的差異 -0.05 steps/min，信賴區間含無值，所以沒有證據說加權更好。全樣本表面 231 points 只是描述。",
       "boundary": "負結果也照報：權重探索只作 exploratory secondary，不升為主要結果。"
+    },
+    {
+      "topic": "weights_budget",
+      "question": "預算對齊的基因演算法和格子搜尋比，差多少？",
+      "answer": "預算對齊的樣本外誤差是 1.28 steps/min，基因演算法是 1.39 steps/min，差異 0.01 steps/min。差異小於事先定的優勢門檻，所以沒有證據說哪個更好。",
+      "boundary": "預算調整是設計細節，不改變負結果；仍然只作 exploratory secondary。"
+    },
+    {
+      "topic": "calibration_sensitivity",
+      "question": "靈敏度分析的命中和主要分析相同嗎？",
+      "answer": "主要分析 88 clips 命中 9 位；靈敏度分析 97 clips 命中 9 位。分開報告，不混合。",
+      "boundary": "靈敏度結果只作備份檢查，不取代主要分析的判定。"
+    },
+    {
+      "topic": "calibration_risk",
+      "question": "依風險分組的結果，能當決策規則嗎？",
+      "answer": "低風險組覆蓋 80%、高風險組覆蓋 83.3%。這是描述性的分組結果，不是驗證過的規則。",
+      "boundary": "不能把風險分組當成臨床決策規則；這不是診斷工具。"
     }
   ],
   "numbers_used": {
@@ -306,7 +324,13 @@
     "transport_t2_target_coverage": "80%",
     "head_to_head_p2_vs_b3_wins": "0 wins",
     "head_to_head_p2_vs_b3_ties": "10 ties",
-    "head_to_head_p2_vs_b3_losses": "1 losses"
+    "head_to_head_p2_vs_b3_losses": "1 losses",
+    "weights_budget_aligned_oof_mae": "1.28 steps/min",
+    "weights_grid_vs_budget_difference": "0.01 steps/min",
+    "calibration_sensitivity_n_clips": "97 clips",
+    "calibration_sensitivity_80_hits": "9 位",
+    "calibration_risk_low_80_coverage": "80%",
+    "calibration_risk_high_80_coverage": "83.3%"
   },
   "checks": [
     {
@@ -327,7 +351,7 @@
     {
       "name": "qa",
       "ok": true,
-      "detail": "14 Q&A items"
+      "detail": "17 Q&A items"
     },
     {
       "name": "terms",
