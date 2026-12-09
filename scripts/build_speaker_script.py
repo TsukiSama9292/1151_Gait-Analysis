@@ -13,7 +13,7 @@ out-of-range measurement fails closed.
 
 Usage:
     uv run python scripts/build_speaker_script.py
-    uv run python scripts/build_speaker_script.py --rehearsal-seconds 452
+    uv run python scripts/build_speaker_script.py --rehearsal-seconds 585
 """
 
 from __future__ import annotations

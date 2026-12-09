@@ -32,9 +32,7 @@ BUFFER_SECONDS = 30
 SPEAKING_RATE_CPM = 220
 MIN_REHEARSAL_SECONDS = SCRIPT_SECONDS
 MAX_REHEARSAL_SECONDS = SCRIPT_SECONDS + BUFFER_SECONDS
-_STRUCTURAL_LABEL_RE = re.compile(
-    r"RQ[1-4]|L[1-4]|G[1-4]|S[1-3]|T[1-3]|P[1-9]|B[1-6]|95% CI|SHA256"
-)
+_STRUCTURAL_LABEL_RE = re.compile(r"RQ[1-4]|L[1-4]|T[1-3]|P[1-9]|B[1-6]|95% CI|SHA256")
 _CN_NUMERAL = "零一二兩三四五六七八九十百千萬億"
 _CN_NUMERAL_RE = re.compile(rf"[{_CN_NUMERAL}]+")
 # Non-measurement idioms that contain a numeral character. Anything else is a
@@ -49,7 +47,6 @@ _CN_NUMERAL_ALLOWED = (
     "三幕",
     "不一樣",
     "下一步",
-    "一視同仁",
     "一律",
 )
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -236,10 +233,10 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
             "window 比較 {window_n_conditions} 與 paired full-clip reference；"
             "event detector 要求 {window_event_min_stride_intervals}，"
             "且 {window_event_min_events_per_side}。",
-            "校準用留出式 split conformal：輪流留出，用其餘受試者的殘差定寬度；"
+            "校準用留出式共形預測：輪流留出，用其餘受試者的殘差定寬度；"
             "低目標與高目標分開報告，重點是命中數與平均寬度。",
             "權重探索只作 exploratory secondary：固定權重、格子搜尋與基因演算法，"
-            "全部用嵌套留回式評估，選哪個方法依事先規則。",
+            "全部用嵌套留出式評估，選哪個方法依事先規則。",
             "聚焦問題：低目標校準區間能不能至少命中事先定的下限，且平均寬度不超過事先定的上限？",
             "agreement 看 cross-model range、within-subject rho 與 common-mode；"
             "common-mode 是共享系統偏差；transport 做 camera-disjoint 的 T1、T2、T3。",
@@ -352,10 +349,10 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "sample_size",
         "為什麼只有 {n_participants}？",
-        "TOAGA 釋出的參與者比可分析母體多，但只有 {n_participants} 位有 Xsens reference，"
+        "TOAGA 釋出的參與者比可分析母體多，但只有 {n_participants} 有 Xsens reference，"
         "完整三元組是 {n_complete_case_clips}／{n_clips}。這是可分析母體，不是我們挑掉的結果。"
         "小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。",
-        "不能說這 {n_participants} 位代表所有高齡者。",
+        "不能說這 {n_participants}代表所有高齡者。",
     ),
     (
         "cross_camera",
@@ -458,7 +455,7 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "calibration_decision",
         "校準判定 supported_too_wide，算通過嗎？",
         "低目標命中 {calibration_primary_80_hits}、寬度 {calibration_primary_80_mean_width}，"
-        "門檻要求至少 {calibration_primary_80_min_hits} 命中且寬度不超過上限，所以是"
+        "門檻要求至少 {calibration_primary_80_min_hits} 命中且寬度不超過上限，所以判定為 "
         "supported_too_wide（校準有效，但區間太寬）。不能說可部署。",
         "寬度超過門檻時不能宣稱可部署，只能說校準形式成立。",
     ),
