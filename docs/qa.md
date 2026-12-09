@@ -5,9 +5,9 @@
 
 ## 1. 為什麼只有 11 位？
 
-TOAGA 釋出的參與者比可分析母體多，但只有 11 位 位有 Xsens reference，完整三元組是 88 clips／100 clips。這是可分析母體，不是我們挑掉的結果。小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。
+TOAGA 釋出的參與者比可分析母體多，但只有 11 位 有 Xsens reference，完整三元組是 88 clips／100 clips。這是可分析母體，不是我們挑掉的結果。小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。
 
-**邊界句：** 不能說這 11 位 位代表所有高齡者。
+**邊界句：** 不能說這 11 位代表所有高齡者。
 
 ## 2. cross-camera transport 為何不是 external validation？
 
@@ -77,7 +77,7 @@ participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames�
 
 ## 13. 校準判定 supported_too_wide，算通過嗎？
 
-低目標命中 9 位、寬度 5.49 steps/min，門檻要求至少 9 位 命中且寬度不超過上限，所以是supported_too_wide（校準有效，但區間太寬）。不能說可部署。
+低目標命中 9 位、寬度 5.49 steps/min，門檻要求至少 9 位 命中且寬度不超過上限，所以判定為 supported_too_wide（校準有效，但區間太寬）。不能說可部署。
 
 **邊界句：** 寬度超過門檻時不能宣稱可部署，只能說校準形式成立。
 

@@ -1,8 +1,8 @@
 {
-  "run_id": "20261209T061835686098Z-7aab9926-a238ef",
-  "created_at_utc": "2026-12-09T06:18:35.686098+00:00",
-  "finished_at_utc": "2026-12-09T06:18:35.698799+00:00",
-  "git_commit": "2309c72bfe7b1bdac4afc7990c331d5384d3526f",
+  "run_id": "20261209T062917052549Z-7aab9926-d4d71c",
+  "created_at_utc": "2026-12-09T06:29:17.052549+00:00",
+  "finished_at_utc": "2026-12-09T06:29:17.066807+00:00",
+  "git_commit": "0e1eb4b1c6302eea716b63039d9051761066d9a0",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
@@ -56,17 +56,17 @@
   "outputs": [
     {
       "path": "results/speaker_script.json",
-      "sha256": "63d929baa922bce3e17b6e6dec7f31c9e2f90798367c4b645b9f48d9a8698a24",
-      "bytes": 20304
+      "sha256": "3cf922dc7102c683def7f9ac9e92d6ab43b60897d63744b5ac86ba3cb2751d7a",
+      "bytes": 20300
     },
     {
       "path": "docs/speaker-script.md",
-      "sha256": "66d3f853eb849f606eafde65bb20ce41d6a4377e179f74e4960f4311b2f54a36",
-      "bytes": 15034
+      "sha256": "f5b9d9abeefba1bc5e7200c9361069b7c8676dc04804643aa02697f404acf2b4",
+      "bytes": 15030
     },
     {
       "path": "docs/qa.md",
-      "sha256": "4960a3cdb31cf596c41fb4f75f9f7c6e8cece3e1d18922839f5a83869f82c479",
+      "sha256": "be2c236c2b9077300f0ba6a3413e2c174787600163596dc442b9ecc2d89fa946",
       "bytes": 6116
     }
   ],

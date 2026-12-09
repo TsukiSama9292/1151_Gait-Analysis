@@ -1,7 +1,7 @@
 # 9 分 30 秒口頭報告講稿與 Q&A（570 秒）
 
 - 總預算：570 秒（9:30）＋ 30 秒緩衝。
-- 語速模型：每分鐘 220 單位；CJK 字元計 1、Latin／數值 token 計 2。本文 1501 個 CJK 字元，工具估計 570 秒。
+- 語速模型：每分鐘 220 單位；CJK 字元計 1、Latin／數值 token 計 2。本文 1505 個 CJK 字元，工具估計 570 秒。
 - 來源：`results/deck_numbers.json`，run_id `20261209T045352187524Z-ec1eadcb-3587fa`，sha256 `3015859701ddc0d445e27f4c686e3c26e9d2ee4626f5d1e188379a7ff2fc2255`。
 - 所有數字由 `deck_numbers.json` 以 placeholder 帶入；講稿不引入新數字。
 - 排練狀態：尚未實測；需要報告者人工排練並記錄，工具估算不能代替。
@@ -63,8 +63,8 @@ RQ1–RQ4 共用相同 gates，避免先結論再挑指標。
 分析單位是受試者層級，採 participant-level split、固定 gates、participant-clustered bootstrap；test set 在建模前就凍結。
 reliability 用 LOSO ridge，特徵是品質訊號，目標是預測絕對誤差排序；stress 跑 35 conditions，看排名與誤差怎麼變。
 window 比較 12 conditions 與 paired full-clip reference；event detector 要求 4 stride intervals，且 3 events per side。
-校準用留出式 split conformal：輪流留出，用其餘受試者的殘差定寬度；低目標與高目標分開報告，重點是命中數與平均寬度。
-權重探索只作 exploratory secondary：固定權重、格子搜尋與基因演算法，全部用嵌套留回式評估，選哪個方法依事先規則。
+校準用留出式共形預測：輪流留出，用其餘受試者的殘差定寬度；低目標與高目標分開報告，重點是命中數與平均寬度。
+權重探索只作 exploratory secondary：固定權重、格子搜尋與基因演算法，全部用嵌套留出式評估，選哪個方法依事先規則。
 聚焦問題：低目標校準區間能不能至少命中事先定的下限，且平均寬度不超過事先定的上限？
 agreement 看 cross-model range、within-subject rho 與 common-mode；common-mode 是共享系統偏差；transport 做 camera-disjoint 的 T1、T2、T3。
 隨機性固定 seed，rerun 必須得到相同測量；數字由 deck_numbers.json 管理，deck 與講稿共用相同 canonical report。
@@ -114,9 +114,9 @@ fusion 不是唯一瓶頸，reliability 不等於 calibration，domain 是最上
 
 ### 1. 為什麼只有 11 位？
 
-TOAGA 釋出的參與者比可分析母體多，但只有 11 位 位有 Xsens reference，完整三元組是 88 clips／100 clips。這是可分析母體，不是我們挑掉的結果。小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。
+TOAGA 釋出的參與者比可分析母體多，但只有 11 位 有 Xsens reference，完整三元組是 88 clips／100 clips。這是可分析母體，不是我們挑掉的結果。小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。
 
-**邊界句：** 不能說這 11 位 位代表所有高齡者。
+**邊界句：** 不能說這 11 位代表所有高齡者。
 
 ### 2. cross-camera transport 為何不是 external validation？
 
@@ -186,7 +186,7 @@ participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames�
 
 ### 13. 校準判定 supported_too_wide，算通過嗎？
 
-低目標命中 9 位、寬度 5.49 steps/min，門檻要求至少 9 位 命中且寬度不超過上限，所以是supported_too_wide（校準有效，但區間太寬）。不能說可部署。
+低目標命中 9 位、寬度 5.49 steps/min，門檻要求至少 9 位 命中且寬度不超過上限，所以判定為 supported_too_wide（校準有效，但區間太寬）。不能說可部署。
 
 **邊界句：** 寬度超過門檻時不能宣稱可部署，只能說校準形式成立。
 
