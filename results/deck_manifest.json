@@ -1,24 +1,24 @@
 {
-  "run_id": "20261208T031941814962Z-ff665402-9bb4bf",
-  "created_at_utc": "2026-12-08T03:19:41.814962+00:00",
-  "finished_at_utc": "2026-12-08T03:19:50.345832+00:00",
-  "git_commit": "d6c798a2c0712fa09dec1687046e339efd5eee6b",
+  "run_id": "20261209T045724500232Z-203c9715-4cb9c9",
+  "created_at_utc": "2026-12-09T04:57:24.500232+00:00",
+  "finished_at_utc": "2026-12-09T04:57:30.790429+00:00",
+  "git_commit": "5e049fc64c2050a970d4ac479b86d10a34acdcce",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
     "schema_version": 1,
     "report": "results/deck_numbers.json",
-    "report_sha256": "73c80118c931c0909ab90b9568154814bc370e368d12457e45d043748fb77f9d",
-    "report_run_id": "20261208T030958619686Z-ec1eadcb-044c32",
-    "report_git_commit": "297d9e39891d2224ba30ed981ae990c60de5d3df",
+    "report_sha256": "3015859701ddc0d445e27f4c686e3c26e9d2ee4626f5d1e188379a7ff2fc2255",
+    "report_run_id": "20261209T045352187524Z-ec1eadcb-3587fa",
+    "report_git_commit": "ecbaba39c037f0b40587d95dcb1e78a5238d2c4d",
     "report_config_sha256": "ec1eadcb1f0ddf921323547daab674e2c0911187818f560240ee42233522fc7c",
     "report_uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
     "visuals": "results/visual_assets.json",
-    "visuals_sha256": "f6842ad806519204a33778da807c87c97e9e9da50eb246dbc7b1de6a5d4a141e",
+    "visuals_sha256": "7c9645cfd44a3c6184df31f545cb217e86e508b769a75f237eb5cb9d90c63edc",
     "speaker_script": "results/speaker_script.json",
-    "speaker_script_sha256": "0b249f041d4c0461c32af40d5610c2a49ff4d1d6c934d21d48664920ac2dc426",
+    "speaker_script_sha256": "c0a8b73ff2225d5edb12e120a68124d31e028231475467c5531b67acbc63d095",
     "speaker_script_manifest": "results/speaker_script.manifest.json",
-    "speaker_script_manifest_sha256": "687f341c0d729fbf2b940d2cf9a688b086c485e96e0754ab1994591debd5acfe",
+    "speaker_script_manifest_sha256": "135ceb63299a539b90ce4e69ae544670db853b03567920c7746b3503fa965546",
     "page_plan": {
       "cover": 1,
       "toc": 1,
@@ -41,7 +41,7 @@
     "pdf_renderer": "libreoffice",
     "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
   },
-  "config_sha256": "ff6654025c97d1005ccdc89b03d1317c64660f6df5913a4fb538da7d4fef1f4f",
+  "config_sha256": "203c9715c46211eb7be79817b3a7738e58574abfd6c64c107b2efcbef0d6e2c0",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -60,41 +60,41 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "73c80118c931c0909ab90b9568154814bc370e368d12457e45d043748fb77f9d",
-      "bytes": 1031521
+      "sha256": "3015859701ddc0d445e27f4c686e3c26e9d2ee4626f5d1e188379a7ff2fc2255",
+      "bytes": 1183953
     },
     {
       "path": "results/visual_assets.json",
-      "sha256": "f6842ad806519204a33778da807c87c97e9e9da50eb246dbc7b1de6a5d4a141e",
-      "bytes": 20330
+      "sha256": "7c9645cfd44a3c6184df31f545cb217e86e508b769a75f237eb5cb9d90c63edc",
+      "bytes": 21040
     },
     {
       "path": "results/speaker_script.json",
-      "sha256": "0b249f041d4c0461c32af40d5610c2a49ff4d1d6c934d21d48664920ac2dc426",
+      "sha256": "c0a8b73ff2225d5edb12e120a68124d31e028231475467c5531b67acbc63d095",
       "bytes": 17135
     },
     {
       "path": "results/speaker_script.manifest.json",
-      "sha256": "687f341c0d729fbf2b940d2cf9a688b086c485e96e0754ab1994591debd5acfe",
+      "sha256": "135ceb63299a539b90ce4e69ae544670db853b03567920c7746b3503fa965546",
       "bytes": 2684
     }
   ],
   "outputs": [
     {
       "path": "results/deck/期末報告_2026-12-09.pptx",
-      "sha256": "0e233c9b2e32e7895d05ae90cbf43c3cf49360ced2385c83aa4f3b547cfe96b3",
-      "bytes": 2398612
+      "sha256": "5ad55957d49df0cc3a2229b9d61519698da4ef6282ad621deac29246f3449e43",
+      "bytes": 2534597
     },
     {
       "path": "results/deck/期末報告_2026-12-09.pdf",
-      "sha256": "9a60f4877a1db34f117519017026359fb79af3496ae7c28918bfedd5b407d352",
-      "bytes": 3380261
+      "sha256": "806d5d04f89f26359be516e0ae38341ae5f8580f3cf4d1b639596de35ea14299",
+      "bytes": 2938877
     }
   ],
   "notes": {
     "stage": "deck",
     "schema_version": 1,
-    "generated_at_utc": "2026-12-08T03:19:41.814962+00:00",
+    "generated_at_utc": "2026-12-09T04:57:24.500232+00:00",
     "slide_count": 25,
     "pdf_page_count": 25,
     "toc": [
@@ -189,8 +189,7 @@
         "section": "purpose",
         "title": "目的",
         "visual_ids": [
-          "four_layer_diagram",
-          "dataset_readiness_matrix"
+          "three_act_map"
         ],
         "takeaway": "先界定可信任的條件，再談模型排名。"
       },
@@ -199,8 +198,7 @@
         "section": "methods",
         "title": "方法",
         "visual_ids": [
-          "dataset_readiness_matrix",
-          "pipeline_diagram"
+          "dataset_readiness_matrix"
         ],
         "takeaway": "先固定分析單位、clip 集合與評估範圍。"
       },
@@ -209,8 +207,7 @@
         "section": "methods",
         "title": "方法",
         "visual_ids": [
-          "folder_tree",
-          "csv_schema"
+          "three_act_map"
         ],
         "takeaway": "三幕設計與校準協定在跑結果前就寫好。"
       },
@@ -228,8 +225,7 @@
         "section": "three_acts",
         "title": "三幕",
         "visual_ids": [
-          "per_subject_errors",
-          "bland_altman"
+          "per_subject_errors"
         ],
         "takeaway": "排名會隨個體與條件改變，差距要看不確定性。"
       },
@@ -248,8 +244,7 @@
         "section": "three_acts",
         "title": "三幕",
         "visual_ids": [
-          "coverage_curve",
-          "window_curve"
+          "coverage_curve"
         ],
         "takeaway": "三個瓶頸：排名、覆蓋率、共同失效。"
       },
@@ -259,7 +254,7 @@
         "title": "三幕",
         "visual_ids": [
           "transport_dumbbell",
-          "transport_harness"
+          "agreement_scatter"
         ],
         "takeaway": "跨相機與共同失效界定場域邊界。"
       },
@@ -268,8 +263,7 @@
         "section": "three_acts",
         "title": "三幕",
         "visual_ids": [
-          "agreement_scatter",
-          "camera_stratified"
+          "trust_boundary"
         ],
         "takeaway": "問題收斂：可信邊界不是單一分數。"
       },
@@ -278,8 +272,7 @@
         "section": "three_acts",
         "title": "三幕",
         "visual_ids": [
-          "trust_checklist",
-          "manifest_schema"
+          "calibration_loo_diagram"
         ],
         "takeaway": "校準設計：每個人輪流當考官，用其餘受試者決定區間寬度。"
       },
@@ -288,7 +281,7 @@
         "section": "three_acts",
         "title": "三幕",
         "visual_ids": [
-          "four_layer_diagram"
+          "calibration_intervals_80"
         ],
         "takeaway": "80% 區間同時看命中與寬度，判定依事先設定的門檻。"
       },
@@ -297,8 +290,8 @@
         "section": "three_acts",
         "title": "三幕",
         "visual_ids": [
-          "calibration_bins",
-          "coverage_curve"
+          "calibration_per_participant",
+          "calibration_tradeoff_80_90"
         ],
         "takeaway": "90% 與 80% 分開報告；逐人表放備份。"
       },
@@ -307,8 +300,8 @@
         "section": "three_acts",
         "title": "三幕",
         "visual_ids": [
-          "mae_dot_plot",
-          "stress_family_plot"
+          "weight_simplex_grid",
+          "weight_oof_comparison"
         ],
         "takeaway": "權重探索只作次要分析，選哪個方法依事先規則。"
       },
@@ -317,7 +310,7 @@
         "section": "final_results",
         "title": "最終研究成果",
         "visual_ids": [
-          "coverage_curve"
+          "calibration_intervals_80"
         ],
         "takeaway": "從點估計到區間：主要結果是覆蓋率與寬度。"
       },
@@ -345,7 +338,7 @@
         "section": "conclusion",
         "title": "結論",
         "visual_ids": [
-          "trust_checklist"
+          "trust_boundary"
         ],
         "takeaway": "可信度是條件式的：先檢查邊界，再決定是否報告。"
       },
@@ -420,12 +413,12 @@
       {
         "name": "visuals",
         "ok": true,
-        "detail": "used 23 registered visuals"
+        "detail": "used 22 registered visuals"
       },
       {
         "name": "visual-area",
         "ok": true,
-        "detail": "14 data pages meet the 40% visual-area floor"
+        "detail": "13 data pages meet the 40% visual-area floor"
       },
       {
         "name": "number-audit",
@@ -440,26 +433,26 @@
     ],
     "source_report": {
       "path": "results/deck_numbers.json",
-      "sha256": "73c80118c931c0909ab90b9568154814bc370e368d12457e45d043748fb77f9d",
-      "run_id": "20261208T030958619686Z-ec1eadcb-044c32",
-      "git_commit": "297d9e39891d2224ba30ed981ae990c60de5d3df",
+      "sha256": "3015859701ddc0d445e27f4c686e3c26e9d2ee4626f5d1e188379a7ff2fc2255",
+      "run_id": "20261209T045352187524Z-ec1eadcb-3587fa",
+      "git_commit": "ecbaba39c037f0b40587d95dcb1e78a5238d2c4d",
       "config_sha256": "ec1eadcb1f0ddf921323547daab674e2c0911187818f560240ee42233522fc7c",
       "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
       "artifact_role": "canonical"
     },
     "source_visuals": {
       "path": "results/visual_assets.json",
-      "sha256": "f6842ad806519204a33778da807c87c97e9e9da50eb246dbc7b1de6a5d4a141e",
-      "visuals_git_commit": "6044955b9cb7110383d838b83d7dca301c2f79a4"
+      "sha256": "7c9645cfd44a3c6184df31f545cb217e86e508b769a75f237eb5cb9d90c63edc",
+      "visuals_git_commit": "8d98c517a5574c0fb9aaf3e39eb2a36651d72b8d"
     },
     "source_speaker_script": {
       "path": "results/speaker_script.json",
-      "sha256": "0b249f041d4c0461c32af40d5610c2a49ff4d1d6c934d21d48664920ac2dc426",
+      "sha256": "c0a8b73ff2225d5edb12e120a68124d31e028231475467c5531b67acbc63d095",
       "manifest_path": "results/speaker_script.manifest.json",
-      "manifest_sha256": "687f341c0d729fbf2b940d2cf9a688b086c485e96e0754ab1994591debd5acfe",
+      "manifest_sha256": "135ceb63299a539b90ce4e69ae544670db853b03567920c7746b3503fa965546",
       "artifact_role": "draft",
-      "run_id": "20261208T031110226106Z-0b19e27d-fb8e19",
-      "report_run_id": "20261208T030958619686Z-ec1eadcb-044c32",
+      "run_id": "20261209T045501101998Z-c67095ca-998032",
+      "report_run_id": "20261209T045352187524Z-ec1eadcb-3587fa",
       "rehearsal_status": "pending_human"
     }
   },
