@@ -153,6 +153,10 @@ def main(argv: list[str] | None = None) -> int:
         help="override the manifest timestamp for tests; canonical runs use now",
     )
     args = parser.parse_args(argv)
+    if CANONICAL_PAGE_PLAN.total_pages != 25:
+        parser.error(
+            f"canonical deck must have exactly 25 pages, got {CANONICAL_PAGE_PLAN.total_pages}"
+        )
     identity = DeckIdentity(
         presenter=args.presenter,
         presentation_date=args.presentation_date,

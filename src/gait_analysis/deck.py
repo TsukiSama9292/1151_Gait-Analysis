@@ -97,7 +97,7 @@ PAIR_BODY_LINE_SPACING = 0.86
 PAIR_VISUAL_TOP_IN = 1.56
 PAIR_VISUAL_BOTTOM_IN = 5.86
 PAIR_BODY_WIDTH_IN = 12.03
-REFERENCES_FONT_PT = 12
+REFERENCES_FONT_PT = 11
 
 
 class DeckReport(Protocol):
@@ -879,7 +879,7 @@ def _render_references(
         color=MUTED,
         name="takeaway",
     )
-    x_positions = (0.65, 4.85)
+    x_positions = (0.65, 5.05)
     for index, x in enumerate(x_positions):
         name = f"body:{index}"
         if name not in texts:
@@ -888,7 +888,7 @@ def _render_references(
             slide,
             x=x,
             y=1.55,
-            w=4.0,
+            w=4.2,
             h=5.3,
             text=texts[name],
             font_pt=REFERENCES_FONT_PT,
@@ -1081,7 +1081,7 @@ def _place_visuals(
             w=cell_w,
             h=caption_h,
             text=_visual_meta(asset, figure_numbers[(page, visual_id)]),
-            font_pt=12,
+            font_pt=CAPTION_FONT_PT,
             bold=False,
             color=MUTED,
             name=f"visual-meta:{asset.id}",
@@ -1177,9 +1177,12 @@ def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
     )
 
 
+CAPTION_FONT_PT = 12
+
+
 def _caption_height(text: str, *, width_in: float) -> float:
-    lines = _estimate_lines(text, font_pt=REFERENCES_FONT_PT, width_in=max(0.1, width_in))
-    return max(CAPTION_HEIGHT_IN, lines * REFERENCES_FONT_PT * 1.2 / 72 + 0.06)
+    lines = _estimate_lines(text, font_pt=CAPTION_FONT_PT, width_in=max(0.1, width_in))
+    return max(CAPTION_HEIGHT_IN, lines * CAPTION_FONT_PT * 1.2 / 72 + 0.06)
 
 
 def _footer_text() -> str:

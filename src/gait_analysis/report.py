@@ -5469,6 +5469,25 @@ def _references() -> tuple[str, ...]:
             "Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural "
             "networks. Advances in Neural Information Processing Systems, 30."
         ),
+        (
+            "Vovk, V., Gammerman, A., & Shafer, G. (2005). Algorithmic Learning in a "
+            "Random World. Springer."
+        ),
+        (
+            "Angelopoulos, A. N., & Bates, S. (2021). A gentle introduction to conformal "
+            "prediction and distribution-free uncertainty quantification. "
+            "arXiv:2107.07511. https://arxiv.org/abs/2107.07511"
+        ),
+        (
+            "Barber, R. F., Candes, E. J., Ramdas, A., & Tibshirani, R. J. (2021). "
+            "Predictive inference with the jackknife+. Annals of Statistics, 49(1), "
+            "486-507. https://doi.org/10.1214/20-AOS1945"
+        ),
+        (
+            "Clopper, C. J., & Pearson, E. S. (1934). The use of confidence or fiducial "
+            "limits illustrated in the case of the binomial. Biometrika, 26(4), 404-413. "
+            "https://doi.org/10.1093/biomet/26.4.404"
+        ),
     )
 
 
