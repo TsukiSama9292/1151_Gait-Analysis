@@ -131,8 +131,8 @@ def _write_script_artefact(tmp_path: Path, payload: dict) -> tuple[Path, Path]:
 def test_script_has_eleven_sections_and_the_fixed_time_budget() -> None:
     script = _script()
 
-    assert SCRIPT_SECONDS == 446
-    assert BUFFER_SECONDS == 34
+    assert SCRIPT_SECONDS == 570
+    assert BUFFER_SECONDS == 30
     assert [section.key for section in script.sections] == [
         "cover",
         "toc",
@@ -146,9 +146,9 @@ def test_script_has_eleven_sections_and_the_fixed_time_budget() -> None:
         "references",
         "closing",
     ]
-    assert sum(section.seconds for section in script.sections) == 446
-    assert script.buffer_seconds == 34
-    assert script.total_seconds == 446
+    assert sum(section.seconds for section in script.sections) == 570
+    assert script.buffer_seconds == 30
+    assert script.total_seconds == 570
 
 
 def test_spoken_text_fits_each_section_time_allocation() -> None:
@@ -304,11 +304,11 @@ def test_deck_runner_rejects_a_failed_script_check(tmp_path: Path) -> None:
         )
 
 
-def test_qa_has_the_twelve_required_topics() -> None:
+def test_qa_has_the_fourteen_required_topics() -> None:
     script = _script()
 
     assert [item.topic for item in script.qa] == list(QA_TOPICS)
-    assert len(script.qa) == 12
+    assert len(script.qa) == 14
     for item in script.qa:
         assert item.question.endswith("？")
         sentences = [part for part in item.answer.split("。") if part.strip()]
@@ -332,8 +332,8 @@ def test_markdown_contains_timing_qa_and_provenance() -> None:
     script = _script()
     markdown = render_markdown(script)
 
-    assert "7:26" in markdown
-    assert "34 秒" in markdown
+    assert "9:30" in markdown
+    assert "30 秒" in markdown
     assert "run-speaker-test" in markdown
     assert "### 1. 封面" in markdown
     assert "## 問與答" in markdown
