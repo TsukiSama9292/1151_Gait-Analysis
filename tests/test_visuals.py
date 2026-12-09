@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -123,6 +124,20 @@ def _validate(payload: dict[str, object], tmp_path: Path, **kwargs: object) -> N
         asset_root=_asset_root(tmp_path),
         **kwargs,
     )
+
+
+def test_visual_sources_use_no_gate_abbreviations() -> None:
+    """User-facing chart text must not burn G/S/T codes or sequel framing (D10)."""
+    source = (REPO_ROOT / "src" / "gait_analysis" / "visuals.py").read_text(encoding="utf-8")
+    # Internal gate lookups use _gate(report.gates, "G1") style keys; only
+    # rendered literals matter, so scan quoted strings drawn on figures.
+    offenders = [
+        match.group(0)
+        for match in re.finditer(r'"[^"\n]*\b(G[1-4]|S[1-3]|T[1-3])\b[^"\n]*"', source)
+        if match.group(0) not in ('"G1"', '"G2"', '"G3"', '"G4"')
+    ]
+    assert offenders == []
+    assert "第二次" not in source
 
 
 def test_valid_registry_covers_every_content_section(tmp_path: Path) -> None:

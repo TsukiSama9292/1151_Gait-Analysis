@@ -69,6 +69,9 @@ QA_TOPICS = (
     "privacy",
     "calibration_decision",
     "weights_negative",
+    "weights_budget",
+    "calibration_sensitivity",
+    "calibration_risk",
 )
 REQUIRED_BOUNDARY_PHRASES = (
     "這不是診斷工具",
@@ -466,6 +469,29 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "與未加權的差異 {weights_weighted_vs_detectron_difference}，信賴區間含無值，所以"
         "沒有證據說加權更好。全樣本表面 {weights_grid_surface_points} 只是描述。",
         "負結果也照報：權重探索只作 exploratory secondary，不升為主要結果。",
+    ),
+    (
+        "weights_budget",
+        "預算對齊的基因演算法和格子搜尋比，差多少？",
+        "預算對齊的樣本外誤差是 {weights_budget_aligned_oof_mae}，基因演算法是 "
+        "{weights_ga_oof_mae}，差異 {weights_grid_vs_budget_difference}。"
+        "差異小於事先定的優勢門檻，所以沒有證據說哪個更好。",
+        "預算調整是設計細節，不改變負結果；仍然只作 exploratory secondary。",
+    ),
+    (
+        "calibration_sensitivity",
+        "靈敏度分析的命中和主要分析相同嗎？",
+        "主要分析 {calibration_primary_n_clips} 命中 {calibration_primary_80_hits}；"
+        "靈敏度分析 {calibration_sensitivity_n_clips} 命中 "
+        "{calibration_sensitivity_80_hits}。分開報告，不混合。",
+        "靈敏度結果只作備份檢查，不取代主要分析的判定。",
+    ),
+    (
+        "calibration_risk",
+        "依風險分組的結果，能當決策規則嗎？",
+        "低風險組覆蓋 {calibration_risk_low_80_coverage}、高風險組覆蓋 "
+        "{calibration_risk_high_80_coverage}。這是描述性的分組結果，不是驗證過的規則。",
+        "不能把風險分組當成臨床決策規則；這不是診斷工具。",
     ),
 )
 

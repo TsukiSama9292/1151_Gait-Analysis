@@ -1050,7 +1050,7 @@ def _render_mae_dot(report: ReportData, path: Path) -> None:
     ax.text(
         threshold,
         len(rows) - 0.4,
-        f" G1 {threshold:g}（P2, 100% coverage）",
+        f" 整體精度門檻 {threshold:g} steps/min（P2，完整覆蓋）",
         color="#c44e52",
         va="top",
     )
@@ -2507,8 +2507,9 @@ def _transport_alt(report: ReportData) -> str:
 
 def _transport_takeaway(report: ReportData) -> str:
     return (
-        f"T1 {report.transport.t1_status}；T2 {report.transport.t2_status}；"
-        f"T3 {report.transport.t3_status}；只描述，不做 efficacy 宣稱。"
+        f"同相機 {report.transport.t1_status}；跨相機覆蓋 "
+        f"{report.transport.t2_status}；描述性 {report.transport.t3_status}；"
+        "只描述，不做 efficacy 宣稱。"
     )
 
 

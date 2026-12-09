@@ -304,11 +304,11 @@ def test_deck_runner_rejects_a_failed_script_check(tmp_path: Path) -> None:
         )
 
 
-def test_qa_has_the_fourteen_required_topics() -> None:
+def test_qa_has_the_seventeen_required_topics() -> None:
     script = _script()
 
     assert [item.topic for item in script.qa] == list(QA_TOPICS)
-    assert len(script.qa) == 14
+    assert len(script.qa) == 17
     for item in script.qa:
         assert item.question.endswith("？")
         sentences = [part for part in item.answer.split("。") if part.strip()]
