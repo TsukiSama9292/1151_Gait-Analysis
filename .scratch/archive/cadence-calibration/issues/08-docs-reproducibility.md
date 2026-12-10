@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 — 25 頁期末報告與 deck QA（Must）
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [ ] README 說明兩份公開簡報、25 頁／10 分鐘期末報告、完整重跑指令與 clean-tree 要求。
 - [ ] references 補齊新方法的完整書目與 DOI；CONTEXT 更新新名詞與狀態；語言政策改為「給人看的台灣繁體中文、給機器看的英文」，並重建 AGENTS.md。

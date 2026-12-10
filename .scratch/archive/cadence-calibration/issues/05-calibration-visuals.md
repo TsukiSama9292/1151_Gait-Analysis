@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — 報告資料契約與 25 頁結構（Must）
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [ ] 8 張新視覺全部存在並登記：`three_act_map`、`calibration_loo_diagram`、`calibration_intervals_80`、`calibration_per_participant`、`calibration_tradeoff_80_90`、`weight_simplex_grid`、`weight_oof_comparison`、`trust_boundary`。
 - [ ] 每張圖有單位、座標軸、n、資料來源、一句話 takeaway、alt text；設計圖標示 synthetic／illustrative，不假裝是參與者資料。

@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — 校準與權重視覺（Must）
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [ ] 總預算 570 秒，分段秒數加總 570；工具估算落在目標內；buffer 30 秒。
 - [ ] Q&A 至少 12 題；每題有短答與邊界句；不出現診斷、跌倒預測、治療建議或外部驗證宣稱。
