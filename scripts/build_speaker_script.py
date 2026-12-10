@@ -1,4 +1,4 @@
-"""Build the 8-minute speaker script, Q&A, and timing record.
+"""Build the 570-second speaker script, Q&A, and timing record.
 
 The runner reads only ``results/deck_numbers.json`` and its manifest. It
 validates the report against that manifest, refuses a non-canonical or dirty
@@ -8,12 +8,12 @@ human-facing Markdown.
 
 A measured human rehearsal is optional at build time but is recorded explicitly:
 the artefact is a ``draft`` while the rehearsal is ``pending_human`` and only
-becomes ``canonical`` when a measured 446–480 second rehearsal is recorded. An
+becomes ``canonical`` when a measured 570–600 second rehearsal is recorded. An
 out-of-range measurement fails closed.
 
 Usage:
     uv run python scripts/build_speaker_script.py
-    uv run python scripts/build_speaker_script.py --rehearsal-seconds 452
+    uv run python scripts/build_speaker_script.py --rehearsal-seconds 585
 """
 
 from __future__ import annotations

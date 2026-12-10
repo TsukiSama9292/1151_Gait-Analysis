@@ -70,6 +70,31 @@ diagnose, predict falls, or prescribe treatment.
   statuses are reported as defined in `docs/external-transport-protocol.md`.
 - **Manifest** — the provenance record written beside an artefact: code commit,
   config hash, package versions, input/output hashes, and run notes.
+- **Conformal calibration (participant-level)** — for the fixed primary
+  estimator, each held-out participant's interval is built from the other
+  participants' leave-one-out residuals (`m = n-1`); 80% and 90% targets are
+  reported separately (hits, coverage with Clopper–Pearson intervals, mean
+  width with bootstrap CI) and never pooled. Evaluation intervals (LOO) and
+  deployment intervals (all participants, for a future participant) are
+  reported side by side, not mixed.
+- **Decision statuses** — `supported` (hits and width gates pass),
+  `supported_too_wide` (hits pass, width exceeds the pre-registered cap),
+  `coverage_below_target`, `not_estimable`. Judge by hit count, not by the
+  coverage-interval lower bound.
+- **Fixed-weight exploration** — non-negative model weights (grid search,
+  genetic algorithm, budget-aligned GA) evaluated by nested
+  leave-one-participant-out; the fitted-weight calibration uses true
+  jackknife+ (guarantee at least `1-2α`, weaker than the fixed-model case).
+  Exploratory secondary only: a negative result (CI includes zero / no
+  pre-registered advantage) is reported as no evidence of improvement, never
+  promoted to a primary claim.
+- **Risk-conditional calibration** — descriptive coverage/width split by the
+  reliability model's predicted-error score (LOSO sigma-hat); the grouping
+  rule is pre-registered, the score itself is model output. Not a validated
+  decision rule.
+- **Deck numbers** — `results/deck_numbers.json` is the single number source
+  for the deck and the speaker script; every spoken/printed measurement is
+  rendered through the report's `number_text`, never hand-typed.
 
 Operational definitions and gates live in `docs/external-transport-protocol.md`.
 

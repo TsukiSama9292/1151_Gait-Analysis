@@ -9,14 +9,23 @@ and does not provide diagnosis.
 ## Status
 
 Typed pipeline through pose ingest, preprocessing, events/cadence, pilot parity,
-reliability prediction, fusion/abstain, and internal gates. The current pilot is
-a negative/neutral result: reliability predicts error (G4), but P2 does not beat
-Median3 or Detectron and the 80% coverage point is not estimable.
+reliability prediction, fusion/abstain, internal gates, participant-level
+conformal calibration, fixed-weight exploration, risk-conditional calibration,
+and typed report data. The current cadence-calibration line is complete:
+the primary Detectron estimate at 80% hits 9/11 with mean width 5.49 steps/min
+(`supported_too_wide` — calibrated in form, too wide for the pre-registered
+gate); 90% hits 10/11 at width 5.91 steps/min. Weight exploration is a
+negative exploratory result (grid/GA do not beat the fixed estimate out of
+sample) and is never promoted to a primary claim.
 
-The 2026-11-18 proposal/pilot line is archived. The work is being replanned
-from a fresh consensus, so there is no active public deliverable right now.
+Public deliverables are exactly two decks: the archived 2026-11-18 proposal
+under `docs/proposal-2026-11-18/`, and the canonical 25-page final report
+built from `results/deck_numbers.json` (PPTX/PDF are git-ignored; the auditable
+artefact is `results/deck_manifest.json` plus `results/visual_assets.json`).
+The 2026-12-02 final-report files under `docs/proposal-2026-11-18/` are
+historical only: not merged, not revived, and not current commitments.
 
-The cadence-trustworthiness line now includes a fail-closed external transport
+The cadence-trustworthiness line includes a fail-closed external transport
 harness and protocol. It runs the whole frozen scheme only when a dataset
 supplies at least two pose models per clip (or source video plus a pose runner);
 otherwise it reports `not_testable` instead of a single-model transport number.
@@ -28,8 +37,7 @@ A successful run is testability evidence, not external validation. See
 - archived final-report builder and external-pilot snapshot:
   `.scratch/archive/proposal-rewrite/wip/`
 
-Stress and external validation were not executed. Read the archive note before
-quoting any number from the old deck or results.
+Read the archive note before quoting any number from an old deck or result.
 
 ## Quick start
 
@@ -43,11 +51,20 @@ uv run pytest
 ## Reproduce
 
 The canonical artefacts are rebuilt from committed results, not edited by hand.
-Run these from a clean checkout. The speaker-script and deck builders refuse a
-dirty tree; the report builder records `git_dirty` in its manifest, and a
-canonical release requires it to be false.
+Run these from a clean checkout (`git status` clean outside each step's own
+outputs). The speaker-script and deck builders refuse a dirty tree; the report
+builder records `git_dirty` in its manifest, and a canonical release requires
+it to be false. Full chain, in order:
 
 ```bash
+# 0. Upstream measurements (only when inputs or code changed; each writes
+#    its artefact + manifest and must be committed before the next step).
+uv run python scripts/run_calibration.py
+# Commit results/calibration.json + manifest now: run_weights refuses a
+# dirty tree, so an uncommitted calibration artefact fails it closed.
+uv run python scripts/run_weights.py
+# Commit results/weight_exploration.json + manifest.
+
 # 1. Rebuild the typed report from the canonical result artefacts.
 uv run python scripts/build_report_data.py
 # Commit deck_numbers.json + its manifest before step 2: later builders
@@ -57,23 +74,26 @@ uv run python scripts/build_report_data.py
 uv run python scripts/build_visuals.py
 # Commit visual_assets.json + results/visuals/ before step 3.
 
-# 3. Rebuild the speaker script and its Markdown docs.
+# 3. Rebuild the 570-second speaker script (30 s buffer) and its Markdown docs.
 # Omit --rehearsal-seconds until a human rehearsal is measured: the artefact
-# stays a draft with rehearsal.status=pending_human. A measured 446–480 s
+# stays a draft with rehearsal.status=pending_human. A measured 570–600 s
 # rehearsal makes it canonical. Commit the generated script and docs before
 # step 4, because the deck builder requires a clean tree.
 uv run python scripts/build_speaker_script.py
-uv run python scripts/build_speaker_script.py --rehearsal-seconds <seconds>
+# (alternative, after a measured rehearsal: add --rehearsal-seconds <seconds>)
 # Commit speaker_script.json + manifest and docs/speaker-script.md + docs/qa.md.
 
-# 4. Rebuild the deck; it fails closed if the report, visuals, script, or
-# script manifest is missing or stale. It reads the canonical report, visuals,
-# and the speaker script claims, and records the script hash in its manifest.
+# 4. Rebuild the canonical 25-page deck; it fails closed if the report,
+# visuals, script, or script manifest is missing or stale. It reads the
+# canonical report, visuals, and the speaker script claims, and records the
+# script hash in its manifest. PPTX/PDF land in results/deck/ (git-ignored);
+# commit only results/deck_manifest.json.
 uv run python scripts/build_deck.py
 
 # 5. Rebuild the optional Health&Gait single-model appendix. This is an
-# AlphaPose-only portability check, not full-scheme transport and not L4
-# evidence. It also requires a clean tree; a dirty run writes *.failed.json.
+# AlphaPose-only portability check, not full-scheme transport and not a
+# validated transport claim. It also requires a clean tree; a dirty run
+# writes *.failed.json.
 uv run python scripts/run_health_gait_appendix.py
 # Commit results/health_gait_appendix.json + manifest + pose manifest +
 # participant CSV and docs/health-gait-appendix.md.

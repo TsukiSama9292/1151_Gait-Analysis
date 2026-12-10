@@ -44,6 +44,8 @@ ARTIFACTS = {
     "fusion": "fusion.json",
     "stress_pose": "stress_pose.json",
     "transport": "transport.json",
+    "calibration": "calibration.json",
+    "weights": "weight_exploration.json",
     "window_sweep": "window_sweep.json",
     "camera_stratified": "camera_stratified.json",
     "agreement": "agreement.json",

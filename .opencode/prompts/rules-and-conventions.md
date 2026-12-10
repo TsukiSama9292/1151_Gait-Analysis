@@ -6,9 +6,11 @@ deviate; if a rule blocks you, stop and ask rather than breaking it.
 
 ## Project Context
 
-- Use Traditional Chinese for user-facing explanations unless the user asks
-  otherwise. Use English for code, identifiers, commit subjects, and technical
-  documents.
+- Language policy (spec D10): Traditional Chinese (Taiwan) for anything a
+  person reads — slides, docs, charts, captions, comments, docstrings —
+  unless the user asks otherwise. English for code identifiers, APIs, file
+  names, field names, and commit subjects. Historical documents are not
+  retroactively translated.
 - This is a Python 3.12 project managed with `uv`. `pyproject.toml` +
   `uv.lock` are the only dependency sources; do not introduce pip, poetry,
   conda, or a second lockfile.

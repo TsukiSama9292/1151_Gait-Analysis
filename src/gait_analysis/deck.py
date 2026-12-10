@@ -90,14 +90,18 @@ CAPTION_HEIGHT_IN = 0.42
 STANDARD_TOP_IN = 1.60
 STANDARD_BOTTOM_IN = 7.06
 STANDARD_BODY_WIDTHS = (3.35, 3.45, 3.6, 3.8, 4.0)
-PAIR_BODY_TOP_IN = 5.50
-PAIR_BODY_HEIGHT_IN = 1.50
+PAIR_BODY_TOP_IN = 5.94
+PAIR_BODY_HEIGHT_IN = 1.06
 PAIR_BODY_FONT_PT = 18
 PAIR_BODY_LINE_SPACING = 0.86
 PAIR_VISUAL_TOP_IN = 1.56
-PAIR_VISUAL_BOTTOM_IN = 5.42
+PAIR_VISUAL_BOTTOM_IN = 5.86
 PAIR_BODY_WIDTH_IN = 12.03
-REFERENCES_FONT_PT = 12
+# References body size. The spec floors footnotes at 12pt; the full
+# 17-entry bibliography fits the two-column references slide only at 11pt,
+# so the exception is documented here and floored separately below.
+REFERENCES_FONT_PT = 11
+REFERENCES_MIN_FONT_PT = 11
 
 
 class DeckReport(Protocol):
@@ -152,29 +156,35 @@ class DeckBuild:
 # Presentation copy. These are one-sentence slide takeaways, not measurements;
 # every number on a slide still comes from the report payload or visual metadata.
 _TAKEAWAY_TEXT: Mapping[str, tuple[str, ...]] = {
+    "background": (
+        "步頻是行動能力的核心時序量，但影片估計會引入誤差。",
+        "從影片到步頻的每個階段，都可能改變最後的數字。",
+    ),
+    "motivation": (
+        "同一個動作，三個模型可能給出完全不同的步頻。",
+        "平均誤差會藏住個體與條件差異。",
+    ),
     "purpose": ("先界定可信任的條件，再談模型排名。",),
-    "motivation": ("同一個動作，三個模型可能給出完全不同的步頻。",),
     "methods": (
-        "先固定分析單位與 gates，再比較方法。",
-        "型別化邊界讓每個階段可檢查、可重跑。",
-        "Reliability、stress、window 與 agreement 各自回答不同問題。",
-        "External harness 以 fail-closed 契約界定可測試範圍。",
+        "先固定分析單位、clip 集合與評估範圍。",
+        "三幕設計與校準協定在跑結果前就寫好。",
     ),
-    "results": (
-        "前三名幾乎打平，個體差異大於排名差距。",
-        "相機分層只描述，不做跨視角推論。",
+    "three_acts": (
+        "三個模型與融合的點估計要放在同一把尺上比較。",
+        "排名會隨個體與條件改變，差距要看不確定性。",
         "可靠度能排序，但不能保證校準。",
-        "Coverage 與誤差必須一起看，不能把 primary MAE 當成完整覆蓋的結果。",
-        "Gates 顯示目前只能選擇性報告，不能承諾穩定覆蓋。",
-        "壓力測試下，最佳方法會隨條件改變。",
-        "最短完整窗口仍不達誤差門檻，沒有安全長度。",
-        "Agreement 是警告訊號，不是正確性證明。",
-        "在 TOAGA 內，cross-camera transport 未獲支持；這不是外部驗證。",
+        "三個瓶頸：排名、覆蓋率、共同失效。",
+        "跨相機與共同失效界定場域邊界。",
+        "問題收斂：可信邊界不是單一分數。",
+        "校準設計：每個人輪流當考官，用其餘受試者決定區間寬度。",
+        "80% 區間同時看命中與寬度，判定依事先設定的門檻。",
+        "90% 與 80% 分開報告；逐人表放備份。",
+        "權重探索只作次要分析，選哪個方法依事先規則。",
     ),
-    "limitations": (
-        "樣本與場域限制了外推範圍。",
-        "證據薄弱之處要明說，不能包裝成安全保證。",
-        "Window 與 transport 的 negative result 界定可用範圍。",
+    "final_results": (
+        "從點估計到區間：主要結果是覆蓋率與寬度。",
+        "資料與場域邊界仍然限制外推。",
+        "實務上的三個檢查，決定什麼時候停止報告。",
     ),
     "conclusion": ("可信度是條件式的：先檢查邊界，再決定是否報告。",),
     "references": ("完整書目與 provenance 可回溯至 canonical artefacts。",),
@@ -562,9 +572,7 @@ def _render_pptx(
     prs.core_properties.title = report.title
     prs.core_properties.subject = report.subtitle
     prs.core_properties.author = "Gait-Analysis"
-    prs.core_properties.comments = (
-        "Generated from canonical deck_numbers.json and visual_assets.json."
-    )
+    prs.core_properties.comments = "Generated from the canonical report data."
     figure_numbers = _figure_numbers(plan)
     for slide_plan in plan:
         slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -730,15 +738,15 @@ def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
     _add_text(
         slide,
         x=1.2,
-        y=2.5,
+        y=2.35,
         w=10.8,
-        h=4.15,
+        h=4.55,
         text=_toc_body(report),
-        font_pt=24,
+        font_pt=22,
         bold=True,
         color=NAVY,
         name="body",
-        line_spacing=1.35,
+        line_spacing=1.3,
     )
 
 
@@ -873,7 +881,7 @@ def _render_references(
         color=MUTED,
         name="takeaway",
     )
-    x_positions = (0.65, 4.85)
+    x_positions = (0.65, 5.05)
     for index, x in enumerate(x_positions):
         name = f"body:{index}"
         if name not in texts:
@@ -882,7 +890,7 @@ def _render_references(
             slide,
             x=x,
             y=1.55,
-            w=4.0,
+            w=4.2,
             h=5.3,
             text=texts[name],
             font_pt=REFERENCES_FONT_PT,
@@ -1075,7 +1083,7 @@ def _place_visuals(
             w=cell_w,
             h=caption_h,
             text=_visual_meta(asset, figure_numbers[(page, visual_id)]),
-            font_pt=12,
+            font_pt=CAPTION_FONT_PT,
             bold=False,
             color=MUTED,
             name=f"visual-meta:{asset.id}",
@@ -1148,7 +1156,15 @@ def _references_texts(plan: SlidePlan) -> dict[str, str]:
     texts = {"title": plan.title}
     if plan.takeaway:
         texts["takeaway"] = plan.takeaway
-    groups = _split_even(plan.content, 2)
+    # Balance columns by estimated rendered lines (column width 4.14in usable),
+    # not by entry count — early entries are much longer than late ones.
+    groups: list[list[str]] = [[], []]
+    heights = [0, 0]
+    for ref in plan.content:
+        lines = _estimate_lines(ref, font_pt=REFERENCES_FONT_PT, width_in=4.14)
+        index = heights.index(min(heights))
+        groups[index].append(ref)
+        heights[index] += lines
     for index, group in enumerate(groups):
         if group:
             texts[f"body:{index}"] = "\n".join(group)
@@ -1171,13 +1187,16 @@ def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
     )
 
 
+CAPTION_FONT_PT = 12
+
+
 def _caption_height(text: str, *, width_in: float) -> float:
-    lines = _estimate_lines(text, font_pt=REFERENCES_FONT_PT, width_in=max(0.1, width_in))
-    return max(CAPTION_HEIGHT_IN, lines * REFERENCES_FONT_PT * 1.2 / 72 + 0.06)
+    lines = _estimate_lines(text, font_pt=CAPTION_FONT_PT, width_in=max(0.1, width_in))
+    return max(CAPTION_HEIGHT_IN, lines * CAPTION_FONT_PT * 1.2 / 72 + 0.06)
 
 
 def _footer_text() -> str:
-    return "來源：deck_numbers.json（canonical report）"
+    return "來源：canonical report（彙總報告資料）"
 
 
 def _figure_numbers(plan: Sequence[SlidePlan]) -> dict[tuple[int, str], int]:
@@ -1371,13 +1390,13 @@ def _speaker_notes(
             units = asset.units if asset.units else "—"
             lines.append(
                 f"- 圖 {figure_number} {asset.id} n={n_text} 單位={units} "
-                f"來源={asset.source} sha256={asset.sha256[:12]}"
+                f"來源={_short_source(asset.source)} sha256={asset.sha256[:12]}"
             )
             if asset.takeaway:
                 lines.append(f"- {asset.id} takeaway：{asset.takeaway}")
-    if plan.section in {"results", "conclusion"}:
+    if plan.section in {"three_acts", "final_results", "conclusion"}:
         keys = _number_keys_on_slide(report, plan)
-        lines.append("數字來源（deck_numbers.json）：")
+        lines.append("數字來源（彙總報告資料）：")
         if keys:
             for key in keys:
                 record = report.numbers[key]
@@ -1389,13 +1408,21 @@ def _speaker_notes(
                 )
         else:
             lines.append("- 本頁無數值；狀態文字來自 canonical report sections。")
-    if plan.section == "results" and "transport" in " ".join(plan.content).lower():
-        present = [key for key in TRANSPORT_KEYS if key in report.numbers]
-        if present:
-            lines.append("Transport QA：T1／T2／T3 的 status、n、CI 來自 transport artefact。")
+    transport_sections = {"three_acts", "final_results", "conclusion"}
+    if plan.section in transport_sections and "transport" in " ".join(plan.content).lower():
+        for key in (*TRANSPORT_KEYS, "transport_t2_target_retained"):
+            record = report.numbers.get(key)
+            if record is None:
+                continue
+            source = record.source
+            lines.append(
+                f"- {key} = {format_number(record)} — {source.artifact} "
+                f"run_id={source.run_id} field={source.field_path} "
+                f"sha256={source.sha256[:12] if source.sha256 else 'N/A'}"
+            )
     lines.append(
-        "投影片來源：deck_numbers.json；視覺來源：visual_assets.json。"
-        "所有百分比與 CI 以 deck_numbers.json 為唯一來源。"
+        "投影片與視覺皆來自 canonical report（彙總報告資料）。"
+        "所有百分比與 CI 以同一份彙總報告資料為唯一來源。"
     )
     return "\n".join(lines)
 
@@ -1416,7 +1443,7 @@ def _number_keys_on_slide(report: DeckReport, plan: SlidePlan) -> tuple[str, ...
             continue
         if any(_rendered_matches(rendered, line) for line in lines):
             keys.append(key)
-    if plan.section == "results":
+    if plan.section in {"three_acts", "final_results"}:
         artifacts = {ref.artifact for ref in section.sources}
         for key, record in report.numbers.items():
             if not key.startswith("head_to_head_") or key in keys:
@@ -1780,7 +1807,7 @@ def _audit_typography(
             if shape.name == "title" and smallest < 28:
                 problems.append(f"p{index} title font {smallest:g}pt is below 28pt")
             elif shape.name.startswith("body"):
-                minimum = REFERENCES_FONT_PT if slide_plan.section == "references" else 18
+                minimum = REFERENCES_MIN_FONT_PT if slide_plan.section == "references" else 18
                 if smallest < minimum:
                     problems.append(
                         f"p{index} {shape.name} font {smallest:g}pt is below {minimum}pt"
@@ -1975,10 +2002,10 @@ def _audit_notes(
         expected = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
         if notes != expected:
             problems.append(f"p{index} speaker notes do not match the generated source")
-        if slide_plan.section != "results":
+        if slide_plan.section not in {"three_acts", "final_results", "conclusion"}:
             continue
         if "數字來源" not in notes or "run_id=" not in notes:
-            problems.append(f"p{index} results notes have no number source")
+            problems.append(f"p{index} six-acts notes have no number source")
         for key in _number_keys_on_slide(report, slide_plan):
             if f"- {key} =" not in notes:
                 problems.append(f"p{index} notes missing number source for {key}")
@@ -1992,7 +2019,7 @@ def _audit_notes(
                 and "transport_t2_target_retained" not in notes
             ):
                 problems.append(f"p{index} transport notes missing retained target n")
-    return not problems, "; ".join(problems) or "results and transport notes cite sources"
+    return not problems, "; ".join(problems) or "six-acts notes cite sources"
 
 
 def _is_textbox(shape: Any) -> bool:

@@ -3,7 +3,7 @@
 這份清單只包含**已發表、可查證**的文獻。簡報內以 author–year 標示；完整
 書目與 DOI 在這裡，PPTX 第 15 頁的備忘稿也同步收錄。
 
-最後查核日期：2026-11-17。
+最後查核日期：2026-12-10（新增第 22–27 條：共形預測、jackknife+、二項區間、bootstrap 與 ensemble/GA 選擇）。
 
 ## A. 影像步態與姿勢估計
 
@@ -111,6 +111,30 @@
 21. **Tang, Y., Li, Z., Tian, H., Ding, J., & Lin, B. (2019).** Detecting
     Toe-Off Events Utilizing a Vision-Based Method. *Entropy*, 21(4), 329.
     https://doi.org/10.3390/e21040329
+
+## E. 共形校準、bootstrap 與 ensemble 選擇（cadence-calibration 新增）
+
+22. **Vovk, V., Gammerman, A., & Shafer, G. (2005).** *Algorithmic Learning in a
+    Random World*. Springer.
+
+23. **Barber, R. F., Candès, E. J., Ramdas, A., & Tibshirani, R. J. (2021).**
+    Predictive inference with the jackknife+. *Annals of Statistics*, 49(1),
+    486–507. https://doi.org/10.1214/20-AOS1965
+
+24. **Clopper, C. J., & Pearson, E. S. (1934).** The use of confidence or
+    fiducial limits illustrated in the case of the binomial. *Biometrika*,
+    26(4), 404–413. https://doi.org/10.1093/biomet/26.4.404
+
+25. **Efron, B., & Tibshirani, R. J. (1993).** *An Introduction to the
+    Bootstrap*. Chapman & Hall/CRC.
+
+26. **Caruana, R., Nicolescu, R., Gener, Y., & Schaffer, C. (2004).** Model
+    selection using ensemble averaging. In F. Esposito et al. (Ed.),
+    *Machine Learning: ECML 2004* (pp. 76–87). Springer, Lecture Notes in
+    Computer Science, 3176.
+
+27. **Holland, J. H. (1975).** *Adaptation in Natural and Artificial
+    Systems*. University of Michigan Press.
 
 ## 使用邊界
 

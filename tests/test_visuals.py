@@ -4,23 +4,21 @@ from __future__ import annotations
 
 import copy
 import json
-from dataclasses import fields as dataclass_fields
+import re
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from canonical_report import canonical_report_payload
 
 from gait_analysis.errors import StageError
-from gait_analysis.manifest import RunManifest
 from gait_analysis.report import report_from_payload
 from gait_analysis.visuals import (
-    _CSV_COLUMNS,
-    _CSV_ROWS,
-    _manifest_schema_lines,
     _png_size,
-    _render_four_layer,
+    _render_trust_boundary,
     _sha256,
     build_visual_assets,
+    report_visual_expectations,
     synthetic_skeleton_fixture,
     validate_visual_registry,
     visual_registry_to_payload,
@@ -28,37 +26,43 @@ from gait_analysis.visuals import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = REPO_ROOT / "results" / "deck_numbers.json"
-RELIABILITY_PATH = REPO_ROOT / "results" / "reliability.json"
 SECTIONS = (
-    "purpose",
+    "background",
     "motivation",
+    "purpose",
     "methods",
-    "results",
-    "limitations",
+    "three_acts",
+    "final_results",
     "conclusion",
     "references",
 )
 EXTRA_VISUAL_IDS = {
-    "folder_tree",
     "cover_camera_view",
-    # The deck's canonical layout uses this ranking panel even though the
-    # legacy report sections do not reference it directly.
-    "reliability_ranking",
 }
 REQUIRED_A_VISUALS = {
     "mae_dot_plot",
     "per_subject_errors",
-    "bland_altman",
     "calibration_bins",
     "reliability_ranking",
     "coverage_curve",
-    "stress_family_plot",
-    "window_curve",
     "agreement_scatter",
     "transport_dumbbell",
     "dataset_readiness_matrix",
+    "model_disagreement",
+    "calibration_intervals_80",
+    "calibration_per_participant",
+    "calibration_tradeoff_80_90",
+    "weight_simplex_grid",
+    "weight_oof_comparison",
 }
-REQUIRED_B_VISUALS = {"folder_tree", "csv_schema", "manifest_schema"}
+REQUIRED_B_VISUALS = {
+    "pipeline_diagram",
+    "three_act_map",
+    "calibration_loo_diagram",
+    "trust_boundary",
+    "trust_checklist",
+    "provenance_manifest",
+}
 REQUIRED_C_VISUALS = {"synthetic_skeleton"}
 
 
@@ -70,7 +74,7 @@ def _make_png(tmp_path: Path) -> Path:
     path = _asset_root(tmp_path) / "panel.png"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        _render_four_layer(path)
+        _render_trust_boundary(path)
     return path
 
 
@@ -79,7 +83,7 @@ def _asset(tmp_path: Path, section: str) -> dict[str, object]:
     return {
         "id": f"asset_{section}",
         "section": section,
-        "type": "data_structure" if section != "results" else "data_chart",
+        "type": "data_structure" if section != "three_acts" else "data_chart",
         "source": "results/deck_numbers.json#test",
         "license": "repo-internal",
         "sha256": _sha256(path),
@@ -87,9 +91,9 @@ def _asset(tmp_path: Path, section: str) -> dict[str, object]:
         "synthetic": False,
         "path": str(path.relative_to(tmp_path)),
         "caption": "Test caption",
-        "n": 3 if section == "results" else None,
-        "units": "steps/min" if section == "results" else None,
-        "takeaway": "Test takeaway" if section == "results" else None,
+        "n": 3 if section == "three_acts" else None,
+        "units": "steps/min" if section == "three_acts" else None,
+        "takeaway": "Test takeaway" if section == "three_acts" else None,
         "width_px": _png_size(path)[0],
         "height_px": _png_size(path)[1],
         "contains_identifiable_media": False,
@@ -120,6 +124,20 @@ def _validate(payload: dict[str, object], tmp_path: Path, **kwargs: object) -> N
         asset_root=_asset_root(tmp_path),
         **kwargs,
     )
+
+
+def test_visual_sources_use_no_gate_abbreviations() -> None:
+    """User-facing chart text must not burn G/S/T codes or sequel framing (D10)."""
+    source = (REPO_ROOT / "src" / "gait_analysis" / "visuals.py").read_text(encoding="utf-8")
+    # Internal gate lookups use _gate(report.gates, "G1") style keys; only
+    # rendered literals matter, so scan quoted strings drawn on figures.
+    offenders = [
+        match.group(0)
+        for match in re.finditer(r'"[^"\n]*\b(G[1-4]|S[1-3]|T[1-3])\b[^"\n]*"', source)
+        if match.group(0) not in ('"G1"', '"G2"', '"G3"', '"G4"')
+    ]
+    assert offenders == []
+    assert "第二次" not in source
 
 
 def test_valid_registry_covers_every_content_section(tmp_path: Path) -> None:
@@ -230,7 +248,7 @@ def test_registry_rejects_path_outside_repository(tmp_path: Path) -> None:
 def test_registry_rejects_path_outside_asset_root(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
     other = tmp_path / "other.png"
-    _render_four_layer(other)
+    _render_trust_boundary(other)
     payload["assets"][0]["path"] = "other.png"  # type: ignore[index]
 
     with pytest.raises(StageError, match="outside the asset output directory"):
@@ -241,7 +259,7 @@ def test_registry_rejects_asset_under_data_directory(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
     data_png = tmp_path / "data" / "panel.png"
     data_png.parent.mkdir(parents=True, exist_ok=True)
-    _render_four_layer(data_png)
+    _render_trust_boundary(data_png)
     payload["assets"][0]["path"] = "data/panel.png"  # type: ignore[index]
     payload["assets"][0]["sha256"] = _sha256(data_png)  # type: ignore[index]
     payload["assets"][0]["width_px"] = _png_size(data_png)[0]  # type: ignore[index]
@@ -278,20 +296,39 @@ def test_registry_rejects_unknown_report_visual_ids(tmp_path: Path) -> None:
         _validate(payload, tmp_path, expected_visual_ids=("missing_chart",))
 
 
-def test_registry_rejects_visual_in_wrong_section(tmp_path: Path) -> None:
+def test_registry_section_map_also_requires_the_asset(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
 
-    with pytest.raises(StageError, match="is in section results"):
+    with pytest.raises(StageError, match="unknown visual assets: missing_chart"):
         _validate(
             payload,
             tmp_path,
-            expected_visual_sections={"asset_results": ("motivation",)},
+            expected_visual_sections={"missing_chart": ("methods",)},
+        )
+
+
+def test_registry_rejects_duplicate_asset_id(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    payload["assets"].append(copy.deepcopy(payload["assets"][0]))  # type: ignore[index]
+
+    with pytest.raises(StageError, match="id is duplicated"):
+        _validate(payload, tmp_path)
+
+
+def test_registry_rejects_visual_in_wrong_section(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+
+    with pytest.raises(StageError, match="is in section three_acts"):
+        _validate(
+            payload,
+            tmp_path,
+            expected_visual_sections={"asset_three_acts": ("motivation",)},
         )
 
 
 def test_data_chart_requires_n_units_and_takeaway(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
-    results = next(asset for asset in payload["assets"] if asset["section"] == "results")  # type: ignore[index]
+    results = next(asset for asset in payload["assets"] if asset["section"] == "three_acts")  # type: ignore[index]
     results["units"] = None
 
     with pytest.raises(StageError, match="no units"):
@@ -355,50 +392,10 @@ def test_payload_copy_is_not_mutated_by_validation(tmp_path: Path) -> None:
     assert payload == original
 
 
-def test_csv_figure_and_alt_share_one_schema() -> None:
-    assert len(_CSV_COLUMNS) == 10
-    assert len(_CSV_ROWS) == 5
-    assert all(len(row.split(", ")) == len(_CSV_COLUMNS) for row in _CSV_ROWS)
-
-
-def test_manifest_schema_covers_every_run_manifest_field() -> None:
-    lines = "\n".join(_manifest_schema_lines())
-
-    for field in dataclass_fields(RunManifest):
-        assert f'"{field.name}"' in lines
-
-
 def _report_payload() -> dict:
-    """Load the canonical report payload, completing legacy reliability rows.
+    """Assemble the canonical report payload from the committed artefacts."""
 
-    ``results/deck_numbers.json`` predates the per-prediction reliability
-    points. The strict decoder requires them, so the test fixture fills them
-    from the canonical ``reliability.json`` artifact without weakening the
-    production decoder.
-    """
-
-    payload = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
-    reliability = payload["reliability"]
-    if "points" in reliability:
-        return payload
-    source = reliability["source"]
-    rows = json.loads(RELIABILITY_PATH.read_text(encoding="utf-8"))["predictions"]
-    reliability["points"] = [
-        {
-            "clip_key": row["clip_key"],
-            "participant_id": row["participant_id"],
-            "model": row["model"],
-            "sigma_hat_steps_min": row["sigma_hat_steps_min"],
-            "abs_error_steps_min": row["abs_error_steps_min"],
-            "source": {
-                **source,
-                "field_path": f"predictions[{index}]",
-                "derivation": "filled from results/reliability.json for tests",
-            },
-        }
-        for index, row in enumerate(rows)
-    ]
-    return payload
+    return canonical_report_payload()
 
 
 def _write_report(path: Path) -> dict:
@@ -428,6 +425,7 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
 
     registry_payload = visual_registry_to_payload(registry)
     referenced = {visual_id for section in report.sections for visual_id in section.visual_ids}
+    expected_ids, expected_sections = report_visual_expectations(report)
     validate_visual_registry(
         registry_payload,
         repo_root=tmp_path,
@@ -435,13 +433,8 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
         expected_source_run_id=report.provenance.run_id,
         expected_source_report_sha256=_sha256(report_path),
         expected_source_report_path=report_path,
-        expected_visual_ids=tuple(referenced),
-        expected_visual_sections={
-            visual_id: tuple(
-                section.name for section in report.sections if visual_id in section.visual_ids
-            )
-            for visual_id in referenced
-        },
+        expected_visual_ids=expected_ids,
+        expected_visual_sections=expected_sections,
     )
     registered = {asset.id for asset in registry.assets}
     assert referenced <= registered
@@ -449,7 +442,12 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert registered >= REQUIRED_B_VISUALS
     assert registered >= REQUIRED_C_VISUALS
     assert registered == referenced | EXTRA_VISUAL_IDS
-    assert {asset.section for asset in registry.assets} == set(SECTIONS) | {"cover"}
+    # Assets own one primary section but may be reused by other deck sections,
+    # so section coverage is a property of the report, not of ownership.
+    owned_sections = {asset.section for asset in registry.assets}
+    used_sections = {section.name for section in report.sections if section.visual_ids}
+    assert used_sections == set(SECTIONS)
+    assert owned_sections <= set(SECTIONS) | {"cover"}
     for asset in registry.assets:
         if asset.type == "data_chart":
             assert abs(asset.width_px / asset.height_px - 16 / 9) < 0.01, asset.id
@@ -459,6 +457,11 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert ranking.type == "data_chart"
     assert ranking.n == len(report.reliability.points)
     assert ranking.n == report.reliability.n_predictions
+    for visual_id in ("three_act_map", "calibration_loo_diagram", "trust_boundary"):
+        asset = next(asset for asset in registry.assets if asset.id == visual_id)
+        assert asset.synthetic is True
+        assert asset.n is None and asset.units is None
+        assert "illustrative" in f"{asset.alt_text} {asset.caption}".lower()
 
 
 def test_build_visual_assets_rejects_dirty_report(tmp_path: Path) -> None:

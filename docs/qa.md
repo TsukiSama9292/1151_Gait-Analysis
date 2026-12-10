@@ -1,13 +1,13 @@
 # 口試 Q&A 準備
 
-- 來源：`results/speaker_script.json`；report run_id `20261204T070409372833Z-f49d6eff-cbf8ec`。
+- 來源：`results/speaker_script.json`；report run_id `20261210T043844950873Z-ec1eadcb-b4bcc5`。
 - 每題以 2–4 句回答，另附邊界句；數字全部來自 `deck_numbers.json`。
 
 ## 1. 為什麼只有 11 位？
 
-TOAGA 釋出的參與者比可分析母體多，但只有 11 位 位有 Xsens reference，完整三元組是 88 clips／100 clips。這是可分析母體，不是我們挑掉的結果。小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。
+TOAGA 釋出的參與者比可分析母體多，但只有 11 位 有 Xsens reference，完整三元組是 88 clips／100 clips。這是可分析母體，不是我們挑掉的結果。小樣本讓 CI 變寬，所以我們把個體與不確定性一起報。
 
-**邊界句：** 不能說這 11 位 位代表所有高齡者。
+**邊界句：** 不能說這 11 位代表所有高齡者。
 
 ## 2. cross-camera transport 為何不是 external validation？
 
@@ -17,7 +17,7 @@ TOAGA 釋出的參與者比可分析母體多，但只有 11 位 位有 Xsens re
 
 ## 3. P2 為何沒有贏？
 
-P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；P2 的 1.31 steps/min 未達 G1 門檻 1.20 steps/min。P2 對 B3 的差距只有 0.08 steps/min，配對結果是 0 wins、10 ties、1 losses，CI 也重疊。重點不是誰奪冠，而是 B3、P2、B5 幾乎打平，個體差異更大。
+P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；P2 的整體精度值是 1.31 steps/min，未達整體精度門檻 1.20 steps/min。P2 對 B3 的差距只有 0.08 steps/min，配對結果是 0 wins、10 ties、1 losses，CI 也重疊。重點不是誰奪冠，而是 B3、P2、B5 幾乎打平，個體差異更大。
 
 **邊界句：** 不能說 B3 顯著較好。
 
@@ -47,13 +47,13 @@ P2 的 MAE 是 1.31 steps/min，B3 是 1.23 steps/min，B5 是 1.32 steps/min；
 
 ## 8. coverage 只有 53%，夠嗎？
 
-不夠；目標是 80%，實際 retained 是 58%（58 clips），primary 是 53%（53 clips）。2 位受試者被排除，所以 G2、S1、S2 是 not_estimable，不能把 primary MAE 當成完整覆蓋。這是 negative result，也是報告的邊界。
+不夠；目標是 80%，實際 retained 是 58%（58 clips），primary 是 53%（53 clips）。2 位受試者被排除，所以選擇性輸出門檻與敏感度項目是 not_estimable，不能把 primary MAE 當成完整覆蓋。這是 negative result，也是報告的邊界。
 
 **邊界句：** 低 coverage 下的 MAE 不能外推成高 coverage 的表現。
 
-## 9. G4 的 CI 跨過門檻，算通過嗎？
+## 9. 可靠度排序門檻的 CI 跨過門檻，算通過嗎？
 
-點估計是 0.37，門檻是 0.30，gate 狀態是 pass，但 95% CI 是 0.26–0.49，跨過門檻。所以我們說 weak evidence，不說 calibration 或強證據。可靠度能排序誤差，但不保證校準。
+點估計是 0.37，可靠度排序門檻是 0.30，gate 狀態是 pass，但 95% CI 是 0.26–0.49，跨過門檻。所以我們說 weak evidence，不說 calibration 或強證據。可靠度能排序誤差，但不保證校準。
 
 **邊界句：** 不能把點估計通過說成確定通過。
 
@@ -65,7 +65,7 @@ canonical layout 需要 Should 面板；缺 panel 時 canonical builder 會 fail
 
 ## 11. 數字要怎麼重跑？
 
-每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，deck_numbers.json 是唯一數字來源。clean checkout 加上相同 config，才能重現相同數字。
+每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，彙總報告資料是唯一數字來源。用乾淨版本加上相同設定，才能重現相同數字。
 
 **邊界句：** 口頭數字或手改結果都不算 canonical。
 
@@ -74,6 +74,36 @@ canonical layout 需要 Should 面板；缺 panel 時 canonical builder 會 fail
 participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames、pose dumps 都不進版控。簡報只用 aggregate 與 synthetic 素材，沒有可識別影像。派生資料也當成敏感資料處理。
 
 **邊界句：** 不能把 participant data 貼進 prompt、issue 或 commit。
+
+## 13. 校準判定 supported_too_wide，算通過嗎？
+
+低目標命中 9 位、寬度 5.49 steps/min，門檻要求至少 9 位 命中且寬度不超過上限，所以判定為 supported_too_wide（校準有效，但區間太寬）。不能說可部署。
+
+**邊界句：** 寬度超過門檻時不能宣稱可部署，只能說校準形式成立。
+
+## 14. 權重探索沒贏，為什麼還要做？
+
+格子 1.29 steps/min、基因演算法 1.39 steps/min，與未加權的差異 -0.05 steps/min，信賴區間含無值，所以沒有證據說加權更好。全樣本表面 231 points 只是描述。
+
+**邊界句：** 負結果也照報：權重探索只作 exploratory secondary，不升為主要結果。
+
+## 15. 預算對齊的基因演算法和格子搜尋比，差多少？
+
+預算對齊的樣本外誤差是 1.28 steps/min，基因演算法是 1.39 steps/min，差異 0.01 steps/min。差異小於事先定的優勢門檻，所以沒有證據說哪個更好。
+
+**邊界句：** 預算調整是設計細節，不改變負結果；仍然只作 exploratory secondary。
+
+## 16. 靈敏度分析的命中和主要分析相同嗎？
+
+主要分析 88 clips 命中 9 位；靈敏度分析 97 clips 命中 9 位。分開報告，不混合。
+
+**邊界句：** 靈敏度結果只作備份檢查，不取代主要分析的判定。
+
+## 17. 依風險分組的結果，能當決策規則嗎？
+
+低風險組覆蓋 80%、高風險組覆蓋 83.3%。這是描述性的分組結果，不是驗證過的規則。
+
+**邊界句：** 不能把風險分組當成臨床決策規則；這不是診斷工具。
 
 ## 固定邊界句
 
