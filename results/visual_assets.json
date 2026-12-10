@@ -1,10 +1,10 @@
 {
-  "visuals_git_commit": "2beee35657e4a53f2b28bbb3cbd91687850e4239",
+  "visuals_git_commit": "cb9fc7188e310f12e868e855a9b501b87c6cc6c7",
   "visuals_git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "source_report_run_id": "20261210T043844950873Z-ec1eadcb-b4bcc5",
   "source_report_git_commit": "7403de7723d682ea2a740b8903dd9290261047d9",
-  "generated_at_utc": "2026-12-10T04:39:51.056315+00:00",
+  "generated_at_utc": "2026-12-10T05:21:46.359662+00:00",
   "source_report_sha256": "be27b88c0b008697510ab9f0cf776dc1f507b9b6ccc77c20ac142d47811bed01",
   "source_report_path": "results/deck_numbers.json",
   "assets": [
@@ -392,7 +392,7 @@
       "type": "data_structure",
       "source": "results/deck_numbers.json#provenance",
       "license": "repo-internal",
-      "sha256": "a45e6a99916a7aa5009129f6101b6288f80ebae8c4ff865d0dcf423b8a7ddea1",
+      "sha256": "9d22c2f63142b3b2d6843744f36c181031c3184a9d4abd24d40ad4ece7e3784a",
       "alt_text": "Provenance panel with report run id, code commit, config hash, uv lock hash, and truncated hashes for 10 canonical artefacts.",
       "synthetic": false,
       "path": "results/visuals/provenance_manifest.png",
