@@ -65,7 +65,7 @@ canonical layout 需要 Should 面板；缺 panel 時 canonical builder 會 fail
 
 ## 11. 數字要怎麼重跑？
 
-每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，deck_numbers.json 是唯一數字來源。clean checkout 加上相同 config，才能重現相同數字。
+每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，彙總報告資料是唯一數字來源。用乾淨版本加上相同設定，才能重現相同數字。
 
 **邊界句：** 口頭數字或手改結果都不算 canonical。
 

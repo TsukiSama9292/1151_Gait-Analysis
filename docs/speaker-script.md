@@ -1,7 +1,7 @@
 # 9 分 30 秒口頭報告講稿與 Q&A（570 秒）
 
 - 總預算：570 秒（9:30）＋ 30 秒緩衝。
-- 語速模型：每分鐘 220 單位；CJK 字元計 1、Latin／數值 token 計 2。本文 1505 個 CJK 字元，工具估計 570 秒。
+- 語速模型：每分鐘 220 單位；CJK 字元計 1、Latin／數值 token 計 2。本文 1517 個 CJK 字元，工具估計 570 秒。
 - 來源：`results/deck_numbers.json`，run_id `20261210T043844950873Z-ec1eadcb-b4bcc5`，sha256 `be27b88c0b008697510ab9f0cf776dc1f507b9b6ccc77c20ac142d47811bed01`。
 - 所有數字由 `deck_numbers.json` 以 placeholder 帶入；講稿不引入新數字。
 - 排練狀態：尚未實測；需要報告者人工排練並記錄，工具估算不能代替。
@@ -67,7 +67,7 @@ window 比較 12 conditions 與 paired full-clip reference；event detector 要�
 權重探索只作 exploratory secondary：固定權重、格子搜尋與基因演算法，全部用嵌套留出式評估，選哪個方法依事先規則。
 聚焦問題：低目標校準區間能不能至少命中事先定的下限，且平均寬度不超過事先定的上限？
 agreement 看 cross-model range、within-subject rho 與 common-mode；common-mode 是共享系統偏差；transport 做 camera-disjoint 的 T1、T2、T3。
-隨機性固定 seed，rerun 必須得到相同測量；數字由 deck_numbers.json 管理，deck 與講稿共用相同 canonical report。
+隨機性固定 seed，rerun 必須得到相同測量；數字由彙總報告資料管理，投影片與講稿共用同一份資料。
 外部 harness 缺欄位就 fail closed，也不做外部推論。
 gate 門檻事先固定，不事後調整；結果出來時沒有討價還價的空間，對各組一律相同。
 
@@ -174,7 +174,7 @@ canonical layout 需要 Should 面板；缺 panel 時 canonical builder 會 fail
 
 ### 11. 數字要怎麼重跑？
 
-每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，deck_numbers.json 是唯一數字來源。clean checkout 加上相同 config，才能重現相同數字。
+每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，彙總報告資料是唯一數字來源。用乾淨版本加上相同設定，才能重現相同數字。
 
 **邊界句：** 口頭數字或手改結果都不算 canonical。
 

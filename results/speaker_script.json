@@ -1,9 +1,9 @@
 {
   "schema_version": "speaker-script/1",
   "artifact_role": "draft",
-  "run_id": "20261210T044058253468Z-93fdf680-acbd57",
-  "created_at_utc": "2026-12-10T04:40:58.253468+00:00",
-  "git_commit": "5c1fe21856f1b9acca3ab5bdb9d62cfad2f0e20d",
+  "run_id": "20261210T052248736552Z-93fdf680-f0b074",
+  "created_at_utc": "2026-12-10T05:22:48.736552+00:00",
+  "git_commit": "900f33d22ac4dd32b2b57af6d2fec69f1eb050b9",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config_sha256": "93fdf6801e43bca365c1584d66e732ba3ec5799eafca2ca16112383a2b0e896e",
@@ -20,7 +20,7 @@
   "speaking_rate_cpm": 220,
   "script_seconds": 570,
   "buffer_seconds": 30,
-  "character_count": 1505,
+  "character_count": 1517,
   "estimated_seconds": 570,
   "rehearsal": {
     "measured_seconds": null,
@@ -99,7 +99,7 @@
         "權重探索只作 exploratory secondary：固定權重、格子搜尋與基因演算法，全部用嵌套留出式評估，選哪個方法依事先規則。",
         "聚焦問題：低目標校準區間能不能至少命中事先定的下限，且平均寬度不超過事先定的上限？",
         "agreement 看 cross-model range、within-subject rho 與 common-mode；common-mode 是共享系統偏差；transport 做 camera-disjoint 的 T1、T2、T3。",
-        "隨機性固定 seed，rerun 必須得到相同測量；數字由 deck_numbers.json 管理，deck 與講稿共用相同 canonical report。",
+        "隨機性固定 seed，rerun 必須得到相同測量；數字由彙總報告資料管理，投影片與講稿共用同一份資料。",
         "外部 harness 缺欄位就 fail closed，也不做外部推論。",
         "gate 門檻事先固定，不事後調整；結果出來時沒有討價還價的空間，對各組一律相同。"
       ]
@@ -233,7 +233,7 @@
     {
       "topic": "reproducibility",
       "question": "數字要怎麼重跑？",
-      "answer": "每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，deck_numbers.json 是唯一數字來源。clean checkout 加上相同 config，才能重現相同數字。",
+      "answer": "每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，彙總報告資料是唯一數字來源。用乾淨版本加上相同設定，才能重現相同數字。",
       "boundary": "口頭數字或手改結果都不算 canonical。"
     },
     {
