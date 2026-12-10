@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import math
 import subprocess
@@ -10,17 +9,11 @@ from pathlib import Path
 
 import pytest
 
+from gait_analysis.cli import agreement as run_agreement
 from gait_analysis.manifest import config_hash, sha256_file
 from gait_analysis.reliability import ReliabilityFeatures, ReliabilityPrediction
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "run_agreement",
-    REPO_ROOT / "scripts" / "run_agreement.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_agreement = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_agreement)
 
 MODELS = ("Alphapose", "Detectron", "OpenPose")
 REFERENCES = {"P01": 100.0, "P02": 120.0}
