@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 — 輔助分析（一）收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 四項操作可經新入口以等價參數執行，數值結果不變
 - [x] 外部運輸未提供適配介面時明確失敗，未被包裝成預設編排的一部分

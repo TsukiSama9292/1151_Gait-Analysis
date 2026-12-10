@@ -4,7 +4,7 @@
 
 **Blocked by:** 06 — 權重探索收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 三項操作可經新入口以等價參數執行，數值結果不變
 - [x] 舊寫法轉呼叫仍可執行並產生相同產物

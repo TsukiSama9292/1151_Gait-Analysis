@@ -4,7 +4,7 @@
 
 **Blocked by:** 09 — 報告與圖表收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 兩項操作可經新入口以等價參數執行，產物內容不變
 - [x] 守衛在髒工作樹下仍預設拒絕，相關測試遷移後綠燈

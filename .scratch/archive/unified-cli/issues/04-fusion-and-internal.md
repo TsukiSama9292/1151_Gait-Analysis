@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — 上游一致性與可靠性收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 兩項操作可經新入口以等價參數執行
 - [x] 姿態資料等必填輸入保持必填

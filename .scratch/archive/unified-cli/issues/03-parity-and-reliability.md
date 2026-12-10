@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — 下載與前處理收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 兩項操作可經新入口以與整理前等價的參數執行
 - [x] 必填的上游輸入未提供時明確失敗，不默默使用預設值

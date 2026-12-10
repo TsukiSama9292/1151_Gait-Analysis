@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — 校準收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 權重探索操作可經新入口以等價參數執行，數值結果不變
 - [x] 入口測試遷移後仍能改寫其設定與協議常數（含預設輸出名稱的斷言）

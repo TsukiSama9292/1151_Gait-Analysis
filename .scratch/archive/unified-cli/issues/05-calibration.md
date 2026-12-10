@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — 融合與內部評估收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 校準操作可經新入口以等價參數執行，數值結果不變
 - [x] 入口測試遷移後仍能以相同方式改寫常數加速執行

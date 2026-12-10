@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — 基礎指令入口.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 下載操作可經新入口執行，參數與續傳/校驗行為與整理前一致
 - [x] 前處理操作可經新入口執行，輸入與既有預處理設定行為不變

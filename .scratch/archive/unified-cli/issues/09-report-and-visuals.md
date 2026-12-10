@@ -4,7 +4,7 @@
 
 **Blocked by:** 08 — 輔助分析（二）收編.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 兩項操作可經新入口以等價參數執行，產生的數字與圖表不變
 - [x] 舊寫法轉呼叫仍可執行並產生相同產物

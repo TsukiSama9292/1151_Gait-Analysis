@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 單一指令名稱可執行，無子命令時顯示說明且不執行任何操作
 - [x] 等價的模組執行入口與指令入口共用同一個分派器
