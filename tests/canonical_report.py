@@ -63,7 +63,7 @@ def _artifact(name: str, filename: str) -> Artifact:
 
 @lru_cache(maxsize=1)
 def canonical_report() -> ReportData:
-    """Assemble the report exactly as ``scripts/build_report_data.py`` does."""
+    """Assemble the report exactly as the ``gait report`` command does."""
 
     artifacts = {name: _artifact(name, filename) for name, filename in ARTEFACT_FILES.items()}
     readiness_source = ReadinessSource(
