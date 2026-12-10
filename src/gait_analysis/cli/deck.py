@@ -65,6 +65,7 @@ def load_validated_script(
     *,
     report_path: Path,
     report: ReportData,
+    require_clean: bool = True,
 ) -> ValidatedSpeakerScript:
     """Load the canonical claims and fail closed on stale or edited script data.
 
@@ -93,6 +94,7 @@ def load_validated_script(
         label="speaker script",
         design_complete=True,
         allowed_roles=("canonical", "draft"),
+        require_clean=require_clean,
     )
     if problems:
         raise StageError("deck", "; ".join(problems))
@@ -152,6 +154,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="override the manifest timestamp for tests; canonical runs use now",
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
     if CANONICAL_PAGE_PLAN.total_pages != 25:
         parser.error(
@@ -187,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
             asset_root=args.visuals.parent / "visuals",
             source_report_path=args.report,
             source_report_sha256=sha256_file(args.report),
+            require_clean=not args.allow_dirty,
         )
     except StageError as exc:
         parser.error(str(exc))
@@ -199,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
             script_manifest_path,
             report_path=args.report,
             report=report,
+            require_clean=not args.allow_dirty,
         )
     except StageError as exc:
         parser.error(str(exc))
@@ -255,6 +265,7 @@ def main(argv: list[str] | None = None) -> int:
             identity=identity,
             basename=args.basename,
             claims=script_claim_map,
+            allow_dirty=args.allow_dirty,
         )
     except StageError as exc:
         parser.error(str(exc))

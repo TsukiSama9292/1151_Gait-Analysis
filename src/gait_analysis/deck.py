@@ -420,6 +420,7 @@ def build_deck(
     identity: DeckIdentity,
     basename: str,
     claims: Mapping[str, str] | None = None,
+    allow_dirty: bool = False,
 ) -> DeckBuild:
     """Render the PPTX/PDF and fail unless the deck passes every QA gate."""
 
@@ -435,6 +436,7 @@ def build_deck(
         source_report_path=source_report_path,
         source_visuals_sha256=source_visuals_sha256,
         source_visuals_path=source_visuals_path,
+        allow_dirty=allow_dirty,
     )
     _validate_registry_assets(registry, repo_root=Path(repo_root))
     assets = {asset.id: asset for asset in registry.assets}
@@ -497,12 +499,13 @@ def _validate_build_provenance(
     source_report_path: str,
     source_visuals_sha256: str,
     source_visuals_path: str,
+    allow_dirty: bool = False,
 ) -> None:
     if report.provenance.artifact_role != "canonical":
         raise StageError("deck", "deck requires a canonical report run")
-    if report.provenance.git_dirty:
+    if report.provenance.git_dirty and not allow_dirty:
         raise StageError("deck", "deck cannot use a report produced from a dirty tree")
-    if deck_git_dirty:
+    if deck_git_dirty and not allow_dirty:
         raise StageError("deck", "a dirty deck build cannot be canonical")
     if not deck_git_commit:
         raise StageError("deck", "deck_git_commit is required")
@@ -510,7 +513,7 @@ def _validate_build_provenance(
         raise StageError("deck", "generated_at_utc is required")
     if not uv_lock_sha256:
         raise StageError("deck", "uv_lock_sha256 is required")
-    if registry.visuals_git_dirty:
+    if registry.visuals_git_dirty and not allow_dirty:
         raise StageError("deck", "visual registry was produced from a dirty tree")
     if not registry.visuals_git_commit:
         raise StageError("deck", "visual registry has no visual build commit")

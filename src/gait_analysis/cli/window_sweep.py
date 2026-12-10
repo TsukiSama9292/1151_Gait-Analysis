@@ -101,6 +101,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="exit 0 when the run is not canonical; the artefact role stays failed_debug",
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     if not args.reliability_results.is_file():
@@ -121,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         args.reliability_results,
         label="reliability",
         design_complete=reliability_payload.get("design_complete") is True,
+        require_clean=not args.allow_dirty,
     )
     if problems:
         parser.error("; ".join(problems))
@@ -274,7 +281,12 @@ def main(argv: list[str] | None = None) -> int:
             parity.match,
         ]
     )
-    canonical = design_complete and is_frozen_grid and is_frozen_parity and not manifest.git_dirty
+    canonical = (
+        design_complete
+        and is_frozen_grid
+        and is_frozen_parity
+        and (not manifest.git_dirty or args.allow_dirty)
+    )
 
     payload = {
         "run_id": manifest.run_id,

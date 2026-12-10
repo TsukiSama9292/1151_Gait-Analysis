@@ -1,0 +1,182 @@
+"""Tests for the canonical/all orchestration entry points (ticket 11)."""
+
+from __future__ import annotations
+
+import json
+import uuid
+from pathlib import Path
+
+import pytest
+
+from gait_analysis.cli import orchestrate
+
+# command name -> cli module whose ``main`` the orchestrator dispatches to
+STEP_MODULES = {
+    "parity": "gait_analysis.cli.pipeline_parity",
+    "reliability": "gait_analysis.cli.reliability",
+    "fusion": "gait_analysis.cli.fusion",
+    "internal": "gait_analysis.cli.internal",
+    "calibration": "gait_analysis.cli.calibration",
+    "weights": "gait_analysis.cli.weights",
+    "agreement": "gait_analysis.cli.agreement",
+    "transport": "gait_analysis.cli.transport",
+    "camera-stratified": "gait_analysis.cli.camera_stratified",
+    "stress": "gait_analysis.cli.stress_pose",
+    "window-sweep": "gait_analysis.cli.window_sweep",
+    "report": "gait_analysis.cli.report_data",
+    "visuals": "gait_analysis.cli.visuals",
+    "speaker-script": "gait_analysis.cli.speaker_script",
+    "deck": "gait_analysis.cli.deck",
+}
+
+CANONICAL_ORDER = [
+    "parity",
+    "reliability",
+    "fusion",
+    "internal",
+    "calibration",
+    "weights",
+    "agreement",
+    "transport",
+    "camera-stratified",
+    "stress",
+    "window-sweep",
+    "report",
+    "visuals",
+    "speaker-script",
+    "deck",
+]
+
+AUXILIARY = ["agreement", "transport", "camera-stratified", "stress", "window-sweep"]
+
+
+class Recorder:
+    """Fake step mains recording (command, argv) and returning a chosen code."""
+
+    def __init__(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        fail_at: str | None = None,
+        soft_fail_at: str | None = None,
+    ) -> None:
+        self.calls: list[tuple[str, list[str]]] = []
+        self.fail_at = fail_at
+        self.soft_fail_at = soft_fail_at
+        for name, module_path in STEP_MODULES.items():
+            monkeypatch.setattr(module_path + ".main", self._fake(name))
+
+    def _fake(self, name: str):
+        def fake(argv: list[str] | None = None) -> int:
+            resolved = list(argv or [])
+            self.calls.append((name, resolved))
+            role = "failed_debug" if name == self.soft_fail_at else "canonical"
+            for flag in ("--out", "--registry", "--manifest"):
+                if flag in resolved:
+                    out = Path(resolved[resolved.index(flag) + 1])
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    payload = {"artifact_role": role, "call": uuid.uuid4().hex}
+                    out.write_text(json.dumps(payload), encoding="utf-8")
+                    break
+            return 1 if name == self.fail_at else 0
+
+        return fake
+
+    @property
+    def names(self) -> list[str]:
+        return [name for name, _ in self.calls]
+
+    def argv_for(self, name: str) -> list[str]:
+        return dict(self.calls)[name]
+
+
+def _base_args(tmp_path: Path) -> list[str]:
+    return [
+        "--toaga-root",
+        str(tmp_path / "toaga"),
+        "--pilot-results",
+        str(tmp_path / "pilot.json"),
+        "--pose-root",
+        str(tmp_path / "pose"),
+        "--repo-root",
+        str(tmp_path),
+    ]
+
+
+def test_canonical_runs_main_chain_in_dependency_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorder = Recorder(monkeypatch)
+    assert orchestrate.main(_base_args(tmp_path)) == 0
+    assert recorder.names == CANONICAL_ORDER
+    out = capsys.readouterr().out
+    assert "deck" in out and "ok" in out
+
+
+def test_canonical_forwards_required_upstream_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder(monkeypatch)
+    assert orchestrate.main(_base_args(tmp_path)) == 0
+    assert str(tmp_path / "toaga") in recorder.argv_for("parity")
+    pilot_argv = recorder.argv_for("reliability")
+    assert str(tmp_path / "pilot.json") in pilot_argv
+    assert str(tmp_path / "pose") in recorder.argv_for("fusion")
+    # downstream steps read the upstream artefacts the chain just wrote
+    assert "pipeline_parity.json" in " ".join(pilot_argv)
+
+
+def test_canonical_stops_on_first_failure_without_running_downstream(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorder = Recorder(monkeypatch, fail_at="reliability")
+    assert orchestrate.main(_base_args(tmp_path)) == 1
+    assert recorder.names == ["parity", "reliability"]
+    out = capsys.readouterr().out
+    assert "reliability" in out and "fail" in out
+
+
+def test_allow_dirty_forwarded_only_when_explicitly_requested(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder(monkeypatch)
+    assert orchestrate.main([*_base_args(tmp_path), "--allow-dirty"]) == 0
+    assert "--allow-dirty" in recorder.argv_for("speaker-script")
+    assert "--allow-dirty" in recorder.argv_for("deck")
+
+    recorder2 = Recorder(monkeypatch)
+    assert orchestrate.main(_base_args(tmp_path)) == 0
+    assert "--allow-dirty" not in recorder2.argv_for("speaker-script")
+
+
+def test_rehearsal_seconds_forwarded_to_speaker_script_only_when_given(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder(monkeypatch)
+    assert orchestrate.main([*_base_args(tmp_path), "--rehearsal-seconds", "570"]) == 0
+    assert "570" in recorder.argv_for("speaker-script")
+    assert all("570" not in argv for name, argv in recorder.calls if name != "speaker-script")
+
+
+def test_all_adds_auxiliary_analyses_before_report_and_excludes_fetch_external_health(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder(monkeypatch)
+    assert orchestrate.main_all(_base_args(tmp_path)) == 0
+    for name in AUXILIARY:
+        assert name in recorder.names
+    assert recorder.names.index("weights") < recorder.names.index("agreement")
+    assert recorder.names.index("window-sweep") < recorder.names.index("report")
+    assert recorder.names.index("report") < recorder.names.index("deck")
+    for excluded in ("fetch", "external-transport", "health-gait", "preprocess"):
+        assert excluded not in recorder.names
+    # transport freezes its own seed default; the orchestrator must not override it
+    assert "--seed" not in recorder.argv_for("transport")
+
+
+def test_canonical_detects_failed_debug_artefact_despite_zero_exit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorder = Recorder(monkeypatch, soft_fail_at="fusion")
+    assert orchestrate.main(_base_args(tmp_path)) == 1
+    assert recorder.names == ["parity", "reliability", "fusion"]
+    assert "fusion fail" in capsys.readouterr().out

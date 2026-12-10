@@ -75,6 +75,12 @@ def main(argv: list[str] | None = None) -> int:
             "the artifact_role stays failed_debug"
         ),
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     for path, label in (
@@ -112,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         args.reliability_results,
         label="reliability",
         design_complete=reliability_payload.get("design_complete") is True,
+        require_clean=not args.allow_dirty,
     )
     fusion_design = fusion_payload.get("design")
     problems += validate_source_artefact(
@@ -120,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         args.fusion_results,
         label="fusion",
         design_complete=(isinstance(fusion_design, dict) and fusion_design.get("complete") is True),
+        require_clean=not args.allow_dirty,
     )
     internal_design = internal_payload.get("design")
     problems += validate_source_artefact(
@@ -130,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         design_complete=(
             isinstance(internal_design, dict) and internal_design.get("complete") is True
         ),
+        require_clean=not args.allow_dirty,
     )
     if problems:
         parser.error("; ".join(problems))
@@ -241,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
             "stage": "camera_stratified",
         },
     )
-    canonical = design_complete and not manifest.git_dirty
+    canonical = design_complete and (not manifest.git_dirty or args.allow_dirty)
 
     payload = {
         "run_id": manifest.run_id,

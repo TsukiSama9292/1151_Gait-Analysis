@@ -75,6 +75,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="override the report timestamp for tests; canonical runs use now",
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     if not args.readiness_source.is_file():
@@ -109,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
             path,
             label=name,
             design_complete=_design_complete(name, payload),
+            require_clean=not args.allow_dirty,
         )
         if problems:
             parser.error("; ".join(problems))
@@ -161,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
             panel_config=panel_config,
             page_plan=CANONICAL_PAGE_PLAN,
             git_dirty=manifest.git_dirty,
+            allow_dirty_artifacts=args.allow_dirty,
         )
     except StageError as exc:
         parser.error(str(exc))

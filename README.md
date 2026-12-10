@@ -56,22 +56,35 @@ outputs). The speaker-script and deck builders refuse a dirty tree; the report
 builder records `git_dirty` in its manifest, and a canonical release requires
 it to be false. Full chain, in order:
 
+All operations are also reachable through the single ``gait`` entry point
+(see `uv run gait --help` for the full list; the old per-script paths remain as
+thin forwarding shims). The whole main chain can be run in dependency order
+with one command, stopping at the first failure:
+
+```bash
+uv run gait canonical --toaga-root <path> --pilot-results <path> --pose-root <path>
+# local reproduction on a dirty tree (manifests still record git_dirty):
+uv run gait canonical --toaga-root <path> --pilot-results <path> --pose-root <path> --allow-dirty
+# main chain plus auxiliary analyses:
+uv run gait all --toaga-root <path> --pilot-results <path> --pose-root <path> --allow-dirty
+```
+
 ```bash
 # 0. Upstream measurements (only when inputs or code changed; each writes
 #    its artefact + manifest and must be committed before the next step).
-uv run python scripts/run_calibration.py
+uv run gait calibration
 # Commit results/calibration.json + manifest now: run_weights refuses a
 # dirty tree, so an uncommitted calibration artefact fails it closed.
-uv run python scripts/run_weights.py
+uv run gait weights
 # Commit results/weight_exploration.json + manifest.
 
 # 1. Rebuild the typed report from the canonical result artefacts.
-uv run python scripts/build_report_data.py
+uv run gait report
 # Commit deck_numbers.json + its manifest before step 2: later builders
 # require a clean tree outside their own outputs.
 
 # 2. Rebuild charts and the visual registry from deck_numbers.json.
-uv run python scripts/build_visuals.py
+uv run gait visuals
 # Commit visual_assets.json + results/visuals/ before step 3.
 
 # 3. Rebuild the 570-second speaker script (30 s buffer) and its Markdown docs.
@@ -79,7 +92,7 @@ uv run python scripts/build_visuals.py
 # stays a draft with rehearsal.status=pending_human. A measured 570–600 s
 # rehearsal makes it canonical. Commit the generated script and docs before
 # step 4, because the deck builder requires a clean tree.
-uv run python scripts/build_speaker_script.py
+uv run gait speaker-script
 # (alternative, after a measured rehearsal: add --rehearsal-seconds <seconds>)
 # Commit speaker_script.json + manifest and docs/speaker-script.md + docs/qa.md.
 
@@ -88,13 +101,13 @@ uv run python scripts/build_speaker_script.py
 # canonical report, visuals, and the speaker script claims, and records the
 # script hash in its manifest. PPTX/PDF land in results/deck/ (git-ignored);
 # commit only results/deck_manifest.json.
-uv run python scripts/build_deck.py
+uv run gait deck
 
 # 5. Rebuild the optional Health&Gait single-model appendix. This is an
 # AlphaPose-only portability check, not full-scheme transport and not a
 # validated transport claim. It also requires a clean tree; a dirty run
 # writes *.failed.json.
-uv run python scripts/run_health_gait_appendix.py
+uv run gait health-gait
 # Commit results/health_gait_appendix.json + manifest + pose manifest +
 # participant CSV and docs/health-gait-appendix.md.
 ```
@@ -114,7 +127,7 @@ artefact references a different report run or hash than `deck_numbers.json`.
 .agents/skills/      agent skills
 .scratch/            local specs and tickets
 src/gait_analysis/   library code
-scripts/             one-off entry points and agent tooling
+scripts/             backward-compatible shims and agent tooling (canonical entry: `uv run gait`)
 tests/               unit and golden-clip/synthetic fixtures
 data/                git-ignored raw and derived data
 docs/                external transport protocol; agent rules under docs/agents/

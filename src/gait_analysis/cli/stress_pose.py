@@ -86,6 +86,12 @@ def main(argv: list[str] | None = None) -> int:
             "written to the .failed artefact and never to the canonical path"
         ),
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     for path, label in (
@@ -121,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         args.reliability_results,
         label="reliability",
         design_complete=reliability_payload.get("design_complete") is True,
+        require_clean=not args.allow_dirty,
     )
     internal_design = internal_payload.get("design")
     validate_source_artefact(
@@ -132,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
         design_complete=(
             isinstance(internal_design, dict) and internal_design.get("complete") is True
         ),
+        require_clean=not args.allow_dirty,
     )
     validate_internal_reliability_link(
         parser,
@@ -139,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         reliability_payload,
         reliability_sha256=sha256_file(args.reliability_results),
         reliability_manifest_sha256=sha256_file(reliability_manifest_path),
+        allow_dirty=args.allow_dirty,
     )
     predictions = load_reliability_predictions(reliability_payload)
     clip_ids = sorted({row.clip_id for row in predictions})
@@ -248,7 +257,9 @@ def main(argv: list[str] | None = None) -> int:
             clean_is_reference,
         ]
     )
-    canonical = design_complete and clean_parity["match"] and not manifest.git_dirty
+    canonical = (
+        design_complete and clean_parity["match"] and (not manifest.git_dirty or args.allow_dirty)
+    )
 
     payload = {
         "run_id": manifest.run_id,
@@ -385,6 +396,7 @@ def validate_internal_reliability_link(
     *,
     reliability_sha256: str,
     reliability_manifest_sha256: str,
+    allow_dirty: bool = False,
 ) -> None:
     """Require the internal run to name the supplied reliability artefact.
 
@@ -410,7 +422,9 @@ def validate_internal_reliability_link(
         parser.error(
             "internal source_reliability run_id does not match the supplied reliability run"
         )
-    if link.get("artifact_role") != "canonical" or link.get("git_dirty") is not False:
+    if link.get("artifact_role") != "canonical" or (
+        link.get("git_dirty") is not False and not allow_dirty
+    ):
         parser.error("internal source_reliability is not a clean canonical run")
 
 
@@ -465,6 +479,7 @@ def validate_source_artefact(
     *,
     label: str,
     design_complete: bool,
+    require_clean: bool = True,
 ) -> None:
     """Reject a source artefact that is not a finished canonical run."""
 
@@ -472,7 +487,7 @@ def validate_source_artefact(
         parser.error(f"{label} artefact is not canonical: {path}")
     if not design_complete:
         parser.error(f"{label} artefact is not design-complete: {path}")
-    if payload.get("git_dirty") is not False:
+    if require_clean and payload.get("git_dirty") is not False:
         parser.error(f"{label} artefact was produced from a dirty tree: {path}")
     if payload.get("run_id") != manifest.get("run_id"):
         parser.error(f"{label} artefact run_id does not match its manifest")

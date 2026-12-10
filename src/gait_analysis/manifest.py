@@ -328,6 +328,7 @@ def validate_source_artefact(
     label: str,
     design_complete: bool,
     allowed_roles: Sequence[str] = ("canonical",),
+    require_clean: bool = True,
 ) -> list[str]:
     """Return provenance problems for a source artefact.
 
@@ -344,7 +345,7 @@ def validate_source_artefact(
         problems.append(f"{label} artefact role {role!r} is not canonical: {path}")
     if not design_complete:
         problems.append(f"{label} artefact is not design-complete: {path}")
-    if payload.get("git_dirty") is not False:
+    if require_clean and payload.get("git_dirty") is not False:
         problems.append(f"{label} artefact was produced from a dirty tree: {path}")
     if payload.get("run_id") != manifest.get("run_id"):
         problems.append(f"{label} artefact run_id does not match its manifest")

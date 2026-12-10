@@ -72,6 +72,12 @@ def main(argv: list[str] | None = None) -> int:
             "the artifact_role stays failed_debug"
         ),
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     if not args.reliability_results.is_file():
@@ -92,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         reliability_payload,
         reliability_manifest,
         args.reliability_results,
+        require_clean=not args.allow_dirty,
     )
     predictions = load_reliability_predictions(reliability_payload)
     clip_ids = sorted({row.clip_id for row in predictions})
@@ -152,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     participants_complete = result.n_participants == args.expected_participants
     clips_complete = result.n_clips == args.expected_clips
     design_complete = participants_complete and clips_complete
-    canonical = design_complete and not manifest.git_dirty
+    canonical = design_complete and (not manifest.git_dirty or args.allow_dirty)
 
     sharpness_folds = [row.thresholds.sharpness is not None for row in result.thresholds]
     sharpness_observed = any(
@@ -319,6 +326,8 @@ def validate_source_artefact(
     payload: dict,
     manifest: dict,
     path: Path,
+    *,
+    require_clean: bool = True,
 ) -> None:
     """Reject a source artefact that is not the frozen canonical reliability run."""
 
@@ -326,7 +335,7 @@ def validate_source_artefact(
         parser.error(f"reliability artefact is not canonical: {path}")
     if payload.get("design_complete") is not True:
         parser.error(f"reliability artefact is not design-complete: {path}")
-    if payload.get("git_dirty") is not False:
+    if require_clean and payload.get("git_dirty") is not False:
         parser.error(f"reliability artefact was produced from a dirty tree: {path}")
     if payload.get("run_id") != manifest.get("run_id"):
         parser.error("reliability artefact run_id does not match its manifest")

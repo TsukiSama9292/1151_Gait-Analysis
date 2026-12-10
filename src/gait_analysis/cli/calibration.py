@@ -63,6 +63,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reliability-manifest", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     internal_manifest_path = args.internal_manifest or args.internal_results.with_suffix(
@@ -100,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         reliability_path=args.reliability_results,
         reliability_payload=reliability_payload,
         reliability_manifest=reliability_manifest,
+        require_clean=not args.allow_dirty,
     )
 
     config = ConformalCalibrationConfig()
@@ -266,7 +273,9 @@ def main(argv: list[str] | None = None) -> int:
         "risk_conditional": (asdict(risk_conditional) if risk_conditional is not None else None),
         "risk_conditional_error": risk_conditional_error,
         "artifact_role": (
-            "canonical" if design_complete and not manifest.git_dirty else "failed_debug"
+            "canonical"
+            if design_complete and (not manifest.git_dirty or args.allow_dirty)
+            else "failed_debug"
         ),
     }
 

@@ -220,4 +220,4 @@ participant ID 是 pseudonymous，身份映射在 repo 外；raw video、frames�
 2. 至少排練三次並計時；最後一次錄音或錄影，檢查語速、停頓與轉場。
 3. 目標 570–600 秒（9:30–10:00）；超過 10:00 時先砍動機與方法的細節，不砍成果區段的證據。
 4. 10 分鐘版本只加解釋與停頓，不新增主題或數字。
-5. 實測後以 `uv run python scripts/build_speaker_script.py --rehearsal-seconds <秒數>` 重跑；實測通過才標成 canonical。
+5. 實測後以 `uv run gait speaker-script --rehearsal-seconds <秒數>` 重跑；實測通過才標成 canonical。

@@ -38,6 +38,7 @@ def validate_internal_fusion_reliability_chain(
     fusion: SourceArtefact,
     reliability: SourceArtefact,
     require_design_complete: bool = True,
+    require_clean: bool = True,
 ) -> list[str]:
     """Return every provenance problem in the canonical source trio.
 
@@ -55,6 +56,7 @@ def validate_internal_fusion_reliability_chain(
                 source.path,
                 label=source.label,
                 design_complete=(source.design_complete if require_design_complete else True),
+                require_clean=require_clean,
             )
         )
     if problems:
@@ -99,6 +101,7 @@ def require_canonical_sources(
     reliability_payload: Mapping[str, Any],
     reliability_manifest: Mapping[str, Any],
     require_design_complete: bool = True,
+    require_clean: bool = True,
 ) -> None:
     """Abort with a parser error unless the canonical trio is consistent."""
 
@@ -129,6 +132,7 @@ def require_canonical_sources(
             design_complete=reliability_payload.get("design_complete") is True,
         ),
         require_design_complete=require_design_complete,
+        require_clean=require_clean,
     )
     if problems:
         parser.error("; ".join(problems))

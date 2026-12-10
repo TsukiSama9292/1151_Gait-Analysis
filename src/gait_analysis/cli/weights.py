@@ -280,6 +280,7 @@ def _load_inputs(parser: argparse.ArgumentParser, args: argparse.Namespace) -> d
         reliability_payload=reliability_payload,
         reliability_manifest=reliability_manifest,
         require_design_complete=False,
+        require_clean=not args.allow_dirty,
     )
     return {
         "internal_path": args.internal_results,
@@ -555,6 +556,7 @@ def _build_payload(
     design_complete: bool,
     design_problems: list[str],
     protocol_complete: bool,
+    allow_dirty: bool = False,
 ) -> dict[str, Any]:
     grid = analysis["grid"]
     fine = analysis["fine"]
@@ -576,7 +578,12 @@ def _build_payload(
     excluded_details = _excluded_clip_details(inputs["fusion_payload"], triplets.excluded_clip_keys)
     artifact_role = (
         "canonical"
-        if design_complete and protocol_complete and not manifest.git_dirty and reproduction_match
+        if (
+            design_complete
+            and protocol_complete
+            and (not manifest.git_dirty or allow_dirty)
+            and reproduction_match
+        )
         else "failed_debug"
     )
     claim_role = "exploratory_secondary" if artifact_role == "canonical" else "none"
@@ -912,6 +919,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reliability-manifest", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     inputs = _load_inputs(parser, args)
@@ -966,6 +979,7 @@ def main(argv: list[str] | None = None) -> int:
         design_complete=design_complete,
         design_problems=design_problems,
         protocol_complete=protocol_complete,
+        allow_dirty=args.allow_dirty,
     )
     target = canonical_out if payload["artifact_role"] == "canonical" else failed_out
     write_json_atomic(target, payload)

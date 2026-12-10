@@ -59,6 +59,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="write a dirty-tree run to --out instead of the .failed artefact",
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     for path in (args.parity_results, args.pilot_results):
@@ -143,7 +149,9 @@ def main(argv: list[str] | None = None) -> int:
         config=config,
     )
     design_complete = report.n_participants == args.expected_participants
-    canonical = design_complete and (not manifest.git_dirty or args.allow_failed)
+    canonical = design_complete and (
+        not manifest.git_dirty or args.allow_failed or args.allow_dirty
+    )
 
     payload = {
         "run_id": manifest.run_id,

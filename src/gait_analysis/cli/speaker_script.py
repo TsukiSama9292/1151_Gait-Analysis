@@ -95,6 +95,7 @@ def load_validated_report(
     report_path: Path,
     report_manifest_path: Path,
     repo_root: Path,
+    allow_dirty: bool = False,
 ) -> ValidatedReport:
     """Load and fail-closed validate the canonical report and its manifest."""
 
@@ -116,6 +117,7 @@ def load_validated_report(
         report_path,
         label="report",
         design_complete=True,
+        require_clean=not allow_dirty,
     )
     if problems:
         raise StageError("speaker-script", "; ".join(problems))
@@ -128,7 +130,7 @@ def load_validated_report(
         raise StageError("speaker-script", f"cannot read canonical report: {exc}") from exc
     if report.provenance.artifact_role != "canonical":
         raise StageError("speaker-script", "speaker script requires a canonical report")
-    if report.provenance.git_dirty:
+    if report.provenance.git_dirty and not allow_dirty:
         raise StageError(
             "speaker-script",
             "speaker script cannot use a report produced from a dirty tree",
@@ -155,6 +157,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="measured rehearsal duration; omit until a human rehearsal exists",
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
     report_manifest_path = args.report_manifest or _report_manifest(args.report)
     repo_root = args.repo_root.resolve()
@@ -164,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             args.report,
             report_manifest_path,
             repo_root,
+            allow_dirty=args.allow_dirty,
         )
     except StageError as exc:
         parser.error(str(exc))
@@ -225,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
             "rehearsal": {**asdict(rehearsal), "status": rehearsal.status},
         },
     )
-    if manifest.git_dirty:
+    if manifest.git_dirty and not args.allow_dirty:
         parser.error("a speaker script artefact requires a clean tree")
 
     payload: dict[str, Any] = {

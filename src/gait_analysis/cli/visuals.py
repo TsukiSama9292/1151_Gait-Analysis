@@ -47,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="override the visual build timestamp for tests; canonical runs use now",
     )
+    parser.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="allow dirty-tree source artefacts for local reproduction; "
+        "manifests still record git_dirty",
+    )
     args = parser.parse_args(argv)
 
     if not args.report.is_file():
@@ -56,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         report = report_from_payload(payload)
     except StageError as exc:
         parser.error(str(exc))
-    if report.provenance.git_dirty:
+    if report.provenance.git_dirty and not args.allow_dirty:
         parser.error("report payload was produced from a dirty tree")
     if payload.get("run_id") != report.provenance.run_id:
         parser.error("report envelope run_id disagrees with provenance")
@@ -69,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.registry.resolve().parent != (args.repo_root / "results").resolve():
         parser.error("--registry must live in results/")
     dirty = git_dirty(args.repo_root, ignore_paths=(args.out_dir, args.registry))
-    if dirty:
+    if dirty and not args.allow_dirty:
         parser.error("visual build requires a clean tree outside its own outputs")
 
     generated_at = args.generated_at_utc or datetime.now(UTC).isoformat()
@@ -83,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
             source_report_path=args.report,
             visuals_git_commit=git_commit(args.repo_root),
             visuals_git_dirty=dirty,
+            allow_dirty=args.allow_dirty,
             uv_lock_sha256=sha256_file(args.repo_root / "uv.lock"),
         )
         registry_payload = visual_registry_to_payload(registry)
@@ -93,6 +100,7 @@ def main(argv: list[str] | None = None) -> int:
             asset_root=args.out_dir,
             source_report_path=args.report,
             source_report_sha256=sha256_file(args.report),
+            require_clean=not args.allow_dirty,
         )
     except StageError as exc:
         parser.error(str(exc))
