@@ -1,23 +1,14 @@
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 from health_gait_fixtures import build_health_gait_tree, clean_git_repo, write_health_gait_metadata
 
+from gait_analysis.cli import health_gait_appendix as run_health_gait_appendix
 from gait_analysis.manifest import sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "run_health_gait_appendix",
-    REPO_ROOT / "scripts" / "run_health_gait_appendix.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_health_gait_appendix = importlib.util.module_from_spec(_SPEC)
-sys.modules[_SPEC.name] = run_health_gait_appendix
-_SPEC.loader.exec_module(run_health_gait_appendix)
 
 PARTICIPANTS = {
     "PA001": (25.0, 0),

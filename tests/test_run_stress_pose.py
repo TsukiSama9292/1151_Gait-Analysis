@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.util
 import math
 from dataclasses import replace
 from pathlib import Path
@@ -11,17 +10,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from gait_analysis.cli import stress_pose as run_stress_pose
 from gait_analysis.evaluation import SubjectError
 from gait_analysis.stress import MethodStressMetrics
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "run_stress_pose",
-    REPO_ROOT / "scripts" / "run_stress_pose.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_stress_pose = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_stress_pose)
 
 METHOD_MAES = {
     "B1": 2.0,

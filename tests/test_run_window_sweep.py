@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import math
 import subprocess
@@ -11,17 +10,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from gait_analysis.cli import window_sweep as run_window_sweep
 from gait_analysis.manifest import config_hash, sha256_file
 from gait_analysis.reliability import ReliabilityFeatures, ReliabilityPrediction
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "run_window_sweep",
-    REPO_ROOT / "scripts" / "run_window_sweep.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_window_sweep = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_window_sweep)
 
 MODELS = ("Alphapose", "Detectron", "OpenPose")
 REFERENCES = {"OAW01": 100.0, "OAW02": 120.0}
