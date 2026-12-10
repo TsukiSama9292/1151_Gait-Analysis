@@ -60,13 +60,14 @@ it to be false. Full chain, in order:
 # 0. Upstream measurements (only when inputs or code changed; each writes
 #    its artefact + manifest and must be committed before the next step).
 uv run python scripts/run_calibration.py
+# Commit results/calibration.json + manifest now: run_weights refuses a
+# dirty tree, so an uncommitted calibration artefact fails it closed.
 uv run python scripts/run_weights.py
-# Commit results/calibration.json(+manifest) and
-# results/weight_exploration.json(+manifest).
+# Commit results/weight_exploration.json + manifest.
 
 # 1. Rebuild the typed report from the canonical result artefacts.
 uv run python scripts/build_report_data.py
-# Commit deck_numbers.json + its manifest before step 3: later builders
+# Commit deck_numbers.json + its manifest before step 2: later builders
 # require a clean tree outside their own outputs.
 
 # 2. Rebuild charts and the visual registry from deck_numbers.json.
@@ -79,7 +80,7 @@ uv run python scripts/build_visuals.py
 # rehearsal makes it canonical. Commit the generated script and docs before
 # step 4, because the deck builder requires a clean tree.
 uv run python scripts/build_speaker_script.py
-uv run python scripts/build_speaker_script.py --rehearsal-seconds <seconds>
+# (alternative, after a measured rehearsal: add --rehearsal-seconds <seconds>)
 # Commit speaker_script.json + manifest and docs/speaker-script.md + docs/qa.md.
 
 # 4. Rebuild the canonical 25-page deck; it fails closed if the report,

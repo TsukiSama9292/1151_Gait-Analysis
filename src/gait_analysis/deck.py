@@ -97,7 +97,11 @@ PAIR_BODY_LINE_SPACING = 0.86
 PAIR_VISUAL_TOP_IN = 1.56
 PAIR_VISUAL_BOTTOM_IN = 5.86
 PAIR_BODY_WIDTH_IN = 12.03
+# References body size. The spec floors footnotes at 12pt; the full
+# 17-entry bibliography fits the two-column references slide only at 11pt,
+# so the exception is documented here and floored separately below.
 REFERENCES_FONT_PT = 11
+REFERENCES_MIN_FONT_PT = 11
 
 
 class DeckReport(Protocol):
@@ -1154,7 +1158,15 @@ def _references_texts(plan: SlidePlan) -> dict[str, str]:
     texts = {"title": plan.title}
     if plan.takeaway:
         texts["takeaway"] = plan.takeaway
-    groups = _split_even(plan.content, 2)
+    # Balance columns by estimated rendered lines (column width 4.14in usable),
+    # not by entry count — early entries are much longer than late ones.
+    groups: list[list[str]] = [[], []]
+    heights = [0, 0]
+    for ref in plan.content:
+        lines = _estimate_lines(ref, font_pt=REFERENCES_FONT_PT, width_in=4.14)
+        index = heights.index(min(heights))
+        groups[index].append(ref)
+        heights[index] += lines
     for index, group in enumerate(groups):
         if group:
             texts[f"body:{index}"] = "\n".join(group)
@@ -1797,7 +1809,7 @@ def _audit_typography(
             if shape.name == "title" and smallest < 28:
                 problems.append(f"p{index} title font {smallest:g}pt is below 28pt")
             elif shape.name.startswith("body"):
-                minimum = REFERENCES_FONT_PT if slide_plan.section == "references" else 18
+                minimum = REFERENCES_MIN_FONT_PT if slide_plan.section == "references" else 18
                 if smallest < minimum:
                     problems.append(
                         f"p{index} {shape.name} font {smallest:g}pt is below {minimum}pt"

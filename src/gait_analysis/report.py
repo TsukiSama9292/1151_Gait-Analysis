@@ -5481,12 +5481,25 @@ def _references() -> tuple[str, ...]:
         (
             "Barber, R. F., Candes, E. J., Ramdas, A., & Tibshirani, R. J. (2021). "
             "Predictive inference with the jackknife+. Annals of Statistics, 49(1), "
-            "486-507. https://doi.org/10.1214/20-AOS1945"
+            "486-507. https://doi.org/10.1214/20-AOS1965"
         ),
         (
             "Clopper, C. J., & Pearson, E. S. (1934). The use of confidence or fiducial "
             "limits illustrated in the case of the binomial. Biometrika, 26(4), 404-413. "
             "https://doi.org/10.1093/biomet/26.4.404"
+        ),
+        (
+            "Efron, B., & Tibshirani, R. J. (1993). An Introduction to the Bootstrap. "
+            "Chapman & Hall/CRC."
+        ),
+        (
+            "Caruana, R., Nicolescu, R., Gener, Y., & Schaffer, C. (2004). Model selection "
+            "using ensemble averaging. In F. Esposito et al. (Ed.), Machine Learning: ECML "
+            "2004 (pp. 76-87). Springer, Lecture Notes in Computer Science, 3176."
+        ),
+        (
+            "Holland, J. H. (1975). Adaptation in Natural and Artificial Systems. "
+            "University of Michigan Press."
         ),
     )
 

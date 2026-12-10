@@ -88,8 +88,10 @@ diagnose, predict falls, or prescribe treatment.
   Exploratory secondary only: a negative result (CI includes zero / no
   pre-registered advantage) is reported as no evidence of improvement, never
   promoted to a primary claim.
-- **Risk-conditional calibration** — descriptive coverage/width split by a
-  pre-registered risk score; not a validated decision rule.
+- **Risk-conditional calibration** — descriptive coverage/width split by the
+  reliability model's predicted-error score (LOSO sigma-hat); the grouping
+  rule is pre-registered, the score itself is model output. Not a validated
+  decision rule.
 - **Deck numbers** — `results/deck_numbers.json` is the single number source
   for the deck and the speaker script; every spoken/printed measurement is
   rendered through the report's `number_text`, never hand-typed.
