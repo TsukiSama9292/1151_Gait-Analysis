@@ -1390,7 +1390,7 @@ def _speaker_notes(
             units = asset.units if asset.units else "—"
             lines.append(
                 f"- 圖 {figure_number} {asset.id} n={n_text} 單位={units} "
-                f"來源={asset.source} sha256={asset.sha256[:12]}"
+                f"來源={_short_source(asset.source)} sha256={asset.sha256[:12]}"
             )
             if asset.takeaway:
                 lines.append(f"- {asset.id} takeaway：{asset.takeaway}")

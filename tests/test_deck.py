@@ -638,14 +638,16 @@ def test_no_visible_slide_text_names_files_or_paths(valid_build) -> None:
     prs = Presentation(valid_build.pptx_path)
     offenders: list[str] = []
     for index, slide in enumerate(prs.slides, start=1):
-        for shape in slide.shapes:
-            if not shape.has_text_frame:
-                continue
-            text = shape.text_frame.text
+        texts = [
+            (shape.name, shape.text_frame.text) for shape in slide.shapes if shape.has_text_frame
+        ]
+        if slide.has_notes_slide:
+            texts.append(("notes", slide.notes_slide.notes_text_frame.text))
+        for name, text in texts:
             for hit in file_name.findall(text):
-                offenders.append(f"p{index} {shape.name}: file name {hit!r}")
+                offenders.append(f"p{index} {name}: file name {hit!r}")
             for hit in repo_path.findall(text):
-                offenders.append(f"p{index} {shape.name}: path {hit!r}")
+                offenders.append(f"p{index} {name}: path {hit!r}")
     assert offenders == []
 
 
