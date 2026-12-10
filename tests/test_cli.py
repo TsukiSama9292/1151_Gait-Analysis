@@ -1,0 +1,58 @@
+"""Tests for the unified ``gait`` command dispatcher (ticket 01)."""
+
+from __future__ import annotations
+
+import pytest
+
+from gait_analysis import cli
+
+EXPECTED_COMMANDS = {
+    "fetch",
+    "preprocess",
+    "parity",
+    "reliability",
+    "fusion",
+    "internal",
+    "calibration",
+    "weights",
+    "agreement",
+    "transport",
+    "camera-stratified",
+    "stress",
+    "window-sweep",
+    "external-transport",
+    "health-gait",
+    "report",
+    "visuals",
+    "speaker-script",
+    "deck",
+    "canonical",
+    "all",
+}
+
+
+def test_inventory_matches_authoritative_command_list() -> None:
+    assert set(cli.COMMANDS) == EXPECTED_COMMANDS
+    for name, command in cli.COMMANDS.items():
+        assert command.description, name
+        assert command.module, name
+
+
+def test_no_arguments_shows_inventory_and_returns_two(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main([]) == 2
+    out = capsys.readouterr().out
+    for name in EXPECTED_COMMANDS:
+        assert name in out
+
+
+def test_help_returns_zero_and_lists_commands(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["--help"]) == 0
+    out = capsys.readouterr().out
+    assert "calibration" in out
+    assert "canonical" in out
+
+
+def test_unknown_command_fails(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["no-such-command"]) == 2
+    err = capsys.readouterr().err
+    assert "no-such-command" in err
