@@ -1,7 +1,7 @@
 # Spec — 高齡者影片步頻量測的可信度
 
 **Feature slug:** cadence-trustworthiness  
-**Status:** ready-for-agent  
+**Status:** completed  
 **Date:** 2026-12-02  
 **Branch:** `feat/cadence-trustworthiness`  
 **Owner:** 研究者（AI/CV）＋ 臨床評估與研究作業  

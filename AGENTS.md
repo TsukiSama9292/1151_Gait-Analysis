@@ -268,11 +268,14 @@ uv run pytest
 ## Data & analysis runs
 
 ```bash
-# One-off scripts are thin wrappers over src/gait_analysis/
-uv run python scripts/<script>.py --help
+# All research operations go through the unified gait entry point
+# (old per-script paths under scripts/ remain as thin forwarding shims).
+uv run gait --help
+uv run gait <command> --help
+uv run gait <command> [args...]
 
-# Example shape once the CLI lands
-uv run python -m gait_analysis --config configs/<name>.toml --input <recording>
+# Equivalent module entry point
+uv run python -m gait_analysis <command> [args...]
 ```
 
 Rules:

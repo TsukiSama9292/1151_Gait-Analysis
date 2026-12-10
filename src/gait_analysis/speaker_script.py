@@ -918,7 +918,7 @@ def render_markdown(script: SpeakerScript, rehearsal: Rehearsal | None = None) -
             f"（{_mmss(MIN_REHEARSAL_SECONDS)}–{_mmss(MAX_REHEARSAL_SECONDS)}）；"
             f"超過 {_mmss(MAX_REHEARSAL_SECONDS)} 時先砍動機與方法的細節，不砍成果區段的證據。",
             "4. 10 分鐘版本只加解釋與停頓，不新增主題或數字。",
-            "5. 實測後以 `uv run python scripts/build_speaker_script.py "
+            "5. 實測後以 `uv run gait speaker-script "
             "--rehearsal-seconds <秒數>` 重跑；實測通過才標成 canonical。",
             "",
         ]

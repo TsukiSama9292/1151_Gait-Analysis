@@ -329,6 +329,8 @@ def test_markdown_contains_timing_qa_and_provenance() -> None:
     assert "## 問與答" in markdown
     assert "為什麼只有 11 位" in markdown
     assert "尚未實測" in markdown
+    assert "uv run gait speaker-script" in markdown
+    assert "scripts/build_speaker_script.py" not in markdown
     assert "{" not in markdown
 
 

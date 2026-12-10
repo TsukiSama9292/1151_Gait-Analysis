@@ -8,7 +8,7 @@ generalisation beyond the tested population, reference system, camera setup, and
 recording protocol.
 
 The research rationale and pre-registered gates live in
-`.scratch/cadence-trustworthiness/spec.md`; domain vocabulary is in `CONTEXT.md`.
+`.scratch/archive/cadence-trustworthiness/spec.md`; domain vocabulary is in `CONTEXT.md`.
 This document is the operational contract.
 
 The typed evaluator lives in `src/gait_analysis/external.py`; the artefact and

@@ -52,6 +52,14 @@ def test_help_returns_zero_and_lists_commands(capsys: pytest.CaptureFixture[str]
     assert "canonical" in out
 
 
+@pytest.mark.parametrize("name", sorted(EXPECTED_COMMANDS))
+def test_each_command_help_exits_zero(name: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main([name, "--help"])
+    assert excinfo.value.code == 0
+    assert capsys.readouterr().out.strip()
+
+
 def test_unknown_command_fails(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["no-such-command"]) == 2
     err = capsys.readouterr().err
