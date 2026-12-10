@@ -70,7 +70,7 @@ class Recorder:
             resolved = list(argv or [])
             self.calls.append((name, resolved))
             role = "failed_debug" if name == self.soft_fail_at else "canonical"
-            for flag in ("--out", "--registry", "--manifest"):
+            for flag in orchestrate._OUTPUT_FLAGS:
                 if flag in resolved:
                     out = Path(resolved[resolved.index(flag) + 1])
                     out.parent.mkdir(parents=True, exist_ok=True)
