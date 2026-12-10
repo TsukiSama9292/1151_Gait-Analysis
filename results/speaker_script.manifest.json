@@ -1,17 +1,17 @@
 {
-  "run_id": "20261209T070838097194Z-d984b020-832df9",
-  "created_at_utc": "2026-12-09T07:08:38.097194+00:00",
-  "finished_at_utc": "2026-12-09T07:08:38.110533+00:00",
-  "git_commit": "6a546da2dc5db0444bdc10b10393abd0f6ad7d76",
+  "run_id": "20261210T044058253468Z-93fdf680-acbd57",
+  "created_at_utc": "2026-12-10T04:40:58.253468+00:00",
+  "finished_at_utc": "2026-12-10T04:40:58.265378+00:00",
+  "git_commit": "5c1fe21856f1b9acca3ab5bdb9d62cfad2f0e20d",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
     "schema_version": "speaker-script/1",
     "report": "results/deck_numbers.json",
     "report_manifest": "results/deck_numbers.manifest.json",
-    "report_sha256": "d7323dbe0076406ae18cff04763f0338e52546d16a5848ef81aaa7473c72fd16",
-    "report_manifest_sha256": "c3292f02cf414acc30b1bd77aeffee259db1de1f10fcecfcc210db40f0006419",
-    "report_run_id": "20261209T070631757337Z-ec1eadcb-458c39",
+    "report_sha256": "be27b88c0b008697510ab9f0cf776dc1f507b9b6ccc77c20ac142d47811bed01",
+    "report_manifest_sha256": "479434e83dce1297ff1d62aaaa4e3f4fce43824df38e3c21edbef0aaac0dc8cb",
+    "report_run_id": "20261210T043844950873Z-ec1eadcb-b4bcc5",
     "speaking_rate_cpm": 220,
     "script_seconds": 570,
     "buffer_seconds": 30,
@@ -25,7 +25,7 @@
       "qa_doc": "docs/qa.md"
     }
   },
-  "config_sha256": "d984b0205787e83751fcb6fe15c200363a55915c6a47e237492c84d483055fa3",
+  "config_sha256": "93fdf6801e43bca365c1584d66e732ba3ec5799eafca2ca16112383a2b0e896e",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -44,29 +44,29 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "d7323dbe0076406ae18cff04763f0338e52546d16a5848ef81aaa7473c72fd16",
-      "bytes": 1185345
+      "sha256": "be27b88c0b008697510ab9f0cf776dc1f507b9b6ccc77c20ac142d47811bed01",
+      "bytes": 1186233
     },
     {
       "path": "results/deck_numbers.manifest.json",
-      "sha256": "c3292f02cf414acc30b1bd77aeffee259db1de1f10fcecfcc210db40f0006419",
+      "sha256": "479434e83dce1297ff1d62aaaa4e3f4fce43824df38e3c21edbef0aaac0dc8cb",
       "bytes": 5178
     }
   ],
   "outputs": [
     {
       "path": "results/speaker_script.json",
-      "sha256": "74158e85ea15bd28893fe0a5d4b4c9c1799a7afef093ba77b1db6cb812feefdd",
+      "sha256": "b03bec0a9cb50a9ae704ba4966ee5c31020e00fbfeba89e9aa8576e0cded738c",
       "bytes": 21745
     },
     {
       "path": "docs/speaker-script.md",
-      "sha256": "324a426d9ff741cdae95b532de341e8e89fd07dc2a5a01366df6a615860e830e",
+      "sha256": "9fcc0a4ae3b6194473e065be7d8ec6754bb479dc7759805223769bd694abd7c3",
       "bytes": 15919
     },
     {
       "path": "docs/qa.md",
-      "sha256": "52d304f3e9eaf2d6287022618fd68d869fa3028eea70c53f4401bc5dfd8e1fde",
+      "sha256": "9979d30bf6a54274869acac55634b1122f7ffa16d1b7bac2b4f96ff3890e0624",
       "bytes": 7002
     }
   ],
