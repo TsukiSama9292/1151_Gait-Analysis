@@ -1583,7 +1583,7 @@ def _render_provenance(report: ReportData, path: Path) -> None:
         path,
         title="Provenance：report run 與 canonical artefacts",
         body="\n".join(lines),
-        footer="路徑已 redact；完整 hash 見 deck_numbers.json 與 manifest。",
+        footer="路徑已遮蔽；完整 hash 見彙總報告資料與 provenance 紀錄。",
         mono=True,
         small=True,
     )

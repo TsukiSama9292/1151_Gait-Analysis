@@ -572,9 +572,7 @@ def _render_pptx(
     prs.core_properties.title = report.title
     prs.core_properties.subject = report.subtitle
     prs.core_properties.author = "Gait-Analysis"
-    prs.core_properties.comments = (
-        "Generated from canonical deck_numbers.json and visual_assets.json."
-    )
+    prs.core_properties.comments = "Generated from the canonical report data."
     figure_numbers = _figure_numbers(plan)
     for slide_plan in plan:
         slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -1198,7 +1196,7 @@ def _caption_height(text: str, *, width_in: float) -> float:
 
 
 def _footer_text() -> str:
-    return "來源：deck_numbers.json（canonical report）"
+    return "來源：canonical report（彙總報告資料）"
 
 
 def _figure_numbers(plan: Sequence[SlidePlan]) -> dict[tuple[int, str], int]:
@@ -1398,7 +1396,7 @@ def _speaker_notes(
                 lines.append(f"- {asset.id} takeaway：{asset.takeaway}")
     if plan.section in {"three_acts", "final_results", "conclusion"}:
         keys = _number_keys_on_slide(report, plan)
-        lines.append("數字來源（deck_numbers.json）：")
+        lines.append("數字來源（彙總報告資料）：")
         if keys:
             for key in keys:
                 record = report.numbers[key]
@@ -1423,8 +1421,8 @@ def _speaker_notes(
                 f"sha256={source.sha256[:12] if source.sha256 else 'N/A'}"
             )
     lines.append(
-        "投影片來源：deck_numbers.json；視覺來源：visual_assets.json。"
-        "所有百分比與 CI 以 deck_numbers.json 為唯一來源。"
+        "投影片與視覺皆來自 canonical report（彙總報告資料）。"
+        "所有百分比與 CI 以同一份彙總報告資料為唯一來源。"
     )
     return "\n".join(lines)
 

@@ -622,6 +622,34 @@ def test_footer_does_not_repeat_the_section_title(valid_build) -> None:
 
 
 @requires_pdf_tools
+def test_no_visible_slide_text_names_files_or_paths(valid_build) -> None:
+    """Slides must never cite file paths or file names (reader-facing copy).
+
+    Units (steps/min), fractions (9/11), and published DOI/arXiv/GitHub links
+    on the references slide are legitimate text, not fixture paths.
+    """
+    import re
+
+    file_name = re.compile(
+        r"\b[A-Za-z0-9_.-]+\.(?:json|toml|csv|py|md|png|pptx|pdf|txt|yaml|yml)\b",
+        re.IGNORECASE,
+    )
+    repo_path = re.compile(r"\b(?:results|src|scripts|tests|docs|data)/[A-Za-z0-9_./-]+")
+    prs = Presentation(valid_build.pptx_path)
+    offenders: list[str] = []
+    for index, slide in enumerate(prs.slides, start=1):
+        for shape in slide.shapes:
+            if not shape.has_text_frame:
+                continue
+            text = shape.text_frame.text
+            for hit in file_name.findall(text):
+                offenders.append(f"p{index} {shape.name}: file name {hit!r}")
+            for hit in repo_path.findall(text):
+                offenders.append(f"p{index} {shape.name}: path {hit!r}")
+    assert offenders == []
+
+
+@requires_pdf_tools
 def test_build_deck_resolves_relative_visual_paths(tmp_path: Path) -> None:
     visuals = tmp_path / "visuals"
     visuals.mkdir()

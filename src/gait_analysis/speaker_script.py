@@ -243,8 +243,8 @@ _SECTION_SPECS: tuple[tuple[str, str, int, str, tuple[str, ...]], ...] = (
             "聚焦問題：低目標校準區間能不能至少命中事先定的下限，且平均寬度不超過事先定的上限？",
             "agreement 看 cross-model range、within-subject rho 與 common-mode；"
             "common-mode 是共享系統偏差；transport 做 camera-disjoint 的 T1、T2、T3。",
-            "隨機性固定 seed，rerun 必須得到相同測量；數字由 deck_numbers.json 管理，"
-            "deck 與講稿共用相同 canonical report。",
+            "隨機性固定 seed，rerun 必須得到相同測量；數字由彙總報告資料管理，"
+            "投影片與講稿共用同一份資料。",
             "外部 harness 缺欄位就 fail closed，也不做外部推論。",
             "gate 門檻事先固定，不事後調整；結果出來時沒有討價還價的空間，對各組一律相同。",
         ),
@@ -443,7 +443,7 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "數字要怎麼重跑？",
         "每個 canonical run 都有 manifest：git commit、config hash、input SHA256、uv.lock SHA256、"
         "run_id 與 output hash。重跑指令在 README 的 Reproduce 區段，"
-        "deck_numbers.json 是唯一數字來源。clean checkout 加上相同 config，才能重現相同數字。",
+        "彙總報告資料是唯一數字來源。用乾淨版本加上相同設定，才能重現相同數字。",
         "口頭數字或手改結果都不算 canonical。",
     ),
     (
