@@ -1,8 +1,8 @@
 {
-  "run_id": "20261210T052346371102Z-db89c619-dfd91d",
-  "created_at_utc": "2026-12-10T05:23:46.371102+00:00",
-  "finished_at_utc": "2026-12-10T05:23:52.193568+00:00",
-  "git_commit": "1aa7bd0cd13d1fa61e6620555bde390cc5d19e03",
+  "run_id": "20261210T052810969996Z-db89c619-bf3960",
+  "created_at_utc": "2026-12-10T05:28:10.969996+00:00",
+  "finished_at_utc": "2026-12-10T05:28:16.806683+00:00",
+  "git_commit": "8ad6d1fc3bd3a5117286b0d5d65c8d7407a6fceb",
   "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
@@ -82,19 +82,19 @@
   "outputs": [
     {
       "path": "results/deck/期末報告_2026-12-09.pptx",
-      "sha256": "6e0ef5fdfe0af886ebaba5ca9e2370b39ac13d6fb79c7aabe23c4d22c90a7899",
-      "bytes": 2545648
+      "sha256": "139930438102a5204cbe6ed9cc9a38a2378e0d70ba6d8a8ec539880e89d45721",
+      "bytes": 2545232
     },
     {
       "path": "results/deck/期末報告_2026-12-09.pdf",
-      "sha256": "b73bbc0d027ce5d397706526dd1ef5aea977c85b6d81bf595dd348271bc3d014",
+      "sha256": "bfe42de05d968b7128b533d97174e680aa6217ae56e03cc0bef21d2fae619ddd",
       "bytes": 2943247
     }
   ],
   "notes": {
     "stage": "deck",
     "schema_version": 1,
-    "generated_at_utc": "2026-12-10T05:23:46.371102+00:00",
+    "generated_at_utc": "2026-12-10T05:28:10.969996+00:00",
     "slide_count": 25,
     "pdf_page_count": 25,
     "toc": [
