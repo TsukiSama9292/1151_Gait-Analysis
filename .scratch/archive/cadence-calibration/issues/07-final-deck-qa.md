@@ -6,10 +6,10 @@
 
 **Status:** completed
 
-- [ ] 25 頁、11 段落、三幕 3／3／4；目錄頁碼與實際起始頁一致。
-- [ ] 90% 取捨在逐人頁；權重探索主故事 1 頁；跨相機與共同失效主故事 1 頁；完整細節在備份與問答。
-- [ ] 每頁有 takeaway；成果區段數字有 speaker notes 來源；沒有硬編碼測量值。
-- [ ] 報告不出現 G1／G2／G3／G4、「第二次」、診斷／跌倒預測／治療／外部驗證宣稱。
-- [ ] 無 placeholder、空文字框、溢出；PDF 與 PPTX 都是 25 頁；資料頁視覺至少 40% 面積。
-- [ ] QA 檢查抓到注入的錯誤 coverage／數字；隱私檢查通過；375／768／1024／1440 預覽無重疊、裁切或意外水平滾動。
-- [ ] 使用 canonical report、visuals、speaker script；缺檔或 stale 時 fail closed；`uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈。
+- [x] 25 頁、11 段落、三幕 3／3／4；目錄頁碼與實際起始頁一致。
+- [x] 90% 取捨在逐人頁；權重探索主故事 1 頁；跨相機與共同失效主故事 1 頁；完整細節在備份與問答。
+- [x] 每頁有 takeaway；成果區段數字有 speaker notes 來源；沒有硬編碼測量值。
+- [x] 報告不出現 G1／G2／G3／G4、「第二次」、診斷／跌倒預測／治療／外部驗證宣稱。
+- [x] 無 placeholder、空文字框、溢出；PDF 與 PPTX 都是 25 頁；資料頁視覺至少 40% 面積。
+- [x] QA 檢查抓到注入的錯誤 coverage／數字；隱私檢查通過；375／768／1024／1440 預覽無重疊、裁切或意外水平滾動。
+- [x] 使用 canonical report、visuals、speaker script；缺檔或 stale 時 fail closed；`uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈。

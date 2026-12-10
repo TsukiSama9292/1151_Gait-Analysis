@@ -6,9 +6,9 @@
 
 **Status:** completed
 
-- [ ] 總預算 570 秒，分段秒數加總 570；工具估算落在目標內；buffer 30 秒。
-- [ ] Q&A 至少 12 題；每題有短答與邊界句；不出現診斷、跌倒預測、治療建議或外部驗證宣稱。
-- [ ] 講稿數字只透過 report 的 `number_text` 取得；與 deck 共用 deck numbers；沒有未審計的測量值。
-- [ ] 不使用 G1／G2／G3／G4 或「第二次」框架；人名、單位、相機視角與 calibration 狀態正確。
-- [ ] `check_rehearsal` 接受 570–600 秒；低於 570 或高於 600 fail；沒有實測時 `rehearsal.status=pending_human`、artifact 維持 draft。
-- [ ] 產出 speaker script artifact、manifest、`docs/speaker-script.md` 與 `docs/qa.md`；`uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈。
+- [x] 總預算 570 秒，分段秒數加總 570；工具估算落在目標內；buffer 30 秒。
+- [x] Q&A 至少 12 題；每題有短答與邊界句；不出現診斷、跌倒預測、治療建議或外部驗證宣稱。
+- [x] 講稿數字只透過 report 的 `number_text` 取得；與 deck 共用 deck numbers；沒有未審計的測量值。
+- [x] 不使用 G1／G2／G3／G4 或「第二次」框架；人名、單位、相機視角與 calibration 狀態正確。
+- [x] `check_rehearsal` 接受 570–600 秒；低於 570 或高於 600 fail；沒有實測時 `rehearsal.status=pending_human`、artifact 維持 draft。
+- [x] 產出 speaker script artifact、manifest、`docs/speaker-script.md` 與 `docs/qa.md`；`uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 綠燈。

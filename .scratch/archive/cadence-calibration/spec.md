@@ -890,19 +890,21 @@ git status --short
 
 ## 完成定義
 
-- [ ] 本 spec 經使用者確認，tickets 已拆分並核准。
-- [ ] Canonical calibration artefact 可在 clean checkout 重跑；manifest 完整、`git_dirty=false`。
-- [ ] 88 段主要分析與 97 段靈敏度都完成；80%／90% 的命中人數、平均寬度、Clopper–Pearson 區間、逐人結果、評估區間、部署區間、判定都齊全。
-- [ ] 風險條件式校準完成或明確標 `not_estimable`；結果放備份與問答。
-- [ ] 權重探索 artefact 完成：5% 格子、1% 參考、基因演算法、預算對齊、嵌套留一、grid vs GA 比較、加權估計校準；`claim_role=exploratory_secondary`。
-- [ ] 25 頁期末報告由 `ReportData`／`deck_numbers.json` 生成；11 個段落齊全；無硬編碼數字、無 placeholder、無溢出。
-- [ ] 每個內容頁有視覺；`visual_assets.json` 完整；每張圖有圖說、來源、alt text；無真實參與者影像。
-- [ ] PDF 與 PPTX 頁數一致（25 頁）；兩者的數字與 canonical artefacts 一致。
+- [x] 本 spec 經使用者確認，tickets 已拆分並核准。
+- [x] Canonical calibration artefact 可在 clean checkout 重跑；manifest 完整、`git_dirty=false`。
+- [x] 88 段主要分析與 97 段靈敏度都完成；80%／90% 的命中人數、平均寬度、Clopper–Pearson 區間、逐人結果、評估區間、部署區間、判定都齊全。
+- [x] 風險條件式校準完成或明確標 `not_estimable`；結果放備份與問答。
+- [x] 權重探索 artefact 完成：5% 格子、1% 參考、基因演算法、預算對齊、嵌套留一、grid vs GA 比較、加權估計校準；`claim_role=exploratory_secondary`。
+- [x] 25 頁期末報告由 `ReportData`／`deck_numbers.json` 生成；11 個段落齊全；無硬編碼數字、無 placeholder、無溢出。
+- [x] 每個內容頁有視覺；`visual_assets.json` 完整；每張圖有圖說、來源、alt text；無真實參與者影像。
+- [x] PDF 與 PPTX 頁數一致（25 頁）；兩者的數字與 canonical artefacts 一致。
 - [ ] 10 分鐘講稿完成；工具估算 570 秒；人工實測 570–600 秒；Q&A 至少 12 題；邊界句齊全。
-- [ ] 每頁有 takeaway 與來源；成果區段的數字有 speaker notes 來源。
-- [ ] 文件同步：README、spec、tickets、references、CONTEXT（若需要）；語言政策更新；`AGENTS.md` 重建。
-- [ ] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 全綠。
-- [ ] `node scripts/check-tracked-secrets.cjs` 通過；staging 沒有 participant data、影片、frames、pose dumps。
-- [ ] 最終 code review（standards＋spec 兩軸）完成；findings 已修復。
-- [ ] PR title／description 與 branch 的原始需求、變更內容、wide／negative results 一致；與 main 無衝突。
-- [ ] 公開簡報只有兩份：先導提案保留、期末報告直接覆蓋；2026-12-02 舊期末報告未合併。
+- [x] 每頁有 takeaway 與來源；成果區段的數字有 speaker notes 來源。
+- [x] 文件同步：README、spec、tickets、references、CONTEXT（若需要）；語言政策更新；`AGENTS.md` 重建。
+- [x] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 全綠。
+- [x] `node scripts/check-tracked-secrets.cjs` 通過；staging 沒有 participant data、影片、frames、pose dumps。
+- [x] 最終 code review（standards＋spec 兩軸）完成；findings 已修復。
+- [x] PR title／description 與 branch 的原始需求、變更內容、wide／negative results 一致；與 main 無衝突。
+- [x] 公開簡報只有兩份：先導提案保留、期末報告直接覆蓋；2026-12-02 舊期末報告未合併。
+
+> 封存註記（2026-12-10）：上列項目除「人工實測 570–600 秒」外皆已完成並經雙軸 review；人工實測仍為 `pending_human`，講稿維持 `draft`，列為簡報前的人工作業，不阻擋合併。
