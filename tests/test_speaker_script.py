@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -50,23 +48,15 @@ def _script() -> SpeakerScript:
 
 
 def _load_runner():
-    path = REPO_ROOT / "scripts" / "build_speaker_script.py"
-    spec = importlib.util.spec_from_file_location("build_speaker_script", path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+    from gait_analysis.cli import speaker_script
+
+    return speaker_script
 
 
 def _load_deck_runner():
-    path = REPO_ROOT / "scripts" / "build_deck.py"
-    spec = importlib.util.spec_from_file_location("build_deck", path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+    from gait_analysis.cli import deck
+
+    return deck
 
 
 def _script_payload() -> dict:
@@ -339,6 +329,8 @@ def test_markdown_contains_timing_qa_and_provenance() -> None:
     assert "## 問與答" in markdown
     assert "為什麼只有 11 位" in markdown
     assert "尚未實測" in markdown
+    assert "uv run gait speaker-script" in markdown
+    assert "scripts/build_speaker_script.py" not in markdown
     assert "{" not in markdown
 
 

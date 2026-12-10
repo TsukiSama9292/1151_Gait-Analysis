@@ -2,19 +2,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.util
 from pathlib import Path
 
 import pytest
 
+from gait_analysis.cli import fusion as run_fusion
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "run_fusion",
-    REPO_ROOT / "scripts" / "run_fusion.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_fusion = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_fusion)
 
 
 def make_source(tmp_path: Path):

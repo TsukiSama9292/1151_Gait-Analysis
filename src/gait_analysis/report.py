@@ -1341,6 +1341,7 @@ def build_report_data(
     title: str = DECK_TITLE,
     subtitle: str = DECK_SUBTITLE,
     thesis: str = DECK_THESIS,
+    allow_dirty_artifacts: bool = False,
 ) -> ReportData:
     """Validate canonical inputs and assemble the typed report payload."""
 
@@ -1358,7 +1359,7 @@ def build_report_data(
         raise StageError("report", "readiness_source path, sha256, and text are required")
     if not title.strip() or not subtitle.strip() or not thesis.strip():
         raise StageError("report", "title, subtitle, and thesis are required")
-    if git_dirty:
+    if git_dirty and not allow_dirty_artifacts:
         raise StageError("report", "a dirty report run cannot be canonical")
 
     _require_artifacts(artifacts)
@@ -1379,13 +1380,13 @@ def build_report_data(
     calibration = artifacts["calibration"]
     weights = artifacts["weights"]
 
-    _validate_internal(internal)
-    _validate_reliability(reliability)
-    _validate_fusion(fusion)
-    _validate_stress(stress)
-    _validate_transport(transport)
-    _validate_calibration(calibration)
-    _validate_weights(weights)
+    _validate_internal(internal, require_clean=not allow_dirty_artifacts)
+    _validate_reliability(reliability, require_clean=not allow_dirty_artifacts)
+    _validate_fusion(fusion, require_clean=not allow_dirty_artifacts)
+    _validate_stress(stress, require_clean=not allow_dirty_artifacts)
+    _validate_transport(transport, require_clean=not allow_dirty_artifacts)
+    _validate_calibration(calibration, require_clean=not allow_dirty_artifacts)
+    _validate_weights(weights, require_clean=not allow_dirty_artifacts)
     _validate_sources(
         artifacts,
         panels,
@@ -1398,11 +1399,13 @@ def build_report_data(
         weights=weights,
     )
     if panels["agreement"].enabled:
-        _validate_agreement(artifacts["agreement"])
+        _validate_agreement(artifacts["agreement"], require_clean=not allow_dirty_artifacts)
     if panels["windows"].enabled:
-        _validate_window(artifacts["window_sweep"])
+        _validate_window(artifacts["window_sweep"], require_clean=not allow_dirty_artifacts)
     if panels["camera_stratified"].enabled:
-        _validate_camera_stratified(artifacts["camera_stratified"])
+        _validate_camera_stratified(
+            artifacts["camera_stratified"], require_clean=not allow_dirty_artifacts
+        )
 
     numbers: dict[str, NumberRecord] = {}
     dataset = _guard("dataset summary", _dataset_summary, internal, numbers)
@@ -1835,10 +1838,10 @@ def _enabled_artifacts(
     return tuple(result)
 
 
-def _validate_common(artifact: Artifact) -> None:
+def _validate_common(artifact: Artifact, *, require_clean: bool = True) -> None:
     if artifact.payload.get("artifact_role") != "canonical":
         raise StageError("report", f"{artifact.name} artefact is not canonical")
-    if artifact.payload.get("git_dirty") is not False:
+    if require_clean and artifact.payload.get("git_dirty") is not False:
         raise StageError("report", f"{artifact.name} artefact was produced from a dirty tree")
     if not artifact.payload.get("run_id"):
         raise StageError("report", f"{artifact.name} artefact has no run_id")
@@ -1879,8 +1882,8 @@ def _design_complete(artifact: Artifact, path: tuple[str, ...]) -> bool:
     return value is True
 
 
-def _validate_internal(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_internal(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "internal artefact is not design-complete")
@@ -1893,8 +1896,8 @@ def _validate_internal(artifact: Artifact) -> None:
             raise StageError("report", f"gate {row.get('gate')} has no usable status")
 
 
-def _validate_reliability(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_reliability(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design_complete",)):
         raise StageError("report", "reliability artefact is not design-complete")
@@ -1904,15 +1907,15 @@ def _validate_reliability(artifact: Artifact) -> None:
         raise StageError("report", "reliability artefact has no within-subject Spearman rho")
 
 
-def _validate_fusion(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_fusion(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "fusion artefact is not design-complete")
 
 
-def _validate_stress(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_stress(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "stress artefact is not design-complete")
@@ -1920,8 +1923,8 @@ def _validate_stress(artifact: Artifact) -> None:
         raise StageError("report", "stress artefact clean parity did not match")
 
 
-def _validate_transport(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_transport(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "transport artefact is not design-complete")
@@ -1930,8 +1933,8 @@ def _validate_transport(artifact: Artifact) -> None:
             raise StageError("report", f"transport artefact has no {key} block")
 
 
-def _validate_calibration(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_calibration(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "calibration artefact is not design-complete")
@@ -2337,8 +2340,8 @@ def _validate_weight_oof(comparison: Mapping[str, Any]) -> None:
             )
 
 
-def _validate_weights(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_weights(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "weight artefact is not design-complete")
@@ -2520,8 +2523,8 @@ def _validate_weights(artifact: Artifact) -> None:
         raise StageError("report", "weight artefact reproduction has no checked fold evaluations")
 
 
-def _validate_agreement(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_agreement(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "agreement artefact is not design-complete")
@@ -2534,8 +2537,8 @@ def _validate_agreement(artifact: Artifact) -> None:
         raise StageError("report", "agreement artefact has no clip rows")
 
 
-def _validate_window(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_window(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "window artefact is not design-complete")
@@ -2543,8 +2546,8 @@ def _validate_window(artifact: Artifact) -> None:
         raise StageError("report", "window artefact full-clip parity did not match")
 
 
-def _validate_camera_stratified(artifact: Artifact) -> None:
-    _validate_common(artifact)
+def _validate_camera_stratified(artifact: Artifact, *, require_clean: bool = True) -> None:
+    _validate_common(artifact, require_clean=require_clean)
     _validate_manifest(artifact)
     if not _design_complete(artifact, ("design", "complete")):
         raise StageError("report", "camera-stratified artefact is not design-complete")

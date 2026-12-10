@@ -165,14 +165,15 @@ def build_visual_assets(
     visuals_git_commit: str,
     visuals_git_dirty: bool,
     uv_lock_sha256: str,
+    allow_dirty: bool = False,
 ) -> VisualRegistry:
     """Render every deck visual and return the validated registry."""
 
     if report.provenance.artifact_role != "canonical":
         raise StageError("visuals", "visuals require a canonical report run")
-    if report.provenance.git_dirty:
+    if report.provenance.git_dirty and not allow_dirty:
         raise StageError("visuals", "cannot build visuals from a dirty report run")
-    if visuals_git_dirty:
+    if visuals_git_dirty and not allow_dirty:
         raise StageError("visuals", "a dirty visual build cannot be canonical")
     if not visuals_git_commit:
         raise StageError("visuals", "visuals_git_commit is required")
@@ -648,6 +649,7 @@ def build_visual_assets(
     validate_visual_registry(
         payload,
         repo_root=repo_root,
+        require_clean=not allow_dirty,
         expected_source_run_id=report.provenance.run_id,
         expected_source_report_sha256=source_report_sha256,
         expected_source_report_path=source_report_path,
@@ -721,6 +723,7 @@ def validate_visual_registry(
     expected_source_report_path: str | Path | None = None,
     expected_visual_ids: Sequence[str] | None = None,
     expected_visual_sections: Mapping[str, Sequence[str]] | None = None,
+    require_clean: bool = True,
 ) -> None:
     """Fail when a visual asset is missing, unsafe, or not traceable."""
 
@@ -742,7 +745,7 @@ def validate_visual_registry(
             raise StageError("visuals", f"visual registry is missing {key}")
     if not _non_empty_str(payload["visuals_git_commit"]):
         raise StageError("visuals", "visual registry has no visuals_git_commit")
-    if payload["visuals_git_dirty"] is not False:
+    if require_clean and payload["visuals_git_dirty"] is not False:
         raise StageError("visuals", "visual registry was produced from a dirty tree")
     if not _non_empty_str(payload["uv_lock_sha256"]):
         raise StageError("visuals", "visual registry has no uv_lock_sha256")
@@ -839,6 +842,7 @@ def validate_registry_for_report(
     asset_root: Path,
     source_report_path: str | Path | None = None,
     source_report_sha256: str | None = None,
+    require_clean: bool = True,
 ) -> None:
     """Validate a registry against the visual ids that a typed report references."""
 
@@ -846,6 +850,7 @@ def validate_registry_for_report(
     validate_visual_registry(
         payload,
         repo_root=repo_root,
+        require_clean=require_clean,
         asset_root=asset_root,
         expected_source_run_id=report.provenance.run_id,
         expected_source_report_sha256=source_report_sha256,

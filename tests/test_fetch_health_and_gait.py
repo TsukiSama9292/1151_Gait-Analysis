@@ -1,19 +1,11 @@
 from __future__ import annotations
 
-import importlib.util
 import json
 from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "fetch_health_and_gait",
-    REPO_ROOT / "scripts" / "fetch_health_and_gait.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-fetch = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(fetch)
+from gait_analysis.cli import fetch_health_and_gait as fetch
 
 
 def item(key: str = "Health_Gait.z01", *, size: int = 10, md5: str = "a" * 32) -> dict:

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -9,15 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from gait_analysis.cli import calibration as run_calibration
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS = REPO_ROOT / "results"
-_SPEC = importlib.util.spec_from_file_location(
-    "run_calibration",
-    REPO_ROOT / "scripts" / "run_calibration.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_calibration = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_calibration)
 
 
 def make_repo(tmp_path: Path) -> Path:

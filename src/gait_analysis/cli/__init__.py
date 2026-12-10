@@ -1,0 +1,150 @@
+"""Unified ``gait`` command dispatcher.
+
+Every research operation is reachable as ``uv run gait <command> ...``
+(or equivalently ``uv run python -m gait_analysis <command> ...``) and
+forwards its remaining arguments to the owning command module's ``main``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import importlib.util
+import sys
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class CommandInfo:
+    """One entry in the authoritative command inventory."""
+
+    module: str
+    description: str
+    entrypoint: str = "main"
+
+
+COMMANDS: dict[str, CommandInfo] = {
+    "fetch": CommandInfo(
+        "gait_analysis.cli.fetch_health_and_gait",
+        "下載 Health&Gait 公開資料集封存檔並驗證總體檢核",
+    ),
+    "preprocess": CommandInfo(
+        "gait_analysis.cli.preprocess",
+        "將單一姿態 CSV 攝取並前處理為步態訊號",
+    ),
+    "parity": CommandInfo(
+        "gait_analysis.cli.pipeline_parity",
+        "執行姿態到步頻管線並與凍結參照進行一致性對帳",
+    ),
+    "reliability": CommandInfo(
+        "gait_analysis.cli.reliability",
+        "訓練與評估可靠性模型（預測步頻誤差）",
+    ),
+    "fusion": CommandInfo(
+        "gait_analysis.cli.fusion",
+        "融合各模型步頻預測並產出覆蓋選擇",
+    ),
+    "internal": CommandInfo(
+        "gait_analysis.cli.internal",
+        "執行內部基準、檢定門檻與配對檢定",
+    ),
+    "calibration": CommandInfo(
+        "gait_analysis.cli.calibration",
+        "執行參與者層級共形校準（步頻信賴區間）",
+    ),
+    "weights": CommandInfo(
+        "gait_analysis.cli.weights",
+        "探索固定模型權重並以巢狀留一參與者驗證",
+    ),
+    "agreement": CommandInfo(
+        "gait_analysis.cli.agreement",
+        "分析跨模型一致性與共同失效",
+    ),
+    "transport": CommandInfo(
+        "gait_analysis.cli.transport",
+        "執行跨相機視角運輸實驗",
+    ),
+    "camera-stratified": CommandInfo(
+        "gait_analysis.cli.camera_stratified",
+        "依相機與行走方向分層的精度分析",
+    ),
+    "stress": CommandInfo(
+        "gait_analysis.cli.stress_pose",
+        "執行姿態層級壓力測試（抖動、缺失、時間窗擾動）",
+    ),
+    "window-sweep": CommandInfo(
+        "gait_analysis.cli.window_sweep",
+        "固定時長時間窗與位置掃描",
+    ),
+    "external-transport": CommandInfo(
+        "gait_analysis.cli.external_transport",
+        "以外部資料集適配介面執行運輸評估",
+    ),
+    "health-gait": CommandInfo(
+        "gait_analysis.cli.health_gait_appendix",
+        "Health&Gait 單模型可攜帶性檢查附錄",
+    ),
+    "report": CommandInfo(
+        "gait_analysis.cli.report_data",
+        "彙整權威結果產物為型別化報告數字",
+    ),
+    "visuals": CommandInfo(
+        "gait_analysis.cli.visuals",
+        "由報告數字生成圖表與視覺登記",
+    ),
+    "speaker-script": CommandInfo(
+        "gait_analysis.cli.speaker_script",
+        "生成逐頁講稿、時間紀錄與問答文件",
+    ),
+    "deck": CommandInfo(
+        "gait_analysis.cli.deck",
+        "組裝權威簡報並產出品質稽核工作清單",
+    ),
+    "canonical": CommandInfo(
+        "gait_analysis.cli.orchestrate",
+        "依依賴順序執行完整 canonical 主鏈",
+    ),
+    "all": CommandInfo(
+        "gait_analysis.cli.orchestrate",
+        "執行 canonical 主鏈加全部輔助分析",
+        entrypoint="main_all",
+    ),
+}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build the top-level parser describing every command."""
+    lines = [
+        "可用操作：",
+        *(f"  {name:<20} {info.description}" for name, info in COMMANDS.items()),
+        "",
+        "用法：gait <操作> [參數...]；已收編的操作可用 gait <操作> --help 查看參數。",
+    ]
+    return argparse.ArgumentParser(
+        prog="gait",
+        description="步態分析研究管線的統一操作入口。",
+        epilog="\n".join(lines),
+        formatter_class=argparse.RawTextHelpFormatter,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Dispatch to the requested command module."""
+    resolved = list(sys.argv[1:] if argv is None else argv)
+    if not resolved:
+        build_parser().print_help()
+        return 2
+    if resolved[0] in ("-h", "--help"):
+        build_parser().print_help()
+        return 0
+    name = resolved[0]
+    info = COMMANDS.get(name)
+    if info is None:
+        print(f"gait: 未知操作「{name}」", file=sys.stderr)
+        build_parser().print_help(sys.stderr)
+        return 2
+    if importlib.util.find_spec(info.module) is None:
+        print(f"gait: 操作「{name}」尚未收編完成", file=sys.stderr)
+        return 2
+    module = importlib.import_module(info.module)
+    return int(getattr(module, info.entrypoint)(resolved[1:]))

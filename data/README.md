@@ -32,7 +32,7 @@ to be canonical. Artefacts are written under `results/`, never back into
 record `14039922`, its DOI and title, the 27 archive files (25 split volumes
 `Health_Gait.z01`–`z25` plus `Health_Gait.zip` and `dataset_samples.zip`),
 Zenodo MD5 checksums, download status, and the local SHA256 of completed
-files. Re-running `scripts/fetch_health_and_gait.py` resumes partial files,
+files. Re-running `uv run gait fetch` resumes partial files,
 verifies checksums, and skips completed files.
 
 ## Rules

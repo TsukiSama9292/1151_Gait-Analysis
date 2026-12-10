@@ -1,6 +1,6 @@
-"""Thin entry point for ingest and preprocessing of one TOAGA pose CSV."""
+"""Backward-compatible shim; logic lives in gait_analysis.cli.preprocess."""
 
-from gait_analysis.preprocess_cli import main
+from gait_analysis.cli.preprocess import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

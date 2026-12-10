@@ -1,26 +1,19 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import math
 import subprocess
 from dataclasses import asdict
 from pathlib import Path
 
+from gait_analysis.cli import camera_stratified as run_camera_stratified
 from gait_analysis.evaluation import EvaluationConfig, FusionClipRecord, build_units
 from gait_analysis.manifest import config_hash, sha256_file
 from gait_analysis.reliability import ReliabilityFeatures, ReliabilityPrediction
 from gait_analysis.stratified import stratify_units
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "run_camera_stratified",
-    REPO_ROOT / "scripts" / "run_camera_stratified.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_camera_stratified = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_camera_stratified)
 
 MODELS = ("Alphapose", "Detectron", "OpenPose")
 CAMERAS = ("top", "bottom")

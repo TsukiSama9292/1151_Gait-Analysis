@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -10,17 +9,11 @@ from pathlib import Path
 
 import pytest
 
+from gait_analysis.cli import weights as run_weights
 from gait_analysis.weights import ReproductionCheck, WeightExplorationConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS = REPO_ROOT / "results"
-_SPEC = importlib.util.spec_from_file_location(
-    "run_weights",
-    REPO_ROOT / "scripts" / "run_weights.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_weights = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_weights)
 
 FAST = WeightExplorationConfig(
     grid_step_percent=20,

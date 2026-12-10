@@ -8,12 +8,12 @@ generalisation beyond the tested population, reference system, camera setup, and
 recording protocol.
 
 The research rationale and pre-registered gates live in
-`.scratch/cadence-trustworthiness/spec.md`; domain vocabulary is in `CONTEXT.md`.
+`.scratch/archive/cadence-trustworthiness/spec.md`; domain vocabulary is in `CONTEXT.md`.
 This document is the operational contract.
 
 The typed evaluator lives in `src/gait_analysis/external.py`; the artefact and
 claim-scope assembly lives in `src/gait_analysis/external_report.py`. The
-command-line entry point is `scripts/run_external_transport.py`.
+command-line entry point is `uv run gait external-transport`.
 
 ## 1. What the harness tests
 
@@ -238,7 +238,7 @@ separately (for example, `35/44 = 79.5%`) and is not rounded up to "80%".
 ## 6. Manifest fields
 
 `TransportEvaluator.evaluate()` returns a typed report; it does not write files.
-The CLI (`scripts/run_external_transport.py`) owns the manifest, artefact
+The CLI (`uv run gait external-transport`) owns the manifest, artefact
 routing, and hashing. Every CLI run writes `<artefact>.manifest.json` next to
 the artefact. It records:
 
@@ -344,11 +344,11 @@ None of them is a substitute for a real external dataset.
 
 ```bash
 # Synthetic contract test
-uv run python scripts/run_external_transport.py \
+uv run gait external-transport \
   --adapter tests/external_fixtures.py:SYNTHETIC_ADAPTER
 
 # A real adapter
-uv run python scripts/run_external_transport.py \
+uv run gait external-transport \
   --adapter path/to/adapter.py:ADAPTER \
   --expected-participants 20 \
   --expected-clips 60

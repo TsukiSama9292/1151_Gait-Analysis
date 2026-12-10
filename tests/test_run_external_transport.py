@@ -1,23 +1,16 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from gait_analysis.cli import external_transport as run_external_transport
 from gait_analysis.manifest import config_hash
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-_SPEC = importlib.util.spec_from_file_location(
-    "run_external_transport",
-    REPO_ROOT / "scripts" / "run_external_transport.py",
-)
-assert _SPEC is not None and _SPEC.loader is not None
-run_external_transport = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(run_external_transport)
 
 ADAPTER = "tests/external_fixtures.py:SYNTHETIC_ADAPTER"
 ALL_WRONG_ADAPTER = "tests/external_fixtures.py:ALL_WRONG_ADAPTER"
