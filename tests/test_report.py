@@ -2081,3 +2081,55 @@ def test_resolve_field_path_supports_selectors() -> None:
     assert resolve_field_path(payload, "rows[].values") == [[1, 2], [3]]
     with pytest.raises(StageError, match="matched nothing"):
         resolve_field_path(payload, "rows[id=c].values")
+
+
+BANNED_OVERCLAIMS = ("首創", "第一個", "據我們所知", "率先", "前所未有")
+
+
+def test_positioning_section_is_honest_about_existing_literature() -> None:
+    from gait_analysis.bibliography import deck_reference_list
+
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+    section = report.section("positioning")
+    text = section.title + "\n" + "\n".join(section.content)
+
+    assert section.title == "信心分數不是新概念，我們不同在哪"
+    for phrase in BANNED_OVERCLAIMS:
+        assert phrase not in text
+    assert "已被使用" in text or "早已使用" in text
+    assert "不宣稱" in text
+    assert "跨模型比較" in text and "不確定性量化" in text
+    assert "缺值率" in text and "步態週期性" in text
+    assert "共形預測" in text and "停止報告" in text
+    assert "共同失效" in text and "可靠度加權" in text
+    assert "選擇性輸出" in text and "共形區間" in text
+    assert len(deck_reference_list()) >= 12
+
+
+def test_references_section_uses_the_shared_ieee_core_list() -> None:
+    from gait_analysis.bibliography import deck_reference_list, full_reference_list
+
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+    section = report.section("references")
+    deck = deck_reference_list()
+
+    assert report.references == deck
+    assert section.content == deck
+    assert 12 <= len(deck) <= 15
+    assert full_reference_list()[: len(deck)] == deck
+    for number, entry in enumerate(section.content, start=1):
+        assert entry.startswith(f"[{number}] ")
+        assert "doi:" in entry or "arXiv:" in entry or "Available:" in entry
+    for phrase in BANNED_OVERCLAIMS:
+        assert phrase not in "\n".join(section.content)
+
+
+def test_public_report_copy_has_no_overclaiming_wording() -> None:
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+    texts = [report.title, report.subtitle, report.thesis]
+    for section in report.sections:
+        texts.append(section.title)
+        texts.extend(section.content)
+    joined = "\n".join(texts)
+    for phrase in BANNED_OVERCLAIMS:
+        assert phrase not in joined

@@ -176,8 +176,8 @@ SECTION_CONTENT = {
         "權重探索只作探索性次要分析。",
     ),
     "positioning": (
-        "信心分數不是首創；本研究主張的是組合與可信邊界。",
-        "不宣稱跨模型比較或是不確定性量化的首創。",
+        "既有影像步態研究已使用姿勢模型信心分數、跨模型比較與不確定性量化。",
+        "本研究關注的是組合、共同失效與停止條件，不宣稱這些概念由我們提出。",
     ),
     "checklist": (
         "任何檢查不通過就停止報告。",
@@ -1221,3 +1221,34 @@ def test_pdf_conversion_matches_the_pptx_page_count(
         pdf_page_count=TOTAL_PAGES,
     )
     assert any(check.name == "pdf-page-count" and check.ok for check in checks)
+
+
+@requires_pdf_tools
+def test_public_slide_copy_has_no_overclaiming_wording(valid_build) -> None:
+    banned = ("首創", "第一個", "據我們所知", "率先", "前所未有")
+    prs = Presentation(valid_build.pptx_path)
+    texts: list[str] = []
+    for slide in prs.slides:
+        texts.extend(shape.text_frame.text for shape in slide.shapes if shape.has_text_frame)
+        if slide.has_notes_slide:
+            texts.append(slide.notes_slide.notes_text_frame.text)
+    joined = "\n".join(texts)
+    for phrase in banned:
+        assert phrase not in joined
+
+
+def test_references_slide_preserves_the_registered_numbered_list() -> None:
+    report = _report()
+    plan = build_slide_plan(
+        report,
+        PAGE_PLAN,
+        available_visual_ids=tuple(ASSET_SECTIONS),
+    )
+    references_slide = next(slide for slide in plan if slide.section == "references")
+    report_references = next(
+        section.content for section in report.sections if section.name == "references"
+    )
+
+    assert references_slide.content == report_references
+    assert references_slide.title == SECTION_TITLES["references"]
+    assert references_slide.takeaway == "核心 IEEE 書目；完整清單見論文與 README。"

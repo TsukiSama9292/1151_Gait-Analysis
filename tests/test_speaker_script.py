@@ -442,3 +442,44 @@ def test_committed_speaker_script_matches_the_deck_report() -> None:
         )
         assert script_source.get("run_id") == payload["run_id"]
         assert script_source.get("report_run_id") == report_payload["run_id"]
+
+
+BANNED_OVERCLAIMS = ("首創", "第一個", "據我們所知", "率先", "前所未有")
+
+
+def test_script_and_qa_avoid_overclaiming_and_explain_positioning() -> None:
+    script = _script()
+    for section in script.sections:
+        rendered = section.title + "\n" + section.text
+        for phrase in BANNED_OVERCLAIMS:
+            assert phrase not in rendered, section.key
+    for item in script.qa:
+        rendered = "\n".join((item.question, item.answer, item.boundary))
+        for phrase in BANNED_OVERCLAIMS:
+            assert phrase not in rendered, item.topic
+
+    positioning = next(section for section in script.sections if section.key == "positioning")
+    text = positioning.title + "\n" + positioning.text
+    assert "新概念" in positioning.title
+    assert "既有" in text or "早已" in text
+    assert "不宣稱" in text
+    assert "缺值率" in text and "步態週期性" in text
+    assert "共形預測" in text
+    assert "共同失效" in text and "可靠度加權" in text
+    assert "選擇性輸出" in text and "共形區間" in text
+
+    novelty = next(item for item in script.qa if item.topic == "novelty")
+    assert "既" in novelty.question or "既有" in novelty.question
+    assert "不宣稱" in novelty.answer
+    assert "共形預測" in novelty.answer
+    assert "共同失效" in novelty.answer and "可靠度加權" in novelty.answer
+    assert "選擇性輸出" in novelty.answer
+    assert "本研究提出" in novelty.boundary
+
+    references = next(section for section in script.sections if section.key == "references")
+    assert "核心" in references.text and "IEEE" in references.text
+    assert "論文" in references.text and "README" in references.text
+
+    for markdown in (render_markdown(script), render_qa_markdown(script)):
+        for phrase in BANNED_OVERCLAIMS:
+            assert phrase not in markdown

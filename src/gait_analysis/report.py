@@ -20,6 +20,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, is_dataclass, replace
 from typing import Any, Literal, Union, get_args, get_origin, get_type_hints
 
+from .bibliography import deck_reference_list
 from .calibration import (
     CalibrationDecision,
     CalibrationStatus,
@@ -69,7 +70,7 @@ SECTION_TITLES = {
     "robustness": "換條件、換相機還成立嗎",
     "calibration": "把不確定性變成區間",
     "weights": "調整權重有沒有用",
-    "positioning": "信心分數不是首創，我們不同在哪",
+    "positioning": "信心分數不是新概念，我們不同在哪",
     "checklist": "貢獻與可信使用檢查表",
     "limitations": "限制、倫理與不能說的話",
     "conclusion": "結論：三個帶走的訊息",
@@ -1536,7 +1537,7 @@ def build_report_data(
         panels,
         transport_summary,
     )
-    references = _references()
+    references = deck_reference_list()
     provenance = _provenance(
         run_id,
         "canonical",
@@ -5492,94 +5493,6 @@ def _limitations(
     )
 
 
-def _references() -> tuple[str, ...]:
-    return (
-        (
-            "Mehdizadeh, S., Nabavi, H., Sabo, A., Arora, T., Iaboni, A., & Taati, B. "
-            "(2022). The Toronto Older Adults Gait Archive: video and 3D inertial motion "
-            "capture data of older adults' walking. Scientific Data, 9, 398. "
-            "https://doi.org/10.1038/s41597-022-01495-z"
-        ),
-        (
-            "Zafra-Palma, J., Marin-Jimenez, N., Castro-Pinero, J., Cuenca-Garcia, M., "
-            "Munoz-Salinas, R., & Marin-Jimenez, M. J. (2025). Health & Gait: a dataset "
-            "for gait-based analysis. Scientific Data, 12, 44. "
-            "https://doi.org/10.1038/s41597-024-04327-4"
-        ),
-        (
-            "Cao, Z., Hidalgo, G., Simon, T., Wei, S.-E., & Sheikh, Y. (2021). OpenPose: "
-            "realtime multi-person 2D pose estimation using part affinity fields. "
-            "IEEE Transactions on Pattern Analysis and Machine Intelligence, 43(1), 172-186."
-        ),
-        (
-            "Fang, H.-S., Li, J., Tang, H., Xu, C., Zhu, H., Xiu, Y., Li, Y.-L., & Lu, C. "
-            "(2023). AlphaPose: whole-body regional multi-person pose estimation and tracking "
-            "in real time. IEEE Transactions on Pattern Analysis and Machine Intelligence, "
-            "45(6), 7157-7173. https://doi.org/10.1109/TPAMI.2022.3222784"
-        ),
-        (
-            "Wu, Y., Kirillov, A., Massa, F., Lo, W.-Y., & Girshick, R. (2019). "
-            "Detectron2. https://github.com/facebookresearch/detectron2"
-        ),
-        (
-            "Bland, J. M., & Altman, D. G. (1986). Statistical methods for assessing "
-            "agreement between two methods of clinical measurement. The Lancet, 327(8476), "
-            "307-310."
-        ),
-        (
-            "Collins, G. S., Reitsma, J. B., Altman, D. G., & Moons, K. G. M. (2015). "
-            "Transparent reporting of a multivariable prediction model for individual "
-            "prognosis or diagnosis (TRIPOD): the TRIPOD statement. BMJ, 350, g7594."
-        ),
-        (
-            "Steyerberg, E. W., & Vergouwe, Y. (2014). Towards better clinical prediction "
-            "models: seven steps for development and an ABCD for validation. European Heart "
-            "Journal, 35(29), 1925-1931."
-        ),
-        (
-            "Stenum, J., Rossi, C., & Roemmich, R. T. (2021). Two-dimensional video-based "
-            "analysis of human gait using pose estimation. PLOS Computational Biology, "
-            "17(4), e1008935."
-        ),
-        (
-            "Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural "
-            "networks. Advances in Neural Information Processing Systems, 30."
-        ),
-        (
-            "Vovk, V., Gammerman, A., & Shafer, G. (2005). Algorithmic Learning in a "
-            "Random World. Springer."
-        ),
-        (
-            "Angelopoulos, A. N., & Bates, S. (2021). A gentle introduction to conformal "
-            "prediction and distribution-free uncertainty quantification. "
-            "arXiv:2107.07511. https://arxiv.org/abs/2107.07511"
-        ),
-        (
-            "Barber, R. F., Candes, E. J., Ramdas, A., & Tibshirani, R. J. (2021). "
-            "Predictive inference with the jackknife+. Annals of Statistics, 49(1), "
-            "486-507. https://doi.org/10.1214/20-AOS1965"
-        ),
-        (
-            "Clopper, C. J., & Pearson, E. S. (1934). The use of confidence or fiducial "
-            "limits illustrated in the case of the binomial. Biometrika, 26(4), 404-413. "
-            "https://doi.org/10.1093/biomet/26.4.404"
-        ),
-        (
-            "Efron, B., & Tibshirani, R. J. (1993). An Introduction to the Bootstrap. "
-            "Chapman & Hall/CRC."
-        ),
-        (
-            "Caruana, R., Nicolescu, R., Gener, Y., & Schaffer, C. (2004). Model selection "
-            "using ensemble averaging. In F. Esposito et al. (Ed.), Machine Learning: ECML "
-            "2004 (pp. 76-87). Springer, Lecture Notes in Computer Science, 3176."
-        ),
-        (
-            "Holland, J. H. (1975). Adaptation in Natural and Artificial Systems. "
-            "University of Michigan Press."
-        ),
-    )
-
-
 def _provenance(
     run_id: str,
     artifact_role: str,
@@ -5836,14 +5749,13 @@ def _sections(
         "所以權重探索是有機制的負面結果：它沒有打敗最佳單一模型，只作探索性次要分析。",
     )
     positioning_content = (
-        "信心分數不是首創：姿勢模型的信心值、跨模型比較與不確定性量化，"
-        "在影像步態研究中都已被使用。",
-        "本研究不主張信心分數、跨模型比較或不確定性量化的首創；"
-        "也不主張第一個把這些訊號放進步態分析。",
-        "可辯護的差異，是把信心、跨模型離散度、缺值率與步態週期性特徵組合成可預測步頻誤差的訊號，"
-        "再用共形預測建立停止報告的條件。",
-        "另一個差異，是把共同失效、可靠度加權、選擇性輸出與跨相機外推放在同一個評估框架裡，"
-        "讓負面結果也能被檢查。",
+        "姿勢模型的信心分數、跨模型比較與不確定性量化，在影像步態研究中已被使用；"
+        "本研究不宣稱這些概念由我們提出。",
+        "我們的差異是把信心、跨模型離散度、缺值率與步態週期性特徵組合成可預測步頻誤差的訊號，"
+        "再用共形預測建立停止報告條件。",
+        "共同失效是多模型一起出錯；可靠度加權、選擇性輸出與共形區間分別處理模型權重、"
+        "保留比例與區間承諾。",
+        "這些訊號與跨相機外推放在同一個評估框架裡，讓負面結果也能被檢查。",
     )
     checklist_content = (
         "使用步頻數字前，先過六個檢查：影片長度與步態週期數、缺失率與長 gap、時間窗位置、"

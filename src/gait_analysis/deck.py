@@ -99,9 +99,9 @@ PAIR_BODY_LINE_SPACING = 0.86
 PAIR_VISUAL_TOP_IN = 3.22
 PAIR_VISUAL_BOTTOM_IN = 7.06
 PAIR_BODY_WIDTH_IN = 12.03
-# References body size. The spec floors footnotes at 12pt; the full
-# 17-entry bibliography fits the two-column references slide only at 11pt,
-# so the exception is documented here and floored separately below.
+# References body size. The spec floors footnotes at 12pt; the 12-entry core
+# IEEE bibliography fits the two-column references slide only at 11pt, so the
+# exception is documented here and floored separately below.
 REFERENCES_FONT_PT = 11
 REFERENCES_MIN_FONT_PT = 11
 
@@ -171,7 +171,7 @@ _TAKEAWAY_TEXT: Mapping[str, tuple[str, ...]] = {
     "robustness": ("換條件就換排名；跨相機外推不被支持。",),
     "calibration": ("把不確定性變成命中數與區間寬度，兩者一起判。",),
     "weights": ("權重探索是負面結果：沒有打敗最佳單一模型。",),
-    "positioning": ("信心分數不是首創；本研究主張的是組合與可信邊界。",),
+    "positioning": ("信心分數不是新概念；本研究關注的是組合、共同失效與停止條件。",),
     "checklist": ("任何檢查不通過就停止報告；檢查表不是診斷規則。",),
     "limitations": ("小樣本、單一資料集、沒有外部驗證；不能越過臨床邊界。",),
     "conclusion": ("點估計需要區間；區間需要邊界；邊界需要誠實。",),
