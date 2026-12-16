@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "若使用本軟體或其結果，請依此詮釋資料引用。"
+title: "步頻量測的可信邊界：高齡者影片步頻分析的可重現性、不確定性與校準"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/TsukiSama9292/Gait-Analysis"
+authors:
+  - name: "〔作者姓名〕"
+    affiliation: "〔服務單位〕"

@@ -60,6 +60,7 @@ PAPER_FIGURE_IDS: tuple[str, ...] = (
     "mae_dot_plot",
     "calibration_intervals_80",
 )
+PAPER_TABLE_COUNT = 2
 PAPER_REQUIRED_SECTION_TITLES: tuple[str, ...] = (
     "緒論",
     "資料來源與方法改進",
@@ -972,10 +973,12 @@ def audit_paper(
         figure_checks.append(
             f"document has {len(figure_captions)} figure captions, expected {len(PAPER_FIGURE_IDS)}"
         )
-    if len(doc.tables) != 2:
-        figure_checks.append(f"document has {len(doc.tables)} tables, expected 2")
-    if len(table_captions) != 2:
-        figure_checks.append(f"document has {len(table_captions)} table captions, expected 2")
+    if len(doc.tables) != PAPER_TABLE_COUNT:
+        figure_checks.append(f"document has {len(doc.tables)} tables, expected {PAPER_TABLE_COUNT}")
+    if len(table_captions) != PAPER_TABLE_COUNT:
+        figure_checks.append(
+            f"document has {len(table_captions)} table captions, expected {PAPER_TABLE_COUNT}"
+        )
     for index, text in enumerate(paragraphs):
         if not _CAPTION_RE.match(text):
             continue

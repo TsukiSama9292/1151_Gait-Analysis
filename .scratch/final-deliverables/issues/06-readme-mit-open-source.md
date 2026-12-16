@@ -4,7 +4,7 @@
 
 **Blocked by:** 02. IEEE 文獻與誠實研究定位; 05. 5 頁純中文研討會論文.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 ## Skills to load
 
