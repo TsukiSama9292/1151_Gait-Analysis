@@ -1425,3 +1425,24 @@ def test_canonical_report_and_committed_visuals_pass_every_qa_gate(tmp_path: Pat
     for page, picture in pictures:
         description = picture._element.nvPicPr.cNvPr.get("descr", "")
         assert description.strip(), f"p{page} picture has no alt text"
+
+
+def test_committed_deck_manifest_records_clean_provenance() -> None:
+    manifest_path = REPO_ROOT / "results" / "deck_manifest.json"
+    if not manifest_path.is_file():
+        pytest.skip("deck manifest has not been generated yet")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report_path = REPO_ROOT / "results" / "deck_numbers.json"
+    visuals_path = REPO_ROOT / "results" / "visual_assets.json"
+    script_path = REPO_ROOT / "results" / "speaker_script.json"
+    notes = manifest["notes"]
+
+    assert manifest["git_dirty"] is False
+    assert notes["source_report"]["sha256"] == sha256_file(report_path)
+    assert notes["source_visuals"]["sha256"] == sha256_file(visuals_path)
+    assert notes["source_speaker_script"]["sha256"] == sha256_file(script_path)
+    assert notes["source_speaker_script"]["manifest_sha256"] == sha256_file(
+        script_path.with_suffix(".manifest.json")
+    )
+    assert notes["source_speaker_script"]["report_run_id"] == notes["source_report"]["run_id"]

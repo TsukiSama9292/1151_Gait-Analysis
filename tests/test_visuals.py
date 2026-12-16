@@ -615,7 +615,7 @@ def test_committed_visual_registry_is_complete_and_traceable() -> None:
         expected_source_report_path="results/deck_numbers.json",
         expected_visual_ids=expected_ids,
         expected_visual_sections=expected_sections,
-        require_clean=False,
+        require_clean=True,
     )
     assets = payload["assets"]
     assert isinstance(assets, list)

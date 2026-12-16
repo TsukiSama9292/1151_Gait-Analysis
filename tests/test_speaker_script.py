@@ -529,6 +529,7 @@ def test_committed_speaker_script_manifest_matches_outputs() -> None:
         "script_doc": "docs/speaker-script.md",
         "qa_doc": "docs/qa.md",
     }
+    assert manifest["git_dirty"] is False
     assert manifest["notes"]["rehearsal"]["status"] in {"pending_human", "recorded"}
 
 
@@ -552,8 +553,11 @@ def test_committed_speaker_script_matches_the_deck_report() -> None:
 
     assert payload["artifact_role"] in {"draft", "canonical"}
     assert payload["rehearsal"]["status"] in {"pending_human", "recorded"}
+    assert payload["git_dirty"] is False
     assert payload["report"]["sha256"] == report_sha
     assert payload["report"]["run_id"] == report_payload["run_id"]
+    report_manifest = json.loads(REPORT_MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert report_manifest["git_dirty"] is False
     assert payload["report"]["manifest_path"] == "results/deck_numbers.manifest.json"
     assert payload["sections"] == json_safe([asdict(section) for section in expected.sections])
     assert payload["qa"] == json_safe([asdict(item) for item in expected.qa])
