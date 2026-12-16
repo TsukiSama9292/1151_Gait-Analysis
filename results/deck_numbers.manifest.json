@@ -1,9 +1,9 @@
 {
-  "run_id": "20261216T213051567523Z-6c3ecd3b-ca2ec6",
-  "created_at_utc": "2026-12-16T21:30:51.567523+00:00",
-  "finished_at_utc": "2026-12-16T21:30:51.630516+00:00",
-  "git_commit": "749209f216373bcbb8172c071fe154254116dca0",
-  "git_dirty": true,
+  "run_id": "20261216T213750599440Z-6c3ecd3b-1e41fe",
+  "created_at_utc": "2026-12-16T21:37:50.599440+00:00",
+  "finished_at_utc": "2026-12-16T21:37:50.664015+00:00",
+  "git_commit": "3c42f67a965d5398f580c489460e8182faa118dc",
+  "git_dirty": false,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
     "panels": {
@@ -165,8 +165,8 @@
   "outputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "0cec4eb2c3bedf41bd06c9d6451de3155cf7ae34e5d564d7de95066bbf6e532f",
-      "bytes": 1211795
+      "sha256": "52b44bc279e7985f3e5f67e68f19fc8e70450a4c799c771c93389a5daaabb24d",
+      "bytes": 1211797
     }
   ],
   "notes": {
@@ -176,7 +176,7 @@
       "camera_stratified": true,
       "agreement": true
     },
-    "generated_at_utc": "2026-12-16T21:30:51.567360+00:00"
+    "generated_at_utc": "2026-12-16T21:37:50.599286+00:00"
   },
   "schema_version": 2
 }
