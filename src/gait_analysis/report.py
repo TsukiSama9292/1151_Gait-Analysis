@@ -5690,7 +5690,7 @@ def _sections(
     )
     data_content = (
         f"公開高齡者步態資料集 TOAGA 有 {text('n_participants')}高齡者、"
-        f"{text('n_clips')}，其中 {text('n_complete_case_clips')} 個片段有完整的三個姿勢模型輸出。",
+        f"{text('n_clips')}，其中 {text('n_complete_case_clips')}有完整的三個姿勢模型輸出。",
         "慣性量測系統 Xsens 作為步頻參考；上下相機沒有同步，所以不做事件層級或跨視角一致性宣稱。",
         "公開步態資料集 Health & Gait 只釋出姿勢模型 AlphaPose，沒有原始彩色影像，"
         "也沒有其他姿勢估計模型 Detectron 與 OpenPose；"

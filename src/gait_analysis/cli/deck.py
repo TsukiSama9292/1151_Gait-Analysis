@@ -26,7 +26,6 @@ from gait_analysis.deck import (
     DeckIdentity,
     build_deck,
     deck_manifest_notes,
-    registry_from_payload,
 )
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
@@ -43,7 +42,7 @@ from gait_analysis.speaker_script import (
     build_speaker_script,
     script_section_lines,
 )
-from gait_analysis.visuals import validate_registry_for_report
+from gait_analysis.visuals import registry_from_payload, validate_registry_for_report
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_REPORT = REPO_ROOT / "results" / "deck_numbers.json"

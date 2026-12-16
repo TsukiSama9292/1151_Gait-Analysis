@@ -202,6 +202,44 @@ class VisualRegistry:
     assets: tuple[VisualAsset, ...]
 
 
+def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
+    """Decode the validated visual registry into typed assets."""
+
+    assets = tuple(
+        VisualAsset(
+            id=str(row["id"]),
+            section=str(row["section"]),
+            type=str(row["type"]),
+            source=str(row["source"]),
+            license=str(row["license"]),
+            sha256=str(row["sha256"]),
+            alt_text=str(row["alt_text"]),
+            synthetic=bool(row["synthetic"]),
+            path=str(row["path"]),
+            caption=str(row["caption"]),
+            n=row["n"] if isinstance(row.get("n"), int) else None,
+            count_label=str(row["count_label"]) if row.get("count_label") else None,
+            units=str(row["units"]) if row.get("units") else None,
+            takeaway=str(row["takeaway"]) if row.get("takeaway") else None,
+            width_px=int(row["width_px"]),
+            height_px=int(row["height_px"]),
+            contains_identifiable_media=bool(row["contains_identifiable_media"]),
+        )
+        for row in payload["assets"]
+    )
+    return VisualRegistry(
+        visuals_git_commit=str(payload["visuals_git_commit"]),
+        visuals_git_dirty=bool(payload["visuals_git_dirty"]),
+        uv_lock_sha256=str(payload["uv_lock_sha256"]),
+        source_report_run_id=str(payload["source_report_run_id"]),
+        source_report_git_commit=str(payload["source_report_git_commit"]),
+        generated_at_utc=str(payload["generated_at_utc"]),
+        source_report_sha256=str(payload["source_report_sha256"]),
+        source_report_path=str(payload["source_report_path"]),
+        assets=assets,
+    )
+
+
 class _Builder:
     def __init__(self, root: Path, out_dir: Path) -> None:
         self.root = root

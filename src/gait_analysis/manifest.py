@@ -118,7 +118,7 @@ def config_hash(config: Any) -> str:
 
 
 def package_versions(
-    names: Sequence[str] = ("numpy", "scipy", "pandas", "matplotlib", "python-pptx"),
+    names: Sequence[str] = ("numpy", "scipy", "pandas", "matplotlib", "python-pptx", "python-docx"),
 ) -> dict[str, str]:
     versions: dict[str, str] = {}
     for name in names:

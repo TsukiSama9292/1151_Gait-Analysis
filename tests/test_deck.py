@@ -24,7 +24,6 @@ from gait_analysis.deck import (
     build_deck,
     build_slide_plan,
     read_pdf_page_count,
-    registry_from_payload,
 )
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import sha256_file
@@ -43,7 +42,7 @@ from gait_analysis.report import (
     report_from_payload,
 )
 from gait_analysis.speaker_script import script_section_lines
-from gait_analysis.visuals import VisualAsset, VisualRegistry
+from gait_analysis.visuals import VisualAsset, VisualRegistry, registry_from_payload
 
 PDF_TOOLS = ("soffice", "pdfinfo", "pdftotext")
 requires_pdf_tools = pytest.mark.skipif(
