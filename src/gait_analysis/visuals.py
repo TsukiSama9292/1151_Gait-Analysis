@@ -193,12 +193,12 @@ def build_visual_assets(
     _render_mae_dot(report, out_dir / "mae_dot_ci.png")
     builder.add(
         asset_id="mae_dot_plot",
-        section="three_acts",
+        section="accuracy",
         asset_type="data_chart",
         path=out_dir / "mae_dot_ci.png",
         source="results/deck_numbers.json#methods",
         alt_text=_mae_alt(report),
-        caption="各方法 subject-level MAE 與 95% CI（steps/min）",
+        caption="各方法的受試者層級平均絕對誤差與 95% 信賴區間（steps/min）",
         n=report.methods[0].n_participants,
         units="steps/min",
         takeaway=_mae_takeaway(report),
@@ -207,12 +207,12 @@ def build_visual_assets(
         _render_model_disagreement(report, out_dir / "model_disagreement.png")
         builder.add(
             asset_id="model_disagreement",
-            section="motivation",
+            section="why_trust",
             asset_type="data_chart",
             path=out_dir / "model_disagreement.png",
             source="results/deck_numbers.json#representative_clip",
             alt_text=_model_disagreement_alt(report),
-            caption="同一個 clip 的三模型 cadence 與 Xsens 參考值（steps/min）",
+            caption="同一個步態片段的三模型步頻與 Xsens 參考值（steps/min）",
             n=len(report.representative_clip.models),
             units="steps/min",
             takeaway=_model_disagreement_takeaway(report),
@@ -225,7 +225,7 @@ def build_visual_assets(
         )
         builder.add(
             asset_id="model_disagreement",
-            section="motivation",
+            section="why_trust",
             asset_type="data_structure",
             path=out_dir / "model_disagreement.png",
             source="report panel config",
@@ -233,18 +233,18 @@ def build_visual_assets(
                 "Representative clip panel is disabled because the agreement panel "
                 "is unavailable; no model cadence comparison is shown."
             ),
-            caption="Representative clip panel disabled（沒有模型分歧資料）",
+            caption="代表片段面板停用（沒有模型分歧資料）",
             takeaway="沒有 agreement panel 時不展示模型分歧。",
         )
     _render_subject_errors(report, out_dir / "subject_errors_p2.png")
     builder.add(
         asset_id="per_subject_errors",
-        section="three_acts",
+        section="accuracy",
         asset_type="data_chart",
         path=out_dir / "subject_errors_p2.png",
         source="results/deck_numbers.json#methods[P2]",
         alt_text=_subject_alt(report),
-        caption="P2 每位受試者的絕對步頻誤差（steps/min）",
+        caption="本研究方法每位受試者的絕對步頻誤差（steps/min）",
         n=len(_method(report.methods, "P2").subject_errors),
         units="steps/min",
         takeaway=_subject_takeaway(report),
@@ -252,12 +252,12 @@ def build_visual_assets(
     _render_calibration_bins(report, out_dir / "calibration_bins.png")
     builder.add(
         asset_id="calibration_bins",
-        section="three_acts",
+        section="reliability",
         asset_type="data_chart",
         path=out_dir / "calibration_bins.png",
         source="results/deck_numbers.json#reliability.bins",
         alt_text=_calibration_alt(report),
-        caption="Reliability sigma 分箱後的絕對誤差中位數與 IQR（steps/min）",
+        caption="依可靠度分數分箱後的絕對誤差中位數與四分位距（steps/min）",
         n=sum(bin_row.n for bin_row in report.reliability.bins),
         units="steps/min",
         takeaway=_calibration_takeaway(report),
@@ -265,7 +265,7 @@ def build_visual_assets(
     _render_reliability_ranking(report, out_dir / "reliability_ranking.png")
     builder.add(
         asset_id="reliability_ranking",
-        section="three_acts",
+        section="reliability",
         asset_type="data_chart",
         path=out_dir / "reliability_ranking.png",
         source="results/deck_numbers.json#reliability.points",
@@ -274,7 +274,7 @@ def build_visual_assets(
             "cadence error for every out-of-fold prediction; points near the diagonal "
             "mean the reliability ranking matches the observed error ranking."
         ),
-        caption="Reliability sigma 與絕對步頻誤差的 rank–rank（rank percentile）",
+        caption="可靠度分數與絕對步頻誤差的排名百分位對照",
         n=len(report.reliability.points),
         units="rank percentile",
         takeaway=(
@@ -286,12 +286,12 @@ def build_visual_assets(
     _render_coverage_curve(report, out_dir / "coverage_curve.png")
     builder.add(
         asset_id="coverage_curve",
-        section="three_acts",
+        section="limitations",
         asset_type="data_chart",
         path=out_dir / "coverage_curve.png",
         source="results/deck_numbers.json#coverage.points",
         alt_text=_coverage_alt(report),
-        caption="Coverage 與 P2 MAE 的取捨曲線（steps/min）",
+        caption="覆蓋率與本研究方法平均絕對誤差的取捨曲線（steps/min）",
         n=report.coverage.curve_universe_clips,
         units="steps/min",
         takeaway=_coverage_takeaway(report),
@@ -300,12 +300,12 @@ def build_visual_assets(
         _render_agreement_scatter(report, out_dir / "agreement_scatter.png")
         builder.add(
             asset_id="agreement_scatter",
-            section="three_acts",
+            section="robustness",
             asset_type="data_chart",
             path=out_dir / "agreement_scatter.png",
             source="results/deck_numbers.json#agreement.points",
             alt_text=_agreement_alt(report),
-            caption="模型間 cadence range 與最大絕對誤差（steps/min）",
+            caption="模型間步頻差距與最大絕對誤差（steps/min）",
             n=report.agreement.n_clips,
             units="steps/min",
             takeaway="Agreement 是 warning signal，不是 correctness proof。",
@@ -318,7 +318,7 @@ def build_visual_assets(
         )
         builder.add(
             asset_id="agreement_scatter",
-            section="three_acts",
+            section="robustness",
             asset_type="data_structure",
             path=out_dir / "agreement_scatter.png",
             source="report panel config",
@@ -326,18 +326,18 @@ def build_visual_assets(
                 "Agreement scatter panel is disabled because the agreement panel "
                 "is unavailable; no cross-model range comparison is shown."
             ),
-            caption="Agreement scatter panel disabled（沒有 agreement 資料）",
+            caption="模型一致度面板停用（沒有模型一致度資料）",
             takeaway="沒有 agreement panel 時不展示模型一致度。",
         )
     _render_transport_dumbbell(report, out_dir / "transport_dumbbell.png")
     builder.add(
         asset_id="transport_dumbbell",
-        section="three_acts",
+        section="robustness",
         asset_type="data_chart",
         path=out_dir / "transport_dumbbell.png",
         source="results/deck_numbers.json#transport.participants",
         alt_text=_transport_alt(report),
-        caption="Same-camera 與 cross-camera MAE 的 participant-level dumbbell",
+        caption="同相機與跨相機誤差的參與者層級對照（啞鈴圖）",
         n=len(report.transport.participants),
         units="steps/min",
         takeaway=_transport_takeaway(report),
@@ -345,12 +345,12 @@ def build_visual_assets(
     _render_readiness_matrix(report, out_dir / "readiness_matrix.png")
     builder.add(
         asset_id="dataset_readiness_matrix",
-        section="final_results",
+        section="data",
         asset_type="data_chart",
         path=out_dir / "readiness_matrix.png",
         source="docs/external-transport-protocol.md#7-dataset-readiness-matrix",
         alt_text=_readiness_alt(report),
-        caption="Dataset readiness matrix：哪些資料集能測完整 scheme",
+        caption="資料集就緒矩陣：哪些資料集能測完整分析方案",
         n=len(report.readiness),
         units="datasets",
         takeaway=_readiness_takeaway(report),
@@ -358,7 +358,7 @@ def build_visual_assets(
     _render_three_act_map(out_dir / "three_act_map.png")
     builder.add(
         asset_id="three_act_map",
-        section="purpose",
+        section="before_after",
         asset_type="data_structure",
         path=out_dir / "three_act_map.png",
         source="src/gait_analysis/visuals.py#_render_three_act_map",
@@ -368,14 +368,14 @@ def build_visual_assets(
             "failure, and the adjusted act adds participant-level calibration and "
             "weight exploration. No participant media is shown."
         ),
-        caption="三幕研究設計流程（illustrative，非參與者資料）",
+        caption="研究設計流程示意（非參與者資料）",
         synthetic=True,
         takeaway="三幕依序回答排名、邊界與調整後結果，判定規則事先寫好。",
     )
     _render_trust_boundary(out_dir / "trust_boundary.png")
     builder.add(
         asset_id="trust_boundary",
-        section="conclusion",
+        section="positioning",
         asset_type="data_structure",
         path=out_dir / "trust_boundary.png",
         source="src/gait_analysis/visuals.py#_render_trust_boundary",
@@ -385,7 +385,7 @@ def build_visual_assets(
             "level calibration and width; otherwise the report stops with a fail-"
             "closed explanation. No participant media is shown."
         ),
-        caption="可信邊界示意：點估計→區間→停止報告（illustrative，非參與者資料）",
+        caption="可信邊界示意：點估計→區間→停止報告（非參與者資料）",
         synthetic=True,
         takeaway="當資料、校準或場域不足時，停止報告比給出一個漂亮數字更誠實。",
     )
@@ -395,7 +395,7 @@ def build_visual_assets(
     )
     builder.add(
         asset_id="calibration_loo_diagram",
-        section="three_acts",
+        section="questions",
         asset_type="data_structure",
         path=out_dir / "calibration_loo_diagram.png",
         source="src/gait_analysis/visuals.py#_render_calibration_loo_diagram",
@@ -406,16 +406,14 @@ def build_visual_assets(
             "width, which is then applied to the held-out participant. No real "
             "skeleton or participant media is shown."
         ),
-        caption=(
-            f"留一校準設計：{primary_80.n_participants} 人輪流當考官（illustrative，非參與者資料）"
-        ),
+        caption=(f"留一校準設計：{primary_80.n_participants} 人輪流當考官（示意，非參與者資料）"),
         synthetic=True,
         takeaway="每個人當一次留出者；區間寬度只由其他人的殘差決定。",
     )
     _render_calibration_intervals_80(report, out_dir / "calibration_intervals_80.png")
     builder.add(
         asset_id="calibration_intervals_80",
-        section="three_acts",
+        section="calibration",
         asset_type="data_chart",
         path=out_dir / "calibration_intervals_80.png",
         source=(
@@ -445,7 +443,7 @@ def build_visual_assets(
     widths_80 = [row.width_steps_min for row in primary_80.intervals]
     builder.add(
         asset_id="calibration_per_participant",
-        section="three_acts",
+        section="backup_thresholds",
         asset_type="data_chart",
         path=out_dir / "calibration_per_participant.png",
         source=(
@@ -471,7 +469,7 @@ def build_visual_assets(
     primary_90 = report.calibration.primary.target(0.9)
     builder.add(
         asset_id="calibration_tradeoff_80_90",
-        section="three_acts",
+        section="calibration",
         asset_type="data_chart",
         path=out_dir / "calibration_tradeoff_80_90.png",
         source="results/deck_numbers.json#calibration.primary.targets",
@@ -484,7 +482,7 @@ def build_visual_assets(
             "Width error bars are bootstrap 95% confidence intervals; coverage "
             "error bars are Clopper-Pearson 95% confidence intervals."
         ),
-        caption="80% 與 90% 的覆蓋率／寬度取捨（95% CI）",
+        caption="80% 與 90% 的覆蓋率／寬度取捨（95% 信賴區間）",
         n=primary_80.n_participants,
         units="steps/min / percent",
         takeaway=(
@@ -498,7 +496,7 @@ def build_visual_assets(
     selected = report.weights.full_sample_weights
     builder.add(
         asset_id="weight_simplex_grid",
-        section="three_acts",
+        section="weights",
         asset_type="data_chart",
         path=out_dir / "weight_simplex_grid.png",
         source="results/deck_numbers.json#weights.surface",
@@ -533,7 +531,7 @@ def build_visual_assets(
     )
     builder.add(
         asset_id="weight_oof_comparison",
-        section="three_acts",
+        section="weights",
         asset_type="data_chart",
         path=out_dir / "weight_oof_comparison.png",
         source="results/deck_numbers.json#weights.oof",
@@ -566,13 +564,13 @@ def build_visual_assets(
             "camera box, a walking-direction arrow, and a floor line; no person or "
             "participant media is shown."
         ),
-        caption="相機視角示意圖：sagittal／frontal（abstract，無人物）",
+        caption="相機視角示意圖：矢狀面／冠狀面（抽象示意，無人物）",
     )
 
     _render_pipeline_diagram(out_dir / "pipeline_diagram.png")
     builder.add(
         asset_id="pipeline_diagram",
-        section="background",
+        section="methods",
         asset_type="data_structure",
         path=out_dir / "pipeline_diagram.png",
         source="src/gait_analysis/visuals.py#_render_pipeline_diagram",
@@ -581,12 +579,12 @@ def build_visual_assets(
             "track, calibrate, segment, measure, quality, and report; each stage "
             "has a typed boundary."
         ),
-        caption="九階段分析管線與 typed stage boundary",
+        caption="九階段分析管線與型別化階段邊界",
     )
     _render_synthetic_skeleton(out_dir / "synthetic_skeleton.png")
     builder.add(
         asset_id="synthetic_skeleton",
-        section="background",
+        section="older_adults",
         asset_type="synthetic_pose",
         path=out_dir / "synthetic_skeleton.png",
         source="src/gait_analysis/visuals.py#synthetic_skeleton_fixture",
@@ -594,19 +592,19 @@ def build_visual_assets(
             "Three synthetic stick-figure poses at heel strike, midstance, and "
             "toe-off; illustrative only, not a real participant or real pose dump."
         ),
-        caption="Synthetic skeleton 動作相位示意（illustrative，非參與者資料）",
+        caption="合成骨架動作相位示意（非參與者資料）",
         synthetic=True,
         takeaway="同一個動作、不同模型會給出不同 cadence。",
     )
     _render_checklist(report, out_dir / "trust_checklist.png")
     builder.add(
         asset_id="trust_checklist",
-        section="final_results",
+        section="checklist",
         asset_type="data_structure",
         path=out_dir / "trust_checklist.png",
         source="results/deck_numbers.json#checklist",
         alt_text=_checklist_alt(report),
-        caption=f"{len(report.checklist)} 個 trust checklist 條件、action 與 grade",
+        caption=f"{len(report.checklist)} 個可信使用檢查表的條件、動作與等級",
         takeaway="報告數字必須同時帶 quality flags、不確定性與適用邊界。",
     )
     _render_provenance(report, out_dir / "provenance_manifest.png")
@@ -621,7 +619,7 @@ def build_visual_assets(
             f"hash, and truncated hashes for {len(report.provenance.artifacts)} "
             "canonical artefacts."
         ),
-        caption="Run manifest 與 canonical artefact hashes（路徑 redact）",
+        caption="執行中繼資料與權威產物雜湊（路徑已遮蔽）",
         takeaway="每個結果都能回溯到 commit、config、model 與 input hash。",
     )
 
@@ -1048,14 +1046,14 @@ def _render_mae_dot(report: ReportData, path: Path) -> None:
         zorder=3,
     )
     ax.set_yticks(y, [f"{row.method} · {row.label}" for row in rows])
-    ax.set_xlabel("MAE（steps/min）")
-    ax.set_title("各方法步頻誤差與 95% CI")
+    ax.set_xlabel("平均絕對誤差（steps/min）")
+    ax.set_title("各方法步頻誤差與 95% 信賴區間")
     threshold = _gate(report.gates, "G1").threshold
     ax.axvline(threshold, color="#c44e52", linestyle="--", linewidth=1)
     ax.text(
         threshold,
         len(rows) - 0.4,
-        f" 整體精度門檻 {threshold:g} steps/min（P2，完整覆蓋）",
+        f" 整體精度門檻 {threshold:g} steps/min（本研究方法，完整覆蓋）",
         color="#c44e52",
         va="top",
     )
@@ -1098,9 +1096,9 @@ def _render_subject_errors(report: ReportData, path: Path) -> None:
     ax.scatter([item.abs_error_steps_min for item in errors], y, color="#1f4e79", s=40)
     ax.set_yticks(y, [item.participant_id for item in errors])
     ax.set_xlabel("絕對誤差（steps/min）")
-    ax.set_title("P2 每位受試者的步頻誤差")
+    ax.set_title("本研究方法每位受試者的步頻誤差")
     ax.axvline(row.mae_steps_min, color="#c44e52", linestyle="--", linewidth=1)
-    ax.text(row.mae_steps_min, len(errors) - 0.4, " MAE", color="#c44e52", va="top")
+    ax.text(row.mae_steps_min, len(errors) - 0.4, " 平均絕對誤差", color="#c44e52", va="top")
     ax.set_xlim(left=0)
     _save(fig, path)
 
@@ -1205,10 +1203,10 @@ def _render_coverage_curve(report: ReportData, path: Path) -> None:
             fontsize=7,
         )
     ax.axvline(report.coverage.target, color="#c44e52", linestyle="--", linewidth=1)
-    ax.text(report.coverage.target, ax.get_ylim()[1], " target", color="#c44e52", va="top")
-    ax.set_xlabel("Coverage")
-    ax.set_ylabel("P2 MAE（steps/min）")
-    ax.set_title("Coverage 與誤差的取捨")
+    ax.text(report.coverage.target, ax.get_ylim()[1], " 目標", color="#c44e52", va="top")
+    ax.set_xlabel("覆蓋率")
+    ax.set_ylabel("本研究方法平均絕對誤差（steps/min）")
+    ax.set_title("覆蓋率與誤差的取捨")
     ax.set_xlim(0.1, 1.05)
     _save(fig, path)
 
@@ -1276,7 +1274,7 @@ def _render_transport_dumbbell(report: ReportData, path: Path) -> None:
         y - 0.13,
         color="#4c78a8",
         s=36,
-        label="same camera",
+        label="同相機",
         zorder=3,
     )
     ax.scatter(
@@ -1284,19 +1282,19 @@ def _render_transport_dumbbell(report: ReportData, path: Path) -> None:
         y + 0.13,
         color="#e39f3b",
         s=36,
-        label="cross camera",
+        label="跨相機",
         zorder=3,
     )
     ax.set_yticks(y, [item.participant_id for item in participants])
-    ax.set_xlabel("MAE（steps/min）")
-    ax.set_title("Transport：same-camera vs cross-camera（participant-level）")
+    ax.set_xlabel("平均絕對誤差（steps/min）")
+    ax.set_title("跨相機外推：同相機 vs 跨相機（參與者層級）")
     ax.legend(frameon=False)
     ax.set_xlim(left=0)
     _save(fig, path)
 
 
 def _render_readiness_matrix(report: ReportData, path: Path) -> None:
-    headers = ("Dataset", "Pose models", "Source RGB", "Reference", "Full scheme")
+    headers = ("資料集", "姿勢模型", "原始彩色影像", "參考標準", "完整方案")
     rows = [
         (
             item.dataset,
@@ -1327,7 +1325,7 @@ def _render_readiness_matrix(report: ReportData, path: Path) -> None:
             cell.set_text_props(color="white", weight="bold")
         elif row % 2 == 0:
             cell.set_facecolor("#f4f7fa")
-    ax.set_title("Dataset readiness：能否測完整 scheme", pad=18)
+    ax.set_title("資料集就緒：能否測完整分析方案", pad=18)
     if report.readiness:
         source = report.readiness[0]
         fig.text(

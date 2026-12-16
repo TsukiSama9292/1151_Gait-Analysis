@@ -32,42 +32,67 @@ from .weights import WeightExplorationConfig
 SECTION_ORDER = (
     "cover",
     "toc",
-    "background",
-    "motivation",
-    "purpose",
+    "older_adults",
+    "why_trust",
+    "before_after",
+    "timeline",
+    "questions",
+    "data",
     "methods",
-    "three_acts",
-    "final_results",
+    "accuracy",
+    "reliability",
+    "robustness",
+    "calibration",
+    "weights",
+    "positioning",
+    "checklist",
+    "limitations",
     "conclusion",
     "references",
     "closing",
+    "backup_thresholds",
+    "backup_glossary",
 )
-CONTENT_SECTIONS = (
-    "background",
-    "motivation",
-    "purpose",
-    "methods",
-    "three_acts",
-    "final_results",
-    "conclusion",
-    "references",
-)
+CONTENT_SECTIONS = tuple(name for name in SECTION_ORDER if name not in {"cover", "toc", "closing"})
 SECTION_TITLES = {
     "cover": "封面",
     "toc": "目錄",
-    "background": "背景",
-    "motivation": "動機",
-    "purpose": "目的",
-    "methods": "方法",
-    "three_acts": "三幕",
-    "final_results": "最終研究成果",
-    "conclusion": "結論",
+    "older_adults": "這份研究和銀髮族有什麼關係",
+    "why_trust": "為什麼一個步頻數字還不夠",
+    "before_after": "從提案到結案：Before / After",
+    "timeline": "中間發生了什麼",
+    "questions": "我們想回答的四個問題",
+    "data": "資料從哪裡來",
+    "methods": "方法怎麼改",
+    "accuracy": "哪個模型比較準",
+    "reliability": "信心分數能不能預測誤差",
+    "robustness": "換條件、換相機還成立嗎",
+    "calibration": "把不確定性變成區間",
+    "weights": "調整權重有沒有用",
+    "positioning": "信心分數不是首創，我們不同在哪",
+    "checklist": "貢獻與可信使用檢查表",
+    "limitations": "限制、倫理與不能說的話",
+    "conclusion": "結論：三個帶走的訊息",
     "references": "參考文獻",
     "closing": "謝謝",
+    "backup_thresholds": "備用：關鍵門檻與判定",
+    "backup_glossary": "備用：名詞與常見問題",
 }
-MIN_DECK_PAGES = 20
-MAX_DECK_PAGES = 27
-THREE_ACT_PAGE_COUNTS = (3, 3, 4)
+# The table of contents groups the twenty main pages into six story beats plus
+# the reference page. Backup pages are deliberately excluded.
+TOC_GROUPS = (
+    ("older_adults", "研究起點"),
+    ("before_after", "研究歷程"),
+    ("questions", "研究設計"),
+    ("accuracy", "研究結果"),
+    ("positioning", "研究定位"),
+    ("conclusion", "收束"),
+    ("references", "參考文獻"),
+)
+MIN_DECK_PAGES = 22
+MAX_DECK_PAGES = 22
+MAIN_DECK_PAGES = 20
+BACKUP_DECK_PAGES = 2
 CALIBRATION_STATUSES = frozenset(get_args(CalibrationStatus))
 _DEFAULT_CALIBRATION = ConformalCalibrationConfig()
 _DEFAULT_WEIGHTS = WeightExplorationConfig()
@@ -88,25 +113,25 @@ CALIBRATION_METHOD_LABELS = {
     "budget_aligned": "預算對齊",
 }
 CALIBRATION_STATUS_LABELS = {
-    "supported": "supported（達標）",
-    "supported_too_wide": "supported_too_wide（校準有效，但區間太寬）",
-    "coverage_below_target": "coverage_below_target（未達命中門檻）",
-    "not_estimable": "not_estimable（無法估計）",
+    "supported": "達標",
+    "supported_too_wide": "校準有效但區間太寬",
+    "coverage_below_target": "覆蓋率未達目標",
+    "not_estimable": "無法估計",
 }
 CALIBRATION_SCOPE_LABELS = {
-    "calibrated": "已校準（calibrated）",
-    "normalized_only": "僅正規化（normalized_only）",
-    "pixels_only": "僅像素（pixels_only）",
-    "not_applicable": "不適用（not_applicable）",
-    "unknown": "未知（unknown）",
+    "calibrated": "已校準",
+    "normalized_only": "僅正規化",
+    "pixels_only": "僅像素",
+    "not_applicable": "不適用",
+    "unknown": "未知",
 }
 WEIGHT_DECISION_LABELS = {
-    "exploratory_advantage": "exploratory_advantage（探索性優勢）",
-    "budget_confounded": "budget_confounded（預算混淆）",
-    "no_clear_difference": "no_clear_difference（無明確差異）",
-    "exploratory_signal": "exploratory_signal（探索性訊號）",
-    "negative_signal": "negative_signal（負向訊號）",
-    "no_evidence": "no_evidence（無證據支持更優）",
+    "exploratory_advantage": "探索性優勢",
+    "budget_confounded": "預算混淆",
+    "no_clear_difference": "無明確差異",
+    "exploratory_signal": "探索性訊號",
+    "negative_signal": "負向訊號",
+    "no_evidence": "無證據支持更優",
 }
 DECK_TITLE = "步頻量測的可信邊界"
 DECK_SUBTITLE = "高齡者影片步頻分析的可重現性、不確定性與校準"
@@ -201,15 +226,26 @@ class DeckPagePlan:
 
     cover: int
     toc: int
-    background: int
-    motivation: int
-    purpose: int
+    older_adults: int
+    why_trust: int
+    before_after: int
+    timeline: int
+    questions: int
+    data: int
     methods: int
-    three_acts: int
-    final_results: int
+    accuracy: int
+    reliability: int
+    robustness: int
+    calibration: int
+    weights: int
+    positioning: int
+    checklist: int
+    limitations: int
     conclusion: int
     references: int
     closing: int
+    backup_thresholds: int
+    backup_glossary: int
 
     def __post_init__(self) -> None:
         for name in SECTION_ORDER:
@@ -223,7 +259,19 @@ class DeckPagePlan:
         if not MIN_DECK_PAGES <= self.total_pages <= MAX_DECK_PAGES:
             raise StageError(
                 "report",
-                f"deck has {self.total_pages} pages; expected {MIN_DECK_PAGES}-{MAX_DECK_PAGES}",
+                f"deck has {self.total_pages} pages; expected exactly {MIN_DECK_PAGES}",
+            )
+        backup_pages = counts["backup_thresholds"] + counts["backup_glossary"]
+        main_pages = self.total_pages - backup_pages
+        if main_pages != MAIN_DECK_PAGES:
+            raise StageError(
+                "report",
+                f"deck has {main_pages} main pages; expected {MAIN_DECK_PAGES}",
+            )
+        if backup_pages != BACKUP_DECK_PAGES:
+            raise StageError(
+                "report",
+                f"deck has {backup_pages} backup pages; expected {BACKUP_DECK_PAGES}",
             )
 
     def counts(self) -> dict[str, int]:
@@ -240,7 +288,7 @@ class DeckPagePlan:
         if extra or missing:
             raise StageError(
                 "report",
-                f"page plan must contain exactly the eleven sections; "
+                f"page plan must contain exactly the canonical sections; "
                 f"missing={sorted(missing)} extra={sorted(extra)}",
             )
         return cls(**{name: counts[name] for name in SECTION_ORDER})
@@ -261,52 +309,65 @@ class Section:
 # derived from this layout by :data:`CANONICAL_PAGE_PLAN`, never repeated in a
 # separate config file.
 CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
-    "background": {
-        "content": ((0,), (1,)),
-        "visuals": (("synthetic_skeleton",), ("pipeline_diagram",)),
+    "older_adults": {
+        "content": ((0, 1, 2),),
+        "visuals": (("synthetic_skeleton",),),
     },
-    "motivation": {
-        "content": ((0,), (1,)),
-        "visuals": (("model_disagreement",), ("per_subject_errors",)),
+    "why_trust": {
+        "content": ((0, 1, 2),),
+        "visuals": (("model_disagreement", "per_subject_errors"),),
     },
-    "purpose": {
+    "before_after": {
         "content": ((0, 1, 2),),
         "visuals": (("three_act_map",),),
     },
+    "timeline": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("pipeline_diagram",),),
+    },
+    "questions": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("calibration_loo_diagram",),),
+    },
+    "data": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("dataset_readiness_matrix",),),
+    },
     "methods": {
-        "content": ((0, 1, 2), (3, 4, 5)),
-        "visuals": (
-            ("dataset_readiness_matrix",),
-            ("three_act_map",),
-        ),
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("pipeline_diagram",),),
     },
-    # The three-act section is one report section split into three story acts:
-    # 3 pages of initial findings, 3 pages of diagnosis, 4 pages of adjusted
-    # results. The adjusted-results act carries the calibration and weight
-    # visuals; the diagnosis act ends on the trust boundary.
-    "three_acts": {
-        "content": ((0,), (1,), (2,), (3,), (4,), (5,), (6,), (7,), (8,), (9,)),
-        "acts": ((0, 1, 2), (3, 4, 5), (6, 7, 8, 9)),
-        "visuals": (
-            ("mae_dot_plot",),
-            ("per_subject_errors",),
-            ("reliability_ranking", "calibration_bins"),
-            ("coverage_curve",),
-            ("transport_dumbbell", "agreement_scatter"),
-            ("trust_boundary",),
-            ("calibration_loo_diagram",),
-            ("calibration_intervals_80",),
-            ("calibration_per_participant", "calibration_tradeoff_80_90"),
-            ("weight_simplex_grid", "weight_oof_comparison"),
-        ),
+    "accuracy": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("mae_dot_plot", "per_subject_errors"),),
     },
-    "final_results": {
-        "content": ((0,), (1,), (2,)),
-        "visuals": (
-            ("calibration_intervals_80",),
-            ("dataset_readiness_matrix", "coverage_curve"),
-            ("trust_checklist",),
-        ),
+    "reliability": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("reliability_ranking", "calibration_bins"),),
+    },
+    "robustness": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("transport_dumbbell", "agreement_scatter"),),
+    },
+    "calibration": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("calibration_intervals_80", "calibration_tradeoff_80_90"),),
+    },
+    "weights": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("weight_oof_comparison", "weight_simplex_grid"),),
+    },
+    "positioning": {
+        "content": ((0, 1, 2, 3),),
+        "visuals": (("trust_boundary",),),
+    },
+    "checklist": {
+        "content": ((0, 1, 2),),
+        "visuals": (("trust_checklist",),),
+    },
+    "limitations": {
+        "content": ((0, 1, 2, 3, 4),),
+        "visuals": (("coverage_curve",),),
     },
     "conclusion": {
         "content": ((0, 1, 2),),
@@ -315,6 +376,14 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     "references": {
         "content": "all",
         "visuals": (("provenance_manifest",),),
+    },
+    "backup_thresholds": {
+        "content": ((0, 1, 2, 3, 4),),
+        "visuals": (("calibration_per_participant",),),
+    },
+    "backup_glossary": {
+        "content": ((0, 1, 2, 3, 4),),
+        "visuals": (("coverage_curve",),),
     },
 }
 
@@ -1495,6 +1564,8 @@ def build_report_data(
         agreement_summary,
         representative_clip,
         transport_summary,
+        window_summary,
+        panels,
         references,
         title,
         subtitle,
@@ -1549,7 +1620,7 @@ def assign_toc_pages(section_page_counts: Mapping[str, int]) -> tuple[TocEntry, 
     if extra:
         raise StageError("report", f"toc plan has unknown sections: {sorted(extra)}")
     page = 1
-    entries: list[TocEntry] = []
+    starts: dict[str, int] = {}
     for name in SECTION_ORDER:
         if name not in section_page_counts:
             raise StageError("report", f"toc is missing section {name}")
@@ -1558,10 +1629,12 @@ def assign_toc_pages(section_page_counts: Mapping[str, int]) -> tuple[TocEntry, 
             raise StageError("report", f"section {name} page count is not an integer")
         if count < 1:
             raise StageError("report", f"section {name} has no slides")
-        if name in CONTENT_SECTIONS:
-            entries.append(TocEntry(section=name, title=SECTION_TITLES[name], start_page=page))
+        starts[name] = page
         page += count
-    return tuple(entries)
+    return tuple(
+        TocEntry(section=section, title=title, start_page=starts[section])
+        for section, title in TOC_GROUPS
+    )
 
 
 ENVELOPE_KEYS = frozenset(
@@ -2690,14 +2763,14 @@ def _dataset_summary(internal: Artifact, numbers: dict[str, NumberRecord]) -> Da
         numbers,
         "n_clips",
         dataset.n_clips,
-        "clips",
+        "個片段",
         _source(internal, "n_clips_all"),
     )
     _record(
         numbers,
         "n_complete_case_clips",
         dataset.n_complete_case_clips,
-        "clips",
+        "個片段",
         _source(internal, "n_complete_case_clips"),
     )
     _record(
@@ -2860,9 +2933,9 @@ def _head_to_head_rows(
         for field_name, unit in (
             ("n_participants", "位"),
             ("mae_difference_steps_min", "steps/min"),
-            ("wins", "wins"),
-            ("ties", "ties"),
-            ("losses", "losses"),
+            ("wins", "勝"),
+            ("ties", "平"),
+            ("losses", "負"),
         ):
             _record(
                 numbers,
@@ -3156,7 +3229,7 @@ def _coverage_summary(internal: Artifact, numbers: dict[str, NumberRecord]) -> C
         numbers,
         "coverage_retained",
         summary.retained_clips,
-        "clips",
+        "個片段",
         _source(
             internal,
             "coverage_plan.retained_clip_keys",
@@ -3167,7 +3240,7 @@ def _coverage_summary(internal: Artifact, numbers: dict[str, NumberRecord]) -> C
         numbers,
         "coverage_primary_clips",
         summary.primary_clips,
-        "clips",
+        "個片段",
         _source(
             internal,
             "coverage_plan.primary_clip_keys",
@@ -3178,7 +3251,7 @@ def _coverage_summary(internal: Artifact, numbers: dict[str, NumberRecord]) -> C
         numbers,
         "coverage_eligible",
         summary.eligible_clips,
-        "clips",
+        "個片段",
         _source(internal, "coverage_plan.n_clips"),
     )
     _record(
@@ -3204,7 +3277,7 @@ def _coverage_summary(internal: Artifact, numbers: dict[str, NumberRecord]) -> C
         numbers,
         "coverage_curve_universe_clips",
         summary.curve_universe_clips,
-        "clips",
+        "個片段",
         _source(internal, "coverage_curve.universe_n_clips"),
     )
     _record(
@@ -3218,14 +3291,14 @@ def _coverage_summary(internal: Artifact, numbers: dict[str, NumberRecord]) -> C
         numbers,
         "coverage_curve_eligible_clips",
         int(curve["eligible_n_clips"]),
-        "clips",
+        "個片段",
         _source(internal, "coverage_curve.eligible_n_clips"),
     )
     for index, point in enumerate(points):
         prefix = f"coverage_point_{index}"
         for field_name, source_name, unit in (
             ("coverage", "coverage", None),
-            ("n_clips", "n_clips", "clips"),
+            ("n_clips", "n_clips", "個片段"),
             ("n_participants", "n_subjects", "位"),
             ("p2_mae_steps_min", "p2_mae_steps_min", "steps/min"),
             ("median3_mae_steps_min", "median3_mae_steps_min", "steps/min"),
@@ -3327,7 +3400,7 @@ def _stress_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Str
         numbers,
         "stress_n_conditions",
         summary.n_conditions,
-        "conditions",
+        "個條件",
         _source(artifact, "n_conditions"),
     )
     _record(
@@ -3377,7 +3450,7 @@ def _stress_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Str
         numbers,
         "stress_detectron_top_count",
         summary.detectron_top_count,
-        "conditions",
+        "個條件",
         _source(
             artifact,
             "conditions[].ranking",
@@ -3388,7 +3461,7 @@ def _stress_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Str
         numbers,
         "stress_p2_top_count",
         summary.p2_top_count,
-        "conditions",
+        "個條件",
         _source(
             artifact,
             "conditions[].ranking",
@@ -3620,7 +3693,7 @@ def _calibration_summary(
             numbers,
             f"{prefix}_n_clips",
             int(split["n_clips"]),
-            "clips",
+            "個片段",
             _source(artifact, f"{label}.n_clips"),
         )
         _record(
@@ -3756,7 +3829,7 @@ def _calibration_summary(
             numbers,
             "calibration_risk_n_score_clips",
             risk_summary.n_score_clips,
-            "clips",
+            "個片段",
             _source(artifact, "risk_conditional.n_score_clips"),
         )
         _record(
@@ -3847,21 +3920,21 @@ def _weights_summary(
         numbers,
         "weights_grid_weight_alphapose",
         grid.fold_weights_mean.alphapose,
-        "fraction",
+        "None",
         _source(artifact, "grid.fold_weights.mean.Alphapose"),
     )
     _record(
         numbers,
         "weights_grid_weight_detectron",
         grid.fold_weights_mean.detectron,
-        "fraction",
+        "None",
         _source(artifact, "grid.fold_weights.mean.Detectron"),
     )
     _record(
         numbers,
         "weights_grid_weight_openpose",
         grid.fold_weights_mean.openpose,
-        "fraction",
+        "None",
         _source(artifact, "grid.fold_weights.mean.OpenPose"),
     )
 
@@ -4054,21 +4127,21 @@ def _weights_summary(
         numbers,
         "weights_full_sample_weight_alphapose",
         full_sample_weights.alphapose,
-        "fraction",
+        "None",
         _source(artifact, "grid.full_sample_selection.weights.Alphapose"),
     )
     _record(
         numbers,
         "weights_full_sample_weight_detectron",
         full_sample_weights.detectron,
-        "fraction",
+        "None",
         _source(artifact, "grid.full_sample_selection.weights.Detectron"),
     )
     _record(
         numbers,
         "weights_full_sample_weight_openpose",
         full_sample_weights.openpose,
-        "fraction",
+        "None",
         _source(artifact, "grid.full_sample_selection.weights.OpenPose"),
     )
     surface = tuple(
@@ -4252,7 +4325,7 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
         numbers,
         "window_n_conditions",
         summary.n_conditions,
-        "conditions",
+        "個條件",
         _source(artifact, "conditions", derivation="length of the condition list"),
     )
     _record(
@@ -4306,10 +4379,10 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
         for field_name, unit in (
             ("failure_rate_all", None),
             ("failure_rate_evaluable", None),
-            ("n_attempted", "clips"),
-            ("n_ok", "clips"),
-            ("n_evaluable", "clips"),
-            ("n_too_short", "clips"),
+            ("n_attempted", "個片段"),
+            ("n_ok", "個片段"),
+            ("n_evaluable", "個片段"),
+            ("n_too_short", "個片段"),
             ("observed_stride_cycles_median", "cycles"),
         ):
             value = getattr(first_complete_check, field_name)
@@ -4549,7 +4622,7 @@ def _camera_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Cam
         numbers,
         "camera_n_clips",
         summary.n_clips,
-        "clips",
+        "個片段",
         _source(artifact, "design.observed_clips"),
     )
     _record(
@@ -4627,7 +4700,7 @@ def _agreement_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
         numbers,
         "agreement_n_clips",
         record.n_clips,
-        "clips",
+        "個片段",
         _source(artifact, "summary.n_clips"),
     )
     _record(
@@ -4769,21 +4842,21 @@ def _measurement_scope(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
         numbers,
         "scope_n_fusion_clips",
         summary.missing_data.n_fusion_clips,
-        "clips",
+        "個片段",
         _source(artifact, "scope.missing_data.n_fusion_clips"),
     )
     _record(
         numbers,
         "scope_n_complete_case_clips",
         summary.missing_data.n_complete_case_clips,
-        "clips",
+        "個片段",
         _source(artifact, "scope.missing_data.n_complete_triples"),
     )
     _record(
         numbers,
         "scope_n_incomplete_clips",
         summary.missing_data.n_incomplete_clips,
-        "clips",
+        "個片段",
         _source(artifact, "scope.missing_data.n_excluded_incomplete"),
     )
     _record(
@@ -4974,7 +5047,7 @@ def _transport_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
         numbers,
         "transport_t1_n_clips",
         summary.t1_n_clips,
-        "clips",
+        "個片段",
         _source(artifact, "t1.n_clips"),
     )
     _record(
@@ -4996,14 +5069,14 @@ def _transport_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
         numbers,
         "transport_t2_target_retained",
         summary.t2_target_retained,
-        "clips",
+        "個片段",
         _source(artifact, "t2.target_retained"),
     )
     _record(
         numbers,
         "transport_t2_retained",
         summary.t2_retained_clips,
-        "clips",
+        "個片段",
         _source(artifact, "t2.n_retained"),
     )
     _record(
@@ -5018,7 +5091,7 @@ def _transport_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
         numbers,
         "transport_t2_n_clips",
         summary.t2_n_clips,
-        "clips",
+        "個片段",
         _source(artifact, "t2.n_clips"),
     )
     _record(
@@ -5053,7 +5126,7 @@ def _transport_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
             numbers,
             f"transport_{field_name}",
             getattr(summary, field_name),
-            "clips",
+            "個片段",
             _source(artifact, f"t2.{source_name}"),
         )
     if summary.t3_median_delta_mae is not None:
@@ -5569,6 +5642,8 @@ def _sections(
     agreement: AgreementSummary | None,
     representative: RepresentativeClip | None,
     transport: TransportSummary,
+    window: WindowSummary | None,
+    panels: Mapping[str, PanelStatus],
     references: Sequence[str],
     title: str,
     subtitle: str,
@@ -5577,65 +5652,146 @@ def _sections(
     def text(key: str) -> str:
         return _placeholder(key)
 
-    p2 = _method(methods, "P2")
-    b3 = _method(methods, "B3")
-    b1 = _method(methods, "B1")
-    b2 = _method(methods, "B2")
     gate_status = {row.gate: row.status for row in gates}
     missing_gates = [gate for gate in GATE_CODES if gate not in gate_status]
     if missing_gates:
         raise StageError("report", f"report is missing gates: {', '.join(missing_gates)}")
 
-    frame_rate = "未記錄" if scope.frame_rate_hz is None else text("scope_frame_rate_hz")
-    background_content = (
-        "高齡者步態與步頻：步頻是每分鐘步數，是行動能力的核心時序量；這一頁只談測量，不是診斷。",
-        f"從影片到步頻：解碼、姿勢估計、追蹤、步態事件與聚合；"
-        f"{text('n_clips')}、{text('n_participants')}高齡者，每個階段都會引入誤差。",
+    p2 = _method(methods, "P2")
+    b3 = _method(methods, "B3")
+    b1 = _method(methods, "B1")
+    b2 = _method(methods, "B2")
+    agreement_source = agreement.source if agreement is not None else dataset.source
+    window_source = window.source if window is not None else dataset.source
+
+    older_adults_content = (
+        "高齡者走路變慢，往往不是單一疾病造成，而是肌力、平衡、視力與環境一起改變。"
+        "步頻是每分鐘步數，是行動能力最直觀的時序指標，也是影片最容易取得的數字之一。",
+        f"分析樣本包含 {text('n_participants')}高齡者、{text('n_clips')}；"
+        "談的是測量與決策支援，不是診斷，也不是跌倒預測。",
+        "如果一個數字看起來很精確，卻說不出它在什麼條件下成立，對高齡者與照顧者都沒有幫助。",
     )
     if representative is not None:
-        motivation_disagreement = (
-            f"同一個動作，不同模型可能給出不同步頻；代表 clip 的 cross-model range 是 "
-            f"{text('representative_cadence_range')}，Xsens reference 是 "
+        why_trust_lead = (
+            f"同一個走路片段，不同姿勢模型可能給出不同步頻；代表片段的模型間差距是 "
+            f"{text('representative_cadence_range')}，慣性量測參考值是 "
             f"{text('representative_reference_cadence')}。"
         )
     else:
-        motivation_disagreement = (
-            "同一個動作，不同模型可能給出不同步頻；agreement panel 停用，沒有代表 clip。"
+        why_trust_lead = (
+            "同一個走路片段，不同姿勢模型可能給出不同步頻；"
+            "但代表片段與跨模型差距因一致面板停用而無法估計。"
         )
-    motivation_content = (
-        motivation_disagreement,
-        f"平均誤差會藏住個體與條件；P2 的 worst-participant MAE 是 "
-        f"{text('p2_worst_participant_mae')}，個體差異大於排名差距。",
+    why_trust_content = (
+        why_trust_lead,
+        f"平均誤差也會藏住個體差異：本研究方法最差一位參與者的誤差是 "
+        f"{text('p2_worst_participant_mae')}，比排名之間的差距還大。",
+        "所以問題不是哪個模型奪冠，而是這個數字在什麼條件下可信、什麼時候應該停止報告。",
     )
-    purpose_content = (
-        f"從模型排名轉向可信邊界。問題一：80% 區間要 "
-        f"{text('calibration_primary_80_min_hits')} 命中、寬度 ≤ "
-        f"{text('calibration_primary_80_max_mean_width')}，做得到嗎？",
-        "問題二：90% 的取捨是什麼？問題三：固定權重能否改善點估計、本身能否被校準？",
-        "問題四：什麼時候應該停止報告？交付物是可重現的區間與判定，不是新模型或診斷工具。",
+    before_after_content = (
+        "提案時，我們想證明可靠度加權融合能改善步頻；當時的重點是模型排名與平均誤差。",
+        "結案時，問題改成可信邊界：可靠度能不能預測誤差、選擇性輸出夠不夠、"
+        "跨相機能不能外推、不確定性區間有多寬。",
+        "同樣的資料與模型，結論從『誰比較準』變成『什麼時候不能報』；"
+        "負面結果與未執行項目都留在交付物裡。",
     )
+    timeline_content = (
+        "十一月十八日：公開提案，主軸是融合與模型比較，假設可靠度加權會帶來更好的步頻。",
+        "十二月二日：文獻回顧與負面結果迫使我們轉向可信度研究；舊提案線封存，不再當成結果。",
+        "十二月五日：校準與最終規格定案；十二月十日完成參考文獻查核與交付封存。",
+        "沒有做的包括光流補位、臨床關聯分析，以及 Health & Gait 的三模型完整外部驗證；"
+        "這些缺口如實寫在限制裡。",
+    )
+    questions_content = (
+        "問題一：哪個模型比較準？我們看受試者層級的平均絕對誤差與信賴區間，不看單一片段。",
+        "問題二：信心分數能不能預測誤差？我們看排序相關、選擇性輸出的覆蓋率與共同失效。",
+        "問題三：換條件、換相機還成立嗎？我們跑壓力測試、視窗長度與跨相機外推。",
+        "問題四：不確定性怎麼變成可檢查的區間？我們用受試者層級共形預測，分別看八成與九成。",
+    )
+    data_content = (
+        f"公開的高齡者步態資料集 TOAGA 提供 {text('n_participants')}高齡者、"
+        f"{text('n_clips')}，其中 {text('n_complete_case_clips')}有完整的三個姿勢模型。",
+        "慣性量測系統 Xsens 作為步頻參考；上方（top）與下方（bottom）兩台相機沒有同步，"
+        "所以我們不做事件層級或跨視角一致性宣稱。",
+        "Health & Gait 只釋出姿勢模型 AlphaPose 的結果，沒有原始彩色影像，"
+        "也沒有 Detectron 與 OpenPose（皆為姿勢估計模型）；"
+        "因此只能作單模型可攜性提醒，不能當完整外部驗證。",
+        f"分析集以參與者為單位：{text('n_complete_case_participants')}高齡者、"
+        f"{text('n_models')}姿勢模型，完整三元組比例是 {text('scope_complete_fraction')}。",
+    )
+    if window is not None:
+        window_clause = f"視窗長度 {text('window_n_conditions')}、"
+    else:
+        window_clause = "視窗長度面板停用、"
     methods_content = (
-        f"資料：TOAGA {text('n_participants')}高齡者、{text('n_clips')}；"
-        f"完整三元組 {text('n_complete_case_clips')}、{text('n_models')}姿勢模型。",
-        "分析單位：受試者層級；participant-level split、固定 gates、"
-        "participant-clustered bootstrap。",
-        f"評估範圍：{scope.camera_view}；frame rate {frame_rate}；"
-        f"calibration "
-        f"{CALIBRATION_SCOPE_LABELS.get(scope.calibration_status, scope.calibration_status)}。",
-        "三幕設計：初步做法與發現、診斷、調整後的做法與結果；判定規則事先寫好。",
-        "校準：每位受試者輪流當考官，留一人、用其餘受試者定寬度；80% 與 90% 分開報告。",
-        "權重探索：固定權重、5% 格子、基因演算法與預算對齊；結果標為 exploratory secondary。",
+        "第一層是固定的資料與分析單位：每位參與者一個分割，測試集在建模前凍結，"
+        "不讓同一個人的片段同時出現在訓練與測試。",
+        "第二層是可重現的管線：每個階段有型別邊界與中繼資料清單（manifest），"
+        "缺值或失敗都回報具名錯誤，不默默補值、不默默跳格。",
+        "第三層是不確定性：可靠度模型、受試者層級重抽樣（bootstrap）、"
+        "Clopper–Pearson 信賴區間與共形預測。",
+        f"第四層是邊界檢查：壓力測試 {text('stress_n_conditions')}、"
+        f"{window_clause}跨相機外推與"
+        "失敗即停止（fail-closed）的外部協定。",
     )
-    if agreement is not None:
-        common_mode_line = (
-            f"跨相機與共同失效：transport 整體 {transport.overall_status}；"
-            f"common-mode 觀察 n={text('agreement_common_mode_cases')}，是警告不是證明。"
+    accuracy_content = (
+        f"受試者層級平均絕對誤差：Detectron {text('b3_mae')}、本研究方法 {text('p2_mae')}、"
+        f"三模型中位數 {text('b5_mae')}；AlphaPose {text('b1_mae')}、OpenPose {text('b2_mae')}。",
+        f"Detectron 與本研究方法的差距只有 {text('head_to_head_p2_vs_b3_mae_difference')}，"
+        f"配對結果是 {text('head_to_head_p2_vs_b3_wins')}、"
+        f"{text('head_to_head_p2_vs_b3_ties')}、{text('head_to_head_p2_vs_b3_losses')}。",
+        f"最差個體誤差是 {text('p2_worst_participant_mae')}，個體差異大於排名差距；"
+        "只看平均會把這件事藏起來。",
+        "所以我們不宣稱哪個模型顯著較好；重點是前幾名幾乎打平，排名不是穩定結論。",
+    )
+    reliability_content = (
+        f"可靠度分數與絕對誤差的整體排序相關是 {text('reliability_overall_rho')}，"
+        f"信賴區間 {text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')}。",
+        f"個體內相關是 {text('reliability_within_rho')}，比整體高，但仍不是校準；"
+        "可靠度只能排序誤差，不能保證區間命中。",
+        f"低不確定度那一組的誤差中位數仍有 {text('calibration_bin_0_abs_error_median')}，"
+        "所以『信心高』不等於『答案對』。",
+        f"選擇性輸出目標是保留 {text('coverage_target')}，主要分析實際只保留 "
+        f"{text('coverage_primary')}（{text('coverage_primary_clips')}），"
+        "所以選擇性門檻無法估計。",
+    )
+    if transport.t1_spearman is not None:
+        transport_clause = (
+            f"跨相機外推整體不被支持：檢查一的相關係數是 {text('transport_t1_rho')}，"
+            f"檢查二只保留 {text('transport_t2_coverage')}，低於目標 "
+            f"{text('transport_t2_target_coverage')}。"
         )
     else:
-        common_mode_line = (
-            f"跨相機與共同失效：transport 整體 {transport.overall_status}；"
-            "agreement panel 停用，common-mode 無法估計。"
+        transport_clause = (
+            "跨相機外推整體不被支持：檢查一的排序相關無法估計；"
+            f"檢查二只保留 {text('transport_t2_coverage')}，低於目標 "
+            f"{text('transport_t2_target_coverage')}。"
         )
+    if agreement is not None:
+        common_mode_clause = (
+            f"共同失效只觀察到 {text('agreement_common_mode_cases')}；這是警告，"
+            "不是方法有效的證明，也不能說我們解決了共同失效。"
+        )
+    else:
+        common_mode_clause = (
+            "共同失效訊號因一致面板停用而無法估計；這是邊界提醒，不是方法有效的證明。"
+        )
+    if window is not None:
+        window_clause = (
+            f"最短可用視窗是 {text('window_first_complete_coverage_duration')}，"
+            f"但最差模型誤差達 {text('window_first_complete_worst_model_mae')}；"
+            "視窗越短，邊界越窄，能說的越少。"
+        )
+    else:
+        window_clause = "最短可用視窗因視窗長度面板停用而無法確認；視窗越短，邊界越窄，能說的越少。"
+    robustness_content = (
+        f"壓力測試共 {text('stress_n_conditions')}，其中 "
+        f"{text('stress_n_ranking_changes')} 個條件的第一名改變；本研究方法的誤差範圍是 "
+        f"{text('stress_p2_mae_min')}–{text('stress_p2_mae_max')}。",
+        transport_clause,
+        common_mode_clause,
+        window_clause,
+    )
     primary_80 = calibration.primary.target(0.8)
     primary_90 = calibration.primary.target(0.9)
     status_80 = CALIBRATION_STATUS_LABELS[primary_80.decision.status]
@@ -5645,163 +5801,247 @@ def _sections(
             f"平均寬度 {text('calibration_primary_80_mean_width')}，超過實用門檻 "
             f"{text('calibration_primary_80_max_mean_width')}；"
             "限制是資料量與尾端誤差，不是把門檻放寬；"
-            f"判定 {status_80}。"
+            f"判定為「{status_80}」，不是成功，也不是失敗。"
         )
-        width_80_limitation = "80% 的限制是資料量與尾端誤差，不是把門檻放寬。"
     elif primary_80.decision.status == "supported":
         width_80_clause = (
             f"平均寬度 {text('calibration_primary_80_mean_width')}，未超過實用門檻 "
-            f"{text('calibration_primary_80_max_mean_width')}；判定 {status_80}。"
+            f"{text('calibration_primary_80_max_mean_width')}；判定為「{status_80}」。"
         )
-        width_80_limitation = ""
     else:
         width_80_clause = (
             f"平均寬度 {text('calibration_primary_80_mean_width')}（門檻 "
-            f"{text('calibration_primary_80_max_mean_width')}）；判定 {status_80}。"
+            f"{text('calibration_primary_80_max_mean_width')}）；判定為「{status_80}」。"
         )
-        width_80_limitation = ""
-    selected_weight_label = CALIBRATION_METHOD_LABELS.get(
-        weights.selected_method, weights.selected_method
-    )
-    three_acts_content = (
-        f"初步做法：三個模型與融合的點估計；P2 MAE {text('p2_mae')}、"
-        f"Detectron {text('b3_mae')}、AlphaPose {text('b1_mae')}、OpenPose {text('b2_mae')}。",
-        "排名不穩定：前三名差距小於不確定性；head-to-head 多為 ties，不能宣稱誰顯著較好。",
-        f"可靠度能排序，但不能保證：overall ρ={text('reliability_overall_rho')}，"
-        f"95% CI {text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')}。",
-        f"診斷的三個瓶頸：排名、覆蓋率、共同失效；coverage 是 "
-        f"{text('coverage_primary')}，目標 {text('coverage_target')}。",
-        common_mode_line,
-        "問題收斂：可信邊界不是單一分數，而是資料、模型、場域與 provenance 的聯合條件。",
-        "校準設計：每位受試者輪流當考官；每個人用其餘受試者的留一殘差決定區間寬度。",
-        f"80% 校準結果：{text('calibration_primary_80_hits')}命中、共 "
+    calibration_content = (
+        f"八成區間：{text('calibration_primary_80_hits')}命中、共 "
         f"{text('calibration_primary_n_participants')}，覆蓋率 "
-        f"{text('calibration_primary_80_coverage')}（95% CI "
-        f"{text('calibration_primary_80_coverage_ci_low')}–"
-        f"{text('calibration_primary_80_coverage_ci_high')}），{width_80_clause}"
-        f"部署區間寬度 {text('calibration_primary_80_deployment_width')}。",
-        f"逐人結果與 90% 取捨：{text('calibration_primary_90_hits')}命中、共 "
-        f"{text('calibration_primary_n_participants')}，覆蓋率 "
-        f"{text('calibration_primary_90_coverage')}（95% CI "
-        f"{text('calibration_primary_90_coverage_ci_low')}–"
-        f"{text('calibration_primary_90_coverage_ci_high')}），平均寬度 "
-        f"{text('calibration_primary_90_mean_width')}；判定 {status_90}；逐人表放備份。",
-        f"權重探索：格子搜尋 OOF MAE {text('weights_grid_oof_mae')}，"
-        f"基因演算法 {text('weights_ga_oof_mae')}；依規則選 {selected_weight_label}；"
-        "只作 exploratory secondary，不改變主要結論。",
+        f"{text('calibration_primary_80_coverage')}，{width_80_clause}",
+        f"九成區間：{text('calibration_primary_90_hits')}命中、覆蓋率 "
+        f"{text('calibration_primary_90_coverage')}、平均寬度 "
+        f"{text('calibration_primary_90_mean_width')}，判定為「{status_90}」。",
+        "共形預測用過去誤差分佈決定區間寬度，讓新個體有指定命中率；代價是寬度，不能畫窄假裝可用。",
+        "這件事的價值不是把區間畫得很窄，而是把『能不能用』變成命中數與寬度兩個可檢查的承諾。",
     )
-    final_results_content = (
-        f"解決了什麼：從點估計到區間；80% {text('calibration_primary_80_hits')}命中、共 "
-        f"{text('calibration_primary_n_participants')}，判定 {status_80}，平均寬度 "
-        f"{text('calibration_primary_80_mean_width')}（門檻 "
-        f"{text('calibration_primary_80_max_mean_width')}）；90% "
-        f"{text('calibration_primary_90_hits')}命中、共 "
-        f"{text('calibration_primary_n_participants')}，判定 {status_90}，平均寬度 "
-        f"{text('calibration_primary_90_mean_width')}。80% 部署區間寬度 "
-        f"{text('calibration_primary_80_deployment_width')}。{width_80_limitation}",
-        f"還沒解決什麼：{text('n_participants')}高齡者、單一資料集；coverage 只有 "
-        f"{text('coverage_primary')}（目標 {text('coverage_target')}）；cross-camera transport "
-        f"為 {transport.overall_status}，不能外推。",
-        "實務上的三個檢查：分析單位與 clip 集合、80% 區間與寬度、"
-        "資料與場域邊界；這是使用步頻數字前的最小檢查。",
+    weights_content = (
+        f"固定權重、格子搜尋與基因演算法皆樣本外評估；格子 "
+        f"{text('weights_grid_oof_mae')}、基因 {text('weights_ga_oof_mae')}。",
+        f"加權方法與 Detectron 的差異是 {text('weights_weighted_vs_detectron_difference')}，"
+        f"信賴區間 {text('weights_weighted_vs_detectron_ci_low')}–"
+        f"{text('weights_weighted_vs_detectron_ci_high')}，包含零。",
+        f"全樣本最佳權重：Detectron {text('weights_full_sample_weight_detectron')}、"
+        f"AlphaPose {text('weights_full_sample_weight_alphapose')}、"
+        f"OpenPose {text('weights_full_sample_weight_openpose')}；"
+        "這只是描述，不是對外推的承諾。",
+        "所以權重探索是有機制的負面結果：它沒有打敗最佳單一模型，只作探索性次要分析。",
+    )
+    positioning_content = (
+        "信心分數不是首創：姿勢模型的信心值、跨模型比較與不確定性量化，"
+        "在影像步態研究中都已被使用。",
+        "本研究不主張信心分數、跨模型比較或不確定性量化的首創；"
+        "也不主張第一個把這些訊號放進步態分析。",
+        "可辯護的差異，是把信心、跨模型離散度、缺值率與步態週期性特徵組合成可預測步頻誤差的訊號，"
+        "再用共形預測建立停止報告的條件。",
+        "另一個差異，是把共同失效、可靠度加權、選擇性輸出與跨相機外推放在同一個評估框架裡，"
+        "讓負面結果也能被檢查。",
+    )
+    checklist_content = (
+        "使用步頻數字前，先過六個檢查：影片長度與步態週期數、缺失率與長 gap、時間窗位置、"
+        "模型選擇、跨模型一致、相機視角與場域。",
+        "任何一項不通過就停止報告；這次的範例是跨相機外推不被支持，以及八成區間寬度超過實用門檻。",
+        "檢查表是決策輔助，不是診斷規則；它還沒有前瞻驗證，不能直接放進臨床流程。",
+    )
+    limitations_content = (
+        f"樣本只有 {text('n_participants')}高齡者、單一公開資料集；"
+        "受試者層級分析讓有效樣本數看起來更小。",
+        "沒有外部多模型資料集，所以不能說外部驗證；跨相機只換視角，不是換場域。",
+        "Health & Gait 只有單一模型，不能用來驗證融合或共同失效；"
+        "光流補位與臨床關聯分析沒有執行，不能寫成結果。",
+        "所有數字都是測量與決策支援，不是診斷、跌倒預測或治療建議；"
+        "資料不足時，停下來比補數字重要。",
+        "倫理與資料治理：公開展示只用彙總數字與合成示意圖，"
+        "不含參與者影片、影像、骨架原始檔或可識別資訊。",
     )
     conclusion_content = (
-        "三句話帶走：點估計需要區間；區間需要邊界；邊界需要 provenance。",
-        "信任是條件式的：先檢查量測條件、模型選擇、品質訊號與場域，再決定是否報告。",
-        "下一步是 external test protocol 與前瞻驗證；trust checklist 未經前瞻驗證，"
-        "不能當作決策規則。",
+        "第一句話：點估計需要區間；沒有區間的步頻，只是一個看起來精確的數字。",
+        "第二句話：區間需要邊界；邊界來自資料、模型、場域與中繼資料清單（manifest）。",
+        "第三句話：邊界需要誠實；資料不足時，停止報告比補數字重要。",
+    )
+    backup_thresholds_content = (
+        f"整體精度門檻：平均絕對誤差 ≤ {text('g1_threshold')}；"
+        f"本研究方法實際 {text('g1_value')}，未達標。",
+        f"可靠度排序門檻：排序相關 ≥ {text('reliability_g4_threshold')}；"
+        f"點估計 {text('reliability_overall_rho')} 通過，但信賴區間跨過門檻，算弱證據。",
+        f"八成區間門檻：至少 {text('calibration_primary_80_min_hits')}命中、平均寬度 ≤ "
+        f"{text('calibration_primary_80_max_mean_width')}；實際 "
+        f"{text('calibration_primary_80_hits')}命中、"
+        f"{text('calibration_primary_80_mean_width')}，判為校準有效但太寬。",
+        f"九成區間門檻：至少 {text('calibration_primary_90_min_hits')}命中、平均寬度 ≤ "
+        f"{text('calibration_primary_90_max_mean_width')}；實際 "
+        f"{text('calibration_primary_90_hits')}命中、"
+        f"{text('calibration_primary_90_mean_width')}，達標。",
+        "備用頁：只在被問到門檻細節時使用；主線不逐條念出。",
+    )
+    backup_glossary_content = (
+        "步頻：每分鐘步數。平均絕對誤差：預測值與參考值差距的平均，越小越好。",
+        "共形預測：用過去誤差的分佈決定區間寬度，讓新個體有事先指定的命中率。",
+        "共同失效：多個模型在同一個片段一起錯；它會讓共識看起來很安全，其實不是。",
+        "跨相機外推：只換相機視角，不換資料集與場域；它不是外部驗證。",
+        "備用頁：只在被問到名詞時使用；回答完就回到主線。",
     )
 
-    method_visuals = list(_layout_visual_ids("methods"))
-    # Keep the section inventory derived from the one structural source so the
-    # report and the deck builder cannot drift apart.
-    three_act_visuals = list(_layout_visual_ids("three_acts"))
-    if agreement is None:
-        three_act_visuals.remove("agreement_scatter")
-    purpose_visuals = _layout_visual_ids("purpose")
-    final_results_visuals = _layout_visual_ids("final_results")
-    conclusion_visuals = _layout_visual_ids("conclusion")
-
     sections = (
-        _section(
-            "cover",
-            (title, subtitle, thesis),
-            (dataset.source,),
-            (),
-            numbers,
-        ),
+        _section("cover", (title, subtitle, thesis), (dataset.source,), (), numbers),
         _section(
             "toc",
-            ("八個內容段落與起始頁碼由 deck builder 依最終頁數計算。",),
+            ("先看研究起點與研究歷程，再看研究設計與結果，最後是研究定位與收束。",),
             (dataset.source,),
             (),
             numbers,
         ),
         _section(
-            "background",
-            background_content,
+            "older_adults",
+            older_adults_content,
             (dataset.source, scope.source),
-            ("synthetic_skeleton", "pipeline_diagram"),
+            ("synthetic_skeleton",),
             numbers,
         ),
         _section(
-            "motivation",
-            motivation_content,
-            (dataset.source, representative.source if representative else dataset.source),
+            "why_trust",
+            why_trust_content,
+            (
+                dataset.source,
+                representative.source if representative is not None else dataset.source,
+                p2.source,
+            ),
             ("model_disagreement", "per_subject_errors"),
             numbers,
         ),
         _section(
-            "purpose",
-            purpose_content,
-            (dataset.source, scope.source),
-            purpose_visuals,
-            numbers,
-        ),
-        _section(
-            "methods",
-            methods_content,
-            (dataset.source, scope.source, p2.source, stress.source, transport.source),
-            tuple(method_visuals),
-            numbers,
-        ),
-        _section(
-            "three_acts",
-            three_acts_content,
+            "before_after",
+            before_after_content,
             (
+                dataset.source,
+                scope.source,
                 p2.source,
-                b3.source,
-                b1.source,
-                b2.source,
                 reliability.source,
                 coverage.source,
                 stress.source,
                 calibration.source,
                 weights.source,
                 transport.source,
-                agreement.source if agreement else dataset.source,
+                agreement_source,
             ),
-            tuple(three_act_visuals),
+            ("three_act_map",),
             numbers,
         ),
         _section(
-            "final_results",
-            final_results_content,
+            "timeline",
+            timeline_content,
+            (dataset.source, scope.source),
+            ("pipeline_diagram",),
+            numbers,
+        ),
+        _section(
+            "questions",
+            questions_content,
             (
+                p2.source,
+                reliability.source,
+                coverage.source,
+                stress.source,
+                transport.source,
+                calibration.source,
+            ),
+            ("calibration_loo_diagram",),
+            numbers,
+        ),
+        _section(
+            "data",
+            data_content,
+            (dataset.source, scope.source),
+            ("dataset_readiness_matrix",),
+            numbers,
+        ),
+        _section(
+            "methods",
+            methods_content,
+            (dataset.source, scope.source, stress.source, window_source, transport.source),
+            ("pipeline_diagram",),
+            numbers,
+        ),
+        _section(
+            "accuracy",
+            accuracy_content,
+            (p2.source, b3.source, b1.source, b2.source),
+            ("mae_dot_plot", "per_subject_errors"),
+            numbers,
+        ),
+        _section(
+            "reliability",
+            reliability_content,
+            (reliability.source, coverage.source),
+            ("reliability_ranking", "calibration_bins"),
+            numbers,
+        ),
+        _section(
+            "robustness",
+            robustness_content,
+            (stress.source, transport.source, agreement_source, window_source),
+            (
+                ("transport_dumbbell",)
+                if agreement is None
+                else ("transport_dumbbell", "agreement_scatter")
+            ),
+            numbers,
+        ),
+        _section(
+            "calibration",
+            calibration_content,
+            (calibration.source,),
+            ("calibration_intervals_80", "calibration_tradeoff_80_90"),
+            numbers,
+        ),
+        _section(
+            "weights",
+            weights_content,
+            (weights.source,),
+            ("weight_oof_comparison", "weight_simplex_grid"),
+            numbers,
+        ),
+        _section(
+            "positioning",
+            positioning_content,
+            (dataset.source, scope.source, reliability.source, coverage.source, transport.source),
+            ("trust_boundary",),
+            numbers,
+        ),
+        _section(
+            "checklist",
+            checklist_content,
+            (
+                stress.source,
+                transport.source,
                 calibration.source,
                 coverage.source,
-                dataset.source,
-                transport.source,
-                reliability.source,
+                window_source,
+                agreement_source,
             ),
-            final_results_visuals,
+            ("trust_checklist",),
+            numbers,
+        ),
+        _section(
+            "limitations",
+            limitations_content,
+            (dataset.source, scope.source, transport.source),
+            ("coverage_curve",),
             numbers,
         ),
         _section(
             "conclusion",
             conclusion_content,
             (p2.source, reliability.source, transport.source, stress.source),
-            conclusion_visuals,
+            ("trust_boundary",),
             numbers,
         ),
         _section(
@@ -5813,9 +6053,23 @@ def _sections(
         ),
         _section(
             "closing",
-            ("謝謝；問題與討論。", "這是測量與決策支援研究，不是診斷、跌倒預測或治療建議。"),
+            ("謝謝；有問題歡迎提出。", "這是測量與決策支援研究，不是診斷、跌倒預測或治療建議。"),
             (dataset.source,),
             (),
+            numbers,
+        ),
+        _section(
+            "backup_thresholds",
+            backup_thresholds_content,
+            (p2.source, reliability.source, calibration.source),
+            ("calibration_per_participant",),
+            numbers,
+        ),
+        _section(
+            "backup_glossary",
+            backup_glossary_content,
+            (dataset.source, calibration.source, coverage.source, transport.source),
+            ("coverage_curve",),
             numbers,
         ),
     )
@@ -5916,19 +6170,6 @@ def _validate_source_refs(
 def _validate_sections(sections: Sequence[Section], numbers: Mapping[str, NumberRecord]) -> None:
     if tuple(section.name for section in sections) != SECTION_ORDER:
         raise StageError("report", "report sections are missing or out of order")
-    three_acts = next(section for section in sections if section.name == "three_acts")
-    if len(three_acts.content) != sum(THREE_ACT_PAGE_COUNTS):
-        raise StageError(
-            "report",
-            f"three-act section has {len(three_acts.content)} pages; "
-            f"expected {sum(THREE_ACT_PAGE_COUNTS)}",
-        )
-    acts = CANONICAL_DECK_LAYOUT["three_acts"].get("acts")
-    if not isinstance(acts, tuple) or tuple(len(act) for act in acts) != THREE_ACT_PAGE_COUNTS:
-        raise StageError("report", "three-act layout must define 3/3/4 page groups")
-    flat_acts = tuple(index for act in acts for index in act)
-    if flat_acts != tuple(range(len(three_acts.content))):
-        raise StageError("report", "three-act page groups must partition the section")
     for section in sections:
         if not section.content or any(not text.strip() for text in section.content):
             raise StageError("report", f"section {section.name} has empty content")
@@ -5961,8 +6202,9 @@ def _validate_sections(sections: Sequence[Section], numbers: Mapping[str, Number
 
 
 def _validate_toc(toc: Sequence[TocEntry]) -> None:
-    if tuple(entry.section for entry in toc) != CONTENT_SECTIONS:
-        raise StageError("report", "toc does not list the eight content sections in order")
+    expected = tuple(section for section, _title in TOC_GROUPS)
+    if tuple(entry.section for entry in toc) != expected:
+        raise StageError("report", "toc does not list the canonical story beats in order")
     for entry in toc:
         if entry.start_page < 1:
             raise StageError("report", f"toc entry {entry.section} has an invalid start page")

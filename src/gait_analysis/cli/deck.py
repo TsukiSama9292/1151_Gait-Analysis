@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--basename", default="期末報告_2026-12-09")
+    parser.add_argument("--basename", default="期末報告_20分鐘_2026-12-16")
     parser.add_argument("--presenter", default=DEFAULT_IDENTITY.presenter)
     parser.add_argument("--presentation-date", default=DEFAULT_IDENTITY.presentation_date)
     parser.add_argument("--contact-url", default=DEFAULT_IDENTITY.contact_url)
@@ -161,9 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         "manifests still record git_dirty",
     )
     args = parser.parse_args(argv)
-    if CANONICAL_PAGE_PLAN.total_pages != 25:
+    if CANONICAL_PAGE_PLAN.total_pages != 22:
         parser.error(
-            f"canonical deck must have exactly 25 pages, got {CANONICAL_PAGE_PLAN.total_pages}"
+            f"canonical deck must have exactly 22 pages, got {CANONICAL_PAGE_PLAN.total_pages}"
         )
     identity = DeckIdentity(
         presenter=args.presenter,

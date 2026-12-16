@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import math
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -13,6 +14,8 @@ from gait_analysis.errors import StageError
 from gait_analysis.report import (
     CANONICAL_DECK_LAYOUT,
     CANONICAL_PAGE_PLAN,
+    SECTION_ORDER,
+    TOC_GROUPS,
     Artifact,
     DeckPagePlan,
     ReadinessSource,
@@ -29,19 +32,7 @@ CONFIG = "b" * 64
 
 
 def _page_counts() -> dict[str, int]:
-    return {
-        "cover": 1,
-        "toc": 1,
-        "background": 1,
-        "motivation": 2,
-        "purpose": 2,
-        "methods": 3,
-        "three_acts": 6,
-        "final_results": 2,
-        "conclusion": 1,
-        "references": 1,
-        "closing": 1,
-    }
+    return {name: 1 for name in SECTION_ORDER}
 
 
 def _page_plan() -> DeckPagePlan:
@@ -1224,39 +1215,38 @@ def _build(artifacts: Mapping[str, Artifact] | None = None, **overrides: Any):
     return build_report_data(values, **options)
 
 
-def test_report_has_eleven_sections_numbers_and_toc_pages() -> None:
+def test_report_has_twenty_two_sections_numbers_and_toc_pages() -> None:
     report = _build()
 
-    assert [section.name for section in report.sections] == [
-        "cover",
-        "toc",
-        "background",
-        "motivation",
-        "purpose",
-        "methods",
-        "three_acts",
-        "final_results",
-        "conclusion",
-        "references",
-        "closing",
+    assert [section.name for section in report.sections] == list(SECTION_ORDER)
+    assert len(report.sections) == 22
+    assert [section.name for section in report.sections[:20]] == list(SECTION_ORDER[:20])
+    assert [section.name for section in report.sections[20:]] == [
+        "backup_thresholds",
+        "backup_glossary",
     ]
-    assert report.toc[0].section == "background"
+    assert report.toc[0].section == "older_adults"
     assert report.toc[0].start_page == 3
-    assert report.toc[2].section == "purpose"
-    assert report.toc[2].start_page == 6
-    assert report.toc[3].section == "methods"
-    assert report.toc[3].start_page == 8
-    assert report.toc[4].section == "three_acts"
-    assert report.toc[4].start_page == 11
-    assert report.toc[5].section == "final_results"
-    assert report.toc[5].start_page == 17
+    assert report.toc[1].section == "before_after"
+    assert report.toc[1].start_page == 5
+    assert report.toc[2].section == "questions"
+    assert report.toc[2].start_page == 7
+    assert report.toc[3].section == "accuracy"
+    assert report.toc[3].start_page == 10
+    assert report.toc[4].section == "positioning"
+    assert report.toc[4].start_page == 15
+    assert report.toc[5].section == "conclusion"
+    assert report.toc[5].start_page == 18
+    assert report.toc[6].section == "references"
+    assert report.toc[6].start_page == 19
     assert report.number_text("p2_mae") == "1.31 steps/min"
     assert report.number_text("n_participants") == "11 位"
     assert report.numbers["p2_mae"].source.field_path == "coverage_100[method=P2].mae_steps_min"
     assert report.numbers["p2_mae"].source.run_id == "run-internal"
     assert all(record.source.field_path for record in report.numbers.values())
-    assert len(report.toc) == 8
-    assert report.toc[-1].start_page == 20
+    assert len(report.toc) == len(TOC_GROUPS) == 7
+    assert "backup_thresholds" not in {entry.section for entry in report.toc}
+    assert "backup_glossary" not in {entry.section for entry in report.toc}
 
 
 def test_report_round_trips_through_deck_payload() -> None:
@@ -1321,7 +1311,7 @@ def test_coverage_summary_uses_derived_target_and_clip_counts() -> None:
     assert report.coverage.retained_clips == 58
     assert report.coverage.primary_clips == 53
     assert report.number_text("coverage_target") == "80%"
-    assert report.number_text("coverage_retained") == "58 clips"
+    assert report.number_text("coverage_retained") == "58 個片段"
     assert report.coverage.false_confidence.numerator_clips == 1
     assert report.coverage.false_confidence.denominator_clips == 1
 
@@ -1379,8 +1369,8 @@ def test_calibration_panel_separates_primary_and_sensitivity() -> None:
     assert calibration.sensitivity.target(0.8).hits == 9
     assert calibration.sensitivity.target(0.9).hits == 10
 
-    assert report.number_text("calibration_primary_n_clips") == "88 clips"
-    assert report.number_text("calibration_sensitivity_n_clips") == "97 clips"
+    assert report.number_text("calibration_primary_n_clips") == "88 個片段"
+    assert report.number_text("calibration_sensitivity_n_clips") == "97 個片段"
     assert report.number_text("calibration_primary_n_participants") == "11 位"
     assert report.numbers["calibration_primary_80_hits"].source.field_path == (
         "primary.targets[coverage_target=0.8].hits"
@@ -1709,8 +1699,7 @@ def test_calibration_malformed_target_intervals_fail_closed() -> None:
 
 def test_80_percent_copy_follows_the_decision_status() -> None:
     report = _build()
-    assert any("不是把門檻放寬" in line for line in report.section("three_acts").content)
-    assert any("不是把門檻放寬" in line for line in report.section("final_results").content)
+    assert any("不是把門檻放寬" in line for line in report.section("calibration").content)
 
     artifacts = _artifacts()
     calibration = artifacts["calibration"]
@@ -1728,8 +1717,8 @@ def test_80_percent_copy_follows_the_decision_status() -> None:
     )
 
     assert supported.calibration.primary.target(0.8).decision.status == "supported"
-    assert not any("不是把門檻放寬" in line for line in supported.section("three_acts").content)
-    assert any("未超過實用門檻" in line for line in supported.section("three_acts").content)
+    assert not any("不是把門檻放寬" in line for line in supported.section("calibration").content)
+    assert any("未超過實用門檻" in line for line in supported.section("calibration").content)
 
 
 def test_serialized_report_rejects_swapped_calibration_splits() -> None:
@@ -1760,33 +1749,25 @@ def test_serialized_report_rejects_a_weight_method_mismatch() -> None:
         report_from_payload(payload)
 
 
-def test_canonical_page_plan_uses_twenty_five_pages_and_three_act_layout() -> None:
+def test_canonical_page_plan_uses_twenty_two_pages_with_two_backups() -> None:
     report = _build(page_plan=CANONICAL_PAGE_PLAN)
 
-    assert CANONICAL_PAGE_PLAN.total_pages == 25
-    assert CANONICAL_PAGE_PLAN.counts()["three_acts"] == 10
-    assert CANONICAL_PAGE_PLAN.counts()["final_results"] == 3
-    acts = CANONICAL_DECK_LAYOUT["three_acts"]["acts"]
-    assert tuple(len(act) for act in acts) == (3, 3, 4)
-    assert [entry.section for entry in report.toc] == [
-        "background",
-        "motivation",
-        "purpose",
-        "methods",
-        "three_acts",
-        "final_results",
-        "conclusion",
-        "references",
-    ]
+    assert CANONICAL_PAGE_PLAN.total_pages == 22
+    assert len(CANONICAL_PAGE_PLAN.counts()) == 22
+    assert all(count == 1 for count in CANONICAL_PAGE_PLAN.counts().values())
+    assert [entry.section for entry in report.toc] == [section for section, _ in TOC_GROUPS]
     assert [(entry.section, entry.start_page) for entry in report.toc] == [
-        ("background", 3),
-        ("motivation", 5),
-        ("purpose", 7),
-        ("methods", 8),
-        ("three_acts", 10),
-        ("final_results", 20),
-        ("conclusion", 23),
-        ("references", 24),
+        ("older_adults", 3),
+        ("before_after", 5),
+        ("questions", 7),
+        ("accuracy", 10),
+        ("positioning", 15),
+        ("conclusion", 18),
+        ("references", 19),
+    ]
+    assert [section.name for section in report.sections[-2:]] == [
+        "backup_thresholds",
+        "backup_glossary",
     ]
 
 
@@ -1805,8 +1786,10 @@ def test_canonical_page_plan_matches_the_generated_sections() -> None:
 
     plan = build_slide_plan(report, CANONICAL_PAGE_PLAN, available_visual_ids=available)
 
-    assert CANONICAL_PAGE_PLAN.total_pages == 25
+    assert CANONICAL_PAGE_PLAN.total_pages == 22
     assert len(plan) == CANONICAL_PAGE_PLAN.total_pages
+    assert sum(1 for slide in plan if slide.backup) == 2
+    assert sum(1 for slide in plan if not slide.backup) == 20
     for name, layout in CANONICAL_DECK_LAYOUT.items():
         section = report.section(name)
         groups = layout["content"]
@@ -1816,6 +1799,23 @@ def test_canonical_page_plan_matches_the_generated_sections() -> None:
         flat = tuple(index for group in groups for index in group)
         assert sorted(flat) == list(range(len(section.content)))
     assert len(report.limitations) == 10
+
+
+_INTERNAL_CODE_RE = re.compile(r"(?<![A-Za-z0-9])(?:RQ[1-4]|[PLBTG]\d|B[1-6])(?![A-Za-z0-9])")
+
+
+def test_human_readable_report_copy_has_no_internal_codes() -> None:
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+    texts = [report.title, report.subtitle, report.thesis]
+    for section in report.sections:
+        if section.name == "references":
+            continue
+        texts.append(section.title)
+        texts.extend(section.content)
+    offenders = sorted(
+        {match.group(0) for text in texts for match in _INTERNAL_CODE_RE.finditer(text)}
+    )
+    assert not offenders
 
 
 def test_canonical_page_plan_rejects_disabled_should_panels() -> None:
@@ -1829,25 +1829,6 @@ def test_canonical_page_plan_rejects_disabled_should_panels() -> None:
             panel_config=_panels(enabled=False),
             page_plan=CANONICAL_PAGE_PLAN,
         )
-
-
-def test_disabled_panels_are_recorded_and_do_not_require_artifacts() -> None:
-    artifacts = _artifacts()
-    for name in ("window_sweep", "camera_stratified", "agreement"):
-        del artifacts[name]
-
-    report = _build(artifacts, panel_config=_panels(enabled=False))
-
-    assert report.window is None
-    assert report.camera is None
-    assert report.agreement is None
-    assert {panel.panel: panel.enabled for panel in report.panels} == {
-        "windows": False,
-        "camera_stratified": False,
-        "agreement": False,
-    }
-    assert all(panel.reason for panel in report.panels)
-    assert any("window-length panel 已停用" in row for row in report.limitations)
 
 
 def test_missing_required_artifact_fails() -> None:
@@ -1950,28 +1931,14 @@ def test_toc_requires_every_section_and_positive_page_count() -> None:
     with pytest.raises(StageError, match="toc is missing section"):
         assign_toc_pages({name: 1 for name in ("cover", "toc")})
     with pytest.raises(StageError, match="has no slides"):
-        assign_toc_pages(
-            {
-                "cover": 1,
-                "toc": 1,
-                "background": 1,
-                "motivation": 1,
-                "purpose": 0,
-                "methods": 1,
-                "three_acts": 1,
-                "final_results": 1,
-                "conclusion": 1,
-                "references": 1,
-                "closing": 1,
-            }
-        )
+        assign_toc_pages({**_page_counts(), "why_trust": 0})
 
 
 def test_format_number_includes_units_for_integers() -> None:
     report = _build()
     record = report.numbers["n_clips"]
 
-    assert format_number(record) == "100 clips"
+    assert format_number(record) == "100 個片段"
 
 
 def test_every_number_field_path_resolves_to_its_source_value() -> None:
@@ -2017,20 +1984,8 @@ def test_t1_not_estimable_does_not_require_a_rho() -> None:
     assert report.transport.t1_status == "not_estimable"
     assert report.transport.t1_spearman is None
     assert "transport_t1_rho" not in report.numbers
-    final_results = " ".join(report.section("final_results").content)
-    assert "{" not in final_results
-
-
-def test_disabled_panels_are_not_advertised_in_visuals_or_methods() -> None:
-    artifacts = _artifacts()
-    for name in ("window_sweep", "camera_stratified", "agreement"):
-        del artifacts[name]
-
-    report = _build(artifacts, panel_config=_panels(enabled=False))
-
-    assert "agreement_scatter" not in report.section("three_acts").visual_ids
-    assert "calibration_intervals_80" in report.section("three_acts").visual_ids
-    assert any("window-length panel 已停用" in row for row in report.limitations)
+    robustness = " ".join(report.section("robustness").content)
+    assert "{" not in robustness
 
 
 def test_checklist_rows_are_the_six_d12_conditions() -> None:

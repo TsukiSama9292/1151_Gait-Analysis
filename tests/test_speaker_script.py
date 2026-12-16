@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -9,8 +10,10 @@ from canonical_report import canonical_report
 
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import sha256_file
+from gait_analysis.report import SECTION_ORDER
 from gait_analysis.speaker_script import (
     BUFFER_SECONDS,
+    ESTIMATED_MAX_SECONDS,
     MAX_REHEARSAL_SECONDS,
     MIN_REHEARSAL_SECONDS,
     QA_TOPICS,
@@ -118,36 +121,60 @@ def _write_script_artefact(tmp_path: Path, payload: dict) -> tuple[Path, Path]:
     return script_path, manifest_path
 
 
-def test_script_has_eleven_sections_and_the_fixed_time_budget() -> None:
+def test_script_has_twenty_two_sections_and_the_fixed_time_budget() -> None:
     script = _script()
 
-    assert SCRIPT_SECONDS == 570
-    assert BUFFER_SECONDS == 30
-    assert [section.key for section in script.sections] == [
-        "cover",
-        "toc",
-        "background",
-        "motivation",
-        "purpose",
-        "methods",
-        "three_acts",
-        "final_results",
-        "conclusion",
-        "references",
-        "closing",
+    assert SCRIPT_SECONDS == 990
+    assert BUFFER_SECONDS == 210
+    assert [section.key for section in script.sections] == list(SECTION_ORDER)
+    assert len(script.sections) == 22
+    assert len(script.main_sections) == 20
+    assert len(script.backup_sections) == 2
+    assert [section.key for section in script.backup_sections] == [
+        "backup_thresholds",
+        "backup_glossary",
     ]
-    assert sum(section.seconds for section in script.sections) == 570
-    assert script.buffer_seconds == 30
-    assert script.total_seconds == 570
+    assert all(section.backup for section in script.backup_sections)
+    assert not any(section.backup for section in script.main_sections)
+    assert sum(section.seconds for section in script.main_sections) == 990
+    assert all(section.seconds is None for section in script.backup_sections)
+    assert script.buffer_seconds == 210
+    assert script.total_seconds == 990
 
 
 def test_spoken_text_fits_each_section_time_allocation() -> None:
     script = _script()
 
-    for section in script.sections:
+    for section in script.main_sections:
         assert estimate_seconds(section.text) <= section.seconds, section.key
-    assert SCRIPT_SECONDS <= script.estimated_seconds <= MAX_REHEARSAL_SECONDS
+    assert SCRIPT_SECONDS <= script.estimated_seconds <= ESTIMATED_MAX_SECONDS
     assert script.character_count > 0
+    manual_estimate = sum(estimate_seconds(section.text) for section in script.main_sections)
+    assert script.estimated_seconds == manual_estimate
+
+
+def test_backup_sections_are_marked_for_isolated_use() -> None:
+    script = _script()
+    markdown = render_markdown(script)
+
+    assert "## 備用講稿（只在被問到時使用）" in markdown
+    for section in script.backup_sections:
+        assert section.title.startswith("備用")
+        assert "只在被問到時使用" in markdown
+
+
+_INTERNAL_CODE_RE = re.compile(r"(?<![A-Za-z0-9])(?:RQ[1-4]|[PLBTG]\d|B[1-6])(?![A-Za-z0-9])")
+
+
+def test_script_copy_has_no_internal_codes() -> None:
+    script = _script()
+    texts = [line for section in script.sections for line in section.lines]
+    for item in script.qa:
+        texts.extend((item.question, item.answer, item.boundary))
+    offenders = sorted(
+        {match.group(0) for text in texts for match in _INTERNAL_CODE_RE.finditer(text)}
+    )
+    assert not offenders
 
 
 def test_script_uses_only_deck_number_placeholders() -> None:
@@ -294,11 +321,11 @@ def test_deck_runner_rejects_a_failed_script_check(tmp_path: Path) -> None:
         )
 
 
-def test_qa_has_the_seventeen_required_topics() -> None:
+def test_qa_has_the_nineteen_required_topics() -> None:
     script = _script()
 
     assert [item.topic for item in script.qa] == list(QA_TOPICS)
-    assert len(script.qa) == 17
+    assert len(script.qa) == 19
     for item in script.qa:
         assert item.question.endswith("？")
         sentences = [part for part in item.answer.split("。") if part.strip()]
@@ -322,8 +349,9 @@ def test_markdown_contains_timing_qa_and_provenance() -> None:
     script = _script()
     markdown = render_markdown(script)
 
-    assert "9:30" in markdown
-    assert "30 秒" in markdown
+    assert "16:30" in markdown
+    assert "210 秒" in markdown
+    assert "20 分鐘版" in markdown
     assert "run-speaker-test" in markdown
     assert "### 1. 封面" in markdown
     assert "## 問與答" in markdown

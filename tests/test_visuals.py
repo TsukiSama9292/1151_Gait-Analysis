@@ -27,14 +27,25 @@ from gait_analysis.visuals import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = REPO_ROOT / "results" / "deck_numbers.json"
 SECTIONS = (
-    "background",
-    "motivation",
-    "purpose",
+    "older_adults",
+    "why_trust",
+    "before_after",
+    "timeline",
+    "questions",
+    "data",
     "methods",
-    "three_acts",
-    "final_results",
+    "accuracy",
+    "reliability",
+    "robustness",
+    "calibration",
+    "weights",
+    "positioning",
+    "checklist",
+    "limitations",
     "conclusion",
     "references",
+    "backup_thresholds",
+    "backup_glossary",
 )
 EXTRA_VISUAL_IDS = {
     "cover_camera_view",
@@ -83,7 +94,7 @@ def _asset(tmp_path: Path, section: str) -> dict[str, object]:
     return {
         "id": f"asset_{section}",
         "section": section,
-        "type": "data_structure" if section != "three_acts" else "data_chart",
+        "type": "data_structure" if section != "accuracy" else "data_chart",
         "source": "results/deck_numbers.json#test",
         "license": "repo-internal",
         "sha256": _sha256(path),
@@ -91,9 +102,9 @@ def _asset(tmp_path: Path, section: str) -> dict[str, object]:
         "synthetic": False,
         "path": str(path.relative_to(tmp_path)),
         "caption": "Test caption",
-        "n": 3 if section == "three_acts" else None,
-        "units": "steps/min" if section == "three_acts" else None,
-        "takeaway": "Test takeaway" if section == "three_acts" else None,
+        "n": 3 if section == "accuracy" else None,
+        "units": "steps/min" if section == "accuracy" else None,
+        "takeaway": "Test takeaway" if section == "accuracy" else None,
         "width_px": _png_size(path)[0],
         "height_px": _png_size(path)[1],
         "contains_identifiable_media": False,
@@ -318,17 +329,17 @@ def test_registry_rejects_duplicate_asset_id(tmp_path: Path) -> None:
 def test_registry_rejects_visual_in_wrong_section(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
 
-    with pytest.raises(StageError, match="is in section three_acts"):
+    with pytest.raises(StageError, match="is in section accuracy"):
         _validate(
             payload,
             tmp_path,
-            expected_visual_sections={"asset_three_acts": ("motivation",)},
+            expected_visual_sections={"asset_accuracy": ("why_trust",)},
         )
 
 
 def test_data_chart_requires_n_units_and_takeaway(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
-    results = next(asset for asset in payload["assets"] if asset["section"] == "three_acts")  # type: ignore[index]
+    results = next(asset for asset in payload["assets"] if asset["section"] == "accuracy")  # type: ignore[index]
     results["units"] = None
 
     with pytest.raises(StageError, match="no units"):

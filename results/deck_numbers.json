@@ -1,8 +1,8 @@
 {
-  "run_id": "20261210T043844950873Z-ec1eadcb-b4bcc5",
-  "created_at_utc": "2026-12-10T04:38:44.950873+00:00",
-  "git_commit": "7403de7723d682ea2a740b8903dd9290261047d9",
-  "git_dirty": false,
+  "run_id": "20261216T125823443585Z-6c3ecd3b-29609f",
+  "created_at_utc": "2026-12-16T12:58:23.443585+00:00",
+  "git_commit": "1d6720b61b049c657b027c87146a120718c52445",
+  "git_dirty": true,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
     "panels": {
@@ -15,19 +15,30 @@
     "page_plan": {
       "cover": 1,
       "toc": 1,
-      "background": 2,
-      "motivation": 2,
-      "purpose": 1,
-      "methods": 2,
-      "three_acts": 10,
-      "final_results": 3,
+      "older_adults": 1,
+      "why_trust": 1,
+      "before_after": 1,
+      "timeline": 1,
+      "questions": 1,
+      "data": 1,
+      "methods": 1,
+      "accuracy": 1,
+      "reliability": 1,
+      "robustness": 1,
+      "calibration": 1,
+      "weights": 1,
+      "positioning": 1,
+      "checklist": 1,
+      "limitations": 1,
       "conclusion": 1,
       "references": 1,
-      "closing": 1
+      "closing": 1,
+      "backup_thresholds": 1,
+      "backup_glossary": 1
     },
-    "readiness_source_sha256": "80e886882ca9f0040e1b98de3cbbad0844d460f6499d3911d4ca7b50d44bd526"
+    "readiness_source_sha256": "41d995115f3e1de52102814563b8de17e3cff8e8be5e64e35a5a691e69049dff"
   },
-  "config_sha256": "ec1eadcb1f0ddf921323547daab674e2c0911187818f560240ee42233522fc7c",
+  "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
   "title": "步頻量測的可信邊界",
   "subtitle": "高齡者影片步頻分析的可重現性、不確定性與校準",
   "thesis": "視覺步頻量測的價值，不在於選出哪一個模型，而在於能否說清楚這個數字在什麼條件下可信、什麼時候應該停止報告。",
@@ -58,7 +69,7 @@
       "name": "toc",
       "title": "目錄",
       "content": [
-        "八個內容段落與起始頁碼由 deck builder 依最終頁數計算。"
+        "先看研究起點與研究歷程，再看研究設計與結果，最後是研究定位與收束。"
       ],
       "sources": [
         {
@@ -75,11 +86,12 @@
       "number_keys": []
     },
     {
-      "name": "background",
-      "title": "背景",
+      "name": "older_adults",
+      "title": "這份研究和銀髮族有什麼關係",
       "content": [
-        "高齡者步態與步頻：步頻是每分鐘步數，是行動能力的核心時序量；這一頁只談測量，不是診斷。",
-        "從影片到步頻：解碼、姿勢估計、追蹤、步態事件與聚合；100 clips、11 位高齡者，每個階段都會引入誤差。"
+        "高齡者走路變慢，往往不是單一疾病造成，而是肌力、平衡、視力與環境一起改變。步頻是每分鐘步數，是行動能力最直觀的時序指標，也是影片最容易取得的數字之一。",
+        "分析樣本包含 11 位高齡者、100 個片段；談的是測量與決策支援，不是診斷，也不是跌倒預測。",
+        "如果一個數字看起來很精確，卻說不出它在什麼條件下成立，對高齡者與照顧者都沒有幫助。"
       ],
       "sources": [
         {
@@ -102,20 +114,20 @@
         }
       ],
       "visual_ids": [
-        "synthetic_skeleton",
-        "pipeline_diagram"
+        "synthetic_skeleton"
       ],
       "number_keys": [
-        "n_clips",
-        "n_participants"
+        "n_participants",
+        "n_clips"
       ]
     },
     {
-      "name": "motivation",
-      "title": "動機",
+      "name": "why_trust",
+      "title": "為什麼一個步頻數字還不夠",
       "content": [
-        "同一個動作，不同模型可能給出不同步頻；代表 clip 的 cross-model range 是 89.23 steps/min，Xsens reference 是 107.14 steps/min。",
-        "平均誤差會藏住個體與條件；P2 的 worst-participant MAE 是 2.96 steps/min，個體差異大於排名差距。"
+        "同一個走路片段，不同姿勢模型可能給出不同步頻；代表片段的模型間差距是 89.23 steps/min，慣性量測參考值是 107.14 steps/min。",
+        "平均誤差也會藏住個體差異：本研究方法最差一位參與者的誤差是 2.96 steps/min，比排名之間的差距還大。",
+        "所以問題不是哪個模型奪冠，而是這個數字在什麼條件下可信、什麼時候應該停止報告。"
       ],
       "sources": [
         {
@@ -135,6 +147,15 @@
           "git_commit": "8b2d2daf1b9ceda7531c6bcb6f1382a503663b9c",
           "config_sha256": "02cb2e994bd215da128feeb2a66de6860a9a0659f897c66999c6cd301600223d",
           "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_100[method=P2]",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
         }
       ],
       "visual_ids": [
@@ -148,60 +169,12 @@
       ]
     },
     {
-      "name": "purpose",
-      "title": "目的",
+      "name": "before_after",
+      "title": "從提案到結案：Before / After",
       "content": [
-        "從模型排名轉向可信邊界。問題一：80% 區間要 9 位 命中、寬度 ≤ 5.00 steps/min，做得到嗎？",
-        "問題二：90% 的取捨是什麼？問題三：固定權重能否改善點估計、本身能否被校準？",
-        "問題四：什麼時候應該停止報告？交付物是可重現的區間與判定，不是新模型或診斷工具。"
-      ],
-      "sources": [
-        {
-          "artifact": "internal",
-          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
-          "field_path": "design.observed_participants",
-          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
-          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
-          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
-          "derivation": null
-        },
-        {
-          "artifact": "transport",
-          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
-          "field_path": "scope",
-          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
-          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
-          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
-          "derivation": null
-        },
-        {
-          "artifact": "calibration",
-          "run_id": "20261207T074850035613Z-53e632c7-6752ee",
-          "field_path": "primary.targets[coverage_target=0.8].decision.min_hits",
-          "sha256": "d3cf168c77ca9b352defa8fdde044b4e406c5674f77c88c77608d34ee8defd23",
-          "git_commit": "9bfe18e7d5e0f08438169315c89de38fbfec52c6",
-          "config_sha256": "53e632c705d0331d93f0a245f496875eb5027dfd17e408316c5a1c081366a51e",
-          "derivation": null
-        }
-      ],
-      "visual_ids": [
-        "three_act_map"
-      ],
-      "number_keys": [
-        "calibration_primary_80_min_hits",
-        "calibration_primary_80_max_mean_width"
-      ]
-    },
-    {
-      "name": "methods",
-      "title": "方法",
-      "content": [
-        "資料：TOAGA 11 位高齡者、100 clips；完整三元組 88 clips、3 個姿勢模型。",
-        "分析單位：受試者層級；participant-level split、固定 gates、participant-clustered bootstrap。",
-        "評估範圍：top/bottom dual-camera; cameras are not hardware-synchronised；frame rate 30.00 Hz；calibration 不適用（not_applicable）。",
-        "三幕設計：初步做法與發現、診斷、調整後的做法與結果；判定規則事先寫好。",
-        "校準：每位受試者輪流當考官，留一人、用其餘受試者定寬度；80% 與 90% 分開報告。",
-        "權重探索：固定權重、5% 格子、基因演算法與預算對齊；結果標為 exploratory secondary。"
+        "提案時，我們想證明可靠度加權融合能改善步頻；當時的重點是模型排名與平均誤差。",
+        "結案時，問題改成可信邊界：可靠度能不能預測誤差、選擇性輸出夠不夠、跨相機能不能外推、不確定性區間有多寬。",
+        "同樣的資料與模型，結論從『誰比較準』變成『什麼時候不能報』；負面結果與未執行項目都留在交付物裡。"
       ],
       "sources": [
         {
@@ -226,89 +199,6 @@
           "artifact": "internal",
           "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
           "field_path": "coverage_100[method=P2]",
-          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
-          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
-          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
-          "derivation": null
-        },
-        {
-          "artifact": "stress_pose",
-          "run_id": "20261202T015422152126Z-82306ffd-5669c3",
-          "field_path": "conditions[condition_id=clean_full]",
-          "sha256": "b161f99e7828f7182fa32ca8ab5d31ee563bdda3bff20a7194dad3e596c8c17f",
-          "git_commit": "73f522c8882eb007e5f98297ea293a786754e413",
-          "config_sha256": "82306ffd98670759b809c48d732d831bb8e8941f9cbd7d7c36815c1106871ee1",
-          "derivation": null
-        },
-        {
-          "artifact": "transport",
-          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
-          "field_path": "t1",
-          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
-          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
-          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
-          "derivation": null
-        }
-      ],
-      "visual_ids": [
-        "dataset_readiness_matrix",
-        "three_act_map"
-      ],
-      "number_keys": [
-        "n_participants",
-        "n_clips",
-        "n_complete_case_clips",
-        "n_models",
-        "scope_frame_rate_hz"
-      ]
-    },
-    {
-      "name": "three_acts",
-      "title": "三幕",
-      "content": [
-        "初步做法：三個模型與融合的點估計；P2 MAE 1.31 steps/min、Detectron 1.23 steps/min、AlphaPose 1.78 steps/min、OpenPose 9.93 steps/min。",
-        "排名不穩定：前三名差距小於不確定性；head-to-head 多為 ties，不能宣稱誰顯著較好。",
-        "可靠度能排序，但不能保證：overall ρ=0.37，95% CI 0.26–0.49。",
-        "診斷的三個瓶頸：排名、覆蓋率、共同失效；coverage 是 53%，目標 80%。",
-        "跨相機與共同失效：transport 整體 not_supported；common-mode 觀察 n=1 例，是警告不是證明。",
-        "問題收斂：可信邊界不是單一分數，而是資料、模型、場域與 provenance 的聯合條件。",
-        "校準設計：每位受試者輪流當考官；每個人用其餘受試者的留一殘差決定區間寬度。",
-        "80% 校準結果：9 位命中、共 11 位，覆蓋率 81.8%（95% CI 48.2%–97.7%），平均寬度 5.49 steps/min，超過實用門檻 5.00 steps/min；限制是資料量與尾端誤差，不是把門檻放寬；判定 supported_too_wide（校準有效，但區間太寬）。部署區間寬度 5.84 steps/min。",
-        "逐人結果與 90% 取捨：10 位命中、共 11 位，覆蓋率 90.9%（95% CI 58.7%–99.8%），平均寬度 5.91 steps/min；判定 supported（達標）；逐人表放備份。",
-        "權重探索：格子搜尋 OOF MAE 1.29 steps/min，基因演算法 1.39 steps/min；依規則選 格子搜尋；只作 exploratory secondary，不改變主要結論。"
-      ],
-      "sources": [
-        {
-          "artifact": "internal",
-          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
-          "field_path": "coverage_100[method=P2]",
-          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
-          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
-          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
-          "derivation": null
-        },
-        {
-          "artifact": "internal",
-          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
-          "field_path": "coverage_100[method=B3]",
-          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
-          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
-          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
-          "derivation": null
-        },
-        {
-          "artifact": "internal",
-          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
-          "field_path": "coverage_100[method=B1]",
-          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
-          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
-          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
-          "derivation": null
-        },
-        {
-          "artifact": "internal",
-          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
-          "field_path": "coverage_100[method=B2]",
           "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
           "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
           "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
@@ -376,6 +266,313 @@
           "git_commit": "8b2d2daf1b9ceda7531c6bcb6f1382a503663b9c",
           "config_sha256": "02cb2e994bd215da128feeb2a66de6860a9a0659f897c66999c6cd301600223d",
           "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "three_act_map"
+      ],
+      "number_keys": []
+    },
+    {
+      "name": "timeline",
+      "title": "中間發生了什麼",
+      "content": [
+        "十一月十八日：公開提案，主軸是融合與模型比較，假設可靠度加權會帶來更好的步頻。",
+        "十二月二日：文獻回顧與負面結果迫使我們轉向可信度研究；舊提案線封存，不再當成結果。",
+        "十二月五日：校準與最終規格定案；十二月十日完成參考文獻查核與交付封存。",
+        "沒有做的包括光流補位、臨床關聯分析，以及 Health & Gait 的三模型完整外部驗證；這些缺口如實寫在限制裡。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "design.observed_participants",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "scope",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "pipeline_diagram"
+      ],
+      "number_keys": []
+    },
+    {
+      "name": "questions",
+      "title": "我們想回答的四個問題",
+      "content": [
+        "問題一：哪個模型比較準？我們看受試者層級的平均絕對誤差與信賴區間，不看單一片段。",
+        "問題二：信心分數能不能預測誤差？我們看排序相關、選擇性輸出的覆蓋率與共同失效。",
+        "問題三：換條件、換相機還成立嗎？我們跑壓力測試、視窗長度與跨相機外推。",
+        "問題四：不確定性怎麼變成可檢查的區間？我們用受試者層級共形預測，分別看八成與九成。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_100[method=P2]",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "calibration",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_plan",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "stress_pose",
+          "run_id": "20261202T015422152126Z-82306ffd-5669c3",
+          "field_path": "conditions[condition_id=clean_full]",
+          "sha256": "b161f99e7828f7182fa32ca8ab5d31ee563bdda3bff20a7194dad3e596c8c17f",
+          "git_commit": "73f522c8882eb007e5f98297ea293a786754e413",
+          "config_sha256": "82306ffd98670759b809c48d732d831bb8e8941f9cbd7d7c36815c1106871ee1",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "t1",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        },
+        {
+          "artifact": "calibration",
+          "run_id": "20261207T074850035613Z-53e632c7-6752ee",
+          "field_path": "primary",
+          "sha256": "d3cf168c77ca9b352defa8fdde044b4e406c5674f77c88c77608d34ee8defd23",
+          "git_commit": "9bfe18e7d5e0f08438169315c89de38fbfec52c6",
+          "config_sha256": "53e632c705d0331d93f0a245f496875eb5027dfd17e408316c5a1c081366a51e",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "calibration_loo_diagram"
+      ],
+      "number_keys": []
+    },
+    {
+      "name": "data",
+      "title": "資料從哪裡來",
+      "content": [
+        "公開的高齡者步態資料集 TOAGA 提供 11 位高齡者、100 個片段，其中 88 個片段有完整的三個姿勢模型。",
+        "慣性量測系統 Xsens 作為步頻參考；上方（top）與下方（bottom）兩台相機沒有同步，所以我們不做事件層級或跨視角一致性宣稱。",
+        "Health & Gait 只釋出姿勢模型 AlphaPose 的結果，沒有原始彩色影像，也沒有 Detectron 與 OpenPose（皆為姿勢估計模型）；因此只能作單模型可攜性提醒，不能當完整外部驗證。",
+        "分析集以參與者為單位：11 位高齡者、3 個姿勢模型，完整三元組比例是 88%。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "design.observed_participants",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "scope",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "dataset_readiness_matrix"
+      ],
+      "number_keys": [
+        "n_participants",
+        "n_clips",
+        "n_complete_case_clips",
+        "n_complete_case_participants",
+        "n_models",
+        "scope_complete_fraction"
+      ]
+    },
+    {
+      "name": "methods",
+      "title": "方法怎麼改",
+      "content": [
+        "第一層是固定的資料與分析單位：每位參與者一個分割，測試集在建模前凍結，不讓同一個人的片段同時出現在訓練與測試。",
+        "第二層是可重現的管線：每個階段有型別邊界與中繼資料清單（manifest），缺值或失敗都回報具名錯誤，不默默補值、不默默跳格。",
+        "第三層是不確定性：可靠度模型、受試者層級重抽樣（bootstrap）、Clopper–Pearson 信賴區間與共形預測。",
+        "第四層是邊界檢查：壓力測試 35 個條件、視窗長度 12 個條件、跨相機外推與失敗即停止（fail-closed）的外部協定。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "design.observed_participants",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "scope",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        },
+        {
+          "artifact": "stress_pose",
+          "run_id": "20261202T015422152126Z-82306ffd-5669c3",
+          "field_path": "conditions[condition_id=clean_full]",
+          "sha256": "b161f99e7828f7182fa32ca8ab5d31ee563bdda3bff20a7194dad3e596c8c17f",
+          "git_commit": "73f522c8882eb007e5f98297ea293a786754e413",
+          "config_sha256": "82306ffd98670759b809c48d732d831bb8e8941f9cbd7d7c36815c1106871ee1",
+          "derivation": null
+        },
+        {
+          "artifact": "window_sweep",
+          "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
+          "field_path": "minimum_duration.primary.all_models.centered",
+          "sha256": "049e248a98c46c767402e3882efacde83a7ad33cd357ee2cd399f29037cda9b4",
+          "git_commit": "c09b4ccb8f546de19669283c2057ffa9e73b0135",
+          "config_sha256": "88d5c8372165e2bc98969908a4f95ab70d0b81ce68617c2ce980a426312b7469",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "t1",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "pipeline_diagram"
+      ],
+      "number_keys": [
+        "stress_n_conditions",
+        "window_n_conditions"
+      ]
+    },
+    {
+      "name": "accuracy",
+      "title": "哪個模型比較準",
+      "content": [
+        "受試者層級平均絕對誤差：Detectron 1.23 steps/min、本研究方法 1.31 steps/min、三模型中位數 1.32 steps/min；AlphaPose 1.78 steps/min、OpenPose 9.93 steps/min。",
+        "Detectron 與本研究方法的差距只有 0.08 steps/min，配對結果是 0 勝、10 平、1 負。",
+        "最差個體誤差是 2.96 steps/min，個體差異大於排名差距；只看平均會把這件事藏起來。",
+        "所以我們不宣稱哪個模型顯著較好；重點是前幾名幾乎打平，排名不是穩定結論。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_100[method=P2]",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_100[method=B3]",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_100[method=B1]",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_100[method=B2]",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "mae_dot_plot",
+        "per_subject_errors"
+      ],
+      "number_keys": [
+        "b3_mae",
+        "p2_mae",
+        "b5_mae",
+        "b1_mae",
+        "b2_mae",
+        "head_to_head_p2_vs_b3_mae_difference",
+        "head_to_head_p2_vs_b3_wins",
+        "head_to_head_p2_vs_b3_ties",
+        "head_to_head_p2_vs_b3_losses",
+        "p2_worst_participant_mae"
+      ]
+    },
+    {
+      "name": "reliability",
+      "title": "信心分數能不能預測誤差",
+      "content": [
+        "可靠度分數與絕對誤差的整體排序相關是 0.37，信賴區間 0.26–0.49。",
+        "個體內相關是 0.61，比整體高，但仍不是校準；可靠度只能排序誤差，不能保證區間命中。",
+        "低不確定度那一組的誤差中位數仍有 1.91 steps/min，所以『信心高』不等於『答案對』。",
+        "選擇性輸出目標是保留 80%，主要分析實際只保留 53%（53 個片段），所以選擇性門檻無法估計。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "calibration",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_plan",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
         },
         {
           "artifact": "reliability",
@@ -388,58 +585,242 @@
         }
       ],
       "visual_ids": [
-        "mae_dot_plot",
-        "per_subject_errors",
         "reliability_ranking",
-        "calibration_bins",
-        "coverage_curve",
-        "transport_dumbbell",
-        "agreement_scatter",
-        "trust_boundary",
-        "calibration_loo_diagram",
-        "calibration_intervals_80",
-        "calibration_per_participant",
-        "calibration_tradeoff_80_90",
-        "weight_simplex_grid",
-        "weight_oof_comparison"
+        "calibration_bins"
       ],
       "number_keys": [
-        "p2_mae",
-        "b3_mae",
-        "b1_mae",
-        "b2_mae",
         "reliability_overall_rho",
         "reliability_overall_ci_low",
         "reliability_overall_ci_high",
-        "coverage_primary",
+        "reliability_within_rho",
+        "calibration_bin_0_abs_error_median",
         "coverage_target",
-        "agreement_common_mode_cases",
-        "calibration_primary_80_hits",
-        "calibration_primary_n_participants",
-        "calibration_primary_80_coverage",
-        "calibration_primary_80_coverage_ci_low",
-        "calibration_primary_80_coverage_ci_high",
-        "calibration_primary_80_mean_width",
-        "calibration_primary_80_max_mean_width",
-        "calibration_primary_80_deployment_width",
-        "calibration_primary_90_hits",
-        "calibration_primary_90_coverage",
-        "calibration_primary_90_coverage_ci_low",
-        "calibration_primary_90_coverage_ci_high",
-        "calibration_primary_90_mean_width",
-        "weights_grid_oof_mae",
-        "weights_ga_oof_mae"
+        "coverage_primary",
+        "coverage_primary_clips"
       ]
     },
     {
-      "name": "final_results",
-      "title": "最終研究成果",
+      "name": "robustness",
+      "title": "換條件、換相機還成立嗎",
       "content": [
-        "解決了什麼：從點估計到區間；80% 9 位命中、共 11 位，判定 supported_too_wide（校準有效，但區間太寬），平均寬度 5.49 steps/min（門檻 5.00 steps/min）；90% 10 位命中、共 11 位，判定 supported（達標），平均寬度 5.91 steps/min。80% 部署區間寬度 5.84 steps/min。80% 的限制是資料量與尾端誤差，不是把門檻放寬。",
-        "還沒解決什麼：11 位高齡者、單一資料集；coverage 只有 53%（目標 80%）；cross-camera transport 為 not_supported，不能外推。",
-        "實務上的三個檢查：分析單位與 clip 集合、80% 區間與寬度、資料與場域邊界；這是使用步頻數字前的最小檢查。"
+        "壓力測試共 35 個條件，其中 12 個條件的第一名改變；本研究方法的誤差範圍是 0.98 steps/min–4.99 steps/min。",
+        "跨相機外推整體不被支持：檢查一的相關係數是 -0.04，檢查二只保留 62.5%，低於目標 80%。",
+        "共同失效只觀察到 1 例；這是警告，不是方法有效的證明，也不能說我們解決了共同失效。",
+        "最短可用視窗是 4.00 s，但最差模型誤差達 33.06 steps/min；視窗越短，邊界越窄，能說的越少。"
       ],
       "sources": [
+        {
+          "artifact": "stress_pose",
+          "run_id": "20261202T015422152126Z-82306ffd-5669c3",
+          "field_path": "conditions[condition_id=clean_full]",
+          "sha256": "b161f99e7828f7182fa32ca8ab5d31ee563bdda3bff20a7194dad3e596c8c17f",
+          "git_commit": "73f522c8882eb007e5f98297ea293a786754e413",
+          "config_sha256": "82306ffd98670759b809c48d732d831bb8e8941f9cbd7d7c36815c1106871ee1",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "t1",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        },
+        {
+          "artifact": "agreement",
+          "run_id": "20261203T164325539406Z-02cb2e99-e6f054",
+          "field_path": "summary",
+          "sha256": "1bdad58b4574e82b8bfb5261122da09a023cd2f635ea35595d9dbb5fc6e66334",
+          "git_commit": "8b2d2daf1b9ceda7531c6bcb6f1382a503663b9c",
+          "config_sha256": "02cb2e994bd215da128feeb2a66de6860a9a0659f897c66999c6cd301600223d",
+          "derivation": null
+        },
+        {
+          "artifact": "window_sweep",
+          "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
+          "field_path": "minimum_duration.primary.all_models.centered",
+          "sha256": "049e248a98c46c767402e3882efacde83a7ad33cd357ee2cd399f29037cda9b4",
+          "git_commit": "c09b4ccb8f546de19669283c2057ffa9e73b0135",
+          "config_sha256": "88d5c8372165e2bc98969908a4f95ab70d0b81ce68617c2ce980a426312b7469",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "transport_dumbbell",
+        "agreement_scatter"
+      ],
+      "number_keys": [
+        "stress_n_conditions",
+        "stress_n_ranking_changes",
+        "stress_p2_mae_min",
+        "stress_p2_mae_max",
+        "transport_t1_rho",
+        "transport_t2_coverage",
+        "transport_t2_target_coverage",
+        "agreement_common_mode_cases",
+        "window_first_complete_coverage_duration",
+        "window_first_complete_worst_model_mae"
+      ]
+    },
+    {
+      "name": "calibration",
+      "title": "把不確定性變成區間",
+      "content": [
+        "八成區間：9 位命中、共 11 位，覆蓋率 81.8%，平均寬度 5.49 steps/min，超過實用門檻 5.00 steps/min；限制是資料量與尾端誤差，不是把門檻放寬；判定為「校準有效但區間太寬」，不是成功，也不是失敗。",
+        "九成區間：10 位命中、覆蓋率 90.9%、平均寬度 5.91 steps/min，判定為「達標」。",
+        "共形預測用過去誤差分佈決定區間寬度，讓新個體有指定命中率；代價是寬度，不能畫窄假裝可用。",
+        "這件事的價值不是把區間畫得很窄，而是把『能不能用』變成命中數與寬度兩個可檢查的承諾。"
+      ],
+      "sources": [
+        {
+          "artifact": "calibration",
+          "run_id": "20261207T074850035613Z-53e632c7-6752ee",
+          "field_path": "primary",
+          "sha256": "d3cf168c77ca9b352defa8fdde044b4e406c5674f77c88c77608d34ee8defd23",
+          "git_commit": "9bfe18e7d5e0f08438169315c89de38fbfec52c6",
+          "config_sha256": "53e632c705d0331d93f0a245f496875eb5027dfd17e408316c5a1c081366a51e",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "calibration_intervals_80",
+        "calibration_tradeoff_80_90"
+      ],
+      "number_keys": [
+        "calibration_primary_80_hits",
+        "calibration_primary_n_participants",
+        "calibration_primary_80_coverage",
+        "calibration_primary_80_mean_width",
+        "calibration_primary_80_max_mean_width",
+        "calibration_primary_90_hits",
+        "calibration_primary_90_coverage",
+        "calibration_primary_90_mean_width"
+      ]
+    },
+    {
+      "name": "weights",
+      "title": "調整權重有沒有用",
+      "content": [
+        "固定權重、格子搜尋與基因演算法皆樣本外評估；格子 1.29 steps/min、基因 1.39 steps/min。",
+        "加權方法與 Detectron 的差異是 -0.05 steps/min，信賴區間 -0.33 steps/min–0.17 steps/min，包含零。",
+        "全樣本最佳權重：Detectron 0.80 None、AlphaPose 0.20 None、OpenPose 0.00 None；這只是描述，不是對外推的承諾。",
+        "所以權重探索是有機制的負面結果：它沒有打敗最佳單一模型，只作探索性次要分析。"
+      ],
+      "sources": [
+        {
+          "artifact": "weights",
+          "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
+          "field_path": "comparison",
+          "sha256": "c480a315bc55dc99746f0e746946c01898ef251c47b6891e4ee7198540910b1d",
+          "git_commit": "1e3c076fd952466876ec9348e89e456c399ced8c",
+          "config_sha256": "0acb654dc50878ba86af01b69d816ef530f05a0924950af774cdd1fd0f6fccfa",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "weight_oof_comparison",
+        "weight_simplex_grid"
+      ],
+      "number_keys": [
+        "weights_grid_oof_mae",
+        "weights_ga_oof_mae",
+        "weights_weighted_vs_detectron_difference",
+        "weights_weighted_vs_detectron_ci_low",
+        "weights_weighted_vs_detectron_ci_high",
+        "weights_full_sample_weight_detectron",
+        "weights_full_sample_weight_alphapose",
+        "weights_full_sample_weight_openpose"
+      ]
+    },
+    {
+      "name": "positioning",
+      "title": "信心分數不是首創，我們不同在哪",
+      "content": [
+        "信心分數不是首創：姿勢模型的信心值、跨模型比較與不確定性量化，在影像步態研究中都已被使用。",
+        "本研究不主張信心分數、跨模型比較或不確定性量化的首創；也不主張第一個把這些訊號放進步態分析。",
+        "可辯護的差異，是把信心、跨模型離散度、缺值率與步態週期性特徵組合成可預測步頻誤差的訊號，再用共形預測建立停止報告的條件。",
+        "另一個差異，是把共同失效、可靠度加權、選擇性輸出與跨相機外推放在同一個評估框架裡，讓負面結果也能被檢查。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "design.observed_participants",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "scope",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "calibration",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_plan",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "t1",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "trust_boundary"
+      ],
+      "number_keys": []
+    },
+    {
+      "name": "checklist",
+      "title": "貢獻與可信使用檢查表",
+      "content": [
+        "使用步頻數字前，先過六個檢查：影片長度與步態週期數、缺失率與長 gap、時間窗位置、模型選擇、跨模型一致、相機視角與場域。",
+        "任何一項不通過就停止報告；這次的範例是跨相機外推不被支持，以及八成區間寬度超過實用門檻。",
+        "檢查表是決策輔助，不是診斷規則；它還沒有前瞻驗證，不能直接放進臨床流程。"
+      ],
+      "sources": [
+        {
+          "artifact": "stress_pose",
+          "run_id": "20261202T015422152126Z-82306ffd-5669c3",
+          "field_path": "conditions[condition_id=clean_full]",
+          "sha256": "b161f99e7828f7182fa32ca8ab5d31ee563bdda3bff20a7194dad3e596c8c17f",
+          "git_commit": "73f522c8882eb007e5f98297ea293a786754e413",
+          "config_sha256": "82306ffd98670759b809c48d732d831bb8e8941f9cbd7d7c36815c1106871ee1",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "t1",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        },
         {
           "artifact": "calibration",
           "run_id": "20261207T074850035613Z-53e632c7-6752ee",
@@ -459,6 +840,41 @@
           "derivation": null
         },
         {
+          "artifact": "window_sweep",
+          "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
+          "field_path": "minimum_duration.primary.all_models.centered",
+          "sha256": "049e248a98c46c767402e3882efacde83a7ad33cd357ee2cd399f29037cda9b4",
+          "git_commit": "c09b4ccb8f546de19669283c2057ffa9e73b0135",
+          "config_sha256": "88d5c8372165e2bc98969908a4f95ab70d0b81ce68617c2ce980a426312b7469",
+          "derivation": null
+        },
+        {
+          "artifact": "agreement",
+          "run_id": "20261203T164325539406Z-02cb2e99-e6f054",
+          "field_path": "summary",
+          "sha256": "1bdad58b4574e82b8bfb5261122da09a023cd2f635ea35595d9dbb5fc6e66334",
+          "git_commit": "8b2d2daf1b9ceda7531c6bcb6f1382a503663b9c",
+          "config_sha256": "02cb2e994bd215da128feeb2a66de6860a9a0659f897c66999c6cd301600223d",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "trust_checklist"
+      ],
+      "number_keys": []
+    },
+    {
+      "name": "limitations",
+      "title": "限制、倫理與不能說的話",
+      "content": [
+        "樣本只有 11 位高齡者、單一公開資料集；受試者層級分析讓有效樣本數看起來更小。",
+        "沒有外部多模型資料集，所以不能說外部驗證；跨相機只換視角，不是換場域。",
+        "Health & Gait 只有單一模型，不能用來驗證融合或共同失效；光流補位與臨床關聯分析沒有執行，不能寫成結果。",
+        "所有數字都是測量與決策支援，不是診斷、跌倒預測或治療建議；資料不足時，停下來比補數字重要。",
+        "倫理與資料治理：公開展示只用彙總數字與合成示意圖，不含參與者影片、影像、骨架原始檔或可識別資訊。"
+      ],
+      "sources": [
+        {
           "artifact": "internal",
           "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
           "field_path": "design.observed_participants",
@@ -470,48 +886,36 @@
         {
           "artifact": "transport",
           "run_id": "20261202T055910774474Z-fe207224-f27fe7",
-          "field_path": "t1",
+          "field_path": "scope",
           "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
           "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
           "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
           "derivation": null
         },
         {
-          "artifact": "internal",
-          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
-          "field_path": "calibration",
-          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
-          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
-          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "t1",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
           "derivation": null
         }
       ],
       "visual_ids": [
-        "calibration_intervals_80",
-        "dataset_readiness_matrix",
-        "coverage_curve",
-        "trust_checklist"
+        "coverage_curve"
       ],
       "number_keys": [
-        "calibration_primary_80_hits",
-        "calibration_primary_n_participants",
-        "calibration_primary_80_mean_width",
-        "calibration_primary_80_max_mean_width",
-        "calibration_primary_90_hits",
-        "calibration_primary_90_mean_width",
-        "calibration_primary_80_deployment_width",
-        "n_participants",
-        "coverage_primary",
-        "coverage_target"
+        "n_participants"
       ]
     },
     {
       "name": "conclusion",
-      "title": "結論",
+      "title": "結論：三個帶走的訊息",
       "content": [
-        "三句話帶走：點估計需要區間；區間需要邊界；邊界需要 provenance。",
-        "信任是條件式的：先檢查量測條件、模型選擇、品質訊號與場域，再決定是否報告。",
-        "下一步是 external test protocol 與前瞻驗證；trust checklist 未經前瞻驗證，不能當作決策規則。"
+        "第一句話：點估計需要區間；沒有區間的步頻，只是一個看起來精確的數字。",
+        "第二句話：區間需要邊界；邊界來自資料、模型、場域與中繼資料清單（manifest）。",
+        "第三句話：邊界需要誠實；資料不足時，停止報告比補數字重要。"
       ],
       "sources": [
         {
@@ -598,7 +1002,7 @@
       "name": "closing",
       "title": "謝謝",
       "content": [
-        "謝謝；問題與討論。",
+        "謝謝；有問題歡迎提出。",
         "這是測量與決策支援研究，不是診斷、跌倒預測或治療建議。"
       ],
       "sources": [
@@ -614,48 +1018,162 @@
       ],
       "visual_ids": [],
       "number_keys": []
+    },
+    {
+      "name": "backup_thresholds",
+      "title": "備用：關鍵門檻與判定",
+      "content": [
+        "整體精度門檻：平均絕對誤差 ≤ 1.20 steps/min；本研究方法實際 1.31 steps/min，未達標。",
+        "可靠度排序門檻：排序相關 ≥ 0.30；點估計 0.37 通過，但信賴區間跨過門檻，算弱證據。",
+        "八成區間門檻：至少 9 位命中、平均寬度 ≤ 5.00 steps/min；實際 9 位命中、5.49 steps/min，判為校準有效但太寬。",
+        "九成區間門檻：至少 10 位命中、平均寬度 ≤ 8.00 steps/min；實際 10 位命中、5.91 steps/min，達標。",
+        "備用頁：只在被問到門檻細節時使用；主線不逐條念出。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_100[method=P2]",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "calibration",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "calibration",
+          "run_id": "20261207T074850035613Z-53e632c7-6752ee",
+          "field_path": "primary",
+          "sha256": "d3cf168c77ca9b352defa8fdde044b4e406c5674f77c88c77608d34ee8defd23",
+          "git_commit": "9bfe18e7d5e0f08438169315c89de38fbfec52c6",
+          "config_sha256": "53e632c705d0331d93f0a245f496875eb5027dfd17e408316c5a1c081366a51e",
+          "derivation": null
+        },
+        {
+          "artifact": "reliability",
+          "run_id": "20261117T070845665414Z-ff8780a0-a10057",
+          "field_path": "g4_min_spearman",
+          "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+          "git_commit": "8524603af46ff99cea747e36b9e91bf4de358e6e",
+          "config_sha256": "ff8780a05bdb10ac728f59109667b9d542fe6e05879370965c2fe277cd9e27a9",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "calibration_per_participant"
+      ],
+      "number_keys": [
+        "g1_threshold",
+        "g1_value",
+        "reliability_g4_threshold",
+        "reliability_overall_rho",
+        "calibration_primary_80_min_hits",
+        "calibration_primary_80_max_mean_width",
+        "calibration_primary_80_hits",
+        "calibration_primary_80_mean_width",
+        "calibration_primary_90_min_hits",
+        "calibration_primary_90_max_mean_width",
+        "calibration_primary_90_hits",
+        "calibration_primary_90_mean_width"
+      ]
+    },
+    {
+      "name": "backup_glossary",
+      "title": "備用：名詞與常見問題",
+      "content": [
+        "步頻：每分鐘步數。平均絕對誤差：預測值與參考值差距的平均，越小越好。",
+        "共形預測：用過去誤差的分佈決定區間寬度，讓新個體有事先指定的命中率。",
+        "共同失效：多個模型在同一個片段一起錯；它會讓共識看起來很安全，其實不是。",
+        "跨相機外推：只換相機視角，不換資料集與場域；它不是外部驗證。",
+        "備用頁：只在被問到名詞時使用；回答完就回到主線。"
+      ],
+      "sources": [
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "design.observed_participants",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "calibration",
+          "run_id": "20261207T074850035613Z-53e632c7-6752ee",
+          "field_path": "primary",
+          "sha256": "d3cf168c77ca9b352defa8fdde044b4e406c5674f77c88c77608d34ee8defd23",
+          "git_commit": "9bfe18e7d5e0f08438169315c89de38fbfec52c6",
+          "config_sha256": "53e632c705d0331d93f0a245f496875eb5027dfd17e408316c5a1c081366a51e",
+          "derivation": null
+        },
+        {
+          "artifact": "internal",
+          "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
+          "field_path": "coverage_plan",
+          "sha256": "7e06046b5a07c1bd12d2ac13fe52d8349ff6b7cdb039420a29fae196ea6c3570",
+          "git_commit": "343dcc5bfdfbd79d41657f13566871517b700b4f",
+          "config_sha256": "682fd7b6427e883c1a36ff88ca9c0a0f84296c032a8c2c65c425e0d24ab39112",
+          "derivation": null
+        },
+        {
+          "artifact": "transport",
+          "run_id": "20261202T055910774474Z-fe207224-f27fe7",
+          "field_path": "t1",
+          "sha256": "3883439b12c1d1de5d60110fa9c9619715dcd65f4f4d6582e5118cf0260fd7d8",
+          "git_commit": "7411e645afaa4a31bd102590be967071a733ba03",
+          "config_sha256": "fe2072245b546d8d85d91b2eb1c6ed603067aa102f514ad22d71d20b3aa078c8",
+          "derivation": null
+        }
+      ],
+      "visual_ids": [
+        "coverage_curve"
+      ],
+      "number_keys": []
     }
   ],
   "toc": [
     {
-      "section": "background",
-      "title": "背景",
+      "section": "older_adults",
+      "title": "研究起點",
       "start_page": 3
     },
     {
-      "section": "motivation",
-      "title": "動機",
+      "section": "before_after",
+      "title": "研究歷程",
       "start_page": 5
     },
     {
-      "section": "purpose",
-      "title": "目的",
+      "section": "questions",
+      "title": "研究設計",
       "start_page": 7
     },
     {
-      "section": "methods",
-      "title": "方法",
-      "start_page": 8
-    },
-    {
-      "section": "three_acts",
-      "title": "三幕",
+      "section": "accuracy",
+      "title": "研究結果",
       "start_page": 10
     },
     {
-      "section": "final_results",
-      "title": "最終研究成果",
-      "start_page": 20
+      "section": "positioning",
+      "title": "研究定位",
+      "start_page": 15
     },
     {
       "section": "conclusion",
-      "title": "結論",
-      "start_page": 23
+      "title": "收束",
+      "start_page": 18
     },
     {
       "section": "references",
       "title": "參考文獻",
-      "start_page": 24
+      "start_page": 19
     }
   ],
   "dataset": {
@@ -19073,7 +19591,7 @@
       "full_scheme_testable": "Yes, through the cross-camera transport design",
       "answers": "RQ1–RQ3; RQ4 camera transport; not a new population or protocol",
       "source": "docs/external-transport-protocol.md",
-      "source_sha256": "80e886882ca9f0040e1b98de3cbbad0844d460f6499d3911d4ca7b50d44bd526",
+      "source_sha256": "41d995115f3e1de52102814563b8de17e3cff8e8be5e64e35a5a691e69049dff",
       "source_anchor": "#7-dataset-readiness-matrix"
     },
     {
@@ -19084,7 +19602,7 @@
       "full_scheme_testable": "No: ESS=1, cross-model deviation is undefined",
       "answers": "Single-model portability only; cannot test fusion, ESS, common-mode, or transport",
       "source": "docs/external-transport-protocol.md",
-      "source_sha256": "80e886882ca9f0040e1b98de3cbbad0844d460f6499d3911d4ca7b50d44bd526",
+      "source_sha256": "41d995115f3e1de52102814563b8de17e3cff8e8be5e64e35a5a691e69049dff",
       "source_anchor": "#7-dataset-readiness-matrix"
     },
     {
@@ -19095,7 +19613,7 @@
       "full_scheme_testable": "Yes, once an adapter exists",
       "answers": "External validation of the frozen scheme; not yet executed",
       "source": "docs/external-transport-protocol.md",
-      "source_sha256": "80e886882ca9f0040e1b98de3cbbad0844d460f6499d3911d4ca7b50d44bd526",
+      "source_sha256": "41d995115f3e1de52102814563b8de17e3cff8e8be5e64e35a5a691e69049dff",
       "source_anchor": "#7-dataset-readiness-matrix"
     }
   ],
@@ -19119,7 +19637,7 @@
       "item": "缺失率與長 gap",
       "action": "report",
       "grade": "Moderate",
-      "evidence": "stress missing_20 P2 1.51 steps/min、missing_40 1.21 steps/min、missing_60 2.42 steps/min；本資料集 12 clips/100 clips clips 不完整（complete fraction 88%）；>40% → caution、>60% → stop；這是 synthetic 證據",
+      "evidence": "stress missing_20 P2 1.51 steps/min、missing_40 1.21 steps/min、missing_60 2.42 steps/min；本資料集 12 個片段/100 個片段 clips 不完整（complete fraction 88%）；>40% → caution、>60% → stop；這是 synthetic 證據",
       "source": {
         "artifact": "stress_pose",
         "run_id": "20261202T015422152126Z-82306ffd-5669c3",
@@ -19223,11 +19741,11 @@
     "Holland, J. H. (1975). Adaptation in Natural and Artificial Systems. University of Michigan Press."
   ],
   "provenance": {
-    "run_id": "20261210T043844950873Z-ec1eadcb-b4bcc5",
+    "run_id": "20261216T125823443585Z-6c3ecd3b-29609f",
     "artifact_role": "canonical",
-    "git_dirty": false,
-    "code_commit": "7403de7723d682ea2a740b8903dd9290261047d9",
-    "generated_at_utc": "2026-12-10T04:38:44.950732+00:00",
+    "git_dirty": true,
+    "code_commit": "1d6720b61b049c657b027c87146a120718c52445",
+    "generated_at_utc": "2026-12-16T12:58:23.443427+00:00",
     "artifacts": [
       {
         "artifact": "internal",
@@ -19320,7 +19838,7 @@
         "derivation": null
       }
     ],
-    "config_sha256": "ec1eadcb1f0ddf921323547daab674e2c0911187818f560240ee42233522fc7c",
+    "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
     "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487"
   },
   "numbers": {
@@ -19342,7 +19860,7 @@
     "n_clips": {
       "key": "n_clips",
       "value": 100,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -19357,7 +19875,7 @@
     "n_complete_case_clips": {
       "key": "n_complete_case_clips",
       "value": 88,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -19417,7 +19935,7 @@
     "scope_n_fusion_clips": {
       "key": "scope_n_fusion_clips",
       "value": 100,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -19432,7 +19950,7 @@
     "scope_n_complete_case_clips": {
       "key": "scope_n_complete_case_clips",
       "value": 88,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -19447,7 +19965,7 @@
     "scope_n_incomplete_clips": {
       "key": "scope_n_incomplete_clips",
       "value": 12,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -20437,7 +20955,7 @@
     "head_to_head_p2_vs_b5_wins": {
       "key": "head_to_head_p2_vs_b5_wins",
       "value": 2,
-      "unit": "wins",
+      "unit": "勝",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -20452,7 +20970,7 @@
     "head_to_head_p2_vs_b5_ties": {
       "key": "head_to_head_p2_vs_b5_ties",
       "value": 8,
-      "unit": "ties",
+      "unit": "平",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -20467,7 +20985,7 @@
     "head_to_head_p2_vs_b5_losses": {
       "key": "head_to_head_p2_vs_b5_losses",
       "value": 1,
-      "unit": "losses",
+      "unit": "負",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -20512,7 +21030,7 @@
     "head_to_head_p2_vs_b3_wins": {
       "key": "head_to_head_p2_vs_b3_wins",
       "value": 0,
-      "unit": "wins",
+      "unit": "勝",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -20527,7 +21045,7 @@
     "head_to_head_p2_vs_b3_ties": {
       "key": "head_to_head_p2_vs_b3_ties",
       "value": 10,
-      "unit": "ties",
+      "unit": "平",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -20542,7 +21060,7 @@
     "head_to_head_p2_vs_b3_losses": {
       "key": "head_to_head_p2_vs_b3_losses",
       "value": 1,
-      "unit": "losses",
+      "unit": "負",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21337,7 +21855,7 @@
     "coverage_retained": {
       "key": "coverage_retained",
       "value": 58,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21352,7 +21870,7 @@
     "coverage_primary_clips": {
       "key": "coverage_primary_clips",
       "value": 53,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21367,7 +21885,7 @@
     "coverage_eligible": {
       "key": "coverage_eligible",
       "value": 100,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21412,7 +21930,7 @@
     "coverage_curve_universe_clips": {
       "key": "coverage_curve_universe_clips",
       "value": 75,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21442,7 +21960,7 @@
     "coverage_curve_eligible_clips": {
       "key": "coverage_curve_eligible_clips",
       "value": 53,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21472,7 +21990,7 @@
     "coverage_point_0_n_clips": {
       "key": "coverage_point_0_n_clips",
       "value": 75,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21577,7 +22095,7 @@
     "coverage_point_1_n_clips": {
       "key": "coverage_point_1_n_clips",
       "value": 53,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21682,7 +22200,7 @@
     "coverage_point_2_n_clips": {
       "key": "coverage_point_2_n_clips",
       "value": 45,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21787,7 +22305,7 @@
     "coverage_point_3_n_clips": {
       "key": "coverage_point_3_n_clips",
       "value": 37,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21892,7 +22410,7 @@
     "coverage_point_4_n_clips": {
       "key": "coverage_point_4_n_clips",
       "value": 30,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -21997,7 +22515,7 @@
     "coverage_point_5_n_clips": {
       "key": "coverage_point_5_n_clips",
       "value": 22,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -22102,7 +22620,7 @@
     "coverage_point_6_n_clips": {
       "key": "coverage_point_6_n_clips",
       "value": 15,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "internal",
         "run_id": "20261117T085747914422Z-682fd7b6-1d1981",
@@ -22267,7 +22785,7 @@
     "stress_n_conditions": {
       "key": "stress_n_conditions",
       "value": 35,
-      "unit": "conditions",
+      "unit": "個條件",
       "source": {
         "artifact": "stress_pose",
         "run_id": "20261202T015422152126Z-82306ffd-5669c3",
@@ -22342,7 +22860,7 @@
     "stress_detectron_top_count": {
       "key": "stress_detectron_top_count",
       "value": 24,
-      "unit": "conditions",
+      "unit": "個條件",
       "source": {
         "artifact": "stress_pose",
         "run_id": "20261202T015422152126Z-82306ffd-5669c3",
@@ -22357,7 +22875,7 @@
     "stress_p2_top_count": {
       "key": "stress_p2_top_count",
       "value": 7,
-      "unit": "conditions",
+      "unit": "個條件",
       "source": {
         "artifact": "stress_pose",
         "run_id": "20261202T015422152126Z-82306ffd-5669c3",
@@ -23812,7 +24330,7 @@
     "calibration_primary_n_clips": {
       "key": "calibration_primary_n_clips",
       "value": 88,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "calibration",
         "run_id": "20261207T074850035613Z-53e632c7-6752ee",
@@ -24202,7 +24720,7 @@
     "calibration_sensitivity_n_clips": {
       "key": "calibration_sensitivity_n_clips",
       "value": 97,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "calibration",
         "run_id": "20261207T074850035613Z-53e632c7-6752ee",
@@ -24352,7 +24870,7 @@
     "calibration_risk_n_score_clips": {
       "key": "calibration_risk_n_score_clips",
       "value": 97,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "calibration",
         "run_id": "20261207T074850035613Z-53e632c7-6752ee",
@@ -24457,7 +24975,7 @@
     "weights_grid_weight_alphapose": {
       "key": "weights_grid_weight_alphapose",
       "value": 0.24090909090909093,
-      "unit": "fraction",
+      "unit": "None",
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24472,7 +24990,7 @@
     "weights_grid_weight_detectron": {
       "key": "weights_grid_weight_detectron",
       "value": 0.759090909090909,
-      "unit": "fraction",
+      "unit": "None",
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24487,7 +25005,7 @@
     "weights_grid_weight_openpose": {
       "key": "weights_grid_weight_openpose",
       "value": 0.0,
-      "unit": "fraction",
+      "unit": "None",
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24847,7 +25365,7 @@
     "weights_full_sample_weight_alphapose": {
       "key": "weights_full_sample_weight_alphapose",
       "value": 0.2,
-      "unit": "fraction",
+      "unit": "None",
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24862,7 +25380,7 @@
     "weights_full_sample_weight_detectron": {
       "key": "weights_full_sample_weight_detectron",
       "value": 0.8,
-      "unit": "fraction",
+      "unit": "None",
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24877,7 +25395,7 @@
     "weights_full_sample_weight_openpose": {
       "key": "weights_full_sample_weight_openpose",
       "value": 0.0,
-      "unit": "fraction",
+      "unit": "None",
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24922,7 +25440,7 @@
     "window_n_conditions": {
       "key": "window_n_conditions",
       "value": 12,
-      "unit": "conditions",
+      "unit": "個條件",
       "source": {
         "artifact": "window_sweep",
         "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
@@ -25027,7 +25545,7 @@
     "window_first_complete_n_attempted": {
       "key": "window_first_complete_n_attempted",
       "value": 287,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "window_sweep",
         "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
@@ -25042,7 +25560,7 @@
     "window_first_complete_n_ok": {
       "key": "window_first_complete_n_ok",
       "value": 267,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "window_sweep",
         "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
@@ -25057,7 +25575,7 @@
     "window_first_complete_n_evaluable": {
       "key": "window_first_complete_n_evaluable",
       "value": 287,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "window_sweep",
         "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
@@ -25072,7 +25590,7 @@
     "window_first_complete_n_too_short": {
       "key": "window_first_complete_n_too_short",
       "value": 0,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "window_sweep",
         "run_id": "20261203T153850441868Z-88d5c837-ee0b4e",
@@ -25177,7 +25695,7 @@
     "camera_n_clips": {
       "key": "camera_n_clips",
       "value": 88,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "camera_stratified",
         "run_id": "20261203T143321142866Z-177831f1-add7f5",
@@ -26407,7 +26925,7 @@
     "agreement_n_clips": {
       "key": "agreement_n_clips",
       "value": 88,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "agreement",
         "run_id": "20261203T164325539406Z-02cb2e99-e6f054",
@@ -26797,7 +27315,7 @@
     "transport_t1_n_clips": {
       "key": "transport_t1_n_clips",
       "value": 88,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -26842,7 +27360,7 @@
     "transport_t2_target_retained": {
       "key": "transport_t2_target_retained",
       "value": 70,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -26857,7 +27375,7 @@
     "transport_t2_retained": {
       "key": "transport_t2_retained",
       "value": 55,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -26887,7 +27405,7 @@
     "transport_t2_n_clips": {
       "key": "transport_t2_n_clips",
       "value": 88,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -26947,7 +27465,7 @@
     "transport_t2_ess_excluded": {
       "key": "transport_t2_ess_excluded",
       "value": 23,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -26962,7 +27480,7 @@
     "transport_t2_common_mode_excluded": {
       "key": "transport_t2_common_mode_excluded",
       "value": 11,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -26977,7 +27495,7 @@
     "transport_t2_both_excluded": {
       "key": "transport_t2_both_excluded",
       "value": 1,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",
@@ -26992,7 +27510,7 @@
     "transport_t2_rank_excluded": {
       "key": "transport_t2_rank_excluded",
       "value": 0,
-      "unit": "clips",
+      "unit": "個片段",
       "source": {
         "artifact": "transport",
         "run_id": "20261202T055910774474Z-fe207224-f27fe7",

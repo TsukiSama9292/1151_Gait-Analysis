@@ -59,26 +59,26 @@ VISUALS_PATH = "results/visual_assets.json"
 # One asset per canonical layout slot. Reused ids are listed once.
 ASSET_SECTIONS = {
     "cover_camera_view": "cover",
-    "synthetic_skeleton": "background",
-    "pipeline_diagram": "background",
-    "model_disagreement": "motivation",
-    "per_subject_errors": "three_acts",
-    "three_act_map": "purpose",
-    "dataset_readiness_matrix": "final_results",
-    "mae_dot_plot": "three_acts",
-    "reliability_ranking": "three_acts",
-    "calibration_bins": "three_acts",
-    "coverage_curve": "three_acts",
-    "transport_dumbbell": "three_acts",
-    "agreement_scatter": "three_acts",
-    "trust_boundary": "conclusion",
-    "calibration_loo_diagram": "three_acts",
-    "calibration_intervals_80": "three_acts",
-    "calibration_per_participant": "three_acts",
-    "calibration_tradeoff_80_90": "three_acts",
-    "weight_simplex_grid": "three_acts",
-    "weight_oof_comparison": "three_acts",
-    "trust_checklist": "final_results",
+    "synthetic_skeleton": "older_adults",
+    "pipeline_diagram": "methods",
+    "model_disagreement": "why_trust",
+    "per_subject_errors": "accuracy",
+    "three_act_map": "before_after",
+    "dataset_readiness_matrix": "data",
+    "mae_dot_plot": "accuracy",
+    "reliability_ranking": "reliability",
+    "calibration_bins": "reliability",
+    "coverage_curve": "limitations",
+    "transport_dumbbell": "robustness",
+    "agreement_scatter": "robustness",
+    "trust_boundary": "positioning",
+    "calibration_loo_diagram": "questions",
+    "calibration_intervals_80": "calibration",
+    "calibration_per_participant": "backup_thresholds",
+    "calibration_tradeoff_80_90": "calibration",
+    "weight_simplex_grid": "weights",
+    "weight_oof_comparison": "weights",
+    "trust_checklist": "checklist",
     "provenance_manifest": "references",
 }
 DATA_CHART_IDS = {
@@ -100,95 +100,113 @@ DATA_CHART_IDS = {
 VISUALS_BY_SECTION = {
     "cover": ("cover_camera_view",),
     "toc": (),
-    "background": ("synthetic_skeleton", "pipeline_diagram"),
-    "motivation": ("model_disagreement", "per_subject_errors"),
-    "purpose": ("three_act_map",),
-    "methods": ("dataset_readiness_matrix", "three_act_map"),
-    "three_acts": (
-        "mae_dot_plot",
-        "per_subject_errors",
-        "reliability_ranking",
-        "calibration_bins",
-        "coverage_curve",
-        "transport_dumbbell",
-        "agreement_scatter",
-        "trust_boundary",
-        "calibration_loo_diagram",
-        "calibration_intervals_80",
-        "calibration_per_participant",
-        "calibration_tradeoff_80_90",
-        "weight_simplex_grid",
-        "weight_oof_comparison",
-    ),
-    "final_results": (
-        "calibration_intervals_80",
-        "dataset_readiness_matrix",
-        "coverage_curve",
-        "trust_checklist",
-    ),
+    "older_adults": ("synthetic_skeleton",),
+    "why_trust": ("model_disagreement", "per_subject_errors"),
+    "before_after": ("three_act_map",),
+    "timeline": ("pipeline_diagram",),
+    "questions": ("calibration_loo_diagram",),
+    "data": ("dataset_readiness_matrix",),
+    "methods": ("pipeline_diagram",),
+    "accuracy": ("mae_dot_plot", "per_subject_errors"),
+    "reliability": ("reliability_ranking", "calibration_bins"),
+    "robustness": ("transport_dumbbell", "agreement_scatter"),
+    "calibration": ("calibration_intervals_80", "calibration_tradeoff_80_90"),
+    "weights": ("weight_oof_comparison", "weight_simplex_grid"),
+    "positioning": ("trust_boundary",),
+    "checklist": ("trust_checklist",),
+    "limitations": ("coverage_curve",),
     "conclusion": ("trust_boundary",),
     "references": ("provenance_manifest",),
     "closing": (),
+    "backup_thresholds": ("calibration_per_participant",),
+    "backup_glossary": ("coverage_curve",),
 }
 SECTION_CONTENT = {
     "cover": ("從姿勢估計到步態測量",),
     "toc": (),
-    "background": (
+    "older_adults": (
         "高齡者步態與步頻：步頻是每分鐘步數，是行動能力的核心時序量。",
         "從影片到步頻：解碼、姿勢估計、追蹤、步態事件與聚合，每個階段都會引入誤差。",
     ),
-    "motivation": (
+    "why_trust": (
         "同一個動作，不同模型可能給出不同步頻。",
         "平均誤差會藏住個體與條件差異。",
     ),
-    "purpose": (
-        "建立可重現的視覺步態測量流程",
-        "讓每個數字都附帶品質與不確定性",
-        "以四層架構串接資料、模型、測量與報告",
+    "before_after": (
+        "提案時追求模型排名，結案時改問可信邊界。",
+        "負面結果與未執行項目都保留在交付物裡。",
+    ),
+    "timeline": (
+        "提案到結案的三階段時間線。",
+        "失敗與未執行項目都如實寫在限制裡。",
+    ),
+    "questions": (
+        "問題一：哪個模型比較準？",
+        "問題二：信心分數能不能預測誤差？",
+        "問題三：換條件、換相機還成立嗎？",
+        "問題四：不確定性怎麼變成可檢查的區間？",
+    ),
+    "data": (
+        "TOAGA 公開高齡者步態資料集，以 Xsens 慣性量測作為參考。",
+        "Health & Gait 只有單一姿勢模型，不能當完整外部驗證。",
     ),
     "methods": (
-        "TOAGA：11 位高齡者、100 clips、完整三元組 88 clips、3 個姿勢模型。",
-        "量測範圍：top/bottom dual-camera；frame rate 30.00 Hz；calibration not_applicable。",
-        "缺失資料：12 clips/100 clips 不完整，complete fraction 88%。",
-        "分析單位為受試者層級；participant-level split、固定 gates、"
-        "participant-clustered bootstrap。",
-        "Reliability：LOSO ridge；stress：35 conditions（pose-level）。",
-        "Window：12 conditions，paired full-clip reference；event detector 需 "
-        "≥4 stride intervals、≥3 events per side。",
+        "分析單位為受試者層級；參與者分割在建模前凍結。",
+        "可重現管線：每個階段有型別邊界與執行紀錄。",
+        "四層方法：資料單位、可重現管線、不確定性與邊界檢查。",
     ),
-    "three_acts": (
-        "主要方法 MAE 為 1.23 steps/min；替代方法為 9.93 steps/min。",
-        "Oracle 提供上界參考而非部署模型",
-        "校準分箱呈現誤差與樣本分布",
-        "覆蓋率曲線顯示可用視窗範圍",
-        "信賴檢核區分可部署與否",
-        "壓力測試找出最脆弱的條件",
-        "視窗長度影響步態事件偵測",
-        "共同模式需要獨立評估",
-        "外部資料檢驗跨場域可用性",
-        "外部結論保持保守",
+    "accuracy": (
+        "本研究方法 MAE 1.23 steps/min；替代方法 9.93 steps/min。",
+        "前三名差距小於個體差異，排名不是穩定結論。",
     ),
-    "final_results": (
-        "樣本數與參與者數仍然有限",
-        "攝影機視角與場域尚未全面外推",
-        "校準缺失時只能回報正規化單位",
+    "reliability": (
+        "信心分數可以排序誤差，但不能保證校準或高覆蓋。",
+        "低不確定度不等於答案正確。",
+    ),
+    "robustness": (
+        "換條件就換排名；跨相機外推不被支持。",
+        "共同失效與視窗長度界定可報告的邊界。",
+    ),
+    "calibration": (
+        "低目標與高目標共形區間分開報告命中與寬度。",
+        "命中達標但區間太寬，判定為校準有效但太寬。",
+    ),
+    "weights": (
+        "固定權重、格子搜尋與基因演算法都是負面結果。",
+        "權重探索只作探索性次要分析。",
+    ),
+    "positioning": (
+        "信心分數不是首創；本研究主張的是組合與可信邊界。",
+        "不宣稱跨模型比較或是不確定性量化的首創。",
+    ),
+    "checklist": (
+        "任何檢查不通過就停止報告。",
+        "檢查表是決策輔助，不是診斷規則。",
+    ),
+    "limitations": (
+        "樣本數與參與者數仍然有限。",
+        "攝影機視角與場域尚未全面外推。",
+        "所有數字都是測量與決策支援，不是診斷。",
     ),
     "conclusion": (
-        "視覺步態測量可以成為可重現的決策支援",
-        "每個輸出都必須顯示品質與不確定性",
-        "下一個里程碑是外部驗證與臨床場域試用",
+        "點估計需要區間，區間需要邊界，邊界需要誠實。",
+        "外部結論保持保守。",
     ),
     "references": (
         "文獻：視覺步態分析綜述",
         "文獻：姿勢估計模型比較",
         "文獻：步態事件偵測方法",
         "文獻：測量誤差與信賴區間",
-        "文獻：外部驗證與 transport",
-        "文獻：高齡者步態特徵",
-        "文獻：資料治理與去識別化",
-        "文獻：可重現研究實務",
     ),
     "closing": ("謝謝；問題與討論。", "這是測量與決策支援研究，不是診斷或治療建議。"),
+    "backup_thresholds": (
+        "備用：關鍵門檻與判定。",
+        "只在被問到門檻細節時使用。",
+    ),
+    "backup_glossary": (
+        "備用：名詞與常見問題。",
+        "只在被問到名詞時使用。",
+    ),
 }
 
 
@@ -251,7 +269,7 @@ def _report(**updates: object) -> FakeReport:
                 content=SECTION_CONTENT[name],
                 sources=(_source(),) if name in CONTENT_SECTIONS else (),
                 visual_ids=VISUALS_BY_SECTION[name],
-                number_keys=("demo_mae", "demo_alt") if name == "three_acts" else (),
+                number_keys=("demo_mae", "demo_alt") if name == "accuracy" else (),
             )
             for name in PAGE_PLAN.counts()
         ),
@@ -273,6 +291,35 @@ def _report(**updates: object) -> FakeReport:
                 unit=None,
                 source=_source(),
             ),
+            "n_clips": NumberRecord(key="n_clips", value=100, unit=None, source=_source()),
+            "n_complete_case_clips": NumberRecord(
+                key="n_complete_case_clips", value=88, unit=None, source=_source()
+            ),
+            "reliability_overall_rho": _number("reliability_overall_rho", 0.366),
+            "reliability_overall_ci_low": _number("reliability_overall_ci_low", 0.12),
+            "reliability_overall_ci_high": _number("reliability_overall_ci_high", 0.58),
+            "reliability_g4_threshold": _number("reliability_g4_threshold", 0.5),
+            "stress_n_conditions": NumberRecord(
+                key="stress_n_conditions", value=35, unit=None, source=_source()
+            ),
+            "stress_n_ranking_changes": NumberRecord(
+                key="stress_n_ranking_changes", value=12, unit=None, source=_source()
+            ),
+            "stress_p2_mae_min": _number("stress_p2_mae_min", 1.1),
+            "stress_p2_mae_max": _number("stress_p2_mae_max", 2.2),
+            "calibration_primary_n_participants": NumberRecord(
+                key="calibration_primary_n_participants",
+                value=11,
+                unit=None,
+                source=_source(),
+            ),
+            "calibration_primary_80_hits": NumberRecord(
+                key="calibration_primary_80_hits", value=9, unit=None, source=_source()
+            ),
+            "calibration_primary_80_coverage": _number("calibration_primary_80_coverage", 0.82),
+            "calibration_primary_80_mean_width": _number("calibration_primary_80_mean_width", 5.49),
+            "weights_grid_oof_mae": _number("weights_grid_oof_mae", 1.4),
+            "weights_ga_oof_mae": _number("weights_ga_oof_mae", 1.5),
         },
         "provenance": _provenance(),
     }
@@ -423,20 +470,26 @@ def test_slide_plan_uses_the_canonical_layout() -> None:
     }
     assert counts == PAGE_PLAN.counts()
     assert plan[0].section == "cover"
-    assert plan[2].section == "background"
+    assert plan[2].section == "older_adults"
     assert plan[2].page == 3
-    assert plan[2].title == SECTION_TITLES["background"]
-    assert plan[4].section == "motivation"
-    assert plan[6].section == "purpose"
-    assert plan[7].section == "methods"
-    assert plan[9].section == "three_acts"
-    assert plan[11].visual_ids == ("reliability_ranking", "calibration_bins")
-    assert plan[19].section == "final_results"
-    assert plan[22].section == "conclusion"
-    assert plan[23].section == "references"
-    assert plan[-1].section == "closing"
-    assert plan[-1].title == "謝謝"
+    assert plan[2].title == SECTION_TITLES["older_adults"]
+    assert plan[4].section == "before_after"
+    assert plan[6].section == "questions"
+    assert plan[8].section == "methods"
+    assert plan[9].section == "accuracy"
+    assert plan[10].section == "reliability"
+    assert plan[10].visual_ids == ("reliability_ranking", "calibration_bins")
+    assert plan[17].section == "conclusion"
+    assert plan[18].section == "references"
+    assert plan[19].section == "closing"
+    assert plan[19].title == "謝謝"
+    assert plan[20].section == "backup_thresholds"
+    assert plan[21].section == "backup_glossary"
+    assert all(slide.backup for slide in plan[20:])
+    assert not any(slide.backup for slide in plan[:20])
+    assert all(slide.title.startswith("備用") for slide in plan[20:])
     assert all(slide.visual_ids for slide in plan if slide.section in CONTENT_SECTIONS)
+    assert all(not slide.backup for slide in plan[:20])
 
 
 def test_slide_plan_covers_every_content_line() -> None:
@@ -455,10 +508,10 @@ def test_slide_plan_covers_every_content_line() -> None:
 
 def test_slide_plan_rejects_unknown_and_undersized_plans() -> None:
     report = _report()
-    with pytest.raises(StageError, match="exactly the eleven sections"):
+    with pytest.raises(StageError, match="exactly the canonical sections"):
         DeckPagePlan.from_counts({**PAGE_PLAN.counts(), "appendix": 1})
-    with pytest.raises(StageError, match="expected 20-27"):
-        DeckPagePlan.from_counts({**PAGE_PLAN.counts(), "three_acts": 1})
+    with pytest.raises(StageError, match="positive integer"):
+        DeckPagePlan.from_counts({**PAGE_PLAN.counts(), "older_adults": 0})
     with pytest.raises(StageError, match="must be a DeckPagePlan"):
         build_slide_plan(
             report,
@@ -481,7 +534,7 @@ def test_slide_plan_rejects_a_stale_toc() -> None:
 def test_slide_plan_rejects_a_content_section_without_visuals() -> None:
     report = _report()
     sections = tuple(
-        replace(section, visual_ids=()) if section.name == "three_acts" else section
+        replace(section, visual_ids=()) if section.name == "accuracy" else section
         for section in report.sections
     )
     with pytest.raises(StageError, match="has no registered visual"):
@@ -501,12 +554,12 @@ def test_slide_plan_falls_back_when_a_canonical_visual_is_missing() -> None:
         ),
     )
     assert len(plan) == TOTAL_PAGES
-    assert any(slide.visual_ids for slide in plan if slide.section == "three_acts")
+    assert any(slide.visual_ids for slide in plan if slide.section == "accuracy")
 
 
 def test_slide_plan_rejects_a_content_section_without_available_visuals() -> None:
     report = _report()
-    result_visuals = set(VISUALS_BY_SECTION["three_acts"])
+    result_visuals = set(VISUALS_BY_SECTION["accuracy"])
     with pytest.raises(StageError, match="has no available visual"):
         build_slide_plan(
             report,
@@ -527,7 +580,7 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
                 content=section.content[:5],
                 visual_ids=("dataset_readiness_matrix", "three_act_map"),
             )
-        elif section.name == "three_acts":
+        elif section.name == "robustness":
             section = replace(
                 section,
                 visual_ids=tuple(
@@ -548,7 +601,7 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
 def test_slide_plan_rejects_a_report_section_title() -> None:
     report = _report()
     sections = tuple(
-        replace(section, title="隨意的 claim title") if section.name == "three_acts" else section
+        replace(section, title="隨意的 claim title") if section.name == "accuracy" else section
         for section in report.sections
     )
     with pytest.raises(StageError, match="title"):
@@ -591,7 +644,7 @@ def test_build_deck_passes_every_qa_gate(valid_build) -> None:
         assert "數字來源" in notes
         assert "run_id=" in notes
     assert "demo_mae" in prs.slides[9].notes_slide.notes_text_frame.text
-    assert "takeaway：" in prs.slides[9].notes_slide.notes_text_frame.text
+    assert "重點：" in prs.slides[9].notes_slide.notes_text_frame.text
 
 
 @requires_pdf_tools
@@ -850,6 +903,25 @@ def test_pdf_sections_check_every_page_title(valid_build) -> None:
 
 
 @requires_pdf_tools
+def test_pdf_sections_tolerates_a_caption_between_wrapped_body_lines(valid_build, png) -> None:
+    from gait_analysis.deck import _figure_numbers, _visual_meta
+
+    report = _report()
+    plan = valid_build.plan
+    registry = _registry(png)
+    texts = _plan_page_texts(report, plan)
+    methods = next(slide for slide in plan if slide.section == "methods")
+    asset = next(asset for asset in registry.assets if asset.id in methods.visual_ids)
+    caption = _visual_meta(asset, _figure_numbers(plan)[(methods.page, asset.id)])
+    body = methods.content[-1]
+    midpoint = len(body) // 2
+    texts[methods.page - 1] += f"\n{body[:midpoint]}\n{caption}\n{body[midpoint:]}"
+
+    ok, detail = audit_pdf_sections(texts, report, plan, registry=registry)
+    assert ok, detail
+
+
+@requires_pdf_tools
 def test_qa_catches_a_stale_toc(valid_build, png: Path) -> None:
     report = _report()
     bad_toc = (replace(report.toc[0], start_page=99), *report.toc[1:])
@@ -927,7 +999,7 @@ def test_qa_catches_a_semantic_text_tamper(
     png: Path,
 ) -> None:
     def swap_status(prs) -> None:
-        body = _body(prs.slides[18])
+        body = _body(prs.slides[17])
         body.text_frame.text = body.text_frame.text.replace("保持保守", "已證實有效")
 
     path = _tampered(valid_build, tmp_path / "status.pptx", swap_status)
@@ -1022,8 +1094,8 @@ def test_qa_catches_missing_per_figure_metadata(
     def strip_source(prs) -> None:
         meta = _shape(prs.slides[9], "visual-meta:mae_dot_plot")
         meta.text_frame.text = meta.text_frame.text.replace(
-            "來源 deck#methods[P2]",
-            "來源 unknown",
+            "來源：彙總報告",
+            "來源：unknown",
         )
 
     path = _tampered(valid_build, tmp_path / "metadata.pptx", strip_source)
