@@ -4,7 +4,7 @@
 
 **Blocked by:** 01. 22 頁敘事骨架與可重建簡報; 02. IEEE 文獻與誠實研究定位.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 ## Skills to load
 
