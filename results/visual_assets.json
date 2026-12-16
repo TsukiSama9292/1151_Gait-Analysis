@@ -1,11 +1,11 @@
 {
-  "visuals_git_commit": "a5f898751e1a096334294d6cbea6a40b0b788d11",
+  "visuals_git_commit": "c968747676a31144a6a3786c12174cbc764a5711",
   "visuals_git_dirty": false,
-  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
-  "source_report_run_id": "20261216T213750599440Z-6c3ecd3b-1e41fe",
-  "source_report_git_commit": "3c42f67a965d5398f580c489460e8182faa118dc",
-  "generated_at_utc": "2026-12-16T21:38:58.598210+00:00",
-  "source_report_sha256": "52b44bc279e7985f3e5f67e68f19fc8e70450a4c799c771c93389a5daaabb24d",
+  "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
+  "source_report_run_id": "20261216T222233666440Z-6c3ecd3b-d5bf25",
+  "source_report_git_commit": "1d9358bd38b0130c0f4591a4b52804a438f9eee3",
+  "generated_at_utc": "2026-12-16T22:23:42.921616+00:00",
+  "source_report_sha256": "9dc16104abde2c58842bbc376f8fcc032aacfe9d6d00201e17aacd3becabf779",
   "source_report_path": "results/deck_numbers.json",
   "assets": [
     {
@@ -451,7 +451,7 @@
       "type": "data_structure",
       "source": "results/deck_numbers.json#provenance",
       "license": "repo-internal",
-      "sha256": "e5db21939c5228bdd9b670f5832766ebc7c8a7a2e89bb51161f81291a9caf028",
+      "sha256": "d1fb209ed1725ddb24301a7a2cf2c25cad87182700980c305edbce8097336840",
       "alt_text": "報告執行紀錄與核心產物雜湊面板：列出執行編號、程式提交與產生時間，以及 10 項核心產物（核心誤差結果、可靠度分析、融合結果、姿勢壓力測試、跨相機移轉、校準區間、權重探索、視窗長度掃描、相機分層、模型一致度）的雜湊前段；路徑已遮蔽，完整雜湊見彙總報告資料與執行紀錄。",
       "synthetic": false,
       "path": "results/visuals/provenance_manifest.png",
