@@ -60,7 +60,7 @@ SECTION_TITLES = {
     "toc": "目錄",
     "older_adults": "這份研究和銀髮族有什麼關係",
     "why_trust": "為什麼一個步頻數字還不夠",
-    "before_after": "從提案到結案：Before / After",
+    "before_after": "從提案到結案：前後對照",
     "timeline": "中間發生了什麼",
     "questions": "我們想回答的四個問題",
     "data": "資料從哪裡來",
@@ -134,6 +134,61 @@ WEIGHT_DECISION_LABELS = {
     "negative_signal": "負向訊號",
     "no_evidence": "無證據支持更優",
 }
+METHOD_DISPLAY_NAMES = {
+    "B1": "AlphaPose",
+    "B2": "OpenPose",
+    "B3": "Detectron",
+    "B4": "三模型平均",
+    "B5": "三模型中位數",
+    "B6": "信心加權",
+    "P2": "本研究方法",
+    "Oracle": "上限參考（不可部署）",
+}
+TRANSPORT_STATUS_LABELS = {
+    "supported": "支持",
+    "not_supported": "不被支持",
+    "inconclusive": "尚無定論",
+    "not_estimable": "無法估計",
+    "descriptive": "僅供描述",
+    "reached": "達標",
+    "not_reached": "未達標",
+}
+AGREEMENT_DETECTION_LABELS = {
+    "validated": "已驗證",
+    "not_validated": "尚未驗證",
+    "inconclusive": "尚無定論",
+}
+# Machine payloads keep the canonical unit strings (``steps/min`` etc.); the
+# human-facing formatter maps them to Traditional Chinese.
+UNIT_DISPLAY_NAMES = {
+    "steps/min": "步／分鐘",
+    "predictions": "次預測",
+    "residuals": "個殘差",
+    "folds": "個驗證折",
+    "rate": "比率",
+    "rho": "相關係數",
+}
+
+
+def display_label(labels: Mapping[str, str], value: str, *, kind: str) -> str:
+    """Resolve a machine enum to its Chinese label, failing closed on drift."""
+
+    try:
+        return labels[value]
+    except KeyError as exc:
+        raise StageError("report", f"unknown {kind} {value!r} has no Chinese label") from exc
+
+
+def display_unit(unit: str) -> str:
+    """Translate canonical machine units for human-facing text."""
+
+    if unit in UNIT_DISPLAY_NAMES:
+        return UNIT_DISPLAY_NAMES[unit]
+    if "、" in unit:
+        return "、".join(UNIT_DISPLAY_NAMES.get(part, part) for part in unit.split("、"))
+    return unit
+
+
 DECK_TITLE = "步頻量測的可信邊界"
 DECK_SUBTITLE = "高齡者影片步頻分析的可重現性、不確定性與校準"
 DECK_THESIS = (
@@ -1362,12 +1417,14 @@ def format_number(record: NumberRecord) -> str:
         raise StageError("report", f"deck number {record.key} is not finite")
     if record.format == "percent":
         text = f"{float(value) * 100:.1f}".rstrip("0").rstrip(".")
-        return f"{text}%" if record.unit is None else f"{text}% {record.unit}"
+        if record.unit is None:
+            return f"{text}%"
+        return f"{text}% {display_unit(record.unit)}"
     if record.format is not None:
         raise StageError("report", f"deck number {record.key} has unknown format {record.format!r}")
     text = str(value) if isinstance(value, int) else f"{value:.2f}"
     if record.unit:
-        return f"{text} {record.unit}"
+        return f"{text} {display_unit(record.unit)}"
     return text
 
 
@@ -4159,7 +4216,7 @@ def _weights_summary(
         numbers,
         "weights_grid_surface_points",
         len(surface),
-        "points",
+        "個網格點",
         _source(
             artifact,
             "grid.full_sample_surface",
@@ -4333,7 +4390,7 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
         numbers,
         "window_n_durations",
         len(summary.durations_s),
-        "durations",
+        "種長度",
         _source(
             artifact,
             "conditions[].duration_s",
@@ -4345,7 +4402,7 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
             numbers,
             "window_first_complete_coverage_duration",
             summary.first_complete_coverage_duration_s,
-            "s",
+            "秒",
             _source(
                 artifact,
                 "minimum_duration.primary.all_models.centered.checks",
@@ -4384,7 +4441,7 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
             ("n_ok", "個片段"),
             ("n_evaluable", "個片段"),
             ("n_too_short", "個片段"),
-            ("observed_stride_cycles_median", "cycles"),
+            ("observed_stride_cycles_median", "個步態週期"),
         ):
             value = getattr(first_complete_check, field_name)
             if value is None:
@@ -4417,7 +4474,7 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
             numbers,
             "window_first_satisfying_duration",
             summary.first_satisfying_duration_s,
-            "s",
+            "秒",
             _source(
                 artifact,
                 "minimum_duration.primary.all_models.centered.checks",
@@ -4429,7 +4486,7 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
             numbers,
             "window_selected_duration",
             summary.selected_duration_s,
-            "s",
+            "秒",
             _source(artifact, "minimum_duration.primary.all_models.centered.selected_duration_s"),
         )
     _record(
@@ -4466,14 +4523,14 @@ def _window_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> Win
         numbers,
         "window_event_min_stride_intervals",
         summary.event_min_stride_intervals,
-        "stride intervals",
+        "個步態週期",
         _source(artifact, "event_config.min_stride_intervals"),
     )
     _record(
         numbers,
         "window_event_min_events_per_side",
         summary.event_min_events_per_side,
-        "events per side",
+        "每側事件數",
         _source(artifact, "event_config.min_events_per_side"),
     )
     return summary
@@ -4800,14 +4857,14 @@ def _agreement_summary(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
         numbers,
         "agreement_heuristic_flags_total",
         record.n_heuristic_flags_total,
-        "flags",
+        "個旗標",
         _source(artifact, "heuristic_flags.n_flagged_total"),
     )
     _record(
         numbers,
         "agreement_heuristic_flags_complete_case",
         record.n_heuristic_flags_complete_case,
-        "flags",
+        "個旗標",
         _source(artifact, "heuristic_flags.n_flagged_complete_case"),
     )
     return record
@@ -4836,7 +4893,7 @@ def _measurement_scope(artifact: Artifact, numbers: dict[str, NumberRecord]) -> 
             numbers,
             "scope_frame_rate_hz",
             summary.frame_rate_hz,
-            "Hz",
+            "影格／秒",
             _source(artifact, "scope.frame_rate_hz"),
         )
     _record(
@@ -5264,55 +5321,55 @@ def _checklist_rows(
     def text(key: str) -> str:
         return format_number(numbers[key])
 
+    def method_name(code: str) -> str:
+        return display_label(METHOD_DISPLAY_NAMES, code, kind="method")
+
+    def status_label(status: str) -> str:
+        return display_label(TRANSPORT_STATUS_LABELS, status, kind="transport status")
+
     ranked_methods = sorted(
         (row for row in methods if not row.is_oracle),
         key=lambda row: (row.mae_steps_min, row.method),
     )
     top_three = ranked_methods[:3]
     top_three_text = "、".join(
-        f"{row.method} {row.label} {text(f'{row.method.lower()}_mae')}" for row in top_three
+        f"{method_name(row.method)} {text(f'{row.method.lower()}_mae')}" for row in top_three
     )
     head_to_head_text = "；".join(
-        f"{row.method} vs {row.reference_method} {row.wins}/{row.ties}/{row.losses}"
+        f"{method_name(row.method)} 對 {method_name(row.reference_method)} "
+        f"{row.wins} 勝、{row.ties} 平、{row.losses} 負"
         for row in head_to_head
     )
 
     if window is None:
-        length_evidence = "window panel 已停用；無法確認最短可用影片長度"
+        length_evidence = "視窗長度面板已停用；無法確認最短可用影片長度"
         length_action = "stop"
         length_grade = "Not validated"
         length_source = dataset.source
     else:
-        event_need = (
-            f"event detector 需 ≥{text('window_event_min_stride_intervals')} stride intervals"
-        )
+        event_need = f"步態事件偵測至少需要 {text('window_event_min_stride_intervals')}"
         if window.selected_duration_s is not None:
-            length_evidence = (
-                f"{event_need}；canonical sweep 選定 {text('window_selected_duration')}"
-            )
+            length_evidence = f"{event_need}；掃描選定 {text('window_selected_duration')}"
             length_action = "report"
         elif window.first_complete_coverage_duration_s is not None:
             length_evidence = (
                 f"{event_need}；最短完整覆蓋 {text('window_first_complete_coverage_duration')}，"
-                f"但 worst-model MAE {text('window_first_complete_worst_model_mae')} 未達 "
-                f"{text('window_mae_max')}；沒有安全短窗口，短於完整 steady-state → caution"
+                f"但最差模型平均絕對誤差 {text('window_first_complete_worst_model_mae')} 未達 "
+                f"{text('window_mae_max')}；沒有安全短視窗，短於完整穩態時要謹慎"
             )
             length_action = "caution"
         else:
-            length_evidence = (
-                f"{event_need}；canonical sweep 沒有完整覆蓋長度，使用完整 steady-state"
-            )
+            length_evidence = f"{event_need}；掃描沒有完整覆蓋長度，使用完整穩態"
             length_action = "caution"
         length_grade = "Strong"
         length_source = window.source
 
     missing_evidence = (
-        f"stress missing_20 P2 {text('stress_missing_20_p2_mae')}、"
-        f"missing_40 {text('stress_missing_40_p2_mae')}、"
-        f"missing_60 {text('stress_missing_60_p2_mae')}；"
-        f"本資料集 {text('scope_n_incomplete_clips')}/{text('scope_n_fusion_clips')} clips "
-        f"不完整（complete fraction {text('scope_complete_fraction')}）；"
-        ">40% → caution、>60% → stop；這是 synthetic 證據"
+        f"缺失壓力測試：本研究方法誤差 {text('stress_missing_20_p2_mae')}、"
+        f"{text('stress_missing_40_p2_mae')}、{text('stress_missing_60_p2_mae')}；"
+        f"本資料集 {text('scope_n_incomplete_clips')}／{text('scope_n_fusion_clips')} "
+        f"不完整（完整比例 {text('scope_complete_fraction')}）；"
+        "缺失比例過高時要謹慎，更高時停止；這是合成資料證據"
     )
     incomplete_fraction = 1.0 - float(numbers["scope_complete_fraction"].value)
     missing_action = (
@@ -5321,34 +5378,42 @@ def _checklist_rows(
         else ("caution" if incomplete_fraction > 0.4 else "report")
     )
     position_evidence = (
-        f"stress window_shift_p0p5 P2 {text('stress_window_shift_p0p5_p2_mae')}、"
-        f"window_shift_p1p0 {text('stress_window_shift_p1p0_p2_mae')}；"
-        "裁掉 steady-state 結尾 >0.5 s → caution、>1 s → stop"
+        f"時間窗位移壓力測試：本研究方法誤差 "
+        f"{text('stress_window_shift_p0p5_p2_mae')}、"
+        f"{text('stress_window_shift_p1p0_p2_mae')}；"
+        "裁掉穩態結尾越多越要謹慎，過多就停止"
     )
     model_evidence = (
-        f"前三名依 MAE 為 {top_three_text}；head-to-head（wins/ties/losses）："
-        f"{head_to_head_text}；CI 重疊，不能宣稱顯著較好；"
-        "OpenPose → independent check；未報告 model/version → stop"
+        f"前三名依平均絕對誤差為 {top_three_text}；配對比較（勝／平／負）："
+        f"{head_to_head_text}；信賴區間重疊，不能宣稱顯著較好；"
+        "更換姿勢模型要獨立檢查；未報告模型與版本就停止"
     )
     if agreement is None:
-        agreement_evidence = "agreement panel 已停用；沒有跨模型一致與 common-mode 訊號"
+        agreement_evidence = "模型一致面板已停用；沒有跨模型一致與共同失效訊號"
         agreement_grade = "Not validated"
         agreement_source = dataset.source
     else:
+        detection = display_label(
+            AGREEMENT_DETECTION_LABELS,
+            agreement.detection_status,
+            kind="agreement detection status",
+        )
         agreement_evidence = (
-            f"overall ρ={text('agreement_overall_rho')}"
-            f"（95% CI {text('agreement_overall_ci_low')}–{text('agreement_overall_ci_high')}）、"
-            f"median cross-model range {text('agreement_median_cadence_range')}；"
-            f"common-mode n={text('agreement_common_mode_cases')}，"
-            f"{agreement.detection_status}；強烈分歧 → caution，一致 → 仍不保證"
+            f"整體排序相關係數 {text('agreement_overall_rho')}"
+            f"（信賴區間 {text('agreement_overall_ci_low')} 到 "
+            f"{text('agreement_overall_ci_high')}）、"
+            f"跨模型差距中位數 {text('agreement_median_cadence_range')}；"
+            f"共同失效 {text('agreement_common_mode_cases')}、{detection}；"
+            "強烈分歧要謹慎，一致也不保證正確"
         )
         agreement_grade = "Moderate" if agreement.n_common_mode_cases >= 5 else "Weak"
         agreement_source = agreement.source
     camera_evidence = (
-        f"{text('n_participants')} 位高齡者、單一 TOAGA、室內直線行走；"
-        f"transport T1 {transport.t1_status}、T2 {transport.t2_status}；"
-        "不在 TOAGA 相機／族群範圍 → 不宣稱可用；需要外部多模型資料集；"
-        "cross-camera transport 不是 external validation"
+        f"{text('n_participants')}高齡者、單一 TOAGA、室內直線行走；"
+        f"跨相機檢查一{status_label(transport.t1_status)}、"
+        f"檢查二{status_label(transport.t2_status)}；"
+        "超出 TOAGA 相機與族群範圍就不宣稱可用；需要外部多模型資料集；"
+        "跨相機外推不是外部驗證"
     )
     camera_grade = (
         "Moderate"
@@ -5364,7 +5429,7 @@ def _checklist_rows(
             source=length_source,
         ),
         ChecklistRow(
-            item="缺失率與長 gap",
+            item="缺失率與長段缺漏",
             action=missing_action,
             grade="Moderate",
             evidence=missing_evidence,
@@ -5414,78 +5479,80 @@ def _limitations(
     def text(key: str) -> str:
         return format_number(numbers[key])
 
+    def status_label(status: str) -> str:
+        return display_label(TRANSPORT_STATUS_LABELS, status, kind="transport status")
+
     if agreement is not None and agreement.n_common_mode_cases < 5:
         common_mode = (
-            f"common-mode 只有 n={text('agreement_common_mode_cases')}，"
-            "failure rate 不可估計，不能說 abstention 有效。"
+            f"共同失效只有 {text('agreement_common_mode_cases')}，"
+            "發生比例不可估計，不能說選擇性停止有效。"
         )
     elif agreement is not None:
         common_mode = (
-            f"common-mode 觀察 n={text('agreement_common_mode_cases')}，"
-            "仍有個案代表性限制，不能當作已驗證的 abstention 規則。"
+            f"共同失效觀察到 {text('agreement_common_mode_cases')}，"
+            "仍有個案代表性限制，不能當作已驗證的停止規則。"
         )
     else:
-        common_mode = "agreement panel 已停用，common-mode 無法估計。"
+        common_mode = "模型一致面板已停用，共同失效無法估計。"
     if window is None or not panels["windows"].enabled:
-        window_row = "window-length panel 已停用，沒有 canonical 短窗口建議。"
+        window_row = "視窗長度面板已停用，沒有建議的短視窗。"
     elif window.selected_duration_s is None:
         if window.first_complete_coverage_duration_s is not None:
             window_row = (
-                f"window sweep 沒有安全長度；"
-                f"{text('window_first_complete_coverage_duration')} 雖完整覆蓋，"
-                f"但 worst-model MAE {text('window_first_complete_worst_model_mae')}，"
-                "短窗口建議只能當 descriptive，不是臨床門檻。"
+                "視窗長度掃描沒有安全長度；"
+                f"{text('window_first_complete_coverage_duration')}雖完整覆蓋，"
+                f"但最差模型平均絕對誤差 {text('window_first_complete_worst_model_mae')}，"
+                "短視窗建議只能當描述性結果，不是臨床門檻。"
             )
         else:
-            window_row = "window sweep 沒有完整覆蓋的長度，短窗口建議只能當 descriptive。"
+            window_row = "視窗長度掃描沒有完整覆蓋的長度，短視窗建議只能當描述性結果。"
     else:
         window_row = (
-            f"window sweep 選定 {text('window_selected_duration')}；"
-            "短窗口建議仍只適用於這個 protocol。"
+            f"視窗長度掃描選定 {text('window_selected_duration')}；"
+            "短視窗建議仍只適用於這個測試協定。"
         )
     if camera is None or not panels["camera_stratified"].enabled:
-        camera_note = "camera-stratified panel 已停用"
+        camera_note = "相機分層面板已停用"
     else:
-        camera_note = (
-            "camera-stratified 是 secondary descriptive，不是 transport 或 external validation"
-        )
+        camera_note = "相機分層是次要描述，不是跨相機外推或外部驗證"
     transport_text = (
-        f"Cross-camera transport 整體為 {transport.overall_status}；T1 {transport.t1_status}"
+        f"跨相機外推整體為{status_label(transport.overall_status)}；"
+        f"檢查一{status_label(transport.t1_status)}"
     )
     if transport.t1_spearman is not None:
         transport_text += (
-            f"（ρ={text('transport_t1_rho')}，95% CI "
-            f"{text('transport_t1_ci_low')}–{text('transport_t1_ci_high')}）"
+            f"（排序相關係數 {text('transport_t1_rho')}，信賴區間 "
+            f"{text('transport_t1_ci_low')} 到 {text('transport_t1_ci_high')}）"
         )
     transport_text += (
-        f"、T2 {transport.t2_status}（coverage {text('transport_t2_coverage')}，"
-        f"目標 {text('transport_t2_target_coverage')}）、T3 {transport.t3_status}；"
-        "只界定相機視角 transport 的邊界。"
+        f"、檢查二{status_label(transport.t2_status)}（覆蓋比例 "
+        f"{text('transport_t2_coverage')}，目標 {text('transport_t2_target_coverage')}）、"
+        f"檢查三{status_label(transport.t3_status)}；只界定相機視角外推的邊界。"
     )
     if coverage.shortfall:
         coverage_row = (
-            f"Coverage 只有 {text('coverage_primary')}（目標 {text('coverage_target')}）；"
-            f"{text('coverage_excluded_participants')}受試者被排除"
+            f"覆蓋率只有 {text('coverage_primary')}（目標 {text('coverage_target')}）；"
+            f"{text('coverage_excluded_participants')}參與者被排除"
             f"（{text('coverage_participant_exclusion_fraction')}），"
             "選擇性輸出、敏感度與共同失效門檻因此無法估計。"
         )
     else:
         coverage_row = (
-            f"Coverage 為 {text('coverage_primary')}（目標 {text('coverage_target')}），"
+            f"覆蓋率為 {text('coverage_primary')}（目標 {text('coverage_target')}），"
             "主要集合已達門檻；選擇性輸出、敏感度與共同失效門檻不因覆蓋率不足而降級。"
         )
     return (
         f"{text('n_participants')}高齡者、單一 TOAGA 資料集；不能外推為臨床或族群結論。",
-        "沒有外部多模型資料集；cross-camera transport 只測同資料集、同 reference、"
-        "同 protocol 的相機視角轉移，不是 external validation。",
-        "Health&Gait 只有 AlphaPose、沒有來源 RGB；ESS=1，不能測試 fusion、ESS 或 "
-        "common-mode；synthetic perturbations 也不是真實場域失效模式。",
-        f"{camera_note}；checklist 未經前瞻驗證，不能當作決策規則。",
-        f"可靠度排序的點估計 ρ={text('reliability_overall_rho')}，但 95% CI "
-        f"{text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')} "
+        "沒有外部多模型資料集；跨相機外推只測同一資料集、同一參考量測、同一協定的"
+        "相機視角轉移，不是外部驗證。",
+        "Health & Gait 只有 AlphaPose、沒有原始彩色影像；有效樣本數只有一個，"
+        "不能測試融合、有效樣本數或共同失效；合成擾動也不是真實場域失效模式。",
+        f"{camera_note}；檢查表未經前瞻驗證，不能當作決策規則。",
+        f"可靠度排序的點估計排序相關係數是 {text('reliability_overall_rho')}，但信賴區間 "
+        f"{text('reliability_overall_ci_low')} 到 {text('reliability_overall_ci_high')} "
         f"跨過預先設定的 {text('reliability_g4_threshold')} 門檻，屬弱證據。",
-        f"P2 的 MAE {text('p2_mae')} 未達整體精度門檻 {text('g1_threshold')}，與 Detectron "
-        f"{text('b3_mae')} 的差距小於不確定性。",
+        f"本研究方法的平均絕對誤差 {text('p2_mae')} 未達整體精度門檻 {text('g1_threshold')}，"
+        f"與 Detectron {text('b3_mae')} 的差距小於不確定性。",
         coverage_row,
         common_mode,
         window_row,
@@ -5603,8 +5670,8 @@ def _sections(
     )
     before_after_content = (
         "提案時，我們想證明可靠度加權融合能改善步頻；當時的重點是模型排名與平均誤差。",
-        "結案時，問題改成可信邊界：可靠度能不能預測誤差、選擇性輸出夠不夠、"
-        "跨相機能不能外推、不確定性區間有多寬。",
+        "結案時，問題改成可信邊界：可靠度能不能預測誤差、選擇性輸出（只保留有信心片段）"
+        "夠不夠、跨相機能不能外推、不確定性區間有多寬。",
         "同樣的資料與模型，結論從『誰比較準』變成『什麼時候不能報』；"
         "負面結果與未執行項目都留在交付物裡。",
     )
@@ -5612,44 +5679,44 @@ def _sections(
         "十一月十八日：公開提案，主軸是融合與模型比較，假設可靠度加權會帶來更好的步頻。",
         "十二月二日：文獻回顧與負面結果迫使我們轉向可信度研究；舊提案線封存，不再當成結果。",
         "十二月五日：校準與最終規格定案；十二月十日完成參考文獻查核與交付封存。",
-        "沒有做的包括光流補位、臨床關聯分析，以及 Health & Gait 的三模型完整外部驗證；"
-        "這些缺口如實寫在限制裡。",
+        "沒有做的包括光流補位（用畫面像素移動補回步伐時間）、臨床關聯分析，"
+        "以及 Health & Gait 的三模型完整外部驗證；這些缺口如實寫在限制裡。",
     )
     questions_content = (
-        "問題一：哪個模型比較準？我們看受試者層級的平均絕對誤差與信賴區間，不看單一片段。",
-        "問題二：信心分數能不能預測誤差？我們看排序相關、選擇性輸出的覆蓋率與共同失效。",
+        "問題一：哪個模型比較準？我們看參與者層級的平均絕對誤差與信賴區間，不看單一片段。",
+        "問題二：信心分數能不能預測誤差？我們看排序相關、只保留有信心片段的覆蓋率與共同失效。",
         "問題三：換條件、換相機還成立嗎？我們跑壓力測試、視窗長度與跨相機外推。",
-        "問題四：不確定性怎麼變成可檢查的區間？我們用受試者層級共形預測，分別看八成與九成。",
+        "問題四：不確定性怎麼變成可檢查的區間？我們用參與者層級共形預測，分別看八成與九成。",
     )
     data_content = (
-        f"公開的高齡者步態資料集 TOAGA 提供 {text('n_participants')}高齡者、"
-        f"{text('n_clips')}，其中 {text('n_complete_case_clips')}有完整的三個姿勢模型。",
-        "慣性量測系統 Xsens 作為步頻參考；上方（top）與下方（bottom）兩台相機沒有同步，"
-        "所以我們不做事件層級或跨視角一致性宣稱。",
-        "Health & Gait 只釋出姿勢模型 AlphaPose 的結果，沒有原始彩色影像，"
-        "也沒有 Detectron 與 OpenPose（皆為姿勢估計模型）；"
-        "因此只能作單模型可攜性提醒，不能當完整外部驗證。",
+        f"公開高齡者步態資料集 TOAGA 有 {text('n_participants')}高齡者、"
+        f"{text('n_clips')}，其中 {text('n_complete_case_clips')} 個片段有完整的三個姿勢模型輸出。",
+        "慣性量測系統 Xsens 作為步頻參考；上下相機沒有同步，所以不做事件層級或跨視角一致性宣稱。",
+        "公開步態資料集 Health & Gait 只釋出姿勢模型 AlphaPose，沒有原始彩色影像，"
+        "也沒有其他姿勢估計模型 Detectron 與 OpenPose；"
+        "只能作單模型提醒，不是外部驗證。",
         f"分析集以參與者為單位：{text('n_complete_case_participants')}高齡者、"
-        f"{text('n_models')}姿勢模型，完整三元組比例是 {text('scope_complete_fraction')}。",
+        f"{text('n_models')}姿勢模型，完整三元組比例是 "
+        f"{text('scope_complete_fraction')}。",
     )
     if window is not None:
         window_clause = f"視窗長度 {text('window_n_conditions')}、"
     else:
         window_clause = "視窗長度面板停用、"
     methods_content = (
-        "第一層是固定的資料與分析單位：每位參與者一個分割，測試集在建模前凍結，"
+        "第一層是固定的資料與分析單位：每位參與者獨立分割，測試集在建模前凍結，"
         "不讓同一個人的片段同時出現在訓練與測試。",
-        "第二層是可重現的管線：每個階段有型別邊界與中繼資料清單（manifest），"
+        "第二層是可重現的分析流程：每個階段有型別邊界與執行紀錄，"
         "缺值或失敗都回報具名錯誤，不默默補值、不默默跳格。",
-        "第三層是不確定性：可靠度模型、受試者層級重抽樣（bootstrap）、"
-        "Clopper–Pearson 信賴區間與共形預測。",
+        "第三層是不確定性：可靠度模型、參與者層級拔靴重抽樣、精確二項信賴區間與共形預測。",
         f"第四層是邊界檢查：壓力測試 {text('stress_n_conditions')}、"
         f"{window_clause}跨相機外推與"
-        "失敗即停止（fail-closed）的外部協定。",
+        "失敗即停止的外部測試協定。",
     )
     accuracy_content = (
-        f"受試者層級平均絕對誤差：Detectron {text('b3_mae')}、本研究方法 {text('p2_mae')}、"
-        f"三模型中位數 {text('b5_mae')}；AlphaPose {text('b1_mae')}、OpenPose {text('b2_mae')}。",
+        f"參與者層級平均絕對誤差：Detectron {text('b3_mae')}、本研究方法 {text('p2_mae')}、"
+        f"中位數模型（三個模型步頻的中位數）{text('b5_mae')}；AlphaPose {text('b1_mae')}、"
+        f"OpenPose {text('b2_mae')}。",
         f"Detectron 與本研究方法的差距只有 {text('head_to_head_p2_vs_b3_mae_difference')}，"
         f"配對結果是 {text('head_to_head_p2_vs_b3_wins')}、"
         f"{text('head_to_head_p2_vs_b3_ties')}、{text('head_to_head_p2_vs_b3_losses')}。",
@@ -5660,23 +5727,24 @@ def _sections(
     reliability_content = (
         f"可靠度分數與絕對誤差的整體排序相關是 {text('reliability_overall_rho')}，"
         f"信賴區間 {text('reliability_overall_ci_low')}–{text('reliability_overall_ci_high')}。",
-        f"個體內相關是 {text('reliability_within_rho')}，比整體高，但仍不是校準；"
+        f"個體內相關（同一位參與者片段內的相關）是 {text('reliability_within_rho')}，"
+        "比整體高，但仍不是校準；"
         "可靠度只能排序誤差，不能保證區間命中。",
         f"低不確定度那一組的誤差中位數仍有 {text('calibration_bin_0_abs_error_median')}，"
         "所以『信心高』不等於『答案對』。",
-        f"選擇性輸出目標是保留 {text('coverage_target')}，主要分析實際只保留 "
-        f"{text('coverage_primary')}（{text('coverage_primary_clips')}），"
+        f"選擇性輸出的覆蓋率是可保留的比例：目標是保留 {text('coverage_target')}，主要分析"
+        f"實際只保留 {text('coverage_primary')}（{text('coverage_primary_clips')}），"
         "所以選擇性門檻無法估計。",
     )
     if transport.t1_spearman is not None:
         transport_clause = (
-            f"跨相機外推整體不被支持：檢查一的相關係數是 {text('transport_t1_rho')}，"
+            f"跨相機外推整體而言不被支持：檢查一的相關係數是 {text('transport_t1_rho')}，"
             f"檢查二只保留 {text('transport_t2_coverage')}，低於目標 "
             f"{text('transport_t2_target_coverage')}。"
         )
     else:
         transport_clause = (
-            "跨相機外推整體不被支持：檢查一的排序相關無法估計；"
+            "跨相機外推整體而言不被支持：檢查一的排序相關無法估計；"
             f"檢查二只保留 {text('transport_t2_coverage')}，低於目標 "
             f"{text('transport_t2_target_coverage')}。"
         )
@@ -5728,7 +5796,7 @@ def _sections(
         )
     calibration_content = (
         f"八成區間：{text('calibration_primary_80_hits')}命中、共 "
-        f"{text('calibration_primary_n_participants')}，覆蓋率 "
+        f"{text('calibration_primary_n_participants')}，區間覆蓋率（命中比例）"
         f"{text('calibration_primary_80_coverage')}，{width_80_clause}",
         f"九成區間：{text('calibration_primary_90_hits')}命中、覆蓋率 "
         f"{text('calibration_primary_90_coverage')}、平均寬度 "
@@ -5758,25 +5826,25 @@ def _sections(
         "這些訊號與跨相機外推放在同一個評估框架裡，讓負面結果也能被檢查。",
     )
     checklist_content = (
-        "使用步頻數字前，先過六個檢查：影片長度與步態週期數、缺失率與長 gap、時間窗位置、"
+        "使用步頻數字前，先過六個檢查：影片長度與步態週期數、缺失率與長段缺漏、時間窗位置、"
         "模型選擇、跨模型一致、相機視角與場域。",
         "任何一項不通過就停止報告；這次的範例是跨相機外推不被支持，以及八成區間寬度超過實用門檻。",
         "檢查表是決策輔助，不是診斷規則；它還沒有前瞻驗證，不能直接放進臨床流程。",
     )
     limitations_content = (
         f"樣本只有 {text('n_participants')}高齡者、單一公開資料集；"
-        "受試者層級分析讓有效樣本數看起來更小。",
+        "參與者層級分析讓有效樣本數看起來更小。",
         "沒有外部多模型資料集，所以不能說外部驗證；跨相機只換視角，不是換場域。",
         "Health & Gait 只有單一模型，不能用來驗證融合或共同失效；"
         "光流補位與臨床關聯分析沒有執行，不能寫成結果。",
-        "所有數字都是測量與決策支援，不是診斷、跌倒預測或治療建議；"
+        "所有結果只作測量與決策支援，不是診斷、跌倒預測或治療建議；"
         "資料不足時，停下來比補數字重要。",
         "倫理與資料治理：公開展示只用彙總數字與合成示意圖，"
         "不含參與者影片、影像、骨架原始檔或可識別資訊。",
     )
     conclusion_content = (
         "第一句話：點估計需要區間；沒有區間的步頻，只是一個看起來精確的數字。",
-        "第二句話：區間需要邊界；邊界來自資料、模型、場域與中繼資料清單（manifest）。",
+        "第二句話：區間需要邊界；邊界來自資料、模型、場域與執行紀錄。",
         "第三句話：邊界需要誠實；資料不足時，停止報告比補數字重要。",
     )
     backup_thresholds_content = (
@@ -5792,14 +5860,14 @@ def _sections(
         f"{text('calibration_primary_90_max_mean_width')}；實際 "
         f"{text('calibration_primary_90_hits')}命中、"
         f"{text('calibration_primary_90_mean_width')}，達標。",
-        "備用頁：只在被問到門檻細節時使用；主線不逐條念出。",
+        "備用頁只在被問到時使用；回答門檻細節後回到主線。",
     )
     backup_glossary_content = (
         "步頻：每分鐘步數。平均絕對誤差：預測值與參考值差距的平均，越小越好。",
         "共形預測：用過去誤差的分佈決定區間寬度，讓新個體有事先指定的命中率。",
         "共同失效：多個模型在同一個片段一起錯；它會讓共識看起來很安全，其實不是。",
         "跨相機外推：只換相機視角，不換資料集與場域；它不是外部驗證。",
-        "備用頁：只在被問到名詞時使用；回答完就回到主線。",
+        "備用頁只在被問到時使用；回答名詞後回到主線。",
     )
 
     sections = (

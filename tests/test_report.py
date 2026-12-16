@@ -12,15 +12,20 @@ import pytest
 
 from gait_analysis.errors import StageError
 from gait_analysis.report import (
+    AGREEMENT_DETECTION_LABELS,
     CANONICAL_DECK_LAYOUT,
     CANONICAL_PAGE_PLAN,
+    METHOD_DISPLAY_NAMES,
     SECTION_ORDER,
     TOC_GROUPS,
+    TRANSPORT_STATUS_LABELS,
     Artifact,
     DeckPagePlan,
     ReadinessSource,
     assign_toc_pages,
     build_report_data,
+    display_label,
+    display_unit,
     format_number,
     report_from_payload,
     report_to_payload,
@@ -1239,7 +1244,7 @@ def test_report_has_twenty_two_sections_numbers_and_toc_pages() -> None:
     assert report.toc[5].start_page == 18
     assert report.toc[6].section == "references"
     assert report.toc[6].start_page == 19
-    assert report.number_text("p2_mae") == "1.31 steps/min"
+    assert report.number_text("p2_mae") == "1.31 步／分鐘"
     assert report.number_text("n_participants") == "11 位"
     assert report.numbers["p2_mae"].source.field_path == "coverage_100[method=P2].mae_steps_min"
     assert report.numbers["p2_mae"].source.run_id == "run-internal"
@@ -1324,7 +1329,7 @@ def test_window_summary_separates_coverage_from_tolerance() -> None:
     assert report.window.first_complete_coverage_worst_model_mae_steps_min == pytest.approx(33.06)
     assert report.window.first_satisfying_duration_s is None
     assert report.window.selected_duration_s is None
-    assert any("window sweep 沒有安全長度" in row for row in report.limitations)
+    assert any("視窗長度掃描沒有安全長度" in row for row in report.limitations)
 
 
 def test_agreement_summary_exposes_points_and_common_mode() -> None:
@@ -1816,6 +1821,21 @@ def test_human_readable_report_copy_has_no_internal_codes() -> None:
         {match.group(0) for text in texts for match in _INTERNAL_CODE_RE.finditer(text)}
     )
     assert not offenders
+    joined = "\n".join(texts)
+    for phrase in (
+        "受試者",
+        "MAE",
+        "coverage",
+        "common-mode",
+        "bootstrap",
+        "pipeline",
+        "pose estimation",
+        "manifest",
+        "fail-closed",
+        "95% CI",
+        "gap",
+    ):
+        assert phrase not in joined, phrase
 
 
 def test_canonical_page_plan_rejects_disabled_should_panels() -> None:
@@ -2011,7 +2031,7 @@ def test_checklist_rows_are_the_six_d12_conditions() -> None:
 
     assert [row.item for row in report.checklist] == [
         "影片長度／步態週期數",
-        "缺失率與長 gap",
+        "缺失率與長段缺漏",
         "時間窗位置",
         "模型選擇",
         "跨模型一致",
@@ -2037,8 +2057,22 @@ def test_limitations_have_no_unrendered_placeholders() -> None:
     for row in report.limitations:
         assert "{" not in row
         assert "}" not in row
-    assert any("ρ=" in row for row in report.limitations)
-    assert any("cross-camera transport" in row for row in report.limitations)
+    assert any("排序相關係數" in row for row in report.limitations)
+    assert any("跨相機外推" in row and "不是外部驗證" in row for row in report.limitations)
+    joined = "\n".join(report.limitations)
+    for banned in (
+        "受試者",
+        "MAE",
+        "coverage",
+        "common-mode",
+        "bootstrap",
+        "pipeline",
+        "manifest",
+        "fail-closed",
+        "ρ=",
+        "95% CI",
+    ):
+        assert banned not in joined, banned
 
 
 def test_readiness_matrix_parses_protocol_table() -> None:
@@ -2140,6 +2174,45 @@ def test_references_section_uses_the_shared_ieee_core_list() -> None:
         assert "doi:" in entry or "arXiv:" in entry or "Available:" in entry
     for phrase in BANNED_OVERCLAIMS:
         assert phrase not in "\n".join(section.content)
+
+
+def test_display_unit_translates_canonical_units_for_humans() -> None:
+    assert display_unit("steps/min") == "步／分鐘"
+    assert display_unit("steps/min、%") == "步／分鐘、%"
+    assert display_unit("predictions") == "次預測"
+    assert display_unit("residuals") == "個殘差"
+    assert display_unit("folds") == "個驗證折"
+    assert display_unit("rate") == "比率"
+    assert display_unit("rho") == "相關係數"
+    assert display_unit("s") == "s"
+
+
+@pytest.mark.parametrize(
+    ("labels", "kind"),
+    (
+        (METHOD_DISPLAY_NAMES, "method"),
+        (TRANSPORT_STATUS_LABELS, "transport status"),
+        (AGREEMENT_DETECTION_LABELS, "agreement detection status"),
+    ),
+)
+def test_display_label_fails_closed_for_unknown_machine_values(
+    labels: dict[str, str], kind: str
+) -> None:
+    with pytest.raises(StageError, match=f"unknown {kind}"):
+        display_label(labels, "unmapped_value", kind=kind)
+    assert display_label(METHOD_DISPLAY_NAMES, "Oracle", kind="method") == "上限參考（不可部署）"
+    assert (
+        display_label(TRANSPORT_STATUS_LABELS, "inconclusive", kind="transport status")
+        == "尚無定論"
+    )
+    assert (
+        display_label(
+            AGREEMENT_DETECTION_LABELS,
+            "inconclusive",
+            kind="agreement detection status",
+        )
+        == "尚無定論"
+    )
 
 
 def test_public_report_copy_has_no_overclaiming_wording() -> None:

@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +38,11 @@ from gait_analysis.manifest import (
     write_json_atomic,
 )
 from gait_analysis.report import CANONICAL_PAGE_PLAN, ReportData, report_from_payload
-from gait_analysis.speaker_script import script_claims
+from gait_analysis.speaker_script import (
+    audit_script,
+    build_speaker_script,
+    script_section_lines,
+)
 from gait_analysis.visuals import validate_registry_for_report
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -56,7 +60,7 @@ def _source_manifest(path: Path) -> Path:
 @dataclass(frozen=True)
 class ValidatedSpeakerScript:
     payload: dict[str, Any]
-    claims: dict[str, str]
+    script_lines: dict[str, tuple[str, ...]]
 
 
 def load_validated_script(
@@ -67,12 +71,13 @@ def load_validated_script(
     report: ReportData,
     require_clean: bool = True,
 ) -> ValidatedSpeakerScript:
-    """Load the canonical claims and fail closed on stale or edited script data.
+    """Load the canonical script lines and fail closed on stale or edited data.
 
     The speaker script may be a ``draft`` while a human rehearsal is pending,
     but it must still be a finished, clean run whose manifest records the exact
-    bytes. Every opening claim is re-derived from ``deck_numbers.json`` and must
-    match the script file; a hand-edited claim or number fails the build.
+    bytes. Every section and Q&A answer is re-derived from ``deck_numbers.json``
+    and must match the script file; a hand-edited line or number fails the
+    build.
     """
 
     for path, label in (
@@ -117,24 +122,48 @@ def load_validated_script(
     numbers_used = script_payload.get("numbers_used")
     if not isinstance(numbers_used, dict) or not numbers_used:
         raise StageError("deck", "speaker script has no rendered numbers")
-    for key, value in numbers_used.items():
-        if key not in report.numbers:
-            raise StageError("deck", f"speaker script references unknown number {key}")
-        if value != report.number_text(str(key)):
-            raise StageError("deck", f"speaker script number {key} does not match the report")
+
+    expected = build_speaker_script(
+        report,
+        report_run_id=report.provenance.run_id,
+        report_sha256=sha256_file(report_path),
+    )
+    expected_checks = [asdict(check) for check in audit_script(expected, report)]
+    failed_expected = [check for check in expected_checks if not check["ok"]]
+    if failed_expected:
+        raise StageError(
+            "deck",
+            "canonical speaker script does not pass its audit: "
+            + "; ".join(str(check["name"]) for check in failed_expected),
+        )
+    checks = script_payload.get("checks")
+    if checks != expected_checks:
+        raise StageError("deck", "speaker script audit checks do not match the canonical report")
+    if numbers_used != expected.numbers_used:
+        raise StageError("deck", "speaker script numbers do not match the canonical report")
+
+    def json_safe(value: Any) -> Any:
+        return json.loads(json.dumps(value, ensure_ascii=False))
 
     sections = script_payload.get("sections")
-    if not isinstance(sections, list) or not sections:
-        raise StageError("deck", "speaker script has no sections")
-    claims: dict[str, str] = {}
-    for section in sections:
-        if not isinstance(section, dict) or not section.get("key") or not section.get("lines"):
-            raise StageError("deck", "speaker script section is malformed")
-        claims[str(section["key"])] = str(section["lines"][0])
-    expected = script_claims(report)
-    if claims != expected:
-        raise StageError("deck", "speaker script claims do not match the canonical report")
-    return ValidatedSpeakerScript(payload=script_payload, claims=claims)
+    if sections != json_safe([asdict(section) for section in expected.sections]):
+        raise StageError("deck", "speaker script sections do not match the canonical report")
+    qa = script_payload.get("qa")
+    if qa != json_safe([asdict(item) for item in expected.qa]):
+        raise StageError("deck", "speaker script Q&A does not match the canonical report")
+    for field, value in (
+        ("script_seconds", expected.total_seconds),
+        ("buffer_seconds", expected.buffer_seconds),
+        ("speaking_rate_cpm", expected.speaking_rate_cpm),
+        ("character_count", expected.character_count),
+        ("estimated_seconds", expected.estimated_seconds),
+    ):
+        if script_payload.get(field) != value:
+            raise StageError("deck", f"speaker script {field} does not match the canonical report")
+    script_lines = {section.key: tuple(section.lines) for section in expected.sections}
+    if script_section_lines(report) != script_lines:
+        raise StageError("deck", "speaker script lines do not match the script generator")
+    return ValidatedSpeakerScript(payload=script_payload, script_lines=script_lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -212,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     except StageError as exc:
         parser.error(str(exc))
-    script_payload, script_claim_map = script_source.payload, script_source.claims
+    script_payload, script_line_map = script_source.payload, script_source.script_lines
 
     input_paths = [args.report, args.visuals, args.speaker_script, script_manifest_path]
 
@@ -264,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
             source_visuals_path=display_path(args.visuals, args.repo_root),
             identity=identity,
             basename=args.basename,
-            claims=script_claim_map,
+            script_lines=script_line_map,
             allow_dirty=args.allow_dirty,
         )
     except StageError as exc:

@@ -38,11 +38,14 @@ from .errors import StageError  # noqa: E402
 from .report import (  # noqa: E402
     CALIBRATION_STATUS_LABELS,
     CONTENT_SECTIONS,
+    METHOD_DISPLAY_NAMES,
     SECTION_ORDER,
+    TRANSPORT_STATUS_LABELS,
     WEIGHT_DECISION_LABELS,
     GateRow,
     MethodRow,
     ReportData,
+    display_label,
 )
 from .visual_theme import (  # noqa: E402
     CAMERA_COLORS,
@@ -83,6 +86,12 @@ REQUIRED_ASSET_KEYS = (
     "height_px",
     "contains_identifiable_media",
 )
+
+
+def _method_label(code: str) -> str:
+    return display_label(METHOD_DISPLAY_NAMES, code, kind="method")
+
+
 FIGURE_SIZE = (SPACING["figure_width_in"], SPACING["figure_height_in"])
 DPI = int(SPACING["dpi"])
 MIN_WIDTH_PX = 1200
@@ -90,16 +99,6 @@ MIN_HEIGHT_PX = 600
 MIN_BYTES = 10_000
 MIN_ALT_LENGTH = 20
 
-_METHOD_LABELS: Mapping[str, str] = {
-    "B1": "AlphaPose",
-    "B2": "OpenPose",
-    "B3": "Detectron",
-    "B4": "三模型平均",
-    "B5": "三模型中位數",
-    "B6": "信心加權",
-    "P2": "本研究方法",
-    "Oracle": "上限參考（不可部署）",
-}
 _MODEL_LABELS: Mapping[str, str] = {
     "alphapose": "AlphaPose",
     "detectron": "Detectron",
@@ -110,16 +109,11 @@ _COVERAGE_KIND_LABELS: Mapping[str, str] = {
     "gate_primary_set": "達標主分析集",
     "ranked": "依信心分數排序",
 }
-_TRANSPORT_STATUS_LABELS: Mapping[str, str] = {
-    "not_supported": "不被支持",
-    "not_estimable": "無法估計",
-    "descriptive": "僅供描述",
-    "supported": "支持",
-}
 _GRADE_LABELS: Mapping[str, str] = {
     "Strong": "強",
     "Moderate": "中等",
     "Weak": "弱",
+    "Not validated": "尚未驗證",
 }
 _CHECKLIST_ACTION_LABELS: Mapping[str, str] = {
     "report": "可報告（附品質旗標）",
@@ -128,7 +122,7 @@ _CHECKLIST_ACTION_LABELS: Mapping[str, str] = {
 }
 _CHECKLIST_ITEM_LABELS: Mapping[str, str] = {
     "影片長度／步態週期數": "影片長度／步態週期數",
-    "缺失率與長 gap": "缺失率與長段缺漏",
+    "缺失率與長段缺漏": "缺失率與長段缺漏",
     "時間窗位置": "時間窗位置",
     "模型選擇": "模型選擇",
     "跨模型一致": "跨模型一致",
@@ -303,7 +297,7 @@ def build_visual_assets(
         path=out_dir / "mae_dot_ci.png",
         source="results/deck_numbers.json#methods",
         alt_text=_mae_alt(report),
-        caption="各方法步頻誤差的平均絕對誤差與 95% 信賴區間（steps/min）",
+        caption="各方法步頻誤差的平均絕對誤差與 95% 信賴區間（步／分鐘）",
         n=report.methods[0].n_participants,
         count_label="參與者數",
         units="steps/min",
@@ -318,7 +312,7 @@ def build_visual_assets(
             path=out_dir / "model_disagreement.png",
             source="results/deck_numbers.json#representative_clip",
             alt_text=_model_disagreement_alt(report),
-            caption="同一段步態影片：三個姿勢估計模型的步頻比較（steps/min）",
+            caption="同一段步態影片：三個姿勢估計模型的步頻比較（步／分鐘）",
             n=len(report.representative_clip.models),
             count_label="模型數",
             units="steps/min",
@@ -349,7 +343,7 @@ def build_visual_assets(
         path=out_dir / "subject_errors_p2.png",
         source="results/deck_numbers.json#methods[P2]",
         alt_text=_subject_alt(report),
-        caption="本研究方法：逐位參與者的步頻誤差（steps/min）",
+        caption="本研究方法：逐位參與者的步頻誤差（步／分鐘）",
         n=len(_method(report.methods, "P2").subject_errors),
         count_label="參與者數",
         units="steps/min",
@@ -363,7 +357,7 @@ def build_visual_assets(
         path=out_dir / "calibration_bins.png",
         source="results/deck_numbers.json#reliability.bins",
         alt_text=_calibration_alt(report),
-        caption="依信心分數分箱的步頻誤差中位數與四分位距（steps/min）",
+        caption="依信心分數分箱的步頻誤差中位數與四分位距（步／分鐘）",
         n=sum(bin_row.n for bin_row in report.reliability.bins),
         count_label="預測筆數",
         units="steps/min",
@@ -391,7 +385,7 @@ def build_visual_assets(
         path=out_dir / "coverage_curve.png",
         source="results/deck_numbers.json#coverage.points",
         alt_text=_coverage_alt(report),
-        caption="覆蓋率與本研究方法步頻誤差的取捨（steps/min）",
+        caption="覆蓋率與本研究方法步頻誤差的取捨（步／分鐘）",
         n=report.coverage.curve_universe_clips,
         count_label="片段數",
         units="steps/min",
@@ -406,7 +400,7 @@ def build_visual_assets(
         path=out_dir / "stress_window_summary.png",
         source="results/deck_numbers.json#stress；results/deck_numbers.json#window",
         alt_text=_stress_window_alt(report),
-        caption="壓力與視窗檢查：誤差範圍與安全視窗（steps/min）",
+        caption="壓力與視窗檢查：誤差範圍與安全視窗（步／分鐘）",
         n=report.stress.n_conditions + window_conditions,
         count_label="條件數",
         units="steps/min",
@@ -542,14 +536,14 @@ def build_visual_assets(
         alt_text=_intervals_80_alt(report),
         caption=(
             f"80% 校準區間：{primary_80.hits}/{primary_80.n_participants} 命中"
-            f"（平均寬度 {primary_80.mean_width_steps_min:.2f} steps/min）"
+            f"（平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘）"
         ),
         n=primary_80.n_participants,
         count_label="參與者數",
         units="steps/min",
         takeaway=(
             f"80% 區間 {primary_80.hits}/{primary_80.n_participants} 命中，"
-            f"平均寬度 {primary_80.mean_width_steps_min:.2f} steps/min；"
+            f"平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘；"
             f"判定為「{CALIBRATION_STATUS_LABELS[primary_80.decision.status]}」。"
         ),
     )
@@ -584,9 +578,9 @@ def build_visual_assets(
         units="steps/min、%",
         takeaway=(
             f"80% 目標 {primary_80.hits}/{primary_80.n_participants} 命中、平均寬度 "
-            f"{primary_80.mean_width_steps_min:.2f} steps/min；90% 目標 {primary_90.hits}/"
+            f"{primary_80.mean_width_steps_min:.2f} 步／分鐘；90% 目標 {primary_90.hits}/"
             f"{primary_90.n_participants} 命中、平均寬度 "
-            f"{primary_90.mean_width_steps_min:.2f} steps/min；兩者一起看。"
+            f"{primary_90.mean_width_steps_min:.2f} 步／分鐘；兩者一起看。"
         ),
     )
     _render_weight_simplex_grid(report, out_dir / "weight_simplex_grid.png")
@@ -624,13 +618,13 @@ def build_visual_assets(
         path=out_dir / "weight_oof_comparison.png",
         source="results/deck_numbers.json#weights.oof",
         alt_text=_weight_oof_alt(report),
-        caption="逐位參與者樣本外誤差比較（steps/min）",
+        caption="逐位參與者樣本外誤差比較（步／分鐘）",
         n=len(oof),
         count_label="參與者數",
         units="steps/min",
         takeaway=(
             f"平均樣本外誤差：Detectron {detectron_mean:.2f}、格子搜尋 {grid_mean:.2f}、"
-            f"基因演算法 {genetic_mean:.2f} steps/min；比較判定為「{weight_decision}」，"
+            f"基因演算法 {genetic_mean:.2f} 步／分鐘；比較判定為「{weight_decision}」，"
             "只作探索性次要分析。"
         ),
     )
@@ -713,8 +707,8 @@ def build_visual_assets(
         source="src/gait_analysis/visuals.py#_render_glossary_panel",
         alt_text=(
             "名詞釋義示意（非參與者資料）：列出五個名詞的解釋。"
-            "步頻是每分鐘步數（steps/min）；平均絕對誤差是預測值與參考值差距的平均"
-            "（steps/min）；共形預測用過去誤差分布決定區間寬度，讓新個體有指定命中率；"
+            "步頻是每分鐘步數（步／分鐘）；平均絕對誤差是預測值與參考值差距的平均"
+            "（步／分鐘）；共形預測用過去誤差分布決定區間寬度，讓新個體有指定命中率；"
             "共同失效是多個模型在同一片段一起出錯；跨相機外推只換視角、不換場域，"
             "不是外部驗證。"
         ),
@@ -970,9 +964,9 @@ def _render_mae_dot(report: ReportData, path: Path) -> None:
             fontweight="bold" if is_ours else "normal",
             color=PALETTE["accent"] if is_ours else PALETTE["ink"],
         )
-    ax.set_yticks(y, [_METHOD_LABELS.get(row.method, row.label) for row in rows])
+    ax.set_yticks(y, [_method_label(row.method) for row in rows])
     for label in ax.get_yticklabels():
-        if label.get_text() == _METHOD_LABELS["P2"]:
+        if label.get_text() == METHOD_DISPLAY_NAMES["P2"]:
             label.set_color(PALETTE["accent"])
             label.set_fontweight("bold")
     threshold = _gate(report.gates, "G1").threshold
@@ -980,7 +974,7 @@ def _render_mae_dot(report: ReportData, path: Path) -> None:
     ax.text(
         threshold + 0.3,
         len(rows) - 0.05,
-        f"整體精度門檻 {threshold:.2f} steps/min",
+        f"整體精度門檻 {threshold:.2f} 步／分鐘",
         color=PALETTE["accent"],
         va="top",
         ha="left",
@@ -1000,7 +994,7 @@ def _render_mae_dot(report: ReportData, path: Path) -> None:
     )
     ax.set_xlim(0.0, 19.2)
     ax.set_ylim(-0.65, len(rows) + 0.15)
-    ax.set_xlabel("平均絕對誤差（steps/min）")
+    ax.set_xlabel("平均絕對誤差（步／分鐘）")
     ax.set_title(
         "各方法步頻誤差的平均絕對誤差與 95% 信賴區間",
         loc="left",
@@ -1031,7 +1025,7 @@ def _render_model_disagreement(report: ReportData, path: Path) -> None:
         ax.text(
             value + 3.0,
             y,
-            f"{value:.2f} steps/min",
+            f"{value:.2f} 步／分鐘",
             va="center",
             ha="left",
             fontsize=ct["tick_pt"],
@@ -1043,7 +1037,7 @@ def _render_model_disagreement(report: ReportData, path: Path) -> None:
     ax.text(
         reference + 1.8,
         count - 0.22,
-        f"Xsens 參考值 {reference:.2f} steps/min",
+        f"Xsens 參考值 {reference:.2f} 步／分鐘",
         color=PALETTE["accent"],
         va="top",
         ha="left",
@@ -1053,7 +1047,7 @@ def _render_model_disagreement(report: ReportData, path: Path) -> None:
     ax.text(
         292.0,
         -0.55,
-        f"模型間差距 {rep.cadence_range_steps_min:.2f} steps/min",
+        f"模型間差距 {rep.cadence_range_steps_min:.2f} 步／分鐘",
         color=PALETTE["ink_muted"],
         va="center",
         ha="right",
@@ -1068,7 +1062,7 @@ def _render_model_disagreement(report: ReportData, path: Path) -> None:
     ax.set_xlim(0.0, 300.0)
     ax.set_ylim(-0.78, count - 0.15)
     ax.set_xticks([0, 50, 100, 150, 200, 250])
-    ax.set_xlabel("步頻（steps/min）")
+    ax.set_xlabel("步頻（步／分鐘）")
     ax.set_title(
         "同一段步態影片：三個姿勢估計模型的步頻比較",
         loc="left",
@@ -1106,7 +1100,7 @@ def _render_subject_errors(report: ReportData, path: Path) -> None:
     ax.text(
         mean_error + 0.06,
         len(rows) + 0.15,
-        f"平均 {mean_error:.2f} steps/min",
+        f"平均 {mean_error:.2f} 步／分鐘",
         color=PALETTE["ink_muted"],
         va="top",
         ha="left",
@@ -1117,7 +1111,7 @@ def _render_subject_errors(report: ReportData, path: Path) -> None:
     ax.grid(axis="y", visible=False)
     ax.set_xlim(-0.09, 3.6)
     ax.set_ylim(-0.65, len(rows) + 0.3)
-    ax.set_xlabel("絕對誤差（steps/min）")
+    ax.set_xlabel("絕對誤差（步／分鐘）")
     ax.set_title("本研究方法：逐位參與者的步頻誤差", loc="left", pad=14)
     _save(fig, path, type_map=ct, left=0.15, right=0.975, top=0.875, bottom=0.19)
 
@@ -1160,7 +1154,7 @@ def _render_calibration_bins(report: ReportData, path: Path) -> None:
         )
     ax.set_xticks(x, [f"第 {item.bin_index + 1} 箱\n樣本 {item.n}" for item in bins])
     ax.set_xlabel("信心分數分箱（由低到高）")
-    ax.set_ylabel("步頻絕對誤差（steps/min）")
+    ax.set_ylabel("步頻絕對誤差（步／分鐘）")
     ax.set_title("依信心分數分箱的步頻誤差中位數與四分位距", loc="left", pad=14)
     ax.set_ylim(0.0, upper)
     ax.set_yticks(np.arange(0.0, upper + 0.1, 5.0))
@@ -1168,7 +1162,7 @@ def _render_calibration_bins(report: ReportData, path: Path) -> None:
     ax.text(
         0.02,
         0.96,
-        f"最高信心箱誤差中位數 {tail.abs_error_median_steps_min:.2f} steps/min",
+        f"最高信心箱誤差中位數 {tail.abs_error_median_steps_min:.2f} 步／分鐘",
         transform=ax.transAxes,
         ha="left",
         va="top",
@@ -1299,7 +1293,7 @@ def _render_coverage_curve(report: ReportData, path: Path) -> None:
         is_primary = item.kind == "gate_primary_set"
         is_all = item.kind == "all_clips"
         text = (
-            f"{_COVERAGE_KIND_LABELS.get(item.kind, item.kind)}\n"
+            f"{display_label(_COVERAGE_KIND_LABELS, item.kind, kind='coverage kind')}\n"
             f"保留 {item.n_clips} 個片段\n"
             f"誤差 {item.p2_mae_steps_min:.2f}"
         )
@@ -1352,7 +1346,7 @@ def _render_coverage_curve(report: ReportData, path: Path) -> None:
         fontsize=CHART_TYPE["annotation_pt"],
     )
     ax.set_xlabel("覆蓋率（保留片段比例，%）")
-    ax.set_ylabel("本研究方法平均絕對誤差（steps/min）")
+    ax.set_ylabel("本研究方法平均絕對誤差（步／分鐘）")
     ax.set_title("覆蓋率與誤差的取捨：目標未達，且誤差未隨覆蓋率單調改善", loc="left", pad=14)
     ax.set_xlim(14.0, 106.0)
     ax.set_ylim(0.25, 2.72)
@@ -1420,15 +1414,17 @@ def _render_transport_dumbbell(report: ReportData, path: Path) -> None:
     ax.grid(axis="y", visible=False)
     ax.set_xlim(0.0, 6.5)
     ax.set_ylim(-0.65, len(participants) - 0.05)
-    ax.set_xlabel("參與者層級平均絕對誤差（steps/min）")
+    ax.set_xlabel("參與者層級平均絕對誤差（步／分鐘）")
     _fig_title(fig, "跨相機移轉不被支持：同相機與跨相機誤差比較", type_map=ct)
-    status = _TRANSPORT_STATUS_LABELS.get(transport.overall_status, transport.overall_status)
+    status = display_label(
+        TRANSPORT_STATUS_LABELS, transport.overall_status, kind="transport status"
+    )
     fig.text(
         0.03,
         0.895,
         f"整體判定：{status}；排序相關係數 "
         f"{transport.t1_spearman:.2f}（門檻 {transport.t1_threshold:.2f}）；"
-        f"中位差 {transport.t3_median_delta_mae:.2f} steps/min",
+        f"中位差 {transport.t3_median_delta_mae:.2f} 步／分鐘",
         ha="left",
         va="top",
         fontsize=ct["annotation_soft_pt"],
@@ -1642,10 +1638,10 @@ def _render_before_after_comparison(report: ReportData, path: Path) -> None:
             "結果",
             "待三週驗證",
             f"融合未勝最佳單模型（{p2.mae_steps_min:.2f} 對\n"
-            f"{best_model.mae_steps_min:.2f} steps/min）；"
+            f"{best_model.mae_steps_min:.2f} 步／分鐘）；"
             "跨相機外推不被支持；\n"
             f"80% 區間 {target_80.hits}/{target_80.n_participants} 命中、平均寬度\n"
-            f"{target_80.mean_width_steps_min:.2f} steps/min",
+            f"{target_80.mean_width_steps_min:.2f} 步／分鐘",
         ),
     )
     centers = (4.72, 3.52, 2.32, 1.12)
@@ -1805,7 +1801,7 @@ def _render_trust_boundary(path: Path) -> None:
             2.0,
             "點估計",
             "需要單位、參考值、校準狀態與品質旗標",
-            "步頻（steps/min）\n相機視角與缺失覆蓋\n不把低信心當乾淨結果",
+            "步頻（步／分鐘）\n相機視角與缺失覆蓋\n不把低信心當乾淨結果",
         ),
         (
             6.0,
@@ -2152,7 +2148,7 @@ def _render_calibration_intervals_80(report: ReportData, path: Path) -> None:
     ax.set_xlim(74.0, 142.0)
     ax.set_ylim(-0.65, len(rows) - 0.05)
     ax.set_xticks([80, 90, 100, 110, 120])
-    ax.set_xlabel("步頻（steps/min）")
+    ax.set_xlabel("步頻（步／分鐘）")
     handles = [
         Line2D([0], [0], color=OUTCOME_COLORS["hit"], linewidth=4.0, label="命中"),
         Line2D([0], [0], color=OUTCOME_COLORS["miss"], linewidth=4.0, label="未命中"),
@@ -2190,7 +2186,7 @@ def _render_calibration_intervals_80(report: ReportData, path: Path) -> None:
     )
     title = (
         f"80% 校準：{target.hits}/{target.n_participants} 命中、"
-        f"平均寬度 {target.mean_width_steps_min:.2f} steps/min"
+        f"平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘"
     )
     _fig_title(fig, title, type_map=ct)
     _save(fig, path, type_map=ct, left=0.145, right=0.985, top=0.815, bottom=0.20)
@@ -2247,8 +2243,8 @@ def _render_calibration_per_participant(report: ReportData, path: Path) -> None:
     right_ax.grid(axis="y", visible=False)
     left_ax.set_xlim(0.0, 3.7)
     right_ax.set_xlim(0.0, 7.2)
-    left_ax.set_xlabel("絕對誤差（steps/min）")
-    right_ax.set_xlabel("區間寬度（steps/min）")
+    left_ax.set_xlabel("絕對誤差（步／分鐘）")
+    right_ax.set_xlabel("區間寬度（步／分鐘）")
     left_ax.set_title(
         "絕對誤差（依誤差排序）", loc="left", pad=12, fontsize=CHART_TYPE["panel_title_pt"]
     )
@@ -2336,7 +2332,7 @@ def _render_calibration_tradeoff(report: ReportData, path: Path) -> None:
         percent = int(round(target.coverage_target * 100))
         ax.annotate(
             f"{percent}%：{target.hits}/{target.n_participants} 命中\n"
-            f"{target.mean_width_steps_min:.2f} steps/min",
+            f"{target.mean_width_steps_min:.2f} 步／分鐘",
             xy=(target.coverage, target.mean_width_steps_min),
             xytext=text_xy,
             ha="right" if target is target_90 else "center",
@@ -2393,7 +2389,7 @@ def _render_calibration_tradeoff(report: ReportData, path: Path) -> None:
     )
     ax.set_yticks([0, 2, 4, 6, 8])
     ax.set_xlabel("實際覆蓋率（誤差線為 95% 信賴區間）")
-    ax.set_ylabel("平均區間寬度（steps/min）")
+    ax.set_ylabel("平均區間寬度（步／分鐘）")
     ax.set_title("80% 與 90% 的覆蓋率與區間寬度取捨", loc="left", pad=14)
     _save(fig, path, type_map=ct, left=0.14, right=0.965, top=0.865, bottom=0.21)
 
@@ -2433,7 +2429,7 @@ def _render_weight_simplex_grid(report: ReportData, path: Path) -> None:
         zorder=2,
     )
     colorbar = fig.colorbar(scatter, ax=ax, fraction=0.045, pad=0.02)
-    colorbar.set_label("平均絕對誤差（steps/min）", fontsize=ct["annotation_medium_pt"])
+    colorbar.set_label("平均絕對誤差（步／分鐘）", fontsize=ct["annotation_medium_pt"])
     colorbar.ax.tick_params(labelsize=ct["tick_small_pt"])
     colorbar.outline.set_edgecolor(PALETTE["line"])
     selected = weights.full_sample_weights
@@ -2465,7 +2461,7 @@ def _render_weight_simplex_grid(report: ReportData, path: Path) -> None:
     selection_label = (
         f"紅色星號：全樣本選中 AlphaPose {selected.alphapose:.1f}、Detectron "
         f"{selected.detectron:.1f}、OpenPose {selected.openpose:.1f}\n"
-        f"表面誤差 {selected_error:.2f} steps/min"
+        f"表面誤差 {selected_error:.2f} 步／分鐘"
     )
     if same_as_best:
         selection_label += "（亦為表面最低點）"
@@ -2481,7 +2477,7 @@ def _render_weight_simplex_grid(report: ReportData, path: Path) -> None:
             linewidths=1.6,
             zorder=4,
         )
-        selection_label += f"；表面最低點 {best.mean_abs_error_steps_min:.2f} steps/min"
+        selection_label += f"；表面最低點 {best.mean_abs_error_steps_min:.2f} 步／分鐘"
     fig.text(
         0.04,
         0.895,
@@ -2602,13 +2598,13 @@ def _render_weight_oof_comparison(report: ReportData, path: Path) -> None:
     ax.set_xlim(0.0, 6.6)
     ax.set_ylim(-0.65, len(oof) + 0.35)
     ax.set_xticks([0, 1, 2, 3])
-    ax.set_xlabel("樣本外絕對誤差（steps/min）")
+    ax.set_xlabel("樣本外絕對誤差（步／分鐘）")
     _fig_title(fig, "逐位參與者樣本外誤差：三種方法比較", type_map=ct)
     fig.text(
         0.04,
         0.895,
         f"平均：Detectron {detectron_mean:.2f}、格子搜尋 {grid_mean:.2f}、"
-        f"基因演算法 {genetic_mean:.2f} steps/min",
+        f"基因演算法 {genetic_mean:.2f} 步／分鐘",
         ha="left",
         va="top",
         fontsize=ct["annotation_pt"],
@@ -3070,8 +3066,8 @@ def _render_methods_evolution(report: ReportData, path: Path) -> None:
         window_detail = (
             f"{window.n_conditions} 條件\n最短達標 {window.first_satisfying_duration_s:.1f} 秒"
         )
-    transport_label = _TRANSPORT_STATUS_LABELS.get(
-        transport.overall_status, transport.overall_status
+    transport_label = display_label(
+        TRANSPORT_STATUS_LABELS, transport.overall_status, kind="transport status"
     )
     boundary = (
         ("壓力測試", f"{stress.n_conditions} 條件\n{stress.n_ranking_changes} 個排名改變"),
@@ -3263,9 +3259,9 @@ def _render_stress_window_summary(report: ReportData, path: Path) -> None:
     left.set_xlim(0.4, 5.5)
     left.set_xticks([1, 2, 3, 4, 5])
     left.set_xlabel(
-        "平均絕對誤差（steps/min）\n"
+        "平均絕對誤差（步／分鐘）\n"
         f"範圍 {stress.p2_mae_min_steps_min:.2f}–"
-        f"{stress.p2_mae_max_steps_min:.2f} steps/min"
+        f"{stress.p2_mae_max_steps_min:.2f} 步／分鐘"
     )
     left.set_title(f"壓力測試：{stress.n_conditions} 個條件", loc="left", pad=10)
     left.legend(
@@ -3382,7 +3378,7 @@ def _render_stress_window_summary(report: ReportData, path: Path) -> None:
         right.text(
             10.7,
             tolerance + 0.9,
-            f"容許上限 {tolerance:.2f} steps/min",
+            f"容許上限 {tolerance:.2f} 步／分鐘",
             ha="right",
             va="bottom",
             fontsize=ct["annotation_pt"],
@@ -3394,7 +3390,7 @@ def _render_stress_window_summary(report: ReportData, path: Path) -> None:
         right.set_xticks(list(window.durations_s))
         right.set_yticks([0, 10, 20, 30, 40])
         right.set_xlabel("視窗長度（秒）")
-        right.set_ylabel("最差模型誤差\n（steps/min）")
+        right.set_ylabel("最差模型誤差\n（步／分鐘）")
         if first is not None:
             right.scatter(
                 first.duration_s,
@@ -3407,7 +3403,7 @@ def _render_stress_window_summary(report: ReportData, path: Path) -> None:
             )
             right.annotate(
                 f"首個完整覆蓋：{first.duration_s:.1f} 秒\n"
-                f"{first.worst_model_mae_steps_min:.2f} steps/min",
+                f"{first.worst_model_mae_steps_min:.2f} 步／分鐘",
                 xy=(first.duration_s, first.worst_model_mae_steps_min),
                 xytext=(10.5, 42.8),
                 textcoords="data",
@@ -3491,8 +3487,8 @@ def _render_glossary_panel(path: Path) -> None:
         color=PALETTE["ink"],
     )
     rows = (
-        ("步頻", "每分鐘步數（steps/min），是行動能力直觀的時序測量。"),
-        ("平均絕對誤差", "預測步頻與參考步頻差距的平均（steps/min），越小越好。"),
+        ("步頻", "每分鐘步數（步／分鐘），是行動能力直觀的時序測量。"),
+        ("平均絕對誤差", "預測步頻與參考步頻差距的平均（步／分鐘），越小越好。"),
         ("共形預測", "用過去誤差分布決定區間寬度，讓新個體有指定命中率。"),
         ("共同失效", "多個模型在同一個片段一起出錯；共識看起來安全，其實不是。"),
         ("跨相機外推", "只換相機視角，不換資料集與場域；它不是外部驗證。"),
@@ -3702,9 +3698,9 @@ def _render_checklist(report: ReportData, path: Path) -> None:
                 color=PALETTE["line_soft"],
                 linewidth=0.9,
             )
-        condition = _CHECKLIST_ITEM_LABELS.get(row.item, row.item)
-        action = _CHECKLIST_ACTION_LABELS.get(row.action, row.action)
-        grade = _GRADE_LABELS.get(row.grade, row.grade)
+        condition = display_label(_CHECKLIST_ITEM_LABELS, row.item, kind="checklist item")
+        action = display_label(_CHECKLIST_ACTION_LABELS, row.action, kind="checklist action")
+        grade = display_label(_GRADE_LABELS, row.grade, kind="checklist grade")
         ax.text(
             col_x[0],
             center,
@@ -3949,12 +3945,12 @@ def _mae_alt(report: ReportData) -> str:
     oracle = max(report.methods, key=lambda row: row.is_oracle)
     return (
         f"水平點圖顯示 {len(report.methods)} 種方法的步頻平均絕對誤差與 95% 信賴區間"
-        f"（steps/min），樣本為 {ours.n_participants} 位參與者、{ours.n_clips} 個片段。"
-        f"可部署方法中最低為 {_METHOD_LABELS.get(best.method, best.label)} "
+        f"（步／分鐘），樣本為 {ours.n_participants} 位參與者、{ours.n_clips} 個片段。"
+        f"可部署方法中最低為 {_method_label(best.method)} "
         f"{best.mae_steps_min:.2f}，本研究方法 {ours.mae_steps_min:.2f}，"
         f"上限參考 {oracle.mae_steps_min:.2f} 不可部署；最高為 "
-        f"{_METHOD_LABELS.get(worst.method, worst.label)} {worst.mae_steps_min:.2f} "
-        "steps/min。"
+        f"{_method_label(worst.method)} {worst.mae_steps_min:.2f} "
+        "步／分鐘。"
     )
 
 
@@ -3964,10 +3960,10 @@ def _mae_takeaway(report: ReportData) -> str:
     worst = max(deployable, key=lambda row: row.mae_steps_min)
     ours = _method(report.methods, "P2")
     return (
-        f"可部署方法中 {_METHOD_LABELS.get(best.method, best.label)} 平均絕對誤差最低"
-        f"（{best.mae_steps_min:.2f} steps/min），本研究方法為 {ours.mae_steps_min:.2f} "
-        f"steps/min，最高為 {_METHOD_LABELS.get(worst.method, worst.label)} "
-        f"{worst.mae_steps_min:.2f}；平均超過預設門檻 1.20 steps/min。"
+        f"可部署方法中 {_method_label(best.method)} 平均絕對誤差最低"
+        f"（{best.mae_steps_min:.2f} 步／分鐘），本研究方法為 {ours.mae_steps_min:.2f} "
+        f"步／分鐘，最高為 {_method_label(worst.method)} "
+        f"{worst.mae_steps_min:.2f}；平均超過預設門檻 1.20 步／分鐘。"
     )
 
 
@@ -3980,10 +3976,10 @@ def _model_disagreement_alt(report: ReportData) -> str:
         for model, value in zip(clip.models, clip.cadence_steps_min, strict=True)
     )
     return (
-        f"長條圖顯示同一段步態影片在三個姿勢估計模型的步頻：{parts} steps/min；"
+        f"長條圖顯示同一段步態影片在三個姿勢估計模型的步頻：{parts} 步／分鐘；"
         f"Xsens（動作捕捉參考系統）參考值 "
-        f"{clip.reference_cadence_steps_min:.2f} steps/min，模型間差距 "
-        f"{clip.cadence_range_steps_min:.2f} steps/min。"
+        f"{clip.reference_cadence_steps_min:.2f} 步／分鐘，模型間差距 "
+        f"{clip.cadence_range_steps_min:.2f} 步／分鐘。"
     )
 
 
@@ -3992,7 +3988,7 @@ def _model_disagreement_takeaway(report: ReportData) -> str:
     if clip is None:
         return "代表片段面板停用，無法比較模型分歧。"
     return (
-        f"同一段步態影片的模型間差距為 {clip.cadence_range_steps_min:.2f} steps/min；"
+        f"同一段步態影片的模型間差距為 {clip.cadence_range_steps_min:.2f} 步／分鐘；"
         "模型間一致只是警訊，不證明答案正確。"
     )
 
@@ -4003,7 +3999,7 @@ def _subject_alt(report: ReportData) -> str:
     best = min(row.subject_errors, key=lambda item: item.abs_error_steps_min)
     return (
         f"橫向點圖顯示本研究方法在 {len(row.subject_errors)} 位參與者的步頻絕對誤差"
-        f"（steps/min）：最高為{_participant_label(worst.participant_id)}的 "
+        f"（步／分鐘）：最高為{_participant_label(worst.participant_id)}的 "
         f"{worst.abs_error_steps_min:.2f}，最低為"
         f"{_participant_label(best.participant_id)}的 {best.abs_error_steps_min:.2f}。"
     )
@@ -4017,8 +4013,8 @@ def _subject_takeaway(report: ReportData) -> str:
     )
     return (
         f"最差為 {_participant_label(worst.participant_id)}，誤差 "
-        f"{worst.abs_error_steps_min:.2f} steps/min；逐位平均 "
-        f"{mean_error:.2f} steps/min。"
+        f"{worst.abs_error_steps_min:.2f} 步／分鐘；逐位平均 "
+        f"{mean_error:.2f} 步／分鐘。"
     )
 
 
@@ -4028,9 +4024,9 @@ def _calibration_alt(report: ReportData) -> str:
     worst = max(bins, key=lambda item: item.abs_error_median_steps_min)
     return (
         f"折線圖顯示 {sum(item.n for item in bins)} 筆預測在 {len(bins)} 個信心分箱的"
-        f"步頻誤差中位數與四分位距（steps/min）；中位誤差介於 "
+        f"步頻誤差中位數與四分位距（步／分鐘）；中位誤差介於 "
         f"{min(medians):.2f}–{max(medians):.2f}，最高為第 "
-        f"{worst.bin_index + 1} 箱的 {worst.abs_error_median_steps_min:.2f} steps/min。"
+        f"{worst.bin_index + 1} 箱的 {worst.abs_error_median_steps_min:.2f} 步／分鐘。"
     )
 
 
@@ -4043,7 +4039,7 @@ def _calibration_takeaway(report: ReportData) -> str:
     return (
         f"其餘 {len(lower)} 箱的中位誤差介於 {min(lower):.2f}–{max(lower):.2f}，"
         f"第 {largest_sigma.bin_index + 1} 箱為 "
-        f"{largest_sigma.abs_error_median_steps_min:.2f} steps/min；分箱只用來描述，"
+        f"{largest_sigma.abs_error_median_steps_min:.2f} 步／分鐘；分箱只用來描述，"
         "不證明單調校準。"
     )
 
@@ -4081,7 +4077,7 @@ def _coverage_alt(report: ReportData) -> str:
     )
     return (
         f"折線圖顯示覆蓋率從 {first.coverage:.0%} 到 {last.coverage:.0%} 時，"
-        f"本研究方法的步頻平均絕對誤差（steps/min）：{first.coverage:.0%} 為 "
+        f"本研究方法的步頻平均絕對誤差（步／分鐘）：{first.coverage:.0%} 為 "
         f"{first.p2_mae_steps_min:.2f}，達標主分析集（{primary.coverage:.0%}）為 "
         f"{primary.p2_mae_steps_min:.2f}，{last.coverage:.0%} 為 "
         f"{last.p2_mae_steps_min:.2f}；圖中標出 {coverage.target:.0%} 目標與 "
@@ -4103,7 +4099,7 @@ def _stress_window_alt(report: ReportData) -> str:
     stress = report.stress
     parts = [
         f"雙面板圖：左側為 {stress.n_conditions} 個壓力測試條件下本研究方法的步頻"
-        f"平均絕對誤差（steps/min），範圍 "
+        f"平均絕對誤差（步／分鐘），範圍 "
         f"{stress.p2_mae_min_steps_min:.2f}–{stress.p2_mae_max_steps_min:.2f}；"
         f"其中 {stress.n_ranking_changes} 個條件的第一名方法改變，菱形標示第一名改變、"
         "圓點標示第一名不變。"
@@ -4123,18 +4119,18 @@ def _stress_window_alt(report: ReportData) -> str:
     )
     right = (
         f"右側為 {window.n_conditions} 個視窗長度條件的置中與位移檢查，"
-        f"容許上限 {tolerance:.2f} steps/min"
+        f"容許上限 {tolerance:.2f} 步／分鐘"
     )
     if window.first_complete_coverage_duration_s is not None:
         right += (
             f"；首個完整覆蓋為 {window.first_complete_coverage_duration_s:.1f} 秒，"
             f"最差模型誤差 "
-            f"{window.first_complete_coverage_worst_model_mae_steps_min:.2f} steps/min"
+            f"{window.first_complete_coverage_worst_model_mae_steps_min:.2f} 步／分鐘"
         )
         if window.first_complete_coverage_worst_paired_mae_steps_min is not None:
             right += (
                 f"、最差配對誤差 "
-                f"{window.first_complete_coverage_worst_paired_mae_steps_min:.2f} steps/min"
+                f"{window.first_complete_coverage_worst_paired_mae_steps_min:.2f} 步／分鐘"
             )
     if window.first_satisfying_duration_s is None:
         right += "；所有條件皆未達門檻，因此沒有安全短視窗。"
@@ -4150,7 +4146,7 @@ def _stress_window_takeaway(report: ReportData) -> str:
     parts = [
         f"壓力測試 {stress.n_conditions} 個條件中有 {stress.n_ranking_changes} 個"
         f"第一名改變，本研究方法誤差介於 "
-        f"{stress.p2_mae_min_steps_min:.2f}–{stress.p2_mae_max_steps_min:.2f} steps/min。"
+        f"{stress.p2_mae_min_steps_min:.2f}–{stress.p2_mae_max_steps_min:.2f} 步／分鐘。"
     ]
     if window is None:
         parts.append("視窗長度面板停用。")
@@ -4163,7 +4159,7 @@ def _stress_window_takeaway(report: ReportData) -> str:
         parts.append(
             f"；首個完整覆蓋為 {window.first_complete_coverage_duration_s:.1f} 秒，"
             f"最差模型誤差 "
-            f"{window.first_complete_coverage_worst_model_mae_steps_min:.2f} steps/min。"
+            f"{window.first_complete_coverage_worst_model_mae_steps_min:.2f} 步／分鐘。"
         )
     else:
         parts.append("。")
@@ -4174,8 +4170,8 @@ def _methods_evolution_alt(report: ReportData) -> str:
     dataset = report.dataset
     stress = report.stress
     window = report.window
-    transport_label = _TRANSPORT_STATUS_LABELS.get(
-        report.transport.overall_status, report.transport.overall_status
+    transport_label = display_label(
+        TRANSPORT_STATUS_LABELS, report.transport.overall_status, kind="transport status"
     )
     if window is None:
         window_phrase = "視窗長度面板停用"
@@ -4200,8 +4196,8 @@ def _methods_evolution_alt(report: ReportData) -> str:
 
 
 def _methods_evolution_takeaway(report: ReportData) -> str:
-    transport_label = _TRANSPORT_STATUS_LABELS.get(
-        report.transport.overall_status, report.transport.overall_status
+    transport_label = display_label(
+        TRANSPORT_STATUS_LABELS, report.transport.overall_status, kind="transport status"
     )
     return (
         "四層設計把資料單位、九階段可重現管線、不確定性與邊界檢查分開；"
@@ -4222,15 +4218,17 @@ def _transport_alt(report: ReportData) -> str:
     )
     return (
         f"啞鈴圖比較 {len(transport.participants)} 位參與者的同相機與跨相機步頻平均"
-        f"絕對誤差（steps/min）；同相機誤差中位數 {same_median:.2f}，"
+        f"絕對誤差（步／分鐘）；同相機誤差中位數 {same_median:.2f}，"
         f"跨相機誤差中位數 {cross_median:.2f}，"
-        f"差距中位數 {median_delta:.2f} steps/min。"
+        f"差距中位數 {median_delta:.2f} 步／分鐘。"
     )
 
 
 def _transport_takeaway(report: ReportData) -> str:
     transport = report.transport
-    status = _TRANSPORT_STATUS_LABELS.get(transport.overall_status, transport.overall_status)
+    status = display_label(
+        TRANSPORT_STATUS_LABELS, transport.overall_status, kind="transport status"
+    )
     return (
         f"跨相機移轉整體判定為「{status}」：相機間排序相關係數 "
         f"{transport.t1_spearman:.2f}（門檻 {transport.t1_threshold:.2f}），"
@@ -4310,8 +4308,8 @@ def _intervals_80_alt(report: ReportData) -> str:
     miss_text = "、".join(_participant_label(item.participant_id) for item in misses) or "無"
     return (
         f"水平區間圖顯示 {target.n_participants} 位參與者的 80% 校準區間與 Xsens"
-        f"（動作捕捉參考系統）參考步頻（steps/min）；命中 {target.hits} 位、"
-        f"未命中為 {miss_text}，平均寬度 {target.mean_width_steps_min:.2f} steps/min，"
+        f"（動作捕捉參考系統）參考步頻（步／分鐘）；命中 {target.hits} 位、"
+        f"未命中為 {miss_text}，平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
         f"各人區間寬度介於 {min_width:.2f}–{max_width:.2f}；未命中者的絕對誤差為 "
         f"{'、'.join(f'{item.abs_error_steps_min:.2f}' for item in misses) or '無'}。"
     )
@@ -4323,9 +4321,9 @@ def _per_participant_calibration_alt(report: ReportData) -> str:
     worst = rows[-1]
     return (
         f"雙面板長條圖顯示 {target.n_participants} 位參與者在 80% 校準下的絕對誤差與"
-        f"區間寬度（steps/min），依誤差由小到大排序。最大誤差為 "
+        f"區間寬度（步／分鐘），依誤差由小到大排序。最大誤差為 "
         f"{_participant_label(worst.participant_id)} 的 {worst.abs_error_steps_min:.2f}，"
-        f"平均區間寬度 {target.mean_width_steps_min:.2f} steps/min。"
+        f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘。"
     )
 
 
@@ -4341,7 +4339,7 @@ def _per_participant_calibration_takeaway(report: ReportData) -> str:
         miss_text = "無"
     return (
         f"80% 目標命中 {target.hits}/{target.n_participants}；未命中為 {miss_text}；"
-        f"平均區間寬度 {target.mean_width_steps_min:.2f} steps/min，"
+        f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
         "寬度是部署時的主要限制。"
     )
 
@@ -4355,12 +4353,12 @@ def _calibration_tradeoff_alt(report: ReportData) -> str:
         f"{target_80.hits}/{target_80.n_participants}、覆蓋率 "
         f"{target_80.coverage:.1%}（95% 信賴區間 {target_80.coverage_ci_low:.1%}–"
         f"{target_80.coverage_ci_high:.1%}）、平均寬度 "
-        f"{target_80.mean_width_steps_min:.2f} steps/min（95% 信賴區間 "
+        f"{target_80.mean_width_steps_min:.2f} 步／分鐘（95% 信賴區間 "
         f"{target_80.width_ci_low:.2f}–{target_80.width_ci_high:.2f}）；90% 目標命中 "
         f"{target_90.hits}/{target_90.n_participants}、覆蓋率 "
         f"{target_90.coverage:.1%}（95% 信賴區間 {target_90.coverage_ci_low:.1%}–"
         f"{target_90.coverage_ci_high:.1%}）、平均寬度 "
-        f"{target_90.mean_width_steps_min:.2f} steps/min（95% 信賴區間 "
+        f"{target_90.mean_width_steps_min:.2f} 步／分鐘（95% 信賴區間 "
         f"{target_90.width_ci_low:.2f}–{target_90.width_ci_high:.2f}）。"
     )
 
@@ -4372,7 +4370,7 @@ def _weight_simplex_alt(report: ReportData) -> str:
     selected = weights.full_sample_weights
     return (
         f"三角座標圖顯示 {len(surface)} 個權重組合的全樣本平均絕對誤差表面"
-        f"（steps/min），誤差範圍 {min(errors):.2f}–{max(errors):.2f}。"
+        f"（步／分鐘），誤差範圍 {min(errors):.2f}–{max(errors):.2f}。"
         f"全樣本選中權重為 AlphaPose（姿勢估計模型）{selected.alphapose:.1f}、"
         f"Detectron（姿勢估計模型）{selected.detectron:.1f}、OpenPose（姿勢估計模型）"
         f"{selected.openpose:.1f}；此圖只用於描述，不作樣本外評估。"
@@ -4387,17 +4385,20 @@ def _weight_oof_alt(report: ReportData) -> str:
     comparison = report.weights.grid_vs_genetic
     decision = WEIGHT_DECISION_LABELS.get(comparison.decision, comparison.decision)
     return (
-        f"逐位參與者點圖比較 {len(oof)} 位參與者的樣本外步頻絕對誤差（steps/min）："
+        f"逐位參與者點圖比較 {len(oof)} 位參與者的樣本外步頻絕對誤差（步／分鐘）："
         f"Detectron（姿勢估計模型）平均 {detectron_mean:.2f}、格子搜尋平均 "
         f"{grid_mean:.2f}、基因演算法平均 {genetic_mean:.2f}。格子搜尋與基因演算法的"
-        f"平均差距 {comparison.mean_difference_steps_min:.2f} steps/min（95% 信賴區間 "
+        f"平均差距 {comparison.mean_difference_steps_min:.2f} 步／分鐘（95% 信賴區間 "
         f"{comparison.ci_low_steps_min:.2f} 至 {comparison.ci_high_steps_min:.2f}），"
         f"比較判定為「{decision}」，只作探索性次要分析。"
     )
 
 
 def _checklist_alt(report: ReportData) -> str:
-    items = "、".join(_CHECKLIST_ITEM_LABELS.get(item.item, item.item) for item in report.checklist)
+    items = "、".join(
+        display_label(_CHECKLIST_ITEM_LABELS, item.item, kind="checklist item")
+        for item in report.checklist
+    )
     return (
         f"可信使用檢查表列出 {len(report.checklist)} 個條件（{items}），"
         "每列對應報告動作與證據等級；報告動作分為可報告、謹慎與停止報告，"

@@ -47,9 +47,10 @@ from .report import (
     Section,
     TocEntry,
     assign_toc_pages,
+    display_unit,
     format_number,
 )
-from .speaker_script import script_claims
+from .speaker_script import script_section_lines
 from .visual_theme import (
     DECK_TYPE,
     FONT_NAME,
@@ -427,7 +428,7 @@ def build_deck(
     source_visuals_path: str,
     identity: DeckIdentity,
     basename: str,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
     allow_dirty: bool = False,
 ) -> DeckBuild:
     """Render the PPTX/PDF and fail unless the deck passes every QA gate."""
@@ -463,7 +464,7 @@ def build_deck(
             staging_pptx,
             repo_root=Path(repo_root),
             identity=identity,
-            claims=claims,
+            script_lines=script_lines,
         )
         staging_pdf = convert_to_pdf(staging_pptx, staging)
         pdf_count = read_pdf_page_count(staging_pdf)
@@ -475,7 +476,7 @@ def build_deck(
             pdf_path=staging_pdf,
             pdf_page_count=pdf_count,
             identity=identity,
-            claims=claims,
+            script_lines=script_lines,
         )
         staging_pptx.replace(pptx_path)
         staging_pdf.replace(pdf_path)
@@ -574,7 +575,7 @@ def _render_pptx(
     *,
     repo_root: Path,
     identity: DeckIdentity,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> None:
     assets = {asset.id: asset for asset in registry.assets}
     prs = Presentation()
@@ -621,7 +622,7 @@ def _render_pptx(
                 figure_numbers=figure_numbers,
             )
         _render_footer(slide, slide_plan, report)
-        notes = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
+        notes = _speaker_notes(report, slide_plan, assets, figure_numbers, script_lines)
         slide.notes_slide.notes_text_frame.text = notes
     prs.save(path)
 
@@ -1194,7 +1195,7 @@ def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
         "title": "謝謝",
         "question": question,
         "contact": f"聯絡：{identity.contact_url}",
-        "provenance": "完整來源與檔案雜湊見簡報 manifest",
+        "provenance": "完整來源與檔案雜湊見簡報中繼資料清單",
         "extra": {},
     }
     if len(content) > 1:
@@ -1244,14 +1245,15 @@ def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
     if asset.type == DATA_CHART_TYPE and asset.n is not None and asset.units:
         count_label = asset.count_label or "樣本數"
         lines.append(
-            f"{count_label} {asset.n}；單位：{asset.units} ｜ 來源：{figure_source(asset.path)}"
+            f"{count_label} {asset.n}；單位：{display_unit(asset.units)} ｜ "
+            f"來源：{figure_source(asset.path)}"
         )
         return "\n".join(lines)
     detail: list[str] = []
     if asset.synthetic or asset.type == "synthetic_pose":
         detail.append("示意圖（非參與者資料）")
     if asset.units:
-        detail.append(f"單位：{asset.units}")
+        detail.append(f"單位：{display_unit(asset.units)}")
     if detail:
         lines.append(" ｜ ".join(detail))
     lines.append(f"來源：{figure_source(asset.path)}")
@@ -1417,16 +1419,15 @@ def _split_even(items: Sequence[str], count: int) -> tuple[tuple[str, ...], ...]
     return tuple(groups)
 
 
-def _script_claim(
+def _script_section_lines(
     report: DeckReport,
     section: str,
-    claims: Mapping[str, str] | None = None,
-) -> str | None:
-    """Return the matching spoken opening line when the report is number-aware."""
+    script_lines: Mapping[str, Sequence[str]] | None = None,
+) -> tuple[str, ...]:
+    """Return the full spoken script for a section from the generator seam."""
 
-    if claims is not None:
-        return claims.get(section)
-    return script_claims(report).get(section)
+    lines = script_lines if script_lines is not None else script_section_lines(report)
+    return tuple(lines.get(section, ()))
 
 
 def _speaker_notes(
@@ -1434,16 +1435,18 @@ def _speaker_notes(
     plan: SlidePlan,
     assets: Mapping[str, VisualAsset] | None = None,
     figure_numbers: Mapping[tuple[int, str], int] | None = None,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> str:
     lines = [f"第 {plan.page} 頁｜{SECTION_TITLES.get(plan.section, plan.section)}"]
     if plan.backup:
         lines.append("備用頁：只在被問到時使用。")
     if plan.takeaway:
         lines.append(f"重點：{plan.takeaway}")
-    claim = _script_claim(report, plan.section, claims)
-    if claim:
-        lines.append(f"講稿開場：{claim}")
+    spoken = _script_section_lines(report, plan.section, script_lines)
+    if spoken:
+        lines.append("逐字講稿：")
+        lines.extend(spoken)
+        lines.append("回答完後，用一句話接回剛才的主線。")
     body = list(plan.content)
     if body:
         lines.append("正文：")
@@ -1462,7 +1465,7 @@ def _speaker_notes(
                 continue
             figure_number = figures[(plan.page, visual_id)]
             n_text = str(asset.n) if asset.n is not None else "—"
-            units = asset.units if asset.units else "—"
+            units = display_unit(asset.units) if asset.units else "—"
             lines.append(
                 f"- 圖 {figure_number} {asset.id} n={n_text} 單位={units} "
                 f"來源={_short_source(asset.source)} sha256={asset.sha256[:12]}"
@@ -1486,8 +1489,7 @@ def _speaker_notes(
     else:
         lines.append(f"- 本頁無數值；文字來自彙總報告章節，run_id={report.provenance.run_id}。")
     lines.append(
-        "投影片與視覺皆來自 canonical report（彙總報告資料）。"
-        "所有百分比與信賴區間以同一份彙總報告資料為唯一來源。"
+        "投影片與視覺皆來自彙總報告資料。所有百分比與信賴區間以同一份彙總報告資料為唯一來源。"
     )
     return "\n".join(lines)
 
@@ -1540,7 +1542,7 @@ def audit_deck(
     pdf_path: Path | None = None,
     pdf_page_count: int | None = None,
     identity: DeckIdentity = DEFAULT_IDENTITY,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> tuple[QaCheck, ...]:
     """Open the rendered deck and enforce page, text, visual, and number gates."""
 
@@ -1627,7 +1629,7 @@ def audit_deck(
         plan,
         registry,
         figure_numbers,
-        claims,
+        script_lines,
     )
     record("speaker-notes", notes_ok, notes_detail)
 
@@ -1710,7 +1712,7 @@ def _squash_text(text: str) -> str:
 
 
 def _strip_wrapped_caption(text: str, caption: str) -> str:
-    """剝除圖說文字，即使 PDF 擷取把它斷行或穿插在正文行之間。"""
+    """剝除圖說文字，即使 PDF 擷取把它斷行並與正文排在同一行。"""
 
     target = _squash_text(caption)
     if not target:
@@ -1723,17 +1725,14 @@ def _strip_wrapped_caption(text: str, caption: str) -> str:
         if newline and body.endswith("\r"):
             body = body[:-1]
         if collected != target:
-            match = re.match(r"^(.*)(\s{2,})(\S.*)$", body)
-            if match is not None:
-                candidate = _squash_text(match.group(3))
+            for index, char in enumerate(body):
+                if index and not char.isspace() and not body[index - 1].isspace():
+                    continue
+                candidate = _squash_text(body[index:])
                 if candidate and target.startswith(collected + candidate):
                     collected += candidate
-                    body = match.group(1)
-            else:
-                candidate = _squash_text(body)
-                if candidate and target.startswith(collected + candidate):
-                    collected += candidate
-                    body = ""
+                    body = body[:index].rstrip()
+                    break
         out_lines.append(body + newline)
     return "".join(out_lines)
 
@@ -2072,6 +2071,7 @@ def _allowed_number_tokens(
                 asset.source,
                 asset.alt_text,
                 asset.units,
+                display_unit(asset.units) if asset.units else None,
                 asset.takeaway,
                 str(asset.n) if asset.n is not None else None,
                 str(figure_numbers[(slide_plan.page, visual_id)]),
@@ -2110,17 +2110,27 @@ def _audit_notes(
     plan: Sequence[SlidePlan],
     registry: VisualRegistry,
     figure_numbers: Mapping[tuple[int, str], int],
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> tuple[bool, str]:
     assets = {asset.id: asset for asset in registry.assets}
     problems: list[str] = []
     for index, (slide, slide_plan) in enumerate(zip(slides, plan, strict=False), start=1):
         notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
-        expected = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
+        expected = _speaker_notes(report, slide_plan, assets, figure_numbers, script_lines)
         if notes != expected:
             problems.append(f"p{index} speaker notes do not match the generated source")
         if "數字來源" not in notes or "run_id=" not in notes:
             problems.append(f"p{index} speaker notes have no number source")
+        if "逐字講稿：" not in notes:
+            problems.append(f"p{index} speaker notes have no verbatim script")
+        if "回答完後，用一句話接回剛才的主線。" not in notes:
+            problems.append(f"p{index} speaker notes have no interruption recovery line")
+        for spoken in _script_section_lines(report, slide_plan.section, script_lines):
+            if spoken not in notes:
+                problems.append(
+                    f"p{index} speaker notes are missing script line: {_short(spoken, 24)}"
+                )
+                break
         keys = list(_number_keys_on_slide(report, slide_plan))
         for key in _transport_keys_on_slide(report, slide_plan):
             if key not in keys:

@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
+from canonical_report import canonical_report
 from PIL import Image
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
@@ -41,7 +42,7 @@ from gait_analysis.report import (
     format_number,
     report_from_payload,
 )
-from gait_analysis.speaker_script import script_claims
+from gait_analysis.speaker_script import script_section_lines
 from gait_analysis.visuals import VisualAsset, VisualRegistry
 
 PDF_TOOLS = ("soffice", "pdfinfo", "pdftotext")
@@ -159,12 +160,12 @@ SECTION_CONTENT = {
         "Health & Gait 只有單一姿勢模型，不能當完整外部驗證。",
     ),
     "methods": (
-        "分析單位為受試者層級；參與者分割在建模前凍結。",
+        "分析單位為參與者層級；參與者分割在建模前凍結。",
         "可重現管線：每個階段有型別邊界與執行紀錄。",
         "四層方法：資料單位、可重現管線、不確定性與邊界檢查。",
     ),
     "accuracy": (
-        "本研究方法 MAE 1.23 steps/min；替代方法 9.93 steps/min。",
+        "本研究方法 1.23 步／分鐘；替代方法 9.93 步／分鐘。",
         "前三名差距小於個體差異，排名不是穩定結論。",
     ),
     "reliability": (
@@ -283,6 +284,7 @@ def _report(**updates: object) -> FakeReport:
         ),
         "toc": assign_toc_pages(PAGE_PLAN.counts()),
         "numbers": {
+            **canonical_report().numbers,
             "demo_mae": _number("demo_mae", 1.23),
             "demo_alt": _number("demo_alt", 9.93),
             "b3_mae": _number("b3_mae", 1.21),
@@ -347,7 +349,7 @@ def _asset(asset_id: str, section: str, png: Path, sha256: str) -> VisualAsset:
         alt_text="示意圖（非參與者資料）：測試用合成視覺。",
         synthetic=not is_chart,
         path=str(png),
-        caption="測試用步頻誤差圖說（steps/min）",
+        caption="測試用步頻誤差圖說（步／分鐘）",
         n=3 if is_chart else None,
         count_label="participants" if is_chart else None,
         units="steps/min" if is_chart else "無量測單位",
@@ -648,6 +650,15 @@ def test_build_deck_passes_every_qa_gate(valid_build) -> None:
     } <= checks
 
     prs = Presentation(valid_build.pptx_path)
+    script = script_section_lines(_report())
+    for slide, plan in zip(prs.slides, valid_build.plan, strict=True):
+        notes = slide.notes_slide.notes_text_frame.text
+        assert "逐字講稿：" in notes
+        assert "回答完後，用一句話接回剛才的主線。" in notes
+        for line in script[plan.section]:
+            assert line in notes
+        if plan.backup:
+            assert "只在被問到時使用" in notes
     for index in range(10, 19):
         notes = prs.slides[index - 1].notes_slide.notes_text_frame.text
         assert "數字來源" in notes
@@ -657,18 +668,25 @@ def test_build_deck_passes_every_qa_gate(valid_build) -> None:
 
 
 @requires_pdf_tools
-def test_built_deck_embeds_the_script_opening_line(
+def test_built_deck_embeds_the_script_lines_and_recovery_marker(
     tmp_path_factory: pytest.TempPathFactory,
     png: Path,
 ) -> None:
-    claims = {section: f"claim for {section}" for section in PAGE_PLAN.counts()}
-    out_dir = tmp_path_factory.mktemp("deck-claims")
-    build = _build(_report(), _registry(png), out_dir, claims=claims)
+    script_lines = {
+        section: (f"{section} 第一句。", f"{section} 第二句。") for section in PAGE_PLAN.counts()
+    }
+    out_dir = tmp_path_factory.mktemp("deck-script")
+    build = _build(_report(), _registry(png), out_dir, script_lines=script_lines)
     prs = Presentation(build.pptx_path)
 
     for slide, plan in zip(prs.slides, build.plan, strict=True):
         notes = slide.notes_slide.notes_text_frame.text
-        assert f"講稿開場：{claims[plan.section]}" in notes
+        assert "逐字講稿：" in notes
+        assert "回答完後，用一句話接回剛才的主線。" in notes
+        for line in script_lines[plan.section]:
+            assert line in notes
+        if plan.backup:
+            assert "只在被問到時使用" in notes
 
 
 @requires_pdf_tools
@@ -687,7 +705,7 @@ def test_footer_does_not_repeat_the_section_title(valid_build) -> None:
 def test_no_visible_slide_text_names_files_or_paths(valid_build) -> None:
     """Slides must never cite file paths or file names (reader-facing copy).
 
-    Units (steps/min), fractions (9/11), and published DOI/arXiv/GitHub links
+    Fractions (9/11) and published DOI/arXiv/GitHub links
     on the references slide are legitimate text, not fixture paths.
     """
     import re
@@ -918,13 +936,13 @@ def test_visual_metadata_uses_semantic_line_breaks(png: Path) -> None:
     assets = {asset.id: asset for asset in _registry(png).assets}
     chart = _visual_meta(assets["mae_dot_plot"], 10).splitlines()
     assert chart == [
-        "圖 10 ｜ 測試用步頻誤差圖說（steps/min）",
-        "participants 3；單位：steps/min ｜ 來源：彙總報告",
+        "圖 10 ｜ 測試用步頻誤差圖說（步／分鐘）",
+        "participants 3；單位：步／分鐘 ｜ 來源：彙總報告",
     ]
     assert _estimate_lines("\n".join(chart), font_pt=12, width_in=6.015) == 2
     synthetic = _visual_meta(assets["methods_evolution"], 9).splitlines()
     assert synthetic == [
-        "圖 9 ｜ 測試用步頻誤差圖說（steps/min）",
+        "圖 9 ｜ 測試用步頻誤差圖說（步／分鐘）",
         "示意圖（非參與者資料） ｜ 單位：無量測單位",
         "來源：彙總報告",
     ]
@@ -993,6 +1011,31 @@ def test_pdf_sections_tolerates_a_caption_wrapped_between_body_lines(valid_build
         f"{methods.title}\n{methods.takeaway}\n"
         f"{first_body[:body_split]}\n{caption[:caption_split]}\n"
         f"{first_body[body_split:]}\n{caption[caption_split:]}\n{last_body}"
+    )
+
+    ok, detail = audit_pdf_sections(texts, report, plan, registry=registry)
+    assert ok, detail
+
+
+@requires_pdf_tools
+def test_pdf_sections_tolerates_a_caption_interleaved_with_wrapped_body(valid_build, png) -> None:
+    from gait_analysis.deck import _figure_numbers, _visual_meta
+
+    report = _report()
+    plan = valid_build.plan
+    registry = _registry(png)
+    texts = _plan_page_texts(report, plan)
+    methods = next(slide for slide in plan if slide.section == "methods")
+    asset = next(asset for asset in registry.assets if asset.id in methods.visual_ids)
+    caption = _visual_meta(asset, _figure_numbers(plan)[(methods.page, asset.id)])
+    caption_lines = caption.splitlines()
+    first_body = methods.content[0]
+    last_body = methods.content[-1]
+    body_split = len(last_body) // 2
+    texts[methods.page - 1] = (
+        f"{methods.title}\n{methods.takeaway}\n{first_body}\n"
+        f"{last_body[:body_split]} {caption_lines[0]}\n"
+        f"{last_body[body_split:]}     {' '.join(caption_lines[1:])}"
     )
 
     ok, detail = audit_pdf_sections(texts, report, plan, registry=registry)
@@ -1356,7 +1399,7 @@ def test_canonical_report_and_committed_visuals_pass_every_qa_gate(tmp_path: Pat
         source_visuals_path=VISUALS_PATH,
         identity=DEFAULT_IDENTITY,
         basename="canonical-check",
-        claims=script_claims(report),
+        script_lines=script_section_lines(report),
         allow_dirty=True,
     )
 
