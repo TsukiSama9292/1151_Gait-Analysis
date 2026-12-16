@@ -4,7 +4,7 @@
 
 **Blocked by:** 02. IEEE 文獻與誠實研究定位; 03. 反 AI slop 視覺系統與全部圖表.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 ## Skills to load
 
