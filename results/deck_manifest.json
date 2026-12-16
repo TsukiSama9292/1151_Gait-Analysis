@@ -1,24 +1,24 @@
 {
-  "run_id": "20261216T135351070969Z-5b64512d-cab05d",
-  "created_at_utc": "2026-12-16T13:53:51.070969+00:00",
-  "finished_at_utc": "2026-12-16T13:53:57.125598+00:00",
-  "git_commit": "f477014df7740f9244ee490f8fd771724d1434c4",
+  "run_id": "20261216T192735454492Z-dafdcf28-57f59c",
+  "created_at_utc": "2026-12-16T19:27:35.454492+00:00",
+  "finished_at_utc": "2026-12-16T19:27:42.256359+00:00",
+  "git_commit": "62d042360e83933943c8e85fdf895977be068314",
   "git_dirty": true,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
     "schema_version": 1,
     "report": "results/deck_numbers.json",
-    "report_sha256": "7d8467d4f2834ec07b3e0a123ddeb481ac540a0eada76aef1ff4f2ed87c0bf4d",
-    "report_run_id": "20261216T135344526752Z-6c3ecd3b-9cee09",
-    "report_git_commit": "f477014df7740f9244ee490f8fd771724d1434c4",
+    "report_sha256": "83785e5f04500e400fd39a357fd863757ca1e8f34a776f7774e101b1f4b9292c",
+    "report_run_id": "20261216T192613794543Z-6c3ecd3b-4a673b",
+    "report_git_commit": "62d042360e83933943c8e85fdf895977be068314",
     "report_config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
     "report_uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
     "visuals": "results/visual_assets.json",
-    "visuals_sha256": "c9e41cf5a68295836b33f2494aa6aca65ccea6ac16219fc00415806256f1d02e",
+    "visuals_sha256": "8113ff868f2beb1a7392d38ab1ba25a20ac812e24dd976075b1f74587771e532",
     "speaker_script": "results/speaker_script.json",
-    "speaker_script_sha256": "6b83e8ae7d32880a5132637ecee6808925235b79196d74c42aad6c7e63ce2cb1",
+    "speaker_script_sha256": "17d74a2c6d884c4b6e705d15b63749b327647cf954e857e555560d65c49a5258",
     "speaker_script_manifest": "results/speaker_script.manifest.json",
-    "speaker_script_manifest_sha256": "5ccf68cd5c356087f0353f4f5364112d8abb4212f9613c06e938e1eece7a8698",
+    "speaker_script_manifest_sha256": "ac8eff5a1bc4b18cfc1e9503440addd28a73cf53f55de5bfea0505918fb42b56",
     "page_plan": {
       "cover": 1,
       "toc": 1,
@@ -52,7 +52,7 @@
     "pdf_renderer": "libreoffice",
     "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
   },
-  "config_sha256": "5b64512d9071a821fc50e721d903bbda9eb5110aeabb6e62ba6181be1fa2492a",
+  "config_sha256": "dafdcf2814f7d349f2681d9294a1be36a0956cb66ef6e8a57a03010a90bd357d",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -71,41 +71,41 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "7d8467d4f2834ec07b3e0a123ddeb481ac540a0eada76aef1ff4f2ed87c0bf4d",
-      "bytes": 1211288
+      "sha256": "83785e5f04500e400fd39a357fd863757ca1e8f34a776f7774e101b1f4b9292c",
+      "bytes": 1211281
     },
     {
       "path": "results/visual_assets.json",
-      "sha256": "c9e41cf5a68295836b33f2494aa6aca65ccea6ac16219fc00415806256f1d02e",
-      "bytes": 21032
+      "sha256": "8113ff868f2beb1a7392d38ab1ba25a20ac812e24dd976075b1f74587771e532",
+      "bytes": 28755
     },
     {
       "path": "results/speaker_script.json",
-      "sha256": "6b83e8ae7d32880a5132637ecee6808925235b79196d74c42aad6c7e63ce2cb1",
-      "bytes": 33524
+      "sha256": "17d74a2c6d884c4b6e705d15b63749b327647cf954e857e555560d65c49a5258",
+      "bytes": 33512
     },
     {
       "path": "results/speaker_script.manifest.json",
-      "sha256": "5ccf68cd5c356087f0353f4f5364112d8abb4212f9613c06e938e1eece7a8698",
+      "sha256": "ac8eff5a1bc4b18cfc1e9503440addd28a73cf53f55de5bfea0505918fb42b56",
       "bytes": 2684
     }
   ],
   "outputs": [
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pptx",
-      "sha256": "e7884f3ef0f7c74c7506d7a9adb1019db1e1d0bc7d23034c16729a2f72bdae2e",
-      "bytes": 2572501
+      "sha256": "4d7a13843e986dd17e737c47fa395b76a737f2642ec4a0c76b9331bba6bb7901",
+      "bytes": 6332251
     },
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pdf",
-      "sha256": "0399eff0be7de1dd088630d1d51cbcb5a3ece4dc00cbf58c7718844cd1bc8ebb",
-      "bytes": 2801884
+      "sha256": "6e221a4b103184a32e982595aacaff6679f063cb9221ef0e9be4e152c0bb7562",
+      "bytes": 5234798
     }
   ],
   "notes": {
     "stage": "deck",
     "schema_version": 1,
-    "generated_at_utc": "2026-12-16T13:53:51.070969+00:00",
+    "generated_at_utc": "2026-12-16T19:27:35.454492+00:00",
     "slide_count": 22,
     "pdf_page_count": 22,
     "toc": [
@@ -227,7 +227,7 @@
         "section": "before_after",
         "title": "從提案到結案：Before / After",
         "visual_ids": [
-          "three_act_map"
+          "before_after_comparison"
         ],
         "takeaway": "從追求模型排名，轉向界定可信邊界與停止報告的條件。"
       },
@@ -236,7 +236,7 @@
         "section": "timeline",
         "title": "中間發生了什麼",
         "visual_ids": [
-          "pipeline_diagram"
+          "three_act_map"
         ],
         "takeaway": "三週內從提案轉向結案；失敗與未執行項目都保留。"
       },
@@ -263,7 +263,7 @@
         "section": "methods",
         "title": "方法怎麼改",
         "visual_ids": [
-          "pipeline_diagram"
+          "methods_evolution"
         ],
         "takeaway": "四層方法：固定分析單位、可重現管線、不確定性與邊界檢查。"
       },
@@ -293,7 +293,7 @@
         "title": "換條件、換相機還成立嗎",
         "visual_ids": [
           "transport_dumbbell",
-          "agreement_scatter"
+          "stress_window_summary"
         ],
         "takeaway": "換條件就換排名；跨相機外推不被支持。"
       },
@@ -322,7 +322,7 @@
         "section": "positioning",
         "title": "信心分數不是新概念，我們不同在哪",
         "visual_ids": [
-          "trust_boundary"
+          "positioning_comparison"
         ],
         "takeaway": "信心分數不是新概念；本研究關注的是組合、共同失效與停止條件。"
       },
@@ -383,7 +383,7 @@
         "section": "backup_glossary",
         "title": "備用：名詞與常見問題",
         "visual_ids": [
-          "coverage_curve"
+          "glossary_panel"
         ],
         "takeaway": "只在被問到名詞或常見問題時使用。"
       }
@@ -442,12 +442,12 @@
       {
         "name": "visuals",
         "ok": true,
-        "detail": "used 22 registered visuals"
+        "detail": "used 25 registered visuals"
       },
       {
         "name": "visual-area",
         "ok": true,
-        "detail": "10 data pages meet the 40% visual-area floor"
+        "detail": "9 data pages meet the 40% visual-area floor"
       },
       {
         "name": "number-audit",
@@ -462,26 +462,26 @@
     ],
     "source_report": {
       "path": "results/deck_numbers.json",
-      "sha256": "7d8467d4f2834ec07b3e0a123ddeb481ac540a0eada76aef1ff4f2ed87c0bf4d",
-      "run_id": "20261216T135344526752Z-6c3ecd3b-9cee09",
-      "git_commit": "f477014df7740f9244ee490f8fd771724d1434c4",
+      "sha256": "83785e5f04500e400fd39a357fd863757ca1e8f34a776f7774e101b1f4b9292c",
+      "run_id": "20261216T192613794543Z-6c3ecd3b-4a673b",
+      "git_commit": "62d042360e83933943c8e85fdf895977be068314",
       "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
       "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
       "artifact_role": "canonical"
     },
     "source_visuals": {
       "path": "results/visual_assets.json",
-      "sha256": "c9e41cf5a68295836b33f2494aa6aca65ccea6ac16219fc00415806256f1d02e",
-      "visuals_git_commit": "f477014df7740f9244ee490f8fd771724d1434c4"
+      "sha256": "8113ff868f2beb1a7392d38ab1ba25a20ac812e24dd976075b1f74587771e532",
+      "visuals_git_commit": "62d042360e83933943c8e85fdf895977be068314"
     },
     "source_speaker_script": {
       "path": "results/speaker_script.json",
-      "sha256": "6b83e8ae7d32880a5132637ecee6808925235b79196d74c42aad6c7e63ce2cb1",
+      "sha256": "17d74a2c6d884c4b6e705d15b63749b327647cf954e857e555560d65c49a5258",
       "manifest_path": "results/speaker_script.manifest.json",
-      "manifest_sha256": "5ccf68cd5c356087f0353f4f5364112d8abb4212f9613c06e938e1eece7a8698",
+      "manifest_sha256": "ac8eff5a1bc4b18cfc1e9503440addd28a73cf53f55de5bfea0505918fb42b56",
       "artifact_role": "draft",
-      "run_id": "20261216T135349632149Z-20f5aa1e-2cb737",
-      "report_run_id": "20261216T135344526752Z-6c3ecd3b-9cee09",
+      "run_id": "20261216T192619435770Z-1faa636a-ef39b2",
+      "report_run_id": "20261216T192613794543Z-6c3ecd3b-4a673b",
       "rehearsal_status": "pending_human"
     }
   },

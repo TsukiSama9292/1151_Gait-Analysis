@@ -1,6 +1,6 @@
 # 口試 Q&A 準備
 
-- 來源：`results/speaker_script.json`；report run_id `20261216T135344526752Z-6c3ecd3b-9cee09`。
+- 來源：`results/speaker_script.json`；report run_id `20261216T192613794543Z-6c3ecd3b-4a673b`。
 - 每題以 2–4 句回答，另附邊界句；數字全部來自 `deck_numbers.json`。
 
 ## 1. 為什麼只有 11 位？

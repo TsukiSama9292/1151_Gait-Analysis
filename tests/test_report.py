@@ -1941,6 +1941,24 @@ def test_format_number_includes_units_for_integers() -> None:
     assert format_number(record) == "100 個片段"
 
 
+def test_weight_numbers_are_dimensionless_and_render_without_none() -> None:
+    report = _build()
+    keys = (
+        "weights_grid_weight_alphapose",
+        "weights_grid_weight_detectron",
+        "weights_grid_weight_openpose",
+        "weights_full_sample_weight_alphapose",
+        "weights_full_sample_weight_detectron",
+        "weights_full_sample_weight_openpose",
+    )
+    for key in keys:
+        record = report.numbers[key]
+        assert record.unit is None, key
+        rendered = format_number(record)
+        assert "None" not in rendered, (key, rendered)
+        assert rendered.strip(), key
+
+
 def test_every_number_field_path_resolves_to_its_source_value() -> None:
     artifacts = _artifacts()
     report = _build(artifacts)

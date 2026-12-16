@@ -1,7 +1,7 @@
 {
-  "run_id": "20261216T135344526752Z-6c3ecd3b-9cee09",
-  "created_at_utc": "2026-12-16T13:53:44.526752+00:00",
-  "git_commit": "f477014df7740f9244ee490f8fd771724d1434c4",
+  "run_id": "20261216T192613794543Z-6c3ecd3b-4a673b",
+  "created_at_utc": "2026-12-16T19:26:13.794543+00:00",
+  "git_commit": "62d042360e83933943c8e85fdf895977be068314",
   "git_dirty": true,
   "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
   "config": {
@@ -269,7 +269,7 @@
         }
       ],
       "visual_ids": [
-        "three_act_map"
+        "before_after_comparison"
       ],
       "number_keys": []
     },
@@ -303,7 +303,7 @@
         }
       ],
       "visual_ids": [
-        "pipeline_diagram"
+        "three_act_map"
       ],
       "number_keys": []
     },
@@ -475,7 +475,7 @@
         }
       ],
       "visual_ids": [
-        "pipeline_diagram"
+        "methods_evolution"
       ],
       "number_keys": [
         "stress_n_conditions",
@@ -648,7 +648,7 @@
       ],
       "visual_ids": [
         "transport_dumbbell",
-        "agreement_scatter"
+        "stress_window_summary"
       ],
       "number_keys": [
         "stress_n_conditions",
@@ -704,7 +704,7 @@
       "content": [
         "固定權重、格子搜尋與基因演算法皆樣本外評估；格子 1.29 steps/min、基因 1.39 steps/min。",
         "加權方法與 Detectron 的差異是 -0.05 steps/min，信賴區間 -0.33 steps/min–0.17 steps/min，包含零。",
-        "全樣本最佳權重：Detectron 0.80 None、AlphaPose 0.20 None、OpenPose 0.00 None；這只是描述，不是對外推的承諾。",
+        "全樣本最佳權重：Detectron 0.80、AlphaPose 0.20、OpenPose 0.00；這只是描述，不是對外推的承諾。",
         "所以權重探索是有機制的負面結果：它沒有打敗最佳單一模型，只作探索性次要分析。"
       ],
       "sources": [
@@ -790,7 +790,7 @@
         }
       ],
       "visual_ids": [
-        "trust_boundary"
+        "positioning_comparison"
       ],
       "number_keys": []
     },
@@ -1129,7 +1129,7 @@
         }
       ],
       "visual_ids": [
-        "coverage_curve"
+        "glossary_panel"
       ],
       "number_keys": []
     }
@@ -19731,11 +19731,11 @@
     "[12] A. N. Angelopoulos and S. Bates, \"A gentle introduction to conformal prediction and distribution-free uncertainty quantification,\" arXiv:2107.07511, 2021. [Online]. Available: https://arxiv.org/abs/2107.07511."
   ],
   "provenance": {
-    "run_id": "20261216T135344526752Z-6c3ecd3b-9cee09",
+    "run_id": "20261216T192613794543Z-6c3ecd3b-4a673b",
     "artifact_role": "canonical",
     "git_dirty": true,
-    "code_commit": "f477014df7740f9244ee490f8fd771724d1434c4",
-    "generated_at_utc": "2026-12-16T13:53:44.526585+00:00",
+    "code_commit": "62d042360e83933943c8e85fdf895977be068314",
+    "generated_at_utc": "2026-12-16T19:26:13.794385+00:00",
     "artifacts": [
       {
         "artifact": "internal",
@@ -24965,7 +24965,7 @@
     "weights_grid_weight_alphapose": {
       "key": "weights_grid_weight_alphapose",
       "value": 0.24090909090909093,
-      "unit": "None",
+      "unit": null,
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24980,7 +24980,7 @@
     "weights_grid_weight_detectron": {
       "key": "weights_grid_weight_detectron",
       "value": 0.759090909090909,
-      "unit": "None",
+      "unit": null,
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -24995,7 +24995,7 @@
     "weights_grid_weight_openpose": {
       "key": "weights_grid_weight_openpose",
       "value": 0.0,
-      "unit": "None",
+      "unit": null,
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -25355,7 +25355,7 @@
     "weights_full_sample_weight_alphapose": {
       "key": "weights_full_sample_weight_alphapose",
       "value": 0.2,
-      "unit": "None",
+      "unit": null,
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -25370,7 +25370,7 @@
     "weights_full_sample_weight_detectron": {
       "key": "weights_full_sample_weight_detectron",
       "value": 0.8,
-      "unit": "None",
+      "unit": null,
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",
@@ -25385,7 +25385,7 @@
     "weights_full_sample_weight_openpose": {
       "key": "weights_full_sample_weight_openpose",
       "value": 0.0,
-      "unit": "None",
+      "unit": null,
       "source": {
         "artifact": "weights",
         "run_id": "20261207T065557277388Z-0acb654d-c43ce8",

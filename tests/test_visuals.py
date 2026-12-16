@@ -56,7 +56,7 @@ REQUIRED_A_VISUALS = {
     "calibration_bins",
     "reliability_ranking",
     "coverage_curve",
-    "agreement_scatter",
+    "stress_window_summary",
     "transport_dumbbell",
     "dataset_readiness_matrix",
     "model_disagreement",
@@ -67,12 +67,15 @@ REQUIRED_A_VISUALS = {
     "weight_oof_comparison",
 }
 REQUIRED_B_VISUALS = {
-    "pipeline_diagram",
+    "methods_evolution",
     "three_act_map",
+    "before_after_comparison",
     "calibration_loo_diagram",
+    "positioning_comparison",
     "trust_boundary",
     "trust_checklist",
     "provenance_manifest",
+    "glossary_panel",
 }
 REQUIRED_C_VISUALS = {"synthetic_skeleton"}
 
@@ -103,7 +106,8 @@ def _asset(tmp_path: Path, section: str) -> dict[str, object]:
         "path": str(path.relative_to(tmp_path)),
         "caption": "Test caption",
         "n": 3 if section == "accuracy" else None,
-        "units": "steps/min" if section == "accuracy" else None,
+        "count_label": "participants" if section == "accuracy" else None,
+        "units": "steps/min" if section == "accuracy" else "無量測單位",
         "takeaway": "Test takeaway" if section == "accuracy" else None,
         "width_px": _png_size(path)[0],
         "height_px": _png_size(path)[1],
@@ -346,6 +350,33 @@ def test_data_chart_requires_n_units_and_takeaway(tmp_path: Path) -> None:
         _validate(payload, tmp_path)
 
 
+def test_data_chart_requires_an_explicit_count_label(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    results = next(asset for asset in payload["assets"] if asset["section"] == "accuracy")  # type: ignore[index]
+    results["count_label"] = None
+
+    with pytest.raises(StageError, match="has no count label"):
+        _validate(payload, tmp_path)
+
+
+def test_non_data_visual_must_not_claim_a_count_label(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    schematic = next(asset for asset in payload["assets"] if asset["section"] == "methods")  # type: ignore[index]
+    schematic["count_label"] = "participants"
+
+    with pytest.raises(StageError, match="must not claim a count label"):
+        _validate(payload, tmp_path)
+
+
+def test_non_data_visual_requires_units(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    schematic = next(asset for asset in payload["assets"] if asset["section"] == "methods")  # type: ignore[index]
+    schematic["units"] = None
+
+    with pytest.raises(StageError, match="has no units"):
+        _validate(payload, tmp_path)
+
+
 def test_schematic_must_not_claim_a_sample_size(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
     schematic = next(asset for asset in payload["assets"] if asset["section"] == "methods")  # type: ignore[index]
@@ -359,6 +390,17 @@ def test_schematic_must_not_claim_a_sample_size(tmp_path: Path) -> None:
 def test_synthetic_asset_must_be_marked_illustrative(tmp_path: Path) -> None:
     payload = _payload(tmp_path)
     payload["assets"][0]["synthetic"] = True  # type: ignore[index]
+
+    with pytest.raises(StageError, match="not marked illustrative"):
+        _validate(payload, tmp_path)
+
+
+def test_synthetic_asset_rejects_english_only_illustrative_marker(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    asset = payload["assets"][0]  # type: ignore[index]
+    asset["synthetic"] = True
+    asset["alt_text"] = "Illustrative diagram of a generic gait pipeline without participant data."
+    asset["caption"] = "Illustrative diagram"
 
     with pytest.raises(StageError, match="not marked illustrative"):
         _validate(payload, tmp_path)
@@ -460,19 +502,32 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert used_sections == set(SECTIONS)
     assert owned_sections <= set(SECTIONS) | {"cover"}
     for asset in registry.assets:
+        assert asset.units is not None and asset.units.strip(), asset.id
         if asset.type == "data_chart":
             assert abs(asset.width_px / asset.height_px - 16 / 9) < 0.01, asset.id
         else:
-            assert asset.n is None and asset.units is None, asset.id
+            assert asset.n is None and asset.count_label is None, asset.id
     ranking = next(asset for asset in registry.assets if asset.id == "reliability_ranking")
     assert ranking.type == "data_chart"
     assert ranking.n == len(report.reliability.points)
     assert ranking.n == report.reliability.n_predictions
-    for visual_id in ("three_act_map", "calibration_loo_diagram", "trust_boundary"):
+    for visual_id in (
+        "cover_camera_view",
+        "glossary_panel",
+        "methods_evolution",
+        "positioning_comparison",
+        "synthetic_skeleton",
+        "before_after_comparison",
+        "three_act_map",
+        "calibration_loo_diagram",
+        "trust_boundary",
+    ):
         asset = next(asset for asset in registry.assets if asset.id == visual_id)
         assert asset.synthetic is True
-        assert asset.n is None and asset.units is None
-        assert "illustrative" in f"{asset.alt_text} {asset.caption}".lower()
+        assert asset.n is None and asset.count_label is None
+        assert asset.units is not None and asset.units.strip()
+        assert "示意" in f"{asset.alt_text} {asset.caption}"
+        assert "Illustrative" not in f"{asset.alt_text} {asset.caption}"
 
 
 def test_build_visual_assets_rejects_dirty_report(tmp_path: Path) -> None:
@@ -516,3 +571,126 @@ def test_build_visual_assets_rejects_non_canonical_report(tmp_path: Path) -> Non
             visuals_git_dirty=False,
             uv_lock_sha256="c" * 64,
         )
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+COMMITTED_REGISTRY_PATH = REPOSITORY_ROOT / "results" / "visual_assets.json"
+COMMITTED_REPORT_PATH = REPOSITORY_ROOT / "results" / "deck_numbers.json"
+
+# 人讀視覺中繼資料只允許專有名詞、資料集／檔名與單位拼法出現拉丁字母。
+ALLOWED_LATIN_TOKENS = {
+    "AlphaPose",
+    "Detectron",
+    "OpenPose",
+    "Xsens",
+    "TOAGA",
+    "Health",
+    "Gait",
+    "OptoGait",
+    "Videos.zip",
+    "steps",
+    "min",
+}
+ABBREVIATION_RE = re.compile(r"(?<![A-Za-z])(?:MAE|CI|IQR|ESS|GA|OOF|n=|rho)(?![A-Za-z])")
+INTERNAL_CODE_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]\d+(?![A-Za-z0-9])")
+ASCII_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_.-]*")
+EMOJI_RE = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF]")
+
+
+def _committed_registry() -> dict[str, object]:
+    return json.loads(COMMITTED_REGISTRY_PATH.read_text(encoding="utf-8"))
+
+
+def test_committed_visual_registry_is_complete_and_traceable() -> None:
+    payload = _committed_registry()
+    report = report_from_payload(json.loads(COMMITTED_REPORT_PATH.read_text(encoding="utf-8")))
+    expected_ids, expected_sections = report_visual_expectations(report)
+
+    validate_visual_registry(
+        payload,
+        repo_root=REPOSITORY_ROOT,
+        asset_root=REPOSITORY_ROOT / "results" / "visuals",
+        expected_source_run_id=report.provenance.run_id,
+        expected_source_report_sha256=_sha256(COMMITTED_REPORT_PATH),
+        expected_source_report_path="results/deck_numbers.json",
+        expected_visual_ids=expected_ids,
+        expected_visual_sections=expected_sections,
+        require_clean=False,
+    )
+    assets = payload["assets"]
+    assert isinstance(assets, list)
+    assert len(assets) == 25
+    assert len({asset["id"] for asset in assets}) == 25
+    assert len({asset["path"] for asset in assets}) == 25
+    assert {asset["id"] for asset in assets} == set(expected_ids) | EXTRA_VISUAL_IDS
+    for asset in assets:
+        assert len(asset["alt_text"].strip()) >= 20, asset["id"]
+        assert len(asset["caption"].strip()) >= 4, asset["id"]
+        assert asset["source"].strip(), asset["id"]
+        assert asset["license"] == "repo-internal", asset["id"]
+        assert asset["contains_identifiable_media"] is False, asset["id"]
+        assert isinstance(asset["units"], str) and asset["units"].strip(), asset["id"]
+        if asset["type"] == "data_chart":
+            assert isinstance(asset["n"], int) and asset["n"] >= 1, asset["id"]
+            assert asset["count_label"].strip(), asset["id"]
+            assert asset["takeaway"].strip(), asset["id"]
+            assert asset["synthetic"] is False, asset["id"]
+        else:
+            assert asset["n"] is None, asset["id"]
+            assert asset["count_label"] is None, asset["id"]
+        if asset["synthetic"]:
+            marker_text = f"{asset['alt_text']} {asset['caption']}"
+            assert "示意" in marker_text, asset["id"]
+            assert "Illustrative" not in marker_text, asset["id"]
+    assert {asset["id"] for asset in assets if asset["synthetic"]} == {
+        "before_after_comparison",
+        "calibration_loo_diagram",
+        "cover_camera_view",
+        "glossary_panel",
+        "methods_evolution",
+        "positioning_comparison",
+        "synthetic_skeleton",
+        "three_act_map",
+        "trust_boundary",
+    }
+    by_id = {asset["id"]: asset for asset in assets}
+    assert by_id["model_disagreement"]["count_label"] == "模型數"
+    assert by_id["calibration_bins"]["count_label"] == "預測筆數"
+    assert by_id["weight_simplex_grid"]["count_label"] == "網格點數"
+
+
+def test_committed_visual_copy_is_traditional_chinese_without_codes_or_abbreviations() -> None:
+    payload = _committed_registry()
+    assets = payload["assets"]
+    assert isinstance(assets, list)
+    for asset in assets:
+        text = " ".join(str(asset[key] or "") for key in ("alt_text", "caption", "takeaway"))
+        assert "受試者" not in text, asset["id"]
+        assert "病患" not in text, asset["id"]
+        assert "Future external" not in text, asset["id"]
+        assert "Illustrative" not in text, asset["id"]
+        assert ABBREVIATION_RE.search(text) is None, (asset["id"], text)
+        assert INTERNAL_CODE_RE.search(text) is None, (asset["id"], text)
+        assert EMOJI_RE.search(text) is None, asset["id"]
+        tokens = set(ASCII_TOKEN_RE.findall(text))
+        unknown = tokens - ALLOWED_LATIN_TOKENS
+        assert not unknown, (asset["id"], sorted(unknown))
+    readiness = next(asset for asset in assets if asset["id"] == "dataset_readiness_matrix")
+    assert "未來外部資料集" in readiness["alt_text"]
+    assert "未來外部資料集" in readiness["takeaway"]
+    assert "： " not in readiness["alt_text"]
+    assert "、 " not in readiness["alt_text"]
+    assert "：" in readiness["alt_text"]
+
+
+BANNED_OVERCLAIMS = ("首創", "第一個", "據我們所知", "率先", "前所未有")
+
+
+def test_committed_visual_metadata_has_no_overclaiming_wording() -> None:
+    payload = _committed_registry()
+    assets = payload["assets"]
+    assert isinstance(assets, list)
+    for asset in assets:
+        text = " ".join(str(asset[key] or "") for key in ("alt_text", "caption", "takeaway"))
+        for phrase in BANNED_OVERCLAIMS:
+            assert phrase not in text, (asset["id"], phrase)

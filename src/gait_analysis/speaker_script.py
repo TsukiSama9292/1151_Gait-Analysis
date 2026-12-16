@@ -423,7 +423,7 @@ _SECTION_SPECS: tuple[tuple[str, str, int | None, str, tuple[str, ...], bool], .
             "加權方法與 Detectron 的差異是 {weights_weighted_vs_detectron_difference}，信賴區間從 "
             "{weights_weighted_vs_detectron_ci_low} 到 {weights_weighted_vs_detectron_ci_high}，"
             "涵蓋正負方向。",
-            "全樣本最佳權重：Detectron {weights_full_sample_weight_detectron}、"
+            "全樣本最佳權重（僅供描述）：Detectron {weights_full_sample_weight_detectron}、"
             "AlphaPose {weights_full_sample_weight_alphapose}、"
             "OpenPose {weights_full_sample_weight_openpose}；這只是描述，不是對外推的承諾。",
             "所以沒有證據說加權更好；這是負面結果，只作探索性次要分析，不升為主要結論，也不作為對外建議。",

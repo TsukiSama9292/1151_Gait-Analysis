@@ -50,26 +50,32 @@ from .report import (
     format_number,
 )
 from .speaker_script import script_claims
+from .visual_theme import (
+    DECK_TYPE,
+    FONT_NAME,
+    PALETTE,
+    SPACING,
+    STANDARD_BODY_WIDTHS,
+    figure_source,
+    hex_to_rgb,
+)
 from .visuals import VisualAsset, VisualRegistry, validate_visual_assets
 
 DECK_SCHEMA_VERSION = 1
-FONT_NAME = "Noto Sans CJK TC"
-PAGE_WIDTH_IN = 13.333
-PAGE_HEIGHT_IN = 7.5
-INK = RGBColor(0x1B, 0x1B, 0x1B)
-NAVY = RGBColor(0x1F, 0x3A, 0x5F)
-ACCENT = RGBColor(0x0B, 0x6E, 0x5B)
-AMBER = RGBColor(0xA8, 0x5D, 0x12)
-MUTED = RGBColor(0x5A, 0x66, 0x70)
-PAPER = RGBColor(0xF7, 0xF7, 0xF4)
-WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+PAGE_WIDTH_IN = SPACING["slide_width_in"]
+PAGE_HEIGHT_IN = SPACING["slide_height_in"]
+INK = RGBColor(*hex_to_rgb(PALETTE["ink"]))
+PRIMARY = RGBColor(*hex_to_rgb(PALETTE["primary"]))
+ACCENT = RGBColor(*hex_to_rgb(PALETTE["accent"]))
+INK_MUTED = RGBColor(*hex_to_rgb(PALETTE["ink_muted"]))
+CANVAS = RGBColor(*hex_to_rgb(PALETTE["canvas"]))
 NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
 PLACEHOLDER_RE = re.compile(
     r"\{[a-z0-9_]+\}|\b(?:TODO|TBD|XXX?|lorem|placeholder)\b|待補|待填",
     re.IGNORECASE,
 )
 TRANSPORT_KEYS = ("transport_t1_rho", "transport_t2_coverage", "transport_t3_median_delta")
-SLIDE_CONTENT_PADDING_IN = 0.03
+SLIDE_CONTENT_PADDING_IN = SPACING["slide_content_padding_in"]
 
 
 @dataclass(frozen=True)
@@ -86,24 +92,34 @@ DEFAULT_IDENTITY = DeckIdentity(
 )
 DATA_CHART_TYPE = "data_chart"
 MIN_DATA_VISUAL_AREA = 0.40
-PAIR_GAP_IN = 0.08
-CAPTION_HEIGHT_IN = 0.42
+PAIR_GAP_IN = SPACING["pair_gap_in"]
+CAPTION_HEIGHT_IN = SPACING["caption_height_in"]
 LATIN_WIDTH_FACTOR = 0.62
-STANDARD_TOP_IN = 1.60
-STANDARD_BOTTOM_IN = 7.06
-STANDARD_BODY_WIDTHS = (3.35, 3.45, 3.6, 3.8, 4.0)
-PAIR_BODY_TOP_IN = 1.38
-PAIR_BODY_HEIGHT_IN = 1.80
-PAIR_BODY_FONT_PT = 18
+STANDARD_TOP_IN = SPACING["standard_top_in"]
+STANDARD_BOTTOM_IN = SPACING["standard_bottom_in"]
+PAIR_BODY_TOP_IN = SPACING["pair_body_top_in"]
+PAIR_BODY_HEIGHT_IN = SPACING["pair_body_height_in"]
+PAIR_BODY_FONT_PT = DECK_TYPE["pair_body_pt"]
 PAIR_BODY_LINE_SPACING = 0.86
-PAIR_VISUAL_TOP_IN = 3.22
-PAIR_VISUAL_BOTTOM_IN = 7.06
-PAIR_BODY_WIDTH_IN = 12.03
+PAIR_VISUAL_TOP_IN = SPACING["pair_visual_top_in"]
+PAIR_VISUAL_BOTTOM_IN = SPACING["pair_visual_bottom_in"]
+PAIR_BODY_WIDTH_IN = SPACING["pair_body_width_in"]
+PAIR_VISUAL_LEFT_IN = SPACING["pair_visual_left_in"]
+PAIR_VISUAL_WIDTH_IN = SPACING["pair_visual_width_in"]
+COVER_TEXT_WIDTH_IN = SPACING["cover_text_width_in"]
+COVER_VISUAL_LEFT_IN = SPACING["cover_visual_left_in"]
+COVER_VISUAL_TOP_IN = SPACING["cover_visual_top_in"]
+COVER_VISUAL_WIDTH_IN = SPACING["cover_visual_width_in"]
+COVER_VISUAL_HEIGHT_IN = SPACING["cover_visual_height_in"]
+REFERENCES_VISUAL_LEFT_IN = SPACING["references_visual_left_in"]
+REFERENCES_VISUAL_TOP_IN = SPACING["references_visual_top_in"]
+REFERENCES_VISUAL_WIDTH_IN = SPACING["references_visual_width_in"]
+REFERENCES_VISUAL_HEIGHT_IN = SPACING["references_visual_height_in"]
 # References body size. The spec floors footnotes at 12pt; the 12-entry core
 # IEEE bibliography fits the two-column references slide only at 11pt, so the
 # exception is documented here and floored separately below.
-REFERENCES_FONT_PT = 11
-REFERENCES_MIN_FONT_PT = 11
+REFERENCES_FONT_PT = DECK_TYPE["references_pt"]
+REFERENCES_MIN_FONT_PT = DECK_TYPE["references_pt"]
 
 
 class DeckReport(Protocol):
@@ -613,10 +629,16 @@ def _render_pptx(
 def _paint_background(slide: Any) -> None:
     fill = slide.background.fill
     fill.solid()
-    fill.fore_color.rgb = PAPER
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(PAGE_WIDTH_IN), Inches(0.09))
+    fill.fore_color.rgb = CANVAS
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE,
+        0,
+        0,
+        Inches(PAGE_WIDTH_IN),
+        Inches(SPACING["accent_bar_height_in"]),
+    )
     bar.fill.solid()
-    bar.fill.fore_color.rgb = NAVY
+    bar.fill.fore_color.rgb = PRIMARY
     bar.line.fill.background()
     bar.name = "accent-bar"
 
@@ -634,62 +656,62 @@ def _render_cover(
     texts = _cover_texts(report, identity)
     _add_text(
         slide,
-        x=0.65,
-        y=0.72,
-        w=6.5,
-        h=0.45,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_kicker_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_kicker_height_in"],
         text=texts["kicker"],
-        font_pt=18,
+        font_pt=DECK_TYPE["cover_kicker_pt"],
         bold=True,
         color=ACCENT,
         name="kicker",
     )
     _add_text(
         slide,
-        x=0.65,
-        y=1.25,
-        w=6.45,
-        h=1.65,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_title_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_title_height_in"],
         text=texts["title"],
-        font_pt=40,
+        font_pt=DECK_TYPE["cover_title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
     )
     _add_text(
         slide,
-        x=0.65,
-        y=3.0,
-        w=6.45,
-        h=0.95,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_subtitle_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_subtitle_height_in"],
         text=texts["subtitle"],
-        font_pt=22,
+        font_pt=DECK_TYPE["cover_subtitle_pt"],
         bold=False,
         color=INK,
         name="subtitle",
     )
     _add_text(
         slide,
-        x=0.65,
-        y=4.1,
-        w=6.45,
-        h=1.55,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_takeaway_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_takeaway_height_in"],
         text=texts["takeaway"],
-        font_pt=18,
+        font_pt=DECK_TYPE["cover_takeaway_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="takeaway",
     )
     _add_text(
         slide,
-        x=0.65,
-        y=6.15,
-        w=6.45,
-        h=0.35,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_presenter_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_presenter_height_in"],
         text=texts["presenter"],
-        font_pt=16,
+        font_pt=DECK_TYPE["cover_presenter_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="presenter",
     )
     if plan.visual_ids:
@@ -697,7 +719,12 @@ def _render_cover(
             slide,
             plan.visual_ids,
             assets,
-            area=(7.35, 1.2, 5.35, 4.75),
+            area=(
+                COVER_VISUAL_LEFT_IN,
+                COVER_VISUAL_TOP_IN,
+                COVER_VISUAL_WIDTH_IN,
+                COVER_VISUAL_HEIGHT_IN,
+            ),
             repo_root=repo_root,
             figure_numbers=figure_numbers,
             page=plan.page,
@@ -707,39 +734,39 @@ def _render_cover(
 def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
     _add_text(
         slide,
-        x=0.65,
-        y=0.22,
-        w=11.8,
-        h=0.65,
+        x=SPACING["toc_title_x_in"],
+        y=SPACING["toc_title_y_in"],
+        w=SPACING["toc_title_width_in"],
+        h=SPACING["toc_title_height_in"],
         text=plan.title,
-        font_pt=30,
+        font_pt=DECK_TYPE["title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
     )
     if plan.takeaway:
         _add_text(
             slide,
-            x=0.72,
-            y=0.98,
-            w=11.5,
-            h=1.3,
+            x=SPACING["toc_takeaway_x_in"],
+            y=SPACING["toc_takeaway_y_in"],
+            w=SPACING["toc_takeaway_width_in"],
+            h=SPACING["toc_takeaway_height_in"],
             text=plan.takeaway,
-            font_pt=18,
+            font_pt=DECK_TYPE["takeaway_pt"],
             bold=False,
-            color=MUTED,
+            color=INK_MUTED,
             name="takeaway",
         )
     _add_text(
         slide,
-        x=1.2,
-        y=2.35,
-        w=10.8,
-        h=4.55,
+        x=SPACING["toc_body_x_in"],
+        y=SPACING["toc_body_y_in"],
+        w=SPACING["toc_body_width_in"],
+        h=SPACING["toc_body_height_in"],
         text=_toc_body(report),
-        font_pt=22,
+        font_pt=DECK_TYPE["toc_body_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="body",
         line_spacing=1.3,
     )
@@ -755,37 +782,37 @@ def _render_closing(
     texts = _closing_texts(plan, identity)
     _add_text(
         slide,
-        x=1.2,
-        y=1.2,
-        w=10.9,
-        h=0.55,
+        x=SPACING["closing_x_in"],
+        y=SPACING["closing_kicker_y_in"],
+        w=SPACING["closing_width_in"],
+        h=SPACING["closing_kicker_height_in"],
         text=texts["kicker"],
-        font_pt=24,
+        font_pt=DECK_TYPE["closing_kicker_pt"],
         bold=True,
         color=ACCENT,
         name="kicker",
     )
     _add_text(
         slide,
-        x=1.2,
-        y=1.9,
-        w=10.9,
-        h=1.4,
+        x=SPACING["closing_x_in"],
+        y=SPACING["closing_title_y_in"],
+        w=SPACING["closing_width_in"],
+        h=SPACING["closing_title_height_in"],
         text=texts["title"],
-        font_pt=48,
+        font_pt=DECK_TYPE["closing_title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
     )
     if "question" in texts:
         _add_text(
             slide,
-            x=1.2,
-            y=3.5,
-            w=10.9,
-            h=0.8,
+            x=SPACING["closing_x_in"],
+            y=SPACING["closing_question_y_in"],
+            w=SPACING["closing_width_in"],
+            h=SPACING["closing_question_height_in"],
             text=texts["question"],
-            font_pt=28,
+            font_pt=DECK_TYPE["closing_question_pt"],
             bold=True,
             color=ACCENT,
             name="question",
@@ -793,51 +820,51 @@ def _render_closing(
     if "takeaway" in texts:
         _add_text(
             slide,
-            x=1.2,
-            y=4.5,
-            w=10.9,
-            h=0.9,
+            x=SPACING["closing_x_in"],
+            y=SPACING["closing_takeaway_y_in"],
+            w=SPACING["closing_width_in"],
+            h=SPACING["closing_takeaway_height_in"],
             text=texts["takeaway"],
-            font_pt=22,
+            font_pt=DECK_TYPE["closing_takeaway_pt"],
             bold=False,
-            color=MUTED,
+            color=INK_MUTED,
             name="takeaway",
         )
     for name, text in texts.get("extra", {}).items():
         _add_text(
             slide,
-            x=1.2,
-            y=5.45,
-            w=10.9,
-            h=0.45,
+            x=SPACING["closing_x_in"],
+            y=SPACING["closing_extra_y_in"],
+            w=SPACING["closing_width_in"],
+            h=SPACING["closing_extra_height_in"],
             text=text,
-            font_pt=18,
+            font_pt=DECK_TYPE["closing_extra_pt"],
             bold=False,
             color=INK,
             name=name,
         )
     _add_text(
         slide,
-        x=1.2,
-        y=5.95,
-        w=10.9,
-        h=0.4,
+        x=SPACING["closing_x_in"],
+        y=SPACING["closing_contact_y_in"],
+        w=SPACING["closing_width_in"],
+        h=SPACING["closing_contact_height_in"],
         text=texts["contact"],
-        font_pt=16,
+        font_pt=DECK_TYPE["closing_contact_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="contact",
     )
     _add_text(
         slide,
-        x=1.2,
-        y=6.45,
-        w=10.9,
-        h=0.35,
+        x=SPACING["closing_x_in"],
+        y=SPACING["closing_provenance_y_in"],
+        w=SPACING["closing_width_in"],
+        h=SPACING["closing_provenance_height_in"],
         text=texts["provenance"],
-        font_pt=12,
+        font_pt=DECK_TYPE["closing_provenance_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="provenance",
     )
 
@@ -854,29 +881,32 @@ def _render_references(
     texts = _references_texts(plan)
     _add_text(
         slide,
-        x=0.65,
-        y=0.16,
-        w=11.8,
-        h=0.62,
+        x=SPACING["references_title_x_in"],
+        y=SPACING["references_title_y_in"],
+        w=SPACING["references_title_width_in"],
+        h=SPACING["references_title_height_in"],
         text=texts["title"],
-        font_pt=30,
+        font_pt=DECK_TYPE["title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
     )
     _add_text(
         slide,
-        x=0.72,
-        y=0.82,
-        w=11.8,
-        h=0.40,
+        x=SPACING["references_takeaway_x_in"],
+        y=SPACING["references_takeaway_y_in"],
+        w=SPACING["references_takeaway_width_in"],
+        h=SPACING["references_takeaway_height_in"],
         text=texts["takeaway"],
-        font_pt=18,
+        font_pt=DECK_TYPE["takeaway_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="takeaway",
     )
-    x_positions = (0.65, 5.13)
+    x_positions = (
+        SPACING["references_body_left_x_in"],
+        SPACING["references_body_right_x_in"],
+    )
     for index, x in enumerate(x_positions):
         name = f"body:{index}"
         if name not in texts:
@@ -884,9 +914,9 @@ def _render_references(
         _add_text(
             slide,
             x=x,
-            y=1.26,
-            w=4.4,
-            h=5.8,
+            y=SPACING["references_body_y_in"],
+            w=SPACING["references_body_width_in"],
+            h=SPACING["references_body_height_in"],
             text=texts[name],
             font_pt=REFERENCES_FONT_PT,
             bold=False,
@@ -899,7 +929,12 @@ def _render_references(
             slide,
             plan.visual_ids,
             assets,
-            area=(9.6, 1.26, 3.083, 5.8),
+            area=(
+                REFERENCES_VISUAL_LEFT_IN,
+                REFERENCES_VISUAL_TOP_IN,
+                REFERENCES_VISUAL_WIDTH_IN,
+                REFERENCES_VISUAL_HEIGHT_IN,
+            ),
             repo_root=repo_root,
             figure_numbers=figure_numbers,
             page=plan.page,
@@ -917,25 +952,25 @@ def _render_standard(
 ) -> None:
     _add_text(
         slide,
-        x=0.65,
-        y=0.14,
-        w=11.8,
-        h=0.62,
+        x=SPACING["standard_x_in"],
+        y=SPACING["standard_title_y_in"],
+        w=SPACING["standard_title_width_in"],
+        h=SPACING["standard_title_height_in"],
         text=plan.title,
-        font_pt=30,
+        font_pt=DECK_TYPE["title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
     )
     if plan.backup:
         _add_text(
             slide,
-            x=11.45,
-            y=0.22,
-            w=1.23,
-            h=0.36,
+            x=SPACING["standard_backup_x_in"],
+            y=SPACING["standard_backup_y_in"],
+            w=SPACING["standard_backup_width_in"],
+            h=SPACING["standard_backup_height_in"],
             text="備用",
-            font_pt=16,
+            font_pt=DECK_TYPE["backup_tag_pt"],
             bold=True,
             color=ACCENT,
             name="backup-tag",
@@ -943,7 +978,11 @@ def _render_standard(
         )
     if plan.takeaway:
         accent = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(0.65), Inches(0.82), Inches(0.08), Inches(0.44)
+            MSO_SHAPE.RECTANGLE,
+            Inches(SPACING["standard_takeaway_rule_x_in"]),
+            Inches(SPACING["standard_takeaway_rule_y_in"]),
+            Inches(SPACING["standard_takeaway_rule_width_in"]),
+            Inches(SPACING["standard_takeaway_rule_height_in"]),
         )
         accent.fill.solid()
         accent.fill.fore_color.rgb = ACCENT
@@ -951,12 +990,12 @@ def _render_standard(
         accent.name = "takeaway-rule"
         _add_text(
             slide,
-            x=0.85,
-            y=0.80,
-            w=11.7,
-            h=0.52,
+            x=SPACING["standard_takeaway_x_in"],
+            y=SPACING["standard_takeaway_y_in"],
+            w=SPACING["standard_takeaway_width_in"],
+            h=SPACING["standard_takeaway_height_in"],
             text=plan.takeaway,
-            font_pt=18,
+            font_pt=DECK_TYPE["takeaway_pt"],
             bold=True,
             color=ACCENT,
             name="takeaway",
@@ -967,7 +1006,7 @@ def _render_standard(
             _add_bullets(
                 slide,
                 body,
-                x=0.65,
+                x=SPACING["standard_x_in"],
                 y=PAIR_BODY_TOP_IN,
                 w=PAIR_BODY_WIDTH_IN,
                 h=PAIR_BODY_HEIGHT_IN,
@@ -980,9 +1019,9 @@ def _render_standard(
             plan.visual_ids,
             assets,
             area=(
-                0.55,
+                PAIR_VISUAL_LEFT_IN,
                 PAIR_VISUAL_TOP_IN,
-                12.23,
+                PAIR_VISUAL_WIDTH_IN,
                 PAIR_VISUAL_BOTTOM_IN - PAIR_VISUAL_TOP_IN,
             ),
             repo_root=repo_root,
@@ -995,12 +1034,12 @@ def _render_standard(
             _add_bullets(
                 slide,
                 body,
-                x=0.65,
+                x=SPACING["standard_x_in"],
                 y=STANDARD_TOP_IN,
                 w=body_w,
                 h=STANDARD_BOTTOM_IN - STANDARD_TOP_IN,
             )
-        visual_x = 0.65 + body_w + 0.15
+        visual_x = SPACING["standard_x_in"] + body_w + SPACING["standard_body_visual_gap_in"]
         _place_visuals(
             slide,
             plan.visual_ids,
@@ -1008,7 +1047,7 @@ def _render_standard(
             area=(
                 visual_x,
                 STANDARD_TOP_IN,
-                12.683 - visual_x,
+                (PAGE_WIDTH_IN - SPACING["standard_x_in"]) - visual_x,
                 STANDARD_BOTTOM_IN - STANDARD_TOP_IN,
             ),
             repo_root=repo_root,
@@ -1023,8 +1062,12 @@ def _body_width(lines: Sequence[str], *, height_in: float) -> float:
     for width in STANDARD_BODY_WIDTHS:
         total = 0.0
         for line in lines:
-            count = _estimate_lines(f"• {line}", font_pt=18, width_in=width - 0.06)
-            total += count * 18 * 1.2 * 0.86 / 72 + 2 / 72
+            count = _estimate_lines(
+                f"• {line}",
+                font_pt=DECK_TYPE["body_pt"],
+                width_in=width - SPACING["bullet_text_inset_in"],
+            )
+            total += count * DECK_TYPE["body_pt"] * 1.2 * 0.86 / 72 + 2 / 72
         if total <= height_in:
             return width
     return STANDARD_BODY_WIDTHS[0]
@@ -1058,7 +1101,7 @@ def _place_visuals(
             )
         )
     caption_h = max(caption_heights)
-    image_h = max(0.8, height - caption_h)
+    image_h = max(SPACING["min_visual_image_height_in"], height - caption_h)
     for index, visual_id in enumerate(visual_ids):
         asset = assets.get(visual_id)
         if asset is None:
@@ -1088,13 +1131,13 @@ def _place_visuals(
         _add_text(
             slide,
             x=cell_x,
-            y=y + draw_h + 0.03,
+            y=y + draw_h + SPACING["caption_gap_in"],
             w=cell_w,
             h=caption_h,
             text=_visual_meta(asset, figure_numbers[(page, visual_id)]),
             font_pt=CAPTION_FONT_PT,
             bold=False,
-            color=MUTED,
+            color=INK_MUTED,
             name=f"visual-meta:{asset.id}",
             line_spacing=1.0,
         )
@@ -1103,26 +1146,26 @@ def _place_visuals(
 def _render_footer(slide: Any, plan: SlidePlan, report: DeckReport) -> None:
     _add_text(
         slide,
-        x=0.65,
-        y=7.12,
-        w=10.6,
-        h=0.25,
+        x=SPACING["footer_x_in"],
+        y=SPACING["footer_y_in"],
+        w=SPACING["footer_width_in"],
+        h=SPACING["footer_height_in"],
         text=_footer_text(),
-        font_pt=12,
+        font_pt=DECK_TYPE["footer_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="footer",
     )
     _add_text(
         slide,
-        x=11.5,
-        y=7.12,
-        w=1.15,
-        h=0.25,
+        x=SPACING["page_number_x_in"],
+        y=SPACING["page_number_y_in"],
+        w=SPACING["page_number_width_in"],
+        h=SPACING["page_number_height_in"],
         text=str(plan.page),
-        font_pt=12,
+        font_pt=DECK_TYPE["footer_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="page-number",
         align=PP_ALIGN.RIGHT,
     )
@@ -1170,7 +1213,11 @@ def _references_texts(plan: SlidePlan) -> dict[str, str]:
     groups: list[list[str]] = [[], []]
     heights = [0, 0]
     for ref in plan.content:
-        lines = _estimate_lines(ref, font_pt=REFERENCES_FONT_PT, width_in=4.34)
+        lines = _estimate_lines(
+            ref,
+            font_pt=REFERENCES_FONT_PT,
+            width_in=SPACING["references_column_width_in"],
+        )
         index = heights.index(min(heights))
         groups[index].append(ref)
         heights[index] += lines
@@ -1189,29 +1236,29 @@ def _short_source(source: str) -> str:
     return Path(path).name
 
 
-def _visible_source(source: str) -> str:
-    """Return a reader-facing provenance label with no paths or internal ids."""
-
-    path = source.partition("#")[0]
-    name = Path(path).name
-    if name == "deck_numbers.json":
-        return "彙總報告"
-    if name == "visuals.py":
-        return "視覺產生器"
-    if path.endswith(".md"):
-        return "整備文件"
-    return "可重現資料"
-
-
 def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
-    measure = f"n={asset.n}，{asset.units}" if asset.type == DATA_CHART_TYPE else "示意圖"
-    return (
-        f"圖 {figure_number} ｜ {asset.caption} ｜ {measure} ｜ "
-        f"來源：{_visible_source(asset.source)}"
-    )
+    # 中繼資料依語意分行：第一行只放圖說，第二行放樣本數／單位／來源（或
+    # 示意標記／單位／來源），避免渲染後的圖說在「單位」或「模型數」等詞
+    # 中間斷行。
+    lines = [f"圖 {figure_number} ｜ {asset.caption}"]
+    if asset.type == DATA_CHART_TYPE and asset.n is not None and asset.units:
+        count_label = asset.count_label or "樣本數"
+        lines.append(
+            f"{count_label} {asset.n}；單位：{asset.units} ｜ 來源：{figure_source(asset.path)}"
+        )
+        return "\n".join(lines)
+    detail: list[str] = []
+    if asset.synthetic or asset.type == "synthetic_pose":
+        detail.append("示意圖（非參與者資料）")
+    if asset.units:
+        detail.append(f"單位：{asset.units}")
+    if detail:
+        lines.append(" ｜ ".join(detail))
+    lines.append(f"來源：{figure_source(asset.path)}")
+    return "\n".join(lines)
 
 
-CAPTION_FONT_PT = 12
+CAPTION_FONT_PT = DECK_TYPE["caption_pt"]
 
 
 def _caption_height(text: str, *, width_in: float) -> float:
@@ -1300,8 +1347,8 @@ def _add_text(
     frame.vertical_anchor = MSO_ANCHOR.TOP
     frame.margin_left = Inches(SLIDE_CONTENT_PADDING_IN)
     frame.margin_right = Inches(SLIDE_CONTENT_PADDING_IN)
-    frame.margin_top = Inches(0.01)
-    frame.margin_bottom = Inches(0.01)
+    frame.margin_top = Inches(SPACING["text_frame_margin_vertical_in"])
+    frame.margin_bottom = Inches(SPACING["text_frame_margin_vertical_in"])
     lines = text.split("\n")
     for index, line in enumerate(lines):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
@@ -1323,7 +1370,7 @@ def _add_bullets(
     w: float,
     h: float,
     name: str = "body",
-    font_pt: int = 18,
+    font_pt: int = DECK_TYPE["body_pt"],
     line_spacing: float = 0.86,
 ) -> None:
     shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -1334,8 +1381,8 @@ def _add_bullets(
     frame.vertical_anchor = MSO_ANCHOR.TOP
     frame.margin_left = Inches(SLIDE_CONTENT_PADDING_IN)
     frame.margin_right = Inches(SLIDE_CONTENT_PADDING_IN)
-    frame.margin_top = Inches(0.01)
-    frame.margin_bottom = Inches(0.01)
+    frame.margin_top = Inches(SPACING["text_frame_margin_vertical_in"])
+    frame.margin_bottom = Inches(SPACING["text_frame_margin_vertical_in"])
     for index, line in enumerate(lines):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         paragraph.level = 0
@@ -1639,9 +1686,9 @@ def audit_pdf_sections(
             asset = assets.get(visual_id)
             if asset is None:
                 continue
-            caption = _squash_text(_visual_meta(asset, figure_numbers[(slide.page, visual_id)]))
-            if caption and caption in squashed:
-                squashed = squashed.replace(caption, "", 1)
+            meta = _visual_meta(asset, figure_numbers[(slide.page, visual_id)])
+            text = _strip_wrapped_caption(text, meta)
+            squashed = _squash_text(text)
         if slide.content and slide.section not in {"cover", "toc", "closing", "references"}:
             for label, expected_line in (("first", slide.content[0]), ("last", slide.content[-1])):
                 squashed_line = _squash_text(expected_line)
@@ -1660,6 +1707,35 @@ def audit_pdf_sections(
 
 def _squash_text(text: str) -> str:
     return "".join(text.split())
+
+
+def _strip_wrapped_caption(text: str, caption: str) -> str:
+    """剝除圖說文字，即使 PDF 擷取把它斷行或穿插在正文行之間。"""
+
+    target = _squash_text(caption)
+    if not target:
+        return text
+    collected = ""
+    out_lines: list[str] = []
+    for line in text.splitlines(keepends=True):
+        newline = "\n" if line.endswith("\n") else ""
+        body = line[:-1] if newline else line
+        if newline and body.endswith("\r"):
+            body = body[:-1]
+        if collected != target:
+            match = re.match(r"^(.*)(\s{2,})(\S.*)$", body)
+            if match is not None:
+                candidate = _squash_text(match.group(3))
+                if candidate and target.startswith(collected + candidate):
+                    collected += candidate
+                    body = match.group(1)
+            else:
+                candidate = _squash_text(body)
+                if candidate and target.startswith(collected + candidate):
+                    collected += candidate
+                    body = ""
+        out_lines.append(body + newline)
+    return "".join(out_lines)
 
 
 def _audit_toc(
@@ -1836,18 +1912,27 @@ def _audit_typography(
             if not sizes:
                 continue
             smallest = min(sizes)
-            if shape.name == "title" and smallest < 28:
-                problems.append(f"p{index} title font {smallest:g}pt is below 28pt")
+            if shape.name == "title" and smallest < DECK_TYPE["title_min_pt"]:
+                problems.append(
+                    f"p{index} title font {smallest:g}pt is below {DECK_TYPE['title_min_pt']}pt"
+                )
             elif shape.name.startswith("body"):
-                minimum = REFERENCES_MIN_FONT_PT if slide_plan.section == "references" else 18
+                minimum = (
+                    REFERENCES_MIN_FONT_PT
+                    if slide_plan.section == "references"
+                    else DECK_TYPE["body_min_pt"]
+                )
                 if smallest < minimum:
                     problems.append(
                         f"p{index} {shape.name} font {smallest:g}pt is below {minimum}pt"
                     )
             elif (
                 shape.name in {"footer", "provenance"} or shape.name.startswith("visual-meta")
-            ) and smallest < 12:
-                problems.append(f"p{index} {shape.name} font {smallest:g}pt is below 12pt")
+            ) and smallest < DECK_TYPE["footnote_min_pt"]:
+                problems.append(
+                    f"p{index} {shape.name} font {smallest:g}pt is below "
+                    f"{DECK_TYPE['footnote_min_pt']}pt"
+                )
     return not problems, "; ".join(problems) or "title, body, and footnote sizes meet the spec"
 
 
@@ -2184,6 +2269,7 @@ def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
             path=str(row["path"]),
             caption=str(row["caption"]),
             n=row["n"] if isinstance(row.get("n"), int) else None,
+            count_label=str(row["count_label"]) if row.get("count_label") else None,
             units=str(row["units"]) if row.get("units") else None,
             takeaway=str(row["takeaway"]) if row.get("takeaway") else None,
             width_px=int(row["width_px"]),

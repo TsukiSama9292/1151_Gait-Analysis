@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 from collections.abc import Mapping
@@ -25,6 +26,7 @@ from gait_analysis.deck import (
     registry_from_payload,
 )
 from gait_analysis.errors import StageError
+from gait_analysis.manifest import sha256_file
 from gait_analysis.report import (
     CANONICAL_PAGE_PLAN,
     CONTENT_SECTIONS,
@@ -37,7 +39,9 @@ from gait_analysis.report import (
     TocEntry,
     assign_toc_pages,
     format_number,
+    report_from_payload,
 )
+from gait_analysis.speaker_script import script_claims
 from gait_analysis.visuals import VisualAsset, VisualRegistry
 
 PDF_TOOLS = ("soffice", "pdfinfo", "pdftotext")
@@ -55,23 +59,26 @@ UV_LOCK_SHA256 = "c" * 64
 REPORT_SHA256 = "f" * 64
 REPORT_PATH = "results/deck_numbers.json"
 VISUALS_PATH = "results/visual_assets.json"
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # One asset per canonical layout slot. Reused ids are listed once.
 ASSET_SECTIONS = {
     "cover_camera_view": "cover",
     "synthetic_skeleton": "older_adults",
-    "pipeline_diagram": "methods",
+    "methods_evolution": "methods",
     "model_disagreement": "why_trust",
     "per_subject_errors": "accuracy",
-    "three_act_map": "before_after",
+    "before_after_comparison": "before_after",
+    "three_act_map": "timeline",
     "dataset_readiness_matrix": "data",
     "mae_dot_plot": "accuracy",
     "reliability_ranking": "reliability",
     "calibration_bins": "reliability",
     "coverage_curve": "limitations",
     "transport_dumbbell": "robustness",
-    "agreement_scatter": "robustness",
-    "trust_boundary": "positioning",
+    "stress_window_summary": "robustness",
+    "trust_boundary": "conclusion",
+    "positioning_comparison": "positioning",
     "calibration_loo_diagram": "questions",
     "calibration_intervals_80": "calibration",
     "calibration_per_participant": "backup_thresholds",
@@ -80,6 +87,7 @@ ASSET_SECTIONS = {
     "weight_oof_comparison": "weights",
     "trust_checklist": "checklist",
     "provenance_manifest": "references",
+    "glossary_panel": "backup_glossary",
 }
 DATA_CHART_IDS = {
     "model_disagreement",
@@ -89,7 +97,7 @@ DATA_CHART_IDS = {
     "calibration_bins",
     "reliability_ranking",
     "coverage_curve",
-    "agreement_scatter",
+    "stress_window_summary",
     "transport_dumbbell",
     "calibration_intervals_80",
     "calibration_per_participant",
@@ -102,24 +110,24 @@ VISUALS_BY_SECTION = {
     "toc": (),
     "older_adults": ("synthetic_skeleton",),
     "why_trust": ("model_disagreement", "per_subject_errors"),
-    "before_after": ("three_act_map",),
-    "timeline": ("pipeline_diagram",),
+    "before_after": ("before_after_comparison",),
+    "timeline": ("three_act_map",),
     "questions": ("calibration_loo_diagram",),
     "data": ("dataset_readiness_matrix",),
-    "methods": ("pipeline_diagram",),
+    "methods": ("methods_evolution",),
     "accuracy": ("mae_dot_plot", "per_subject_errors"),
     "reliability": ("reliability_ranking", "calibration_bins"),
-    "robustness": ("transport_dumbbell", "agreement_scatter"),
+    "robustness": ("transport_dumbbell", "stress_window_summary"),
     "calibration": ("calibration_intervals_80", "calibration_tradeoff_80_90"),
     "weights": ("weight_oof_comparison", "weight_simplex_grid"),
-    "positioning": ("trust_boundary",),
+    "positioning": ("positioning_comparison",),
     "checklist": ("trust_checklist",),
     "limitations": ("coverage_curve",),
     "conclusion": ("trust_boundary",),
     "references": ("provenance_manifest",),
     "closing": (),
     "backup_thresholds": ("calibration_per_participant",),
-    "backup_glossary": ("coverage_curve",),
+    "backup_glossary": ("glossary_panel",),
 }
 SECTION_CONTENT = {
     "cover": ("從姿勢估計到步態測量",),
@@ -336,12 +344,13 @@ def _asset(asset_id: str, section: str, png: Path, sha256: str) -> VisualAsset:
         source="results/deck_numbers.json#methods[P2]",
         license="repo-internal",
         sha256=sha256,
-        alt_text="Illustrative synthetic test visual with no participant data.",
-        synthetic=True,
+        alt_text="示意圖（非參與者資料）：測試用合成視覺。",
+        synthetic=not is_chart,
         path=str(png),
-        caption="P2 每位受試者的絕對步頻誤差與 95% CI（steps/min）",
+        caption="測試用步頻誤差圖說（steps/min）",
         n=3 if is_chart else None,
-        units="steps/min" if is_chart else None,
+        count_label="participants" if is_chart else None,
+        units="steps/min" if is_chart else "無量測單位",
         takeaway="測試圖表的重點說明。" if is_chart else None,
         width_px=1280,
         height_px=720,
@@ -584,7 +593,7 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
             section = replace(
                 section,
                 visual_ids=tuple(
-                    visual for visual in section.visual_ids if visual != "agreement_scatter"
+                    visual for visual in section.visual_ids if visual != "stress_window_summary"
                 ),
             )
         sections.append(section)
@@ -903,6 +912,49 @@ def test_pdf_sections_check_every_page_title(valid_build) -> None:
 
 
 @requires_pdf_tools
+def test_visual_metadata_uses_semantic_line_breaks(png: Path) -> None:
+    from gait_analysis.deck import _estimate_lines, _visual_meta
+
+    assets = {asset.id: asset for asset in _registry(png).assets}
+    chart = _visual_meta(assets["mae_dot_plot"], 10).splitlines()
+    assert chart == [
+        "圖 10 ｜ 測試用步頻誤差圖說（steps/min）",
+        "participants 3；單位：steps/min ｜ 來源：彙總報告",
+    ]
+    assert _estimate_lines("\n".join(chart), font_pt=12, width_in=6.015) == 2
+    synthetic = _visual_meta(assets["methods_evolution"], 9).splitlines()
+    assert synthetic == [
+        "圖 9 ｜ 測試用步頻誤差圖說（steps/min）",
+        "示意圖（非參與者資料） ｜ 單位：無量測單位",
+        "來源：彙總報告",
+    ]
+
+
+def test_canonical_pair_chart_captions_fit_two_lines() -> None:
+    from gait_analysis.deck import _estimate_lines, _visual_meta
+
+    payload = json.loads((REPO_ROOT / "results" / "visual_assets.json").read_text("utf-8"))
+    assets = {item["id"]: VisualAsset(**item) for item in payload["assets"]}
+    pair_figures = (
+        ("model_disagreement", 3),
+        ("per_subject_errors", 4),
+        ("mae_dot_plot", 10),
+        ("per_subject_errors", 11),
+        ("reliability_ranking", 12),
+        ("calibration_bins", 13),
+        ("transport_dumbbell", 14),
+        ("stress_window_summary", 15),
+        ("calibration_intervals_80", 16),
+        ("calibration_tradeoff_80_90", 17),
+        ("weight_oof_comparison", 18),
+        ("weight_simplex_grid", 19),
+    )
+    for asset_id, figure_number in pair_figures:
+        meta = _visual_meta(assets[asset_id], figure_number)
+        assert len(meta.splitlines()) == 2, asset_id
+        assert _estimate_lines(meta, font_pt=12, width_in=6.015) == 2, asset_id
+
+
 def test_pdf_sections_tolerates_a_caption_between_wrapped_body_lines(valid_build, png) -> None:
     from gait_analysis.deck import _figure_numbers, _visual_meta
 
@@ -916,6 +968,32 @@ def test_pdf_sections_tolerates_a_caption_between_wrapped_body_lines(valid_build
     body = methods.content[-1]
     midpoint = len(body) // 2
     texts[methods.page - 1] += f"\n{body[:midpoint]}\n{caption}\n{body[midpoint:]}"
+
+    ok, detail = audit_pdf_sections(texts, report, plan, registry=registry)
+    assert ok, detail
+
+
+@requires_pdf_tools
+def test_pdf_sections_tolerates_a_caption_wrapped_between_body_lines(valid_build, png) -> None:
+    from gait_analysis.deck import _figure_numbers, _visual_meta
+
+    report = _report()
+    plan = valid_build.plan
+    registry = _registry(png)
+    texts = _plan_page_texts(report, plan)
+    methods = next(slide for slide in plan if slide.section == "methods")
+    asset = next(asset for asset in registry.assets if asset.id in methods.visual_ids)
+    caption = _visual_meta(asset, _figure_numbers(plan)[(methods.page, asset.id)])
+    first_body = methods.content[0]
+    last_body = methods.content[-1]
+    body_split = len(first_body) // 2
+    caption_split = max(1, len(caption) // 2)
+    # PDF 擷取可能把折行的本文與折行的圖說交錯輸出；實際內容仍完整存在。
+    texts[methods.page - 1] = (
+        f"{methods.title}\n{methods.takeaway}\n"
+        f"{first_body[:body_split]}\n{caption[:caption_split]}\n"
+        f"{first_body[body_split:]}\n{caption[caption_split:]}\n{last_body}"
+    )
 
     ok, detail = audit_pdf_sections(texts, report, plan, registry=registry)
     assert ok, detail
@@ -1188,6 +1266,7 @@ def test_registry_from_payload_decodes_assets(png: Path) -> None:
                 "path": asset.path,
                 "caption": asset.caption,
                 "n": asset.n,
+                "count_label": asset.count_label,
                 "units": asset.units,
                 "takeaway": asset.takeaway,
                 "width_px": asset.width_px,
@@ -1252,3 +1331,54 @@ def test_references_slide_preserves_the_registered_numbered_list() -> None:
     assert references_slide.content == report_references
     assert references_slide.title == SECTION_TITLES["references"]
     assert references_slide.takeaway == "核心 IEEE 書目；完整清單見論文與 README。"
+
+
+@requires_pdf_tools
+def test_canonical_report_and_committed_visuals_pass_every_qa_gate(tmp_path: Path) -> None:
+    report_path = REPO_ROOT / "results" / "deck_numbers.json"
+    visuals_path = REPO_ROOT / "results" / "visual_assets.json"
+    report = report_from_payload(json.loads(report_path.read_text(encoding="utf-8")))
+    registry = registry_from_payload(json.loads(visuals_path.read_text(encoding="utf-8")))
+
+    build = build_deck(
+        report,
+        registry,
+        PAGE_PLAN,
+        out_dir=tmp_path,
+        repo_root=REPO_ROOT,
+        generated_at_utc="2026-12-04T00:00:00+00:00",
+        deck_git_commit=report.provenance.code_commit,
+        deck_git_dirty=True,
+        uv_lock_sha256=report.provenance.uv_lock_sha256,
+        source_report_sha256=sha256_file(report_path),
+        source_report_path=registry.source_report_path,
+        source_visuals_sha256=sha256_file(visuals_path),
+        source_visuals_path=VISUALS_PATH,
+        identity=DEFAULT_IDENTITY,
+        basename="canonical-check",
+        claims=script_claims(report),
+        allow_dirty=True,
+    )
+
+    assert len(build.plan) == TOTAL_PAGES
+    assert build.pdf_page_count == TOTAL_PAGES
+    assert all(check.ok for check in build.qa), [check for check in build.qa if not check.ok]
+    prs = Presentation(build.pptx_path)
+    assert len(prs.slides) == TOTAL_PAGES
+    visible_text = "\n".join(
+        shape.text_frame.text
+        for slide in prs.slides
+        for shape in slide.shapes
+        if shape.has_text_frame
+    )
+    assert "None" not in visible_text
+    pictures = [
+        (index, shape)
+        for index, slide in enumerate(prs.slides, start=1)
+        for shape in slide.shapes
+        if shape.shape_type == MSO_SHAPE_TYPE.PICTURE
+    ]
+    assert pictures
+    for page, picture in pictures:
+        description = picture._element.nvPicPr.cNvPr.get("descr", "")
+        assert description.strip(), f"p{page} picture has no alt text"

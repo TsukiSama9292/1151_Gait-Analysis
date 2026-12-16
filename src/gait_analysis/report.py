@@ -320,11 +320,11 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     },
     "before_after": {
         "content": ((0, 1, 2),),
-        "visuals": (("three_act_map",),),
+        "visuals": (("before_after_comparison",),),
     },
     "timeline": {
         "content": ((0, 1, 2, 3),),
-        "visuals": (("pipeline_diagram",),),
+        "visuals": (("three_act_map",),),
     },
     "questions": {
         "content": ((0, 1, 2, 3),),
@@ -336,7 +336,7 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     },
     "methods": {
         "content": ((0, 1, 2, 3),),
-        "visuals": (("pipeline_diagram",),),
+        "visuals": (("methods_evolution",),),
     },
     "accuracy": {
         "content": ((0, 1, 2, 3),),
@@ -348,7 +348,7 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     },
     "robustness": {
         "content": ((0, 1, 2, 3),),
-        "visuals": (("transport_dumbbell", "agreement_scatter"),),
+        "visuals": (("transport_dumbbell", "stress_window_summary"),),
     },
     "calibration": {
         "content": ((0, 1, 2, 3),),
@@ -360,7 +360,7 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     },
     "positioning": {
         "content": ((0, 1, 2, 3),),
-        "visuals": (("trust_boundary",),),
+        "visuals": (("positioning_comparison",),),
     },
     "checklist": {
         "content": ((0, 1, 2),),
@@ -384,7 +384,7 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     },
     "backup_glossary": {
         "content": ((0, 1, 2, 3, 4),),
-        "visuals": (("coverage_curve",),),
+        "visuals": (("glossary_panel",),),
     },
 }
 
@@ -3921,21 +3921,21 @@ def _weights_summary(
         numbers,
         "weights_grid_weight_alphapose",
         grid.fold_weights_mean.alphapose,
-        "None",
+        None,
         _source(artifact, "grid.fold_weights.mean.Alphapose"),
     )
     _record(
         numbers,
         "weights_grid_weight_detectron",
         grid.fold_weights_mean.detectron,
-        "None",
+        None,
         _source(artifact, "grid.fold_weights.mean.Detectron"),
     )
     _record(
         numbers,
         "weights_grid_weight_openpose",
         grid.fold_weights_mean.openpose,
-        "None",
+        None,
         _source(artifact, "grid.fold_weights.mean.OpenPose"),
     )
 
@@ -4128,21 +4128,21 @@ def _weights_summary(
         numbers,
         "weights_full_sample_weight_alphapose",
         full_sample_weights.alphapose,
-        "None",
+        None,
         _source(artifact, "grid.full_sample_selection.weights.Alphapose"),
     )
     _record(
         numbers,
         "weights_full_sample_weight_detectron",
         full_sample_weights.detectron,
-        "None",
+        None,
         _source(artifact, "grid.full_sample_selection.weights.Detectron"),
     )
     _record(
         numbers,
         "weights_full_sample_weight_openpose",
         full_sample_weights.openpose,
-        "None",
+        None,
         _source(artifact, "grid.full_sample_selection.weights.OpenPose"),
     )
     surface = tuple(
@@ -5844,14 +5844,14 @@ def _sections(
                 transport.source,
                 agreement_source,
             ),
-            ("three_act_map",),
+            ("before_after_comparison",),
             numbers,
         ),
         _section(
             "timeline",
             timeline_content,
             (dataset.source, scope.source),
-            ("pipeline_diagram",),
+            ("three_act_map",),
             numbers,
         ),
         _section(
@@ -5879,7 +5879,7 @@ def _sections(
             "methods",
             methods_content,
             (dataset.source, scope.source, stress.source, window_source, transport.source),
-            ("pipeline_diagram",),
+            ("methods_evolution",),
             numbers,
         ),
         _section(
@@ -5900,11 +5900,7 @@ def _sections(
             "robustness",
             robustness_content,
             (stress.source, transport.source, agreement_source, window_source),
-            (
-                ("transport_dumbbell",)
-                if agreement is None
-                else ("transport_dumbbell", "agreement_scatter")
-            ),
+            ("transport_dumbbell", "stress_window_summary"),
             numbers,
         ),
         _section(
@@ -5925,7 +5921,7 @@ def _sections(
             "positioning",
             positioning_content,
             (dataset.source, scope.source, reliability.source, coverage.source, transport.source),
-            ("trust_boundary",),
+            ("positioning_comparison",),
             numbers,
         ),
         _section(
@@ -5981,7 +5977,7 @@ def _sections(
             "backup_glossary",
             backup_glossary_content,
             (dataset.source, calibration.source, coverage.source, transport.source),
-            ("coverage_curve",),
+            ("glossary_panel",),
             numbers,
         ),
     )
