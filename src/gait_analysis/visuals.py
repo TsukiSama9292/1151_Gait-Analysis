@@ -54,7 +54,6 @@ from .visual_theme import (  # noqa: E402
     OUTCOME_COLORS,
     PAIR_CHART_TYPE,
     PALETTE,
-    PANEL_CHART_TYPE,
     QUALITY_COLORS,
     READINESS_COLORS,
     SIDE_COLORS,
@@ -127,18 +126,6 @@ _CHECKLIST_ITEM_LABELS: Mapping[str, str] = {
     "模型選擇": "模型選擇",
     "跨模型一致": "跨模型一致",
     "相機視角與場域": "相機視角與場域",
-}
-_ARTIFACT_LABELS: Mapping[str, str] = {
-    "internal": "核心誤差結果",
-    "reliability": "可靠度分析",
-    "fusion": "融合結果",
-    "stress_pose": "姿勢壓力測試",
-    "transport": "跨相機移轉",
-    "calibration": "校準區間",
-    "weights": "權重探索",
-    "window_sweep": "視窗長度掃描",
-    "camera_stratified": "相機分層",
-    "agreement": "模型一致度",
 }
 _STRESS_FAMILY_ORDER: tuple[str, ...] = (
     "reference",
@@ -401,7 +388,7 @@ def build_visual_assets(
             source="report panel config",
             alt_text="模型一致度面板不可用，因此不顯示代表片段的模型步頻比較圖。",
             caption="代表片段面板停用（沒有模型分歧資料）",
-            units="模型比較（無量測單位）",
+            units="模型比較",
             takeaway="沒有模型一致度面板時，不展示模型分歧。",
         )
     _render_subject_errors(report, out_dir / "subject_errors_p2.png")
@@ -517,7 +504,7 @@ def build_visual_assets(
         ),
         caption="提案與期末階段對照示意：研究問題、資料、方法與結果",
         synthetic=True,
-        units="研究設計（無量測單位）",
+        units="研究設計",
         takeaway="同樣的資料與模型，結論從「誰比較準」變成「什麼時候不能報」。",
     )
     _render_three_act_map(out_dir / "three_act_map.png")
@@ -533,7 +520,7 @@ def build_visual_assets(
         ),
         caption="研究設計流程示意：三幕與判定規則",
         synthetic=True,
-        units="研究流程（無量測單位）",
+        units="研究流程",
         takeaway="三幕依序回答排名、邊界與調整後結果，判定規則事先寫好。",
     )
     _render_trust_boundary(out_dir / "trust_boundary.png")
@@ -549,7 +536,7 @@ def build_visual_assets(
         ),
         caption="可信邊界示意：點估計→區間→可行動的報告",
         synthetic=True,
-        units="決策邊界（無量測單位）",
+        units="決策邊界",
         takeaway="當資料、校準或場域不足時，停止報告比給出一個漂亮數字更誠實。",
     )
     _render_positioning_comparison(out_dir / "positioning_comparison.png")
@@ -567,7 +554,7 @@ def build_visual_assets(
         ),
         caption="研究定位對照示意：既有基礎與本研究的不同",
         synthetic=True,
-        units="研究定位（無量測單位）",
+        units="研究定位",
         takeaway="信心分數與跨模型比較不是本研究提出；差異在組合訊號、停止報告條件與共同評估框架。",
     )
     primary_80 = report.calibration.primary.target(0.8)
@@ -590,7 +577,7 @@ def build_visual_assets(
         ),
         caption=(f"四問題與留一參與者校準設計：{primary_80.n_participants} 人輪流留出（示意）"),
         synthetic=True,
-        units="校準設計（無量測單位）",
+        units="校準設計",
         takeaway="每個人當一次留出者；區間寬度只由其他人的殘差決定。",
     )
     _render_calibration_intervals_80(report, out_dir / "calibration_intervals_80.png")
@@ -711,7 +698,7 @@ def build_visual_assets(
         ),
         caption="相機視角示意：側面（矢狀面）與正面（冠狀面）",
         synthetic=True,
-        units="相機視角（無量測單位）",
+        units="相機視角",
         takeaway="側面看步長與步幅，正面看步寬與左右搖擺；不同視角不能混成同一個數字。",
     )
 
@@ -725,7 +712,7 @@ def build_visual_assets(
         alt_text=_methods_evolution_alt(report),
         caption="方法演進示意：四層設計與九階段管線",
         synthetic=True,
-        units="方法層次（無量測單位）",
+        units="方法層次",
         takeaway=_methods_evolution_takeaway(report),
     )
     _render_synthetic_skeleton(out_dir / "synthetic_skeleton.png")
@@ -741,7 +728,7 @@ def build_visual_assets(
         ),
         caption="合成骨架動作相位示意：腳跟著地、支撐中期、腳尖離地",
         synthetic=True,
-        units="合成示意（無量測單位）",
+        units="合成示意",
         takeaway="同一個動作、不同姿勢模型可能給出不同步頻。",
     )
     _render_checklist(report, out_dir / "trust_checklist.png")
@@ -753,20 +740,8 @@ def build_visual_assets(
         source="results/deck_numbers.json#checklist",
         alt_text=_checklist_alt(report),
         caption=f"可信使用檢查表：{len(report.checklist)} 個條件、報告動作與證據等級",
-        units="檢查表（無量測單位）",
+        units="檢查表",
         takeaway="報告數字必須同時帶品質旗標、不確定性與適用邊界。",
-    )
-    _render_provenance(report, out_dir / "provenance_manifest.png")
-    builder.add(
-        asset_id="provenance_manifest",
-        section="references",
-        asset_type="data_structure",
-        path=out_dir / "provenance_manifest.png",
-        source="results/deck_numbers.json#provenance",
-        alt_text=_provenance_alt(report),
-        caption="報告執行紀錄與核心產物雜湊（路徑已遮蔽）",
-        units="報告溯源（無量測單位）",
-        takeaway="每個結果都能回溯到程式提交、設定、模型與輸入雜湊。",
     )
     _render_glossary_panel(out_dir / "glossary_panel.png")
     builder.add(
@@ -784,7 +759,7 @@ def build_visual_assets(
         ),
         caption="名詞釋義示意：步頻、誤差、共形預測與邊界",
         synthetic=True,
-        units="名詞釋義（無量測單位）",
+        units="名詞釋義",
         takeaway="步頻、平均絕對誤差、共形預測、共同失效與跨相機外推的定義都列在這裡。",
     )
 
@@ -3795,148 +3770,6 @@ def _render_checklist(report: ReportData, path: Path) -> None:
     _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
 
 
-def _render_provenance(report: ReportData, path: Path) -> None:
-    ct = PANEL_CHART_TYPE
-    fig, _ = _new_fig(
-        height=SPACING["provenance_panel_height_in"],
-        width=SPACING["provenance_panel_width_in"],
-        type_map=ct,
-    )
-    fig.clf()
-    ax = fig.add_axes((0.0, 0.0, 1.0, 1.0))
-    ax.set_xlim(0.0, 1.0)
-    ax.set_ylim(0.0, 1.0)
-    ax.axis("off")
-    fig.patch.set_facecolor(PALETTE["canvas"])
-    ax.set_facecolor(PALETTE["canvas"])
-    _fig_title(fig, "報告執行紀錄與產物雜湊", x=0.07, y=0.968, type_map=ct)
-
-    provenance = report.provenance
-    margin = 0.07
-    right_edge = 1.0 - margin
-    ax.plot(
-        [margin, right_edge],
-        [0.925, 0.925],
-        color=PALETTE["line_soft"],
-        linewidth=1.0,
-    )
-    ax.text(
-        margin,
-        0.893,
-        "報告執行紀錄",
-        ha="left",
-        va="center",
-        fontsize=ct["panel_title_pt"],
-        fontweight="bold",
-        color=PALETTE["primary"],
-    )
-
-    run_prefix, separator, run_suffix = provenance.run_id.partition("-")
-    run_lines = (run_prefix, f"{separator}{run_suffix}") if separator else (run_prefix,)
-    generated = provenance.generated_at_utc
-    try:
-        from datetime import datetime
-
-        parsed = datetime.fromisoformat(generated.replace("Z", "+00:00"))
-        generated_label = parsed.strftime("%Y-%m-%d %H:%M UTC")
-    except ValueError:
-        generated_label = generated
-    rows: tuple[tuple[str, tuple[str, ...]], ...] = (
-        ("執行編號", run_lines),
-        ("程式提交", (f"{provenance.code_commit[:12]}…",)),
-        ("設定雜湊", (f"{provenance.config_sha256[:12]}…",)),
-        ("套件鎖定雜湊", (f"{provenance.uv_lock_sha256[:12]}…",)),
-        ("產生時間", (generated_label,)),
-    )
-    label_y = 0.846
-    for label, values in rows:
-        ax.text(
-            margin,
-            label_y,
-            label,
-            ha="left",
-            va="center",
-            fontsize=ct["annotation_pt"],
-            color=PALETTE["ink_muted"],
-        )
-        value_y = label_y - 0.031
-        for value in values:
-            ax.text(
-                margin,
-                value_y,
-                value,
-                ha="left",
-                va="center",
-                fontsize=ct["body_pt"],
-                color=PALETTE["ink"],
-            )
-            value_y -= 0.030
-        label_y -= 0.038 + 0.031 * len(values)
-
-    ax.plot(
-        [margin, right_edge],
-        [label_y + 0.010, label_y + 0.010],
-        color=PALETTE["line_soft"],
-        linewidth=1.0,
-    )
-    section_y = label_y - 0.020
-    ax.text(
-        margin,
-        section_y,
-        "核心產物雜湊（前 12 碼）",
-        ha="left",
-        va="center",
-        fontsize=ct["panel_title_pt"],
-        fontweight="bold",
-        color=PALETTE["primary"],
-    )
-
-    artifacts = provenance.artifacts
-    column_x = (margin, 0.53)
-    columns = 2
-    rows_count = max(1, (len(artifacts) + columns - 1) // columns)
-    top_y = section_y - 0.052
-    bottom_limit = 0.085
-    row_step = min(0.060, (top_y - bottom_limit) / max(rows_count, 1))
-    for index, ref in enumerate(artifacts):
-        column = index // rows_count
-        row = index % rows_count
-        if column >= columns:
-            break
-        x = column_x[column]
-        y = top_y - row * row_step
-        label = _ARTIFACT_LABELS.get(ref.artifact, ref.artifact)
-        ax.text(
-            x,
-            y,
-            label,
-            ha="left",
-            va="center",
-            fontsize=ct["annotation_medium_pt"],
-            color=PALETTE["ink"],
-        )
-        ax.text(
-            x,
-            y - row_step * 0.46,
-            f"{str(ref.sha256)[:12]}…",
-            ha="left",
-            va="center",
-            fontsize=ct["annotation_pt"],
-            color=PALETTE["ink_muted"],
-        )
-    ax.text(
-        margin,
-        0.103,
-        "路徑已遮蔽；完整雜湊見彙總\n報告資料與執行紀錄。",
-        ha="left",
-        va="top",
-        fontsize=ct["annotation_pt"],
-        color=PALETTE["ink_muted"],
-        linespacing=1.18,
-    )
-    _save(fig, path, adjust=False, type_map=ct)
-
-
 def _render_disabled_panel(path: Path, *, title: str, detail: str) -> None:
     fig, ax = _new_fig()
     ax.axis("off")
@@ -4459,18 +4292,6 @@ def _checklist_alt(report: ReportData) -> str:
     )
 
 
-def _provenance_alt(report: ReportData) -> str:
-    provenance = report.provenance
-    artifact_labels = "、".join(
-        _ARTIFACT_LABELS.get(item.artifact, item.artifact) for item in provenance.artifacts
-    )
-    return (
-        "報告執行紀錄與核心產物雜湊面板：列出執行編號、程式提交與產生時間，"
-        f"以及 {len(provenance.artifacts)} 項核心產物（{artifact_labels}）的雜湊前段；"
-        "路徑已遮蔽，完整雜湊見彙總報告資料與執行紀錄。"
-    )
-
-
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -4637,7 +4458,12 @@ def validate_visual_registry(
     if expected_visual_sections is not None:
         for allowed_sections in expected_visual_sections.values():
             covered.update(allowed_sections)
-    missing = [section for section in CONTENT_SECTIONS if section not in covered]
+    # 參考文獻頁不配圖，不列入視覺覆蓋要求。
+    missing = [
+        section
+        for section in CONTENT_SECTIONS
+        if section != "references" and section not in covered
+    ]
     if missing:
         raise StageError("visuals", f"content sections without a visual: {', '.join(missing)}")
     expected_ids = set(expected_visual_ids or ())

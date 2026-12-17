@@ -123,10 +123,6 @@ COVER_VISUAL_LEFT_IN = SPACING["cover_visual_left_in"]
 COVER_VISUAL_TOP_IN = SPACING["cover_visual_top_in"]
 COVER_VISUAL_WIDTH_IN = SPACING["cover_visual_width_in"]
 COVER_VISUAL_HEIGHT_IN = SPACING["cover_visual_height_in"]
-REFERENCES_VISUAL_LEFT_IN = SPACING["references_visual_left_in"]
-REFERENCES_VISUAL_TOP_IN = SPACING["references_visual_top_in"]
-REFERENCES_VISUAL_WIDTH_IN = SPACING["references_visual_width_in"]
-REFERENCES_VISUAL_HEIGHT_IN = SPACING["references_visual_height_in"]
 # References body size. The spec floors footnotes at 12pt; the 12-entry core
 # IEEE bibliography fits the two-column references slide only at 11pt, so the
 # exception is documented here and floored separately below.
@@ -203,7 +199,6 @@ _TAKEAWAY_TEXT: Mapping[str, tuple[str, ...]] = {
     "checklist": ("任何檢查不通過就停止報告；檢查表不是診斷規則。",),
     "limitations": ("小樣本、單一資料集、沒有外部驗證；不能越過臨床邊界。",),
     "conclusion": ("點估計需要區間；區間需要邊界；邊界需要誠實。",),
-    "references": ("核心 IEEE 書目；完整清單見論文與 README。",),
 }
 
 
@@ -298,8 +293,8 @@ def _takeaway_for(
     group_index: int,
     content: Sequence[str],
 ) -> str | None:
-    if section.startswith("backup_"):
-        # 備用頁只靠「備用」標籤識別，不顯示給講者的操作說明。
+    if section.startswith("backup_") or section == "references":
+        # 備用頁只靠「備用」標籤識別；參考文獻頁不額外放說明行。
         return None
     authored = _TAKEAWAY_TEXT.get(section)
     if authored is not None and group_index < len(authored):
@@ -349,7 +344,7 @@ def _section_groups(
                 )
                 for index in range(count)
             )
-            if any(not visual_ids for _, visual_ids, _ in groups):
+            if section.name != "references" and any(not visual_ids for _, visual_ids, _ in groups):
                 raise StageError("deck", f"canonical layout for {section.name} has an empty visual")
             return groups
     content_groups = _even_groups(len(section.content), count)
@@ -406,6 +401,9 @@ def _validate_page_plan(report: DeckReport, page_plan: DeckPagePlan) -> None:
             )
         if section.name not in CONTENT_SECTIONS:
             continue
+        if section.name == "references":
+            # 參考文獻頁只放書目，不要求登記視覺。
+            continue
         if not section.visual_ids:
             raise StageError("deck", f"content section {section.name} has no registered visual")
 
@@ -419,6 +417,8 @@ def _validate_plan_sections(slides: Sequence[SlidePlan], page_plan: Mapping[str,
     if counts != dict(page_plan):
         raise StageError("deck", f"slide sections do not match the page plan: {counts}")
     for section in CONTENT_SECTIONS:
+        if section == "references":
+            continue
         if visuals[section] < 1:
             raise StageError("deck", f"content section {section} has no visual")
 
@@ -946,18 +946,6 @@ def _render_references(
         name="title",
         font_name=HEADING_FONT_NAME,
     )
-    _add_text(
-        slide,
-        x=SPACING["references_takeaway_x_in"],
-        y=SPACING["references_takeaway_y_in"],
-        w=SPACING["references_takeaway_width_in"],
-        h=SPACING["references_takeaway_height_in"],
-        text=texts["takeaway"],
-        font_pt=DECK_TYPE["takeaway_pt"],
-        bold=False,
-        color=INK_MUTED,
-        name="takeaway",
-    )
     x_positions = (
         SPACING["references_body_left_x_in"],
         SPACING["references_body_right_x_in"],
@@ -977,22 +965,7 @@ def _render_references(
             bold=False,
             color=INK,
             name=name,
-            line_spacing=0.80,
-        )
-    if plan.visual_ids:
-        _place_visuals(
-            slide,
-            plan.visual_ids,
-            assets,
-            area=(
-                REFERENCES_VISUAL_LEFT_IN,
-                REFERENCES_VISUAL_TOP_IN,
-                REFERENCES_VISUAL_WIDTH_IN,
-                REFERENCES_VISUAL_HEIGHT_IN,
-            ),
-            repo_root=repo_root,
-            figure_numbers=figure_numbers,
-            page=plan.page,
+            line_spacing=1.0,
         )
 
 
@@ -1250,10 +1223,8 @@ def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
 
 def _references_texts(plan: SlidePlan) -> dict[str, str]:
     texts = {"title": plan.title}
-    if plan.takeaway:
-        texts["takeaway"] = plan.takeaway
-    # Balance columns by estimated rendered lines (column width 4.14in usable),
-    # not by entry count — early entries are much longer than late ones.
+    # Balance columns by estimated rendered lines at the references column
+    # width, not by entry count — early entries are much longer than late ones.
     groups: list[list[str]] = [[], []]
     heights = [0, 0]
     for ref in plan.content:
@@ -1272,21 +1243,13 @@ def _references_texts(plan: SlidePlan) -> dict[str, str]:
 
 
 def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
-    # 圖說只放圖題與量測資訊（樣本數／單位，或示意標記），不放所謂
-    # 「來源」：這些圖都是本研究由彙總數值重繪，不是外部出處；
-    # 真正的外部引用寫在參考文獻頁，機器溯源留在 manifest。
+    # 圖說只放圖題；資料圖另加樣本數與量測單位。不寫「示意圖（非參與者
+    # 資料）」或「單位：…（無量測單位）」這類後設標籤——合成圖的性質寫在
+    # 圖題與圖面本身，溯源留在 registry 與 manifest。
     lines = [f"圖 {figure_number} ｜ {asset.caption}"]
     if asset.type == DATA_CHART_TYPE and asset.n is not None and asset.units:
         count_label = asset.count_label or "樣本數"
         lines.append(f"{count_label} {asset.n}；單位：{display_unit(asset.units)}")
-        return "\n".join(lines)
-    detail: list[str] = []
-    if asset.synthetic or asset.type == "synthetic_pose":
-        detail.append("示意圖（非參與者資料）")
-    if asset.units:
-        detail.append(f"單位：{display_unit(asset.units)}")
-    if detail:
-        lines.append(" ｜ ".join(detail))
     return "\n".join(lines)
 
 
@@ -1985,9 +1948,13 @@ def _audit_visuals(
             if meta != expected_meta:
                 problems.append(f"p{index} {visual_id}: metadata does not match registry")
     for section in CONTENT_SECTIONS:
+        if section == "references":
+            continue
         if by_section.get(section, 0) < 1:
             problems.append(f"content section {section} has no visual")
-    missing = sorted(set(assets) - used)
+    # provenance_manifest 已退出簡報；尚未重建的舊登記冊仍可能列出它，
+    # 重建後的登記冊不再包含此資產，此排除屆時不再命中。
+    missing = sorted(set(assets) - used - {"provenance_manifest"})
     if missing:
         problems.append(f"registry visuals not used: {', '.join(missing)}")
     return not problems, "; ".join(problems) or f"used {len(used)} registered visuals"

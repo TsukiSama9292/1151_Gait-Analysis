@@ -88,7 +88,6 @@ ASSET_SECTIONS = {
     "weight_simplex_grid": "weights",
     "weight_oof_comparison": "weights",
     "trust_checklist": "checklist",
-    "provenance_manifest": "references",
     "glossary_panel": "backup_glossary",
 }
 DATA_CHART_IDS = {
@@ -126,7 +125,7 @@ VISUALS_BY_SECTION = {
     "checklist": ("trust_checklist",),
     "limitations": ("coverage_curve",),
     "conclusion": ("trust_boundary",),
-    "references": ("provenance_manifest",),
+    "references": (),
     "closing": (),
     "backup_thresholds": ("calibration_per_participant",),
     "backup_glossary": ("glossary_panel",),
@@ -500,7 +499,13 @@ def test_slide_plan_uses_the_canonical_layout() -> None:
     assert all(slide.backup for slide in plan[20:])
     assert not any(slide.backup for slide in plan[:20])
     assert all(slide.title.startswith("備用") for slide in plan[20:])
-    assert all(slide.visual_ids for slide in plan if slide.section in CONTENT_SECTIONS)
+    # 參考文獻頁只放書目，不配圖。
+    assert all(
+        slide.visual_ids
+        for slide in plan
+        if slide.section in CONTENT_SECTIONS and slide.section != "references"
+    )
+    assert next(slide for slide in plan if slide.section == "references").visual_ids == ()
     assert all(not slide.backup for slide in plan[:20])
 
 
@@ -607,6 +612,8 @@ def test_slide_plan_handles_disabled_panels_without_losing_pages() -> None:
     )
     assert len(plan) == TOTAL_PAGES
     for name in CONTENT_SECTIONS:
+        if name == "references":
+            continue
         assert any(slide.visual_ids for slide in plan if slide.section == name), name
 
 
@@ -692,6 +699,17 @@ def test_built_deck_embeds_the_script_lines_and_recovery_marker(
             assert line in notes
         if plan.backup:
             assert "只在被問到時使用" in notes
+
+
+@requires_pdf_tools
+def test_no_synthetic_or_unitless_unit_labels_on_slides(valid_build) -> None:
+    prs = Presentation(valid_build.pptx_path)
+    banned = ("示意圖（非參與者資料）", "無量測單位", "報告執行紀錄", "核心 IEEE 書目")
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if shape.has_text_frame:
+                for phrase in banned:
+                    assert phrase not in shape.text_frame.text
 
 
 @requires_pdf_tools
@@ -1172,10 +1190,7 @@ def test_visual_metadata_uses_semantic_line_breaks(png: Path) -> None:
     ]
     assert _estimate_lines("\n".join(chart), font_pt=12, width_in=6.015) == 2
     synthetic = _visual_meta(assets["methods_evolution"], 9).splitlines()
-    assert synthetic == [
-        "圖 9 ｜ 測試用步頻誤差圖說（步／分鐘）",
-        "示意圖（非參與者資料） ｜ 單位：無量測單位",
-    ]
+    assert synthetic == ["圖 9 ｜ 測試用步頻誤差圖說（步／分鐘）"]
 
 
 def test_canonical_pair_chart_captions_fit_two_lines() -> None:
@@ -1616,7 +1631,8 @@ def test_references_slide_preserves_the_registered_numbered_list() -> None:
 
     assert references_slide.content == report_references
     assert references_slide.title == SECTION_TITLES["references"]
-    assert references_slide.takeaway == "核心 IEEE 書目；完整清單見論文與 README。"
+    assert references_slide.takeaway is None
+    assert references_slide.visual_ids == ()
 
 
 @requires_pdf_tools

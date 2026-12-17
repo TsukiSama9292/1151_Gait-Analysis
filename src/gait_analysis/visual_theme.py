@@ -177,15 +177,6 @@ PAIR_CHART_TYPE: Mapping[str, float] = MappingProxyType(
     {key: round(value * PAIR_CHART_SCALE, 2) for key, value in CHART_TYPE.items()}
 )
 
-# 窄欄直幅面板（provenance，槽位寬 3.083 吋，但四行圖說佔高後實際顯示
-# 寬約 2.82 吋、縮放約 44%），以 6.4×11.2 吋畫布輸出；倍率 2.0 讓面板
-# 內文在投影片上仍約 10pt 以上、最小註解與頁尾約 8.4pt。只用於非資料
-# 圖表的窄欄面板。
-PANEL_CHART_SCALE = 2.0
-PANEL_CHART_TYPE: Mapping[str, float] = MappingProxyType(
-    {key: round(value * PANEL_CHART_SCALE, 2) for key, value in CHART_TYPE.items()}
-)
-
 # 簡報字級：投影可讀性優先，正文至少 18pt（參考文獻例外 11pt）。
 DECK_TYPE: Mapping[str, int] = MappingProxyType(
     {
@@ -223,8 +214,6 @@ SPACING: Mapping[str, float] = MappingProxyType(
     {
         "figure_width_in": 10.0,
         "figure_height_in": 5.625,
-        "provenance_panel_width_in": 6.4,
-        "provenance_panel_height_in": 11.2,
         "dpi": 200,
         "slide_width_in": 13.333,
         "slide_height_in": 7.5,
@@ -307,20 +296,12 @@ SPACING: Mapping[str, float] = MappingProxyType(
         "references_title_y_in": 0.16,
         "references_title_width_in": 11.8,
         "references_title_height_in": 0.62,
-        "references_takeaway_x_in": 0.72,
-        "references_takeaway_y_in": 0.82,
-        "references_takeaway_width_in": 11.8,
-        "references_takeaway_height_in": 0.4,
         "references_body_left_x_in": 0.65,
-        "references_body_right_x_in": 5.13,
-        "references_body_y_in": 1.26,
-        "references_body_width_in": 4.4,
-        "references_body_height_in": 5.8,
-        "references_column_width_in": 4.34,
-        "references_visual_left_in": 9.6,
-        "references_visual_top_in": 1.26,
-        "references_visual_width_in": 3.083,
-        "references_visual_height_in": 5.8,
+        "references_body_right_x_in": 6.85,
+        "references_body_y_in": 0.95,
+        "references_body_width_in": 5.83,
+        "references_body_height_in": 6.11,
+        "references_column_width_in": 5.77,
         "footer_x_in": 0.65,
         "footer_y_in": 7.12,
         "footer_width_in": 10.6,

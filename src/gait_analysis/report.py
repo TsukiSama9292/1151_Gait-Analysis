@@ -441,7 +441,7 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
     },
     "references": {
         "content": "all",
-        "visuals": (("provenance_manifest",),),
+        "visuals": ((),),
     },
     "backup_thresholds": {
         "content": ((0, 1, 2, 3),),
@@ -6044,7 +6044,7 @@ def _sections(
             "references",
             tuple(references),
             (dataset.source,),
-            ("provenance_manifest",),
+            (),
             numbers,
         ),
         _section(
@@ -6171,7 +6171,12 @@ def _validate_sections(sections: Sequence[Section], numbers: Mapping[str, Number
             raise StageError("report", f"section {section.name} has empty content")
         if not section.sources:
             raise StageError("report", f"section {section.name} has no source")
-        if section.name in CONTENT_SECTIONS and not section.visual_ids:
+        # 參考文獻頁只放書目，不配圖；其餘內容頁必須有視覺。
+        if (
+            section.name in CONTENT_SECTIONS
+            and section.name != "references"
+            and not section.visual_ids
+        ):
             raise StageError("report", f"content section {section.name} has no visual")
         source_artifacts = {ref.artifact for ref in section.sources}
         for text in section.content:

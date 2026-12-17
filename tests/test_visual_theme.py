@@ -24,8 +24,6 @@ from gait_analysis.visual_theme import (
     PAIR_CHART_SCALE,
     PAIR_CHART_TYPE,
     PALETTE,
-    PANEL_CHART_SCALE,
-    PANEL_CHART_TYPE,
     QUALITY_COLORS,
     READINESS_COLORS,
     SEQUENTIAL_COLORS,
@@ -159,13 +157,9 @@ def test_typography_meets_projection_and_accessibility_floors() -> None:
     assert CHART_TYPE["legend_pt"] >= 11
     assert CHART_TYPE["footer_pt"] >= 9
     assert PAIR_CHART_SCALE == 1.5
-    assert PANEL_CHART_SCALE == 2.0
     assert {
         key: round(value * PAIR_CHART_SCALE, 2) for key, value in CHART_TYPE.items()
     } == PAIR_CHART_TYPE
-    assert {
-        key: round(value * PANEL_CHART_SCALE, 2) for key, value in CHART_TYPE.items()
-    } == PANEL_CHART_TYPE
     # A single visual displays at ~8.533in wide in the 13.33in slide body.
     single_scale_on_slide = 8.533 / SPACING["figure_width_in"]
     assert CHART_TYPE["tick_pt"] * single_scale_on_slide >= 10.0
@@ -201,32 +195,6 @@ def test_typography_meets_projection_and_accessibility_floors() -> None:
     assert PAIR_CHART_TYPE["annotation_small_pt"] * cover_scale_on_slide >= 8.4
     for key in ("annotation_tiny_pt", "footer_pt"):
         assert PAIR_CHART_TYPE[key] * cover_scale_on_slide >= 8.0, key
-    # The portrait provenance panel shares the references slot with a 4-line
-    # caption, so its actual draw width is the width left by the remaining
-    # height (~2.823in, ~44%), not the full slot width.
-    panel_caption_height = max(
-        SPACING["caption_height_in"],
-        4 * DECK_TYPE["caption_pt"] * 1.2 / 72 + 0.06,
-    )
-    panel_image_height = SPACING["references_visual_height_in"] - panel_caption_height
-    panel_display_width = min(
-        SPACING["references_visual_width_in"],
-        panel_image_height
-        * SPACING["provenance_panel_width_in"]
-        / SPACING["provenance_panel_height_in"],
-    )
-    assert panel_display_width == pytest.approx(2.823, abs=0.002)
-    panel_scale_on_slide = panel_display_width / SPACING["provenance_panel_width_in"]
-    for key in (
-        "figure_title_pt",
-        "panel_title_pt",
-        "body_pt",
-        "annotation_pt",
-        "annotation_medium_pt",
-    ):
-        assert PANEL_CHART_TYPE[key] * panel_scale_on_slide >= 10.0, key
-    for key in ("annotation_tiny_pt", "footer_pt"):
-        assert PANEL_CHART_TYPE[key] * panel_scale_on_slide >= 8.3, key
     assert FALLBACK_FONTS[0] == "Noto Sans CJK TC"
     for foreground in ("ink", "ink_muted", "primary", "accent"):
         for background in ("canvas", "surface", "surface_alt"):
@@ -251,10 +219,6 @@ def test_every_spacing_token_is_used_by_renderers() -> None:
     assert (
         SPACING["cover_visual_left_in"] + SPACING["cover_visual_width_in"]
         < SPACING["slide_width_in"]
-    )
-    assert (
-        SPACING["references_visual_left_in"] + SPACING["references_visual_width_in"]
-        < (SPACING["slide_width_in"])
     )
 
 
@@ -288,9 +252,7 @@ def test_manuscript_theme_uses_white_canvas_and_serif_headings() -> None:
 
 def test_visual_builders_delegate_palette_and_type_to_the_theme_module() -> None:
     emoji = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF]")
-    chart_type_arithmetic = re.compile(
-        r"(?:CHART_TYPE|PAIR_CHART_TYPE|PANEL_CHART_TYPE)\[[^\]]+\]\s*[+\-*/]\s*\d"
-    )
+    chart_type_arithmetic = re.compile(r"(?:CHART_TYPE|PAIR_CHART_TYPE)\[[^\]]+\]\s*[+\-*/]\s*\d")
     deck_type_offset = re.compile(r"DECK_TYPE\[[^\]]+\]\s*[+\-]\s*\d")
     for name in ("visuals.py", "deck.py"):
         source = (REPO_ROOT / "src" / "gait_analysis" / name).read_text(encoding="utf-8")

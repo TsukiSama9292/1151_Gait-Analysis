@@ -74,7 +74,6 @@ REQUIRED_B_VISUALS = {
     "positioning_comparison",
     "trust_boundary",
     "trust_checklist",
-    "provenance_manifest",
     "glossary_panel",
 }
 REQUIRED_C_VISUALS = {"synthetic_skeleton"}
@@ -513,7 +512,8 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     # so section coverage is a property of the report, not of ownership.
     owned_sections = {asset.section for asset in registry.assets}
     used_sections = {section.name for section in report.sections if section.visual_ids}
-    assert used_sections == set(SECTIONS)
+    # 參考文獻頁只放書目，不配圖。
+    assert used_sections == set(SECTIONS) - {"references"}
     assert owned_sections <= set(SECTIONS) | {"cover"}
     for asset in registry.assets:
         assert asset.units is not None and asset.units.strip(), asset.id
