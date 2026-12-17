@@ -53,6 +53,28 @@ def test_help_returns_zero_and_lists_commands(capsys: pytest.CaptureFixture[str]
     assert "canonical" in out
 
 
+def test_help_describes_the_22_page_deck_and_canonical_paper_step(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert cli.main(["--help"]) == 0
+    out = capsys.readouterr().out
+    assert "22 頁、20 分鐘" in out
+    assert "含簡報與論文" in out
+
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(["deck", "--help"])
+    assert excinfo.value.code == 0
+    deck_help = capsys.readouterr().out
+    assert "22-page" in deck_help
+    assert "20-minute" in deck_help
+    assert "期末報告_20分鐘_YYYY-MM-DD.pptx" in deck_help
+
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(["canonical", "--help"])
+    assert excinfo.value.code == 0
+    assert "paper" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("name", sorted(EXPECTED_COMMANDS))
 def test_each_command_help_exits_zero(name: str, capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as excinfo:

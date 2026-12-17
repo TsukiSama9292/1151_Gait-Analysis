@@ -27,6 +27,7 @@ STEP_MODULES = {
     "visuals": "gait_analysis.cli.visuals",
     "speaker-script": "gait_analysis.cli.speaker_script",
     "deck": "gait_analysis.cli.deck",
+    "paper": "gait_analysis.cli.paper",
 }
 
 CANONICAL_ORDER = [
@@ -45,6 +46,7 @@ CANONICAL_ORDER = [
     "visuals",
     "speaker-script",
     "deck",
+    "paper",
 ]
 
 AUXILIARY = ["agreement", "transport", "camera-stratified", "stress", "window-sweep"]
@@ -109,7 +111,29 @@ def test_canonical_runs_main_chain_in_dependency_order(
     assert orchestrate.main(_base_args(tmp_path)) == 0
     assert recorder.names == CANONICAL_ORDER
     out = capsys.readouterr().out
-    assert "deck" in out and "ok" in out
+    assert "deck" in out and "paper" in out and "ok" in out
+
+
+def test_canonical_runs_paper_after_deck_from_the_same_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder(monkeypatch)
+    assert orchestrate.main(_base_args(tmp_path)) == 0
+    assert recorder.names.index("report") < recorder.names.index("visuals")
+    assert recorder.names.index("visuals") < recorder.names.index("speaker-script")
+    assert recorder.names.index("speaker-script") < recorder.names.index("deck")
+    assert recorder.names.index("deck") < recorder.names.index("paper")
+
+    def flag_value(argv: list[str], flag: str) -> str:
+        return argv[argv.index(flag) + 1]
+
+    report_arg = str(tmp_path / "results" / "deck_numbers.json")
+    paper_argv = recorder.argv_for("paper")
+    assert flag_value(paper_argv, "--report") == report_arg
+    assert flag_value(recorder.argv_for("deck"), "--report") == report_arg
+    assert flag_value(paper_argv, "--visuals") == str(tmp_path / "results" / "visual_assets.json")
+    assert flag_value(paper_argv, "--out-dir") == str(tmp_path / "results" / "paper")
+    assert flag_value(paper_argv, "--manifest") == str(tmp_path / "results" / "paper_manifest.json")
 
 
 def test_canonical_forwards_required_upstream_inputs(
@@ -142,10 +166,12 @@ def test_allow_dirty_forwarded_only_when_explicitly_requested(
     assert orchestrate.main([*_base_args(tmp_path), "--allow-dirty"]) == 0
     assert "--allow-dirty" in recorder.argv_for("speaker-script")
     assert "--allow-dirty" in recorder.argv_for("deck")
+    assert "--allow-dirty" in recorder.argv_for("paper")
 
     recorder2 = Recorder(monkeypatch)
     assert orchestrate.main(_base_args(tmp_path)) == 0
     assert "--allow-dirty" not in recorder2.argv_for("speaker-script")
+    assert "--allow-dirty" not in recorder2.argv_for("paper")
 
 
 def test_rehearsal_seconds_forwarded_to_speaker_script_only_when_given(
@@ -167,6 +193,7 @@ def test_all_adds_auxiliary_analyses_before_report_and_excludes_fetch_external_h
     assert recorder.names.index("weights") < recorder.names.index("agreement")
     assert recorder.names.index("window-sweep") < recorder.names.index("report")
     assert recorder.names.index("report") < recorder.names.index("deck")
+    assert recorder.names.index("deck") < recorder.names.index("paper")
     for excluded in ("fetch", "external-transport", "health-gait", "preprocess"):
         assert excluded not in recorder.names
     # transport freezes its own seed default; the orchestrator must not override it
@@ -180,3 +207,24 @@ def test_canonical_detects_failed_debug_artefact_despite_zero_exit(
     assert orchestrate.main(_base_args(tmp_path)) == 1
     assert recorder.names == ["parity", "reliability", "fusion"]
     assert "fusion fail" in capsys.readouterr().out
+
+
+def test_canonical_stops_when_paper_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorder = Recorder(monkeypatch, fail_at="paper")
+    assert orchestrate.main(_base_args(tmp_path)) == 1
+    assert recorder.names[-1] == "paper"
+    assert recorder.names.count("paper") == 1
+    out = capsys.readouterr().out
+    assert "paper fail" in out
+    assert "completed:" in out and "deck" in out
+
+
+def test_canonical_treats_non_canonical_paper_manifest_as_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recorder = Recorder(monkeypatch, soft_fail_at="paper")
+    assert orchestrate.main(_base_args(tmp_path)) == 1
+    assert recorder.names[-1] == "paper"
+    assert "paper fail" in capsys.readouterr().out

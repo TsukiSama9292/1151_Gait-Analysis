@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -794,6 +795,164 @@ def test_build_deck_rejects_a_stale_visual_hash(png: Path, tmp_path: Path) -> No
         _build(_report(), _registry(png, stale_hash="mae_dot_plot"), tmp_path)
 
 
+def test_build_deck_failure_removes_stale_outputs(png: Path, tmp_path: Path) -> None:
+    stale_pptx = tmp_path / "test-deck.pptx"
+    stale_pdf = tmp_path / "test-deck.pdf"
+    stale_pptx.write_bytes(b"stale pptx")
+    stale_pdf.write_bytes(b"stale pdf")
+
+    with pytest.raises(StageError, match="stale SHA256"):
+        _build(_report(), _registry(png, stale_hash="mae_dot_plot"), tmp_path)
+
+    assert not stale_pptx.exists()
+    assert not stale_pdf.exists()
+
+
+def test_deck_runner_failure_removes_stale_outputs_and_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gait_analysis.cli import deck as runner
+
+    out_dir = tmp_path / "deck"
+    out_dir.mkdir()
+    stale_pptx = out_dir / "forced-failure.pptx"
+    stale_pdf = out_dir / "forced-failure.pdf"
+    stale_pptx.write_bytes(b"old pptx")
+    stale_pdf.write_bytes(b"old pdf")
+    manifest_path = tmp_path / "deck_manifest.json"
+    manifest_path.write_text("{}", encoding="utf-8")
+
+    def fail_build(*args: object, **kwargs: object) -> object:
+        raise StageError("deck", "forced build failure")
+
+    monkeypatch.setattr(runner, "build_deck", fail_build)
+    with pytest.raises(SystemExit):
+        runner.main(
+            [
+                "--allow-dirty",
+                "--out-dir",
+                str(out_dir),
+                "--manifest",
+                str(manifest_path),
+                "--basename",
+                "forced-failure",
+            ]
+        )
+    assert not manifest_path.exists()
+    assert not stale_pptx.exists()
+    assert not stale_pdf.exists()
+
+
+def test_deck_runner_input_failure_removes_stale_outputs_and_manifest(
+    tmp_path: Path,
+) -> None:
+    from gait_analysis.cli import deck as runner
+
+    out_dir = tmp_path / "deck"
+    out_dir.mkdir()
+    stale_pptx = out_dir / "stale.pptx"
+    stale_pdf = out_dir / "stale.pdf"
+    stale_pptx.write_bytes(b"old pptx")
+    stale_pdf.write_bytes(b"old pdf")
+    unrelated = out_dir / "other-deck.pptx"
+    unrelated.write_bytes(b"unrelated deck")
+    manifest_path = tmp_path / "deck_manifest.json"
+    manifest_path.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(SystemExit):
+        runner.main(
+            [
+                "--report",
+                str(tmp_path / "missing.json"),
+                "--out-dir",
+                str(out_dir),
+                "--manifest",
+                str(manifest_path),
+                "--basename",
+                "stale",
+            ]
+        )
+    assert not manifest_path.exists()
+    assert not stale_pptx.exists()
+    assert not stale_pdf.exists()
+    assert unrelated.read_bytes() == b"unrelated deck"
+
+
+def test_deck_runner_manifest_write_failure_removes_outputs_and_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from gait_analysis.cli import deck as runner
+
+    out_dir = tmp_path / "deck"
+    out_dir.mkdir()
+    pptx = out_dir / "manifest-failure.pptx"
+    pdf = out_dir / "manifest-failure.pdf"
+    manifest_path = tmp_path / "deck_manifest.json"
+    manifest_path.write_text("{}", encoding="utf-8")
+
+    def fake_build(*args: object, **kwargs: object) -> SimpleNamespace:
+        pptx.write_bytes(b"new pptx")
+        pdf.write_bytes(b"new pdf")
+        return SimpleNamespace(
+            pptx_path=pptx,
+            pdf_path=pdf,
+            pdf_page_count=TOTAL_PAGES,
+            plan=(),
+            qa=(),
+            generated_at_utc="2026-12-16T00:00:00+00:00",
+        )
+
+    def fail_write(path: Path, payload: object) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(runner, "build_deck", fake_build)
+    monkeypatch.setattr(runner, "write_json_atomic", fail_write)
+    with pytest.raises(SystemExit):
+        runner.main(
+            [
+                "--allow-dirty",
+                "--out-dir",
+                str(out_dir),
+                "--manifest",
+                str(manifest_path),
+                "--basename",
+                "manifest-failure",
+            ]
+        )
+    assert not manifest_path.exists()
+    assert not pptx.exists()
+    assert not pdf.exists()
+
+
+def test_build_deck_wraps_oserror_and_removes_stale_outputs(
+    png: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gait_analysis import deck as deck_module
+
+    stale_pptx = tmp_path / "test-deck.pptx"
+    stale_pdf = tmp_path / "test-deck.pdf"
+    stale_pptx.write_bytes(b"stale pptx")
+    stale_pdf.write_bytes(b"stale pdf")
+
+    def fail_convert(*args: object, **kwargs: object) -> Path:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(deck_module, "convert_to_pdf", fail_convert)
+    with pytest.raises(StageError, match="failed to write deck outputs") as excinfo:
+        _build(_report(), _registry(png), tmp_path)
+    assert excinfo.value.stage == "deck"
+    assert not stale_pptx.exists()
+    assert not stale_pdf.exists()
+
+
+def test_cli_deck_default_basename_is_the_20_minute_deck() -> None:
+    from gait_analysis.cli import deck as runner
+
+    assert re.fullmatch(r"期末報告_20分鐘_\d{4}-\d{2}-\d{2}", runner.DEFAULT_BASENAME)
+
+
 @requires_pdf_tools
 def test_build_deck_rejects_a_schematic_sample_size(png: Path, tmp_path: Path) -> None:
     registry = _registry(png)
@@ -1445,3 +1604,10 @@ def test_committed_deck_manifest_records_clean_provenance() -> None:
         script_path.with_suffix(".manifest.json")
     )
     assert notes["source_speaker_script"]["report_run_id"] == notes["source_report"]["run_id"]
+    outputs = manifest["outputs"]
+    assert len(outputs) == 2
+    assert sorted(Path(entry["path"]).suffix for entry in outputs) == [".pdf", ".pptx"]
+    for entry in outputs:
+        assert re.search(r"期末報告_20分鐘_\d{4}-\d{2}-\d{2}\.(?:pptx|pdf)$", entry["path"]), entry[
+            "path"
+        ]

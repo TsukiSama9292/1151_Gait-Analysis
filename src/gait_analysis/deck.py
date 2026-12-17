@@ -13,6 +13,7 @@ QA checks are plain data so tests can run without a participant dataset.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import shutil
 import struct
@@ -437,53 +438,67 @@ def build_deck(
 ) -> DeckBuild:
     """Render the PPTX/PDF and fail unless the deck passes every QA gate."""
 
-    _validate_build_provenance(
-        report,
-        registry,
-        repo_root=Path(repo_root),
-        generated_at_utc=generated_at_utc,
-        deck_git_commit=deck_git_commit,
-        deck_git_dirty=deck_git_dirty,
-        uv_lock_sha256=uv_lock_sha256,
-        source_report_sha256=source_report_sha256,
-        source_report_path=source_report_path,
-        source_visuals_sha256=source_visuals_sha256,
-        source_visuals_path=source_visuals_path,
-        allow_dirty=allow_dirty,
-    )
-    _validate_registry_assets(registry, repo_root=Path(repo_root))
-    assets = {asset.id: asset for asset in registry.assets}
-    plan = build_slide_plan(report, page_plan, available_visual_ids=tuple(assets))
     out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     pptx_path = out_dir / f"{basename}.pptx"
     pdf_path = out_dir / f"{basename}.pdf"
-    with tempfile.TemporaryDirectory(prefix=".deck-", dir=out_dir) as staging_name:
-        staging = Path(staging_name)
-        staging_pptx = staging / pptx_path.name
-        _render_pptx(
+
+    def _clear_outputs() -> None:
+        for path in (pptx_path, pdf_path):
+            with contextlib.suppress(OSError):
+                # Preserve the original validation/build failure.
+                path.unlink(missing_ok=True)
+
+    try:
+        _validate_build_provenance(
             report,
             registry,
-            plan,
-            staging_pptx,
             repo_root=Path(repo_root),
-            identity=identity,
-            script_lines=script_lines,
+            generated_at_utc=generated_at_utc,
+            deck_git_commit=deck_git_commit,
+            deck_git_dirty=deck_git_dirty,
+            uv_lock_sha256=uv_lock_sha256,
+            source_report_sha256=source_report_sha256,
+            source_report_path=source_report_path,
+            source_visuals_sha256=source_visuals_sha256,
+            source_visuals_path=source_visuals_path,
+            allow_dirty=allow_dirty,
         )
-        staging_pdf = convert_to_pdf(staging_pptx, staging)
-        pdf_count = read_pdf_page_count(staging_pdf)
-        qa = audit_deck(
-            staging_pptx,
-            report=report,
-            registry=registry,
-            plan=plan,
-            pdf_path=staging_pdf,
-            pdf_page_count=pdf_count,
-            identity=identity,
-            script_lines=script_lines,
-        )
-        staging_pptx.replace(pptx_path)
-        staging_pdf.replace(pdf_path)
+        _validate_registry_assets(registry, repo_root=Path(repo_root))
+        assets = {asset.id: asset for asset in registry.assets}
+        plan = build_slide_plan(report, page_plan, available_visual_ids=tuple(assets))
+        out_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".deck-", dir=out_dir) as staging_name:
+            staging = Path(staging_name)
+            staging_pptx = staging / pptx_path.name
+            _render_pptx(
+                report,
+                registry,
+                plan,
+                staging_pptx,
+                repo_root=Path(repo_root),
+                identity=identity,
+                script_lines=script_lines,
+            )
+            staging_pdf = convert_to_pdf(staging_pptx, staging)
+            pdf_count = read_pdf_page_count(staging_pdf)
+            qa = audit_deck(
+                staging_pptx,
+                report=report,
+                registry=registry,
+                plan=plan,
+                pdf_path=staging_pdf,
+                pdf_page_count=pdf_count,
+                identity=identity,
+                script_lines=script_lines,
+            )
+            staging_pptx.replace(pptx_path)
+            staging_pdf.replace(pdf_path)
+    except StageError:
+        _clear_outputs()
+        raise
+    except OSError as exc:
+        _clear_outputs()
+        raise StageError("deck", f"failed to write deck outputs: {exc}") from exc
     return DeckBuild(
         pptx_path=pptx_path,
         pdf_path=pdf_path,
@@ -517,9 +532,17 @@ def _validate_build_provenance(
     if report.provenance.artifact_role != "canonical":
         raise StageError("deck", "deck requires a canonical report run")
     if report.provenance.git_dirty and not allow_dirty:
-        raise StageError("deck", "deck cannot use a report produced from a dirty tree")
+        raise StageError(
+            "deck",
+            "deck cannot use a report produced from a dirty tree; rebuild the report "
+            "on a clean tree or pass --allow-dirty",
+        )
     if deck_git_dirty and not allow_dirty:
-        raise StageError("deck", "a dirty deck build cannot be canonical")
+        raise StageError(
+            "deck",
+            "a dirty deck build cannot be canonical; commit or stash changes, or pass "
+            "--allow-dirty for local reproduction (manifest will record git_dirty=true)",
+        )
     if not deck_git_commit:
         raise StageError("deck", "deck_git_commit is required")
     if not generated_at_utc:

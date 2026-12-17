@@ -1487,7 +1487,11 @@ def build_report_data(
     if not title.strip() or not subtitle.strip() or not thesis.strip():
         raise StageError("report", "title, subtitle, and thesis are required")
     if git_dirty and not allow_dirty_artifacts:
-        raise StageError("report", "a dirty report run cannot be canonical")
+        raise StageError(
+            "report",
+            "a dirty report run cannot be canonical; commit or stash changes, or pass "
+            "--allow-dirty for local reproduction (manifest will record git_dirty=true)",
+        )
 
     _require_artifacts(artifacts)
     panels = _resolve_panels(artifacts, panel_config)

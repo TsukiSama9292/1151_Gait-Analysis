@@ -311,7 +311,11 @@ def build_visual_assets(
     if report.provenance.git_dirty and not allow_dirty:
         raise StageError("visuals", "cannot build visuals from a dirty report run")
     if visuals_git_dirty and not allow_dirty:
-        raise StageError("visuals", "a dirty visual build cannot be canonical")
+        raise StageError(
+            "visuals",
+            "a dirty visual build cannot be canonical; commit or stash changes, or "
+            "pass --allow-dirty for local reproduction (manifest will record git_dirty=true)",
+        )
     if not visuals_git_commit:
         raise StageError("visuals", "visuals_git_commit is required")
     if not uv_lock_sha256:

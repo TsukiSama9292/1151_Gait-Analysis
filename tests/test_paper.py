@@ -543,6 +543,117 @@ def test_runner_input_failure_removes_stale_outputs_and_manifest(
     assert not stale_pdf.exists()
 
 
+def test_runner_rejects_dirty_worktree_without_override(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from types import SimpleNamespace
+
+    from gait_analysis.cli import paper as runner
+
+    out_dir = tmp_path / "paper"
+    out_dir.mkdir()
+    stale_docx = out_dir / "dirty.docx"
+    stale_pdf = out_dir / "dirty.pdf"
+    stale_docx.write_bytes(b"old docx")
+    stale_pdf.write_bytes(b"old pdf")
+    manifest_path = tmp_path / "paper_manifest.json"
+    manifest_path.write_text("{}", encoding="utf-8")
+
+    fake_report = SimpleNamespace(
+        provenance=SimpleNamespace(
+            run_id="dirty-run",
+            code_commit="0" * 40,
+            config_sha256="0" * 64,
+            uv_lock_sha256="0" * 64,
+        )
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_validated_inputs",
+        lambda **kwargs: (fake_report, {}, object()),
+    )
+    monkeypatch.setattr(
+        runner,
+        "new_run_manifest",
+        lambda **kwargs: SimpleNamespace(git_dirty=True),
+    )
+
+    def fail_build(*args: object, **kwargs: object) -> object:
+        raise AssertionError("build must not run on a dirty worktree")
+
+    monkeypatch.setattr(runner, "build_paper", fail_build)
+    with pytest.raises(SystemExit) as excinfo:
+        runner.main(
+            [
+                "--out-dir",
+                str(out_dir),
+                "--manifest",
+                str(manifest_path),
+                "--basename",
+                "dirty",
+            ]
+        )
+    err = capsys.readouterr().err
+    assert excinfo.value.code == 2
+    assert "clean worktree" in err
+    assert "--allow-dirty" in err
+    assert not manifest_path.exists()
+    assert not stale_docx.exists()
+    assert not stale_pdf.exists()
+
+
+def test_runner_manifest_write_failure_removes_outputs_and_manifest(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    from gait_analysis.cli import paper as runner
+
+    out_dir = tmp_path / "paper"
+    out_dir.mkdir()
+    docx = out_dir / "manifest-failure.docx"
+    pdf = out_dir / "manifest-failure.pdf"
+    manifest_path = tmp_path / "paper_manifest.json"
+    manifest_path.write_text("{}", encoding="utf-8")
+
+    def fake_build(*args: object, **kwargs: object) -> SimpleNamespace:
+        docx.write_bytes(b"new docx")
+        pdf.write_bytes(b"new pdf")
+        return SimpleNamespace(
+            docx_path=docx,
+            pdf_path=pdf,
+            page_count=PAPER_TARGET_PAGES,
+            checks=(),
+            numbers_used={},
+            figure_ids=(),
+            references=(),
+        )
+
+    def fail_write(path: Path, payload: object) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(runner, "build_paper", fake_build)
+    monkeypatch.setattr(runner, "write_json_atomic", fail_write)
+    with pytest.raises(SystemExit):
+        runner.main(
+            [
+                "--allow-dirty",
+                "--out-dir",
+                str(out_dir),
+                "--manifest",
+                str(manifest_path),
+                "--basename",
+                "manifest-failure",
+            ]
+        )
+    assert not manifest_path.exists()
+    assert not docx.exists()
+    assert not pdf.exists()
+
+
 @requires_pdf_tools
 def test_runner_writes_the_paper_manifest_and_matches_the_report_version(
     tmp_path: Path,

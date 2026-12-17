@@ -4,7 +4,7 @@
 
 **Blocked by:** 03. 反 AI slop 視覺系統與全部圖表; 04. 22 頁完整逐字講稿與問答; 05. 5 頁純中文研討會論文; 06. README 與 MIT 開源整備.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 ## Skills to load
 

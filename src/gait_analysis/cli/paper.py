@@ -3,8 +3,10 @@
 The runner validates the canonical report and its manifest, validates the
 visual registry against that exact report, builds the paper in a staging
 directory, converts it with LibreOffice, and fails unless the PDF is five
-pages. Outputs and manifest are installed atomically; a failed build leaves no
-stale DOCX/PDF behind.
+pages. Outputs are installed atomically and the default filename is
+``成果報告書_YYYY-MM-DD.docx``; a failed validation or build leaves no stale
+DOCX, PDF, or manifest behind. Canonical runs also require a clean worktree
+outside the runner's own outputs.
 
 Usage:
     uv run gait paper
@@ -13,12 +15,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import subprocess
 import sys
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
@@ -84,7 +87,9 @@ def _clear_target_outputs(out_dir: Path, basename: str, manifest_path: Path) -> 
         out_dir / f"{basename}.pdf",
         manifest_path,
     ):
-        path.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            # Keep the original validation/build error instead of masking it.
+            path.unlink(missing_ok=True)
 
 
 def load_validated_inputs(
@@ -154,7 +159,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--basename", default=DEFAULT_BASENAME)
+    parser.add_argument(
+        "--basename",
+        default=DEFAULT_BASENAME,
+        help="output basename without extension (default: 成果報告書_2026-12-16)",
+    )
     parser.add_argument(
         "--allow-dirty",
         action="store_true",
@@ -163,6 +172,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     report_manifest_path = args.report_manifest or _report_manifest(args.report)
+
+    def fail(message: str) -> NoReturn:
+        _clear_target_outputs(args.out_dir, args.basename, args.manifest)
+        parser.error(message)
 
     try:
         report, report_payload, registry = load_validated_inputs(
@@ -173,42 +186,48 @@ def main(argv: list[str] | None = None) -> int:
             allow_dirty=args.allow_dirty,
         )
     except StageError as exc:
-        _clear_target_outputs(args.out_dir, args.basename, args.manifest)
-        parser.error(str(exc))
+        fail(str(exc))
 
     input_paths = [
         args.report,
         report_manifest_path,
         args.visuals,
     ]
-    manifest = new_run_manifest(
-        config={
-            "schema_version": PAPER_SCHEMA_VERSION,
-            "title": PAPER_TITLE,
-            "report": display_path(args.report, args.repo_root),
-            "report_sha256": sha256_file(args.report),
-            "report_run_id": report.provenance.run_id,
-            "report_git_commit": report.provenance.code_commit,
-            "report_config_sha256": report.provenance.config_sha256,
-            "report_uv_lock_sha256": report.provenance.uv_lock_sha256,
-            "visuals": display_path(args.visuals, args.repo_root),
-            "visuals_sha256": sha256_file(args.visuals),
-            "figures": list(PAPER_FIGURE_IDS),
-            "fonts": [BODY_FONT, HEADING_FONT],
-            "keywords": list(PAPER_KEYWORDS),
-            "page_limit": PAPER_MAX_PAGES,
-            "target_pages": PAPER_TARGET_PAGES,
-            "basename": args.basename,
-            "pdf_renderer": "libreoffice",
-            "pdf_renderer_version": libreoffice_version(),
-        },
-        input_paths=input_paths,
-        seed=0,
-        repo_root=args.repo_root,
-        ignore_paths=[args.out_dir, args.manifest],
-        notes={"stage": "paper"},
-    )
     try:
+        manifest = new_run_manifest(
+            config={
+                "schema_version": PAPER_SCHEMA_VERSION,
+                "title": PAPER_TITLE,
+                "report": display_path(args.report, args.repo_root),
+                "report_sha256": sha256_file(args.report),
+                "report_run_id": report.provenance.run_id,
+                "report_git_commit": report.provenance.code_commit,
+                "report_config_sha256": report.provenance.config_sha256,
+                "report_uv_lock_sha256": report.provenance.uv_lock_sha256,
+                "visuals": display_path(args.visuals, args.repo_root),
+                "visuals_sha256": sha256_file(args.visuals),
+                "figures": list(PAPER_FIGURE_IDS),
+                "fonts": [BODY_FONT, HEADING_FONT],
+                "keywords": list(PAPER_KEYWORDS),
+                "page_limit": PAPER_MAX_PAGES,
+                "target_pages": PAPER_TARGET_PAGES,
+                "basename": args.basename,
+                "pdf_renderer": "libreoffice",
+                "pdf_renderer_version": libreoffice_version(),
+            },
+            input_paths=input_paths,
+            seed=0,
+            repo_root=args.repo_root,
+            ignore_paths=[args.out_dir, args.manifest],
+            notes={"stage": "paper"},
+        )
+        if manifest.git_dirty and not args.allow_dirty:
+            raise StageError(
+                "paper",
+                "paper build requires a clean worktree outside its own outputs; "
+                "commit or stash changes, or pass --allow-dirty for local reproduction "
+                "(manifest will record git_dirty=true)",
+            )
         build = build_paper(
             report,
             registry,
@@ -221,46 +240,46 @@ def main(argv: list[str] | None = None) -> int:
             source_visuals_path=display_path(args.visuals, args.repo_root),
             allow_dirty=args.allow_dirty,
         )
+        manifest.record_output(
+            build.docx_path,
+            display_path=display_path(build.docx_path, args.repo_root),
+        )
+        manifest.record_output(
+            build.pdf_path,
+            display_path=display_path(build.pdf_path, args.repo_root),
+        )
+        manifest.notes.update(
+            {
+                "schema_version": PAPER_SCHEMA_VERSION,
+                "page_count": build.page_count,
+                "target_pages": PAPER_TARGET_PAGES,
+                "figure_ids": list(build.figure_ids),
+                "references": list(build.references),
+                "checks": [asdict(check) for check in build.checks],
+                "numbers_used": dict(build.numbers_used),
+                "source_report": {
+                    **source_artefact_record(
+                        args.report,
+                        report_manifest_path,
+                        report_payload,
+                        args.repo_root,
+                    ),
+                    "config_sha256": report.provenance.config_sha256,
+                    "uv_lock_sha256": report.provenance.uv_lock_sha256,
+                },
+                "source_visuals": {
+                    "path": display_path(args.visuals, args.repo_root),
+                    "sha256": sha256_file(args.visuals),
+                    "visuals_git_commit": registry.visuals_git_commit,
+                },
+            }
+        )
+        manifest.mark_finished()
+        write_json_atomic(args.manifest, manifest.to_dict())
     except StageError as exc:
-        _clear_target_outputs(args.out_dir, args.basename, args.manifest)
-        parser.error(str(exc))
-
-    manifest.record_output(
-        build.docx_path,
-        display_path=display_path(build.docx_path, args.repo_root),
-    )
-    manifest.record_output(
-        build.pdf_path,
-        display_path=display_path(build.pdf_path, args.repo_root),
-    )
-    manifest.notes.update(
-        {
-            "schema_version": PAPER_SCHEMA_VERSION,
-            "page_count": build.page_count,
-            "target_pages": PAPER_TARGET_PAGES,
-            "figure_ids": list(build.figure_ids),
-            "references": list(build.references),
-            "checks": [asdict(check) for check in build.checks],
-            "numbers_used": dict(build.numbers_used),
-            "source_report": {
-                **source_artefact_record(
-                    args.report,
-                    report_manifest_path,
-                    report_payload,
-                    args.repo_root,
-                ),
-                "config_sha256": report.provenance.config_sha256,
-                "uv_lock_sha256": report.provenance.uv_lock_sha256,
-            },
-            "source_visuals": {
-                "path": display_path(args.visuals, args.repo_root),
-                "sha256": sha256_file(args.visuals),
-                "visuals_git_commit": registry.visuals_git_commit,
-            },
-        }
-    )
-    manifest.mark_finished()
-    write_json_atomic(args.manifest, manifest.to_dict())
+        fail(str(exc))
+    except OSError as exc:
+        fail(f"cannot write paper outputs or manifest: {exc}")
     print(
         json.dumps(
             {

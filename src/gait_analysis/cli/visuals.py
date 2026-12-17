@@ -76,7 +76,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--registry must live in results/")
     dirty = git_dirty(args.repo_root, ignore_paths=(args.out_dir, args.registry))
     if dirty and not args.allow_dirty:
-        parser.error("visual build requires a clean tree outside its own outputs")
+        parser.error(
+            "visual build requires a clean tree outside its own outputs; commit or stash "
+            "changes, or pass --allow-dirty for local reproduction (manifest will record "
+            "git_dirty=true)"
+        )
 
     generated_at = args.generated_at_utc or datetime.now(UTC).isoformat()
     try:

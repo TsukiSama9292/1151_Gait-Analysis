@@ -98,7 +98,7 @@ COMMANDS: dict[str, CommandInfo] = {
     ),
     "deck": CommandInfo(
         "gait_analysis.cli.deck",
-        "組裝權威簡報並產出品質稽核工作清單",
+        "組裝 22 頁、20 分鐘權威簡報並產出品質稽核工作清單",
     ),
     "paper": CommandInfo(
         "gait_analysis.cli.paper",
@@ -106,7 +106,7 @@ COMMANDS: dict[str, CommandInfo] = {
     ),
     "canonical": CommandInfo(
         "gait_analysis.cli.orchestrate",
-        "依依賴順序執行完整 canonical 主鏈",
+        "依依賴順序執行完整 canonical 主鏈（含簡報與論文）",
     ),
     "all": CommandInfo(
         "gait_analysis.cli.orchestrate",

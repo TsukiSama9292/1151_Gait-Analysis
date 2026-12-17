@@ -1,6 +1,7 @@
 """Canonical and full-chain (``all``) orchestration over the unified ``gait`` entry points.
 
-``canonical`` runs the full chain in dependency order. The report step
+``canonical`` runs the full chain in dependency order, from upstream analyses
+through report data, visuals, speaker script, deck, and paper. The report step
 validates that every analysis artefact links to the fresh upstream run ids,
 so the auxiliary analyses (agreement, transport, camera-stratified, stress,
 window-sweep) are part of both presets; ``all`` is the explicit full-chain
@@ -179,6 +180,20 @@ def _steps(opts: _Options) -> list[_Step]:
             str(repo),
         ]
 
+    def paper() -> list[str]:
+        return [
+            "--report",
+            str(results / "deck_numbers.json"),
+            "--visuals",
+            str(results / "visual_assets.json"),
+            "--out-dir",
+            str(results / "paper"),
+            "--manifest",
+            str(results / "paper_manifest.json"),
+            "--repo-root",
+            str(repo),
+        ]
+
     # (name, module, builder, allow_dirty, seed)
     spec: list[tuple[str, str, Callable[[], list[str]], bool, bool]] = [
         ("parity", "gait_analysis.cli.pipeline_parity", parity, False, True),
@@ -264,6 +279,7 @@ def _steps(opts: _Options) -> list[_Step]:
         ("visuals", "gait_analysis.cli.visuals", visuals, True, False),
         ("speaker-script", "gait_analysis.cli.speaker_script", speaker_script, True, False),
         ("deck", "gait_analysis.cli.deck", deck, True, False),
+        ("paper", "gait_analysis.cli.paper", paper, True, False),
     ]
     return [
         _Step(name=name, module=module, build_argv=builder, allow_dirty=dirty, seed=seed)
@@ -376,7 +392,7 @@ def _run(argv: list[str] | None, *, include_auxiliary: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the canonical main chain (parity through deck)."""
+    """Run the canonical main chain (parity through paper)."""
     return _run(argv, include_auxiliary=False)
 
 

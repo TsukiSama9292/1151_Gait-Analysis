@@ -235,7 +235,10 @@ def main(argv: list[str] | None = None) -> int:
         },
     )
     if manifest.git_dirty and not args.allow_dirty:
-        parser.error("a speaker script artefact requires a clean tree")
+        parser.error(
+            "a speaker script artefact requires a clean tree; commit or stash changes, or "
+            "pass --allow-dirty for local reproduction (manifest will record git_dirty=true)"
+        )
 
     payload: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,

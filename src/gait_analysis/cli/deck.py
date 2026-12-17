@@ -1,11 +1,14 @@
-"""Build the canonical themed deck (PPTX + PDF) and its QA manifest.
+"""Build the canonical 22-page, 20-minute deck (PPTX + PDF) and its QA manifest.
 
 The runner reads ``deck_numbers.json``, ``visual_assets.json``, and the
 canonical ``speaker_script.json`` plus its manifest, refuses dirty or mismatched
-provenance, renders the deck, converts it to PDF with LibreOffice, and writes a
-run manifest beside the outputs. The PPTX/PDF are git-ignored; the manifest and
-its QA checks are the auditable artefact. A missing or stale speaker script is a
-hard error: canonical speaker notes must not be generated from a fallback.
+provenance, renders the 22-page deck, converts it to PDF with LibreOffice, and
+writes a run manifest beside the outputs. The default output filename is
+``期末報告_20分鐘_YYYY-MM-DD.pptx`` plus a matching PDF. The PPTX/PDF are
+git-ignored; the manifest and its QA checks are the auditable artefact. A
+missing or stale speaker script is a hard error: canonical speaker notes must
+not be generated from a fallback. A failed validation or build leaves no stale
+PPTX, PDF, or manifest behind.
 
 Usage:
     uv run gait deck
@@ -14,11 +17,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from gait_analysis.deck import (
     DECK_SCHEMA_VERSION,
@@ -50,10 +54,22 @@ DEFAULT_VISUALS = REPO_ROOT / "results" / "visual_assets.json"
 DEFAULT_SCRIPT = REPO_ROOT / "results" / "speaker_script.json"
 DEFAULT_OUT_DIR = REPO_ROOT / "results" / "deck"
 DEFAULT_MANIFEST = REPO_ROOT / "results" / "deck_manifest.json"
+DEFAULT_BASENAME = "期末報告_20分鐘_2026-12-16"
 
 
 def _source_manifest(path: Path) -> Path:
     return path.with_suffix(".manifest.json")
+
+
+def _clear_target_outputs(out_dir: Path, basename: str, manifest_path: Path) -> None:
+    for path in (
+        out_dir / f"{basename}.pptx",
+        out_dir / f"{basename}.pdf",
+        manifest_path,
+    ):
+        with contextlib.suppress(OSError):
+            # Keep the original validation/build error instead of masking it.
+            path.unlink(missing_ok=True)
 
 
 @dataclass(frozen=True)
@@ -173,7 +189,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--basename", default="期末報告_20分鐘_2026-12-16")
+    parser.add_argument(
+        "--basename",
+        default=DEFAULT_BASENAME,
+        help="output basename without extension (default: 期末報告_20分鐘_2026-12-16)",
+    )
     parser.add_argument("--presenter", default=DEFAULT_IDENTITY.presenter)
     parser.add_argument("--presentation-date", default=DEFAULT_IDENTITY.presentation_date)
     parser.add_argument("--contact-url", default=DEFAULT_IDENTITY.contact_url)
@@ -189,10 +209,13 @@ def main(argv: list[str] | None = None) -> int:
         "manifests still record git_dirty",
     )
     args = parser.parse_args(argv)
+
+    def fail(message: str) -> NoReturn:
+        _clear_target_outputs(args.out_dir, args.basename, args.manifest)
+        parser.error(message)
+
     if CANONICAL_PAGE_PLAN.total_pages != 22:
-        parser.error(
-            f"canonical deck must have exactly 22 pages, got {CANONICAL_PAGE_PLAN.total_pages}"
-        )
+        fail(f"canonical deck must have exactly 22 pages, got {CANONICAL_PAGE_PLAN.total_pages}")
     identity = DeckIdentity(
         presenter=args.presenter,
         presentation_date=args.presentation_date,
@@ -204,17 +227,17 @@ def main(argv: list[str] | None = None) -> int:
         (args.visuals, "visual registry"),
     ):
         if not path.is_file():
-            parser.error(f"{label} not found: {path}")
+            fail(f"{label} not found: {path}")
     try:
         report_payload = json.loads(args.report.read_text(encoding="utf-8"))
         visual_payload = json.loads(args.visuals.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        parser.error(f"cannot read deck inputs: {exc}")
+        fail(f"cannot read deck inputs: {exc}")
 
     try:
         report = report_from_payload(report_payload)
     except StageError as exc:
-        parser.error(str(exc))
+        fail(str(exc))
     try:
         validate_registry_for_report(
             visual_payload,
@@ -226,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
             require_clean=not args.allow_dirty,
         )
     except StageError as exc:
-        parser.error(str(exc))
+        fail(str(exc))
     registry = registry_from_payload(visual_payload)
 
     script_manifest_path = _source_manifest(args.speaker_script)
@@ -239,43 +262,43 @@ def main(argv: list[str] | None = None) -> int:
             require_clean=not args.allow_dirty,
         )
     except StageError as exc:
-        parser.error(str(exc))
+        fail(str(exc))
     script_payload, script_line_map = script_source.payload, script_source.script_lines
 
     input_paths = [args.report, args.visuals, args.speaker_script, script_manifest_path]
 
-    manifest = new_run_manifest(
-        config={
-            "schema_version": DECK_SCHEMA_VERSION,
-            "report": display_path(args.report, args.repo_root),
-            "report_sha256": sha256_file(args.report),
-            "report_run_id": report.provenance.run_id,
-            "report_git_commit": report.provenance.code_commit,
-            "report_config_sha256": report.provenance.config_sha256,
-            "report_uv_lock_sha256": report.provenance.uv_lock_sha256,
-            "visuals": display_path(args.visuals, args.repo_root),
-            "visuals_sha256": sha256_file(args.visuals),
-            "speaker_script": display_path(args.speaker_script, args.repo_root),
-            "speaker_script_sha256": sha256_file(args.speaker_script),
-            "speaker_script_manifest": display_path(script_manifest_path, args.repo_root),
-            "speaker_script_manifest_sha256": sha256_file(script_manifest_path),
-            "page_plan": CANONICAL_PAGE_PLAN.counts(),
-            "identity": {
-                "presenter": identity.presenter,
-                "presentation_date": identity.presentation_date,
-                "contact_url": identity.contact_url,
-            },
-            "basename": args.basename,
-            "pdf_renderer": "libreoffice",
-            "pdf_renderer_version": libreoffice_version(),
-        },
-        input_paths=input_paths,
-        seed=0,
-        repo_root=args.repo_root,
-        ignore_paths=[args.out_dir, args.manifest],
-        notes={"stage": "deck"},
-    )
     try:
+        manifest = new_run_manifest(
+            config={
+                "schema_version": DECK_SCHEMA_VERSION,
+                "report": display_path(args.report, args.repo_root),
+                "report_sha256": sha256_file(args.report),
+                "report_run_id": report.provenance.run_id,
+                "report_git_commit": report.provenance.code_commit,
+                "report_config_sha256": report.provenance.config_sha256,
+                "report_uv_lock_sha256": report.provenance.uv_lock_sha256,
+                "visuals": display_path(args.visuals, args.repo_root),
+                "visuals_sha256": sha256_file(args.visuals),
+                "speaker_script": display_path(args.speaker_script, args.repo_root),
+                "speaker_script_sha256": sha256_file(args.speaker_script),
+                "speaker_script_manifest": display_path(script_manifest_path, args.repo_root),
+                "speaker_script_manifest_sha256": sha256_file(script_manifest_path),
+                "page_plan": CANONICAL_PAGE_PLAN.counts(),
+                "identity": {
+                    "presenter": identity.presenter,
+                    "presentation_date": identity.presentation_date,
+                    "contact_url": identity.contact_url,
+                },
+                "basename": args.basename,
+                "pdf_renderer": "libreoffice",
+                "pdf_renderer_version": libreoffice_version(),
+            },
+            input_paths=input_paths,
+            seed=0,
+            repo_root=args.repo_root,
+            ignore_paths=[args.out_dir, args.manifest],
+            notes={"stage": "deck"},
+        )
         build = build_deck(
             report,
             registry,
@@ -295,44 +318,45 @@ def main(argv: list[str] | None = None) -> int:
             script_lines=script_line_map,
             allow_dirty=args.allow_dirty,
         )
+        manifest.record_output(
+            build.pptx_path,
+            display_path=display_path(build.pptx_path, args.repo_root),
+        )
+        manifest.record_output(
+            build.pdf_path,
+            display_path=display_path(build.pdf_path, args.repo_root),
+        )
+        manifest.notes.update(deck_manifest_notes(build))
+        manifest.notes["source_report"] = {
+            "path": display_path(args.report, args.repo_root),
+            "sha256": sha256_file(args.report),
+            "run_id": report.provenance.run_id,
+            "git_commit": report.provenance.code_commit,
+            "config_sha256": report.provenance.config_sha256,
+            "uv_lock_sha256": report.provenance.uv_lock_sha256,
+            "artifact_role": report.provenance.artifact_role,
+        }
+        manifest.notes["source_visuals"] = {
+            "path": display_path(args.visuals, args.repo_root),
+            "sha256": sha256_file(args.visuals),
+            "visuals_git_commit": registry.visuals_git_commit,
+        }
+        manifest.notes["source_speaker_script"] = {
+            "path": display_path(args.speaker_script, args.repo_root),
+            "sha256": sha256_file(args.speaker_script),
+            "manifest_path": display_path(script_manifest_path, args.repo_root),
+            "manifest_sha256": sha256_file(script_manifest_path),
+            "artifact_role": script_payload.get("artifact_role"),
+            "run_id": script_payload.get("run_id"),
+            "report_run_id": script_payload.get("report", {}).get("run_id"),
+            "rehearsal_status": script_payload.get("rehearsal", {}).get("status"),
+        }
+        manifest.mark_finished()
+        write_json_atomic(args.manifest, manifest.to_dict())
     except StageError as exc:
-        parser.error(str(exc))
-
-    manifest.record_output(
-        build.pptx_path,
-        display_path=display_path(build.pptx_path, args.repo_root),
-    )
-    manifest.record_output(
-        build.pdf_path,
-        display_path=display_path(build.pdf_path, args.repo_root),
-    )
-    manifest.notes.update(deck_manifest_notes(build))
-    manifest.notes["source_report"] = {
-        "path": display_path(args.report, args.repo_root),
-        "sha256": sha256_file(args.report),
-        "run_id": report.provenance.run_id,
-        "git_commit": report.provenance.code_commit,
-        "config_sha256": report.provenance.config_sha256,
-        "uv_lock_sha256": report.provenance.uv_lock_sha256,
-        "artifact_role": report.provenance.artifact_role,
-    }
-    manifest.notes["source_visuals"] = {
-        "path": display_path(args.visuals, args.repo_root),
-        "sha256": sha256_file(args.visuals),
-        "visuals_git_commit": registry.visuals_git_commit,
-    }
-    manifest.notes["source_speaker_script"] = {
-        "path": display_path(args.speaker_script, args.repo_root),
-        "sha256": sha256_file(args.speaker_script),
-        "manifest_path": display_path(script_manifest_path, args.repo_root),
-        "manifest_sha256": sha256_file(script_manifest_path),
-        "artifact_role": script_payload.get("artifact_role"),
-        "run_id": script_payload.get("run_id"),
-        "report_run_id": script_payload.get("report", {}).get("run_id"),
-        "rehearsal_status": script_payload.get("rehearsal", {}).get("status"),
-    }
-    manifest.mark_finished()
-    write_json_atomic(args.manifest, manifest.to_dict())
+        fail(str(exc))
+    except OSError as exc:
+        fail(f"cannot write deck outputs or manifest: {exc}")
     print(
         json.dumps(
             {

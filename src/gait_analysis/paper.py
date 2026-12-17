@@ -13,6 +13,7 @@ output replacement, and a run manifest.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import shutil
 import subprocess
@@ -1193,9 +1194,17 @@ def _validate_paper_provenance(
     if report.provenance.artifact_role != "canonical":
         raise StageError("paper", "paper requires a canonical report run")
     if report.provenance.git_dirty and not allow_dirty:
-        raise StageError("paper", "paper cannot use a report produced from a dirty tree")
+        raise StageError(
+            "paper",
+            "paper cannot use a report produced from a dirty tree; rebuild the report "
+            "on a clean tree or pass --allow-dirty",
+        )
     if registry.visuals_git_dirty and not allow_dirty:
-        raise StageError("paper", "visual registry was produced from a dirty tree")
+        raise StageError(
+            "paper",
+            "visual registry was produced from a dirty tree; rebuild visuals on a "
+            "clean tree or pass --allow-dirty",
+        )
     if not registry.visuals_git_commit:
         raise StageError("paper", "visual registry has no visual build commit")
     if registry.source_report_run_id != report.provenance.run_id:
@@ -1242,8 +1251,10 @@ def build_paper(
     pdf_path = out_dir / f"{basename}.pdf"
 
     def _clear_outputs() -> None:
-        docx_path.unlink(missing_ok=True)
-        pdf_path.unlink(missing_ok=True)
+        for path in (docx_path, pdf_path):
+            with contextlib.suppress(OSError):
+                # Preserve the original validation/build failure.
+                path.unlink(missing_ok=True)
 
     try:
         out_dir.mkdir(parents=True, exist_ok=True)

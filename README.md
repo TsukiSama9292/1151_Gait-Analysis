@@ -79,7 +79,7 @@ uv run pytest
 node scripts/check-tracked-secrets.cjs
 ```
 
-完整 canonical 主鏈可從單一入口執行，依序重建上游分析、報告資料、視覺、講稿與簡報；論文由 `uv run gait paper` 從同一份 canonical 報告與視覺資料獨立重建。任何一步失敗就停止，不留下看似成功的半成品。所有產物與 manifest 以原子方式寫入，manifest 記錄程式版本、設定、輸入與輸出 sha256（檔案雜湊值）、`git_dirty` 與執行編號；正式 canonical 發布要求 `git_dirty` 為 false，髒工作樹會拒絕發布（本機重現可加 `--allow-dirty`，但 manifest 仍會如實記錄）：
+完整 canonical 主鏈可從單一入口執行，依序重建上游分析、報告資料、視覺、講稿、簡報與論文；論文使用同一份 canonical 報告與視覺資料。任何一步失敗就停止，該步會清除自己的半成品、輸出與舊 manifest（較早步驟失敗時，下游既有產物不會被自動刪除，需從失敗步驟重新執行）。所有輸出與 manifest 以原子方式寫入，manifest 記錄程式版本、設定、輸入與輸出 sha256（檔案雜湊值）、`git_dirty` 與執行編號；正式 canonical 發布要求 `git_dirty` 為 false，髒工作樹會拒絕發布（本機重現可加 `--allow-dirty`，但 manifest 仍會如實記錄）：
 
 ```bash
 uv run gait canonical --toaga-root <path> --pilot-results <path> --pose-root <path>
