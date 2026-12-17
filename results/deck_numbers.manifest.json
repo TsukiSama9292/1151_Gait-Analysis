@@ -1,8 +1,8 @@
 {
-  "run_id": "20261217T044017947234Z-6c3ecd3b-87416f",
-  "created_at_utc": "2026-12-17T04:40:17.947234+00:00",
-  "finished_at_utc": "2026-12-17T04:40:18.019295+00:00",
-  "git_commit": "2347128207c5b922615a4fb92cc81c1884236933",
+  "run_id": "20261217T072751407504Z-6c3ecd3b-70a9f9",
+  "created_at_utc": "2026-12-17T07:27:51.407504+00:00",
+  "finished_at_utc": "2026-12-17T07:27:51.477201+00:00",
+  "git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
@@ -166,7 +166,7 @@
   "outputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "c3a9ff33e8adcc616ccce2e1c0af8f30e922cb46077d86533d1dacd3a92c94f9",
+      "sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
       "bytes": 1211633
     }
   ],
@@ -177,7 +177,7 @@
       "camera_stratified": true,
       "agreement": true
     },
-    "generated_at_utc": "2026-12-17T04:40:17.947063+00:00",
+    "generated_at_utc": "2026-12-17T07:27:51.407340+00:00",
     "dirty_check_ignored_paths": [
       "docs/qa.md",
       "docs/speaker-script.md",
