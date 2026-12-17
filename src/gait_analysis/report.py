@@ -444,11 +444,11 @@ CANONICAL_DECK_LAYOUT: Mapping[str, Mapping[str, Any]] = {
         "visuals": (("provenance_manifest",),),
     },
     "backup_thresholds": {
-        "content": ((0, 1, 2, 3, 4),),
+        "content": ((0, 1, 2, 3),),
         "visuals": (("calibration_per_participant",),),
     },
     "backup_glossary": {
-        "content": ((0, 1, 2, 3, 4),),
+        "content": ((0, 1, 2, 3),),
         "visuals": (("glossary_panel",),),
     },
 }
@@ -5882,14 +5882,12 @@ def _sections(
         f"{text('calibration_primary_90_max_mean_width')}；實際 "
         f"{text('calibration_primary_90_hits')}命中、"
         f"{text('calibration_primary_90_mean_width')}，達標。",
-        "備用頁只在被問到時使用；回答門檻細節後回到主線。",
     )
     backup_glossary_content = (
         "步頻：每分鐘步數。平均絕對誤差：預測值與參考值差距的平均，越小越好。",
         "共形預測：用過去誤差的分佈決定區間寬度，讓新個體有事先指定的命中率。",
         "共同失效：多個模型在同一個片段一起錯；它會讓共識看起來很安全，其實不是。",
         "跨相機外推：只換相機視角，不換資料集與場域；它不是外部驗證。",
-        "備用頁只在被問到時使用；回答名詞後回到主線。",
     )
 
     sections = (

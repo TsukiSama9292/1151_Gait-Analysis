@@ -785,7 +785,7 @@ def build_visual_assets(
         caption="名詞釋義示意：步頻、誤差、共形預測與邊界",
         synthetic=True,
         units="名詞釋義（無量測單位）",
-        takeaway="被問到名詞時用這頁回答，答完回到主線。",
+        takeaway="步頻、平均絕對誤差、共形預測、共同失效與跨相機外推的定義都列在這裡。",
     )
 
     registry = VisualRegistry(
@@ -3584,15 +3584,6 @@ def _render_glossary_panel(path: Path) -> None:
             fontsize=CHART_TYPE["body_medium_pt"],
             color=PALETTE["ink"],
         )
-    ax.text(
-        0.5,
-        0.95,
-        "備用頁：被問到名詞時使用；回答完回到主線。",
-        ha="left",
-        va="center",
-        fontsize=CHART_TYPE["body_medium_pt"],
-        color=PALETTE["ink"],
-    )
     ax.text(
         0.5,
         0.48,

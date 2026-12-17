@@ -29,6 +29,7 @@ from gait_analysis.deck import (
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import sha256_file
 from gait_analysis.report import (
+    CANONICAL_DECK_LAYOUT,
     CANONICAL_PAGE_PLAN,
     CONTENT_SECTIONS,
     SECTION_TITLES,
@@ -704,6 +705,18 @@ def test_footer_does_not_repeat_the_section_title(valid_build) -> None:
         title = SECTION_TITLES.get(plan.section)
         if title is not None:
             assert title not in footer_text
+
+
+@requires_pdf_tools
+def test_toc_and_backup_slides_have_no_presenter_instruction_copy(valid_build) -> None:
+    prs = Presentation(valid_build.pptx_path)
+    toc_shape_names = {shape.name for shape in prs.slides[1].shapes if shape.has_text_frame}
+    assert "toc-note" not in toc_shape_names
+    backup = [slide for slide in valid_build.plan if slide.backup]
+    assert backup
+    assert all(slide.takeaway is None for slide in backup)
+    for name in ("backup_thresholds", "backup_glossary"):
+        assert len(CANONICAL_DECK_LAYOUT[name]["content"][0]) == 4
 
 
 @requires_pdf_tools

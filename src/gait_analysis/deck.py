@@ -204,8 +204,6 @@ _TAKEAWAY_TEXT: Mapping[str, tuple[str, ...]] = {
     "limitations": ("小樣本、單一資料集、沒有外部驗證；不能越過臨床邊界。",),
     "conclusion": ("點估計需要區間；區間需要邊界；邊界需要誠實。",),
     "references": ("核心 IEEE 書目；完整清單見論文與 README。",),
-    "backup_thresholds": ("只在被問到門檻與判定細節時使用。",),
-    "backup_glossary": ("只在被問到名詞或常見問題時使用。",),
 }
 
 
@@ -300,6 +298,9 @@ def _takeaway_for(
     group_index: int,
     content: Sequence[str],
 ) -> str | None:
+    if section.startswith("backup_"):
+        # 備用頁只靠「備用」標籤識別，不顯示給講者的操作說明。
+        return None
     authored = _TAKEAWAY_TEXT.get(section)
     if authored is not None and group_index < len(authored):
         return authored[group_index]
@@ -834,19 +835,6 @@ def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
             rule.fill.fore_color.rgb = LINE
             rule.line.fill.background()
             rule.name = f"toc-rule:{index}"
-    _add_text(
-        slide,
-        x=SPACING["toc_right_x_in"],
-        y=SPACING["toc_note_y_in"],
-        w=SPACING["toc_column_width_in"],
-        h=SPACING["toc_note_height_in"],
-        text=_TOC_NOTE_TEXT,
-        font_pt=DECK_TYPE["toc_note_pt"],
-        bold=False,
-        color=INK_MUTED,
-        name="toc-note",
-        line_spacing=1.3,
-    )
 
 
 def _render_closing(
@@ -1242,9 +1230,6 @@ def _cover_texts(report: DeckReport, identity: DeckIdentity) -> dict[str, str]:
     }
 
 
-_TOC_NOTE_TEXT = "備用頁（第 21–22 頁）不列入目錄，只在被問到時使用。"
-
-
 def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
     content = tuple(plan.content)
     first = content[0] if content else "謝謝；問題與討論。"
@@ -1343,7 +1328,6 @@ def _expected_shape_texts(
         for index, entry in enumerate(report.toc):
             texts[f"toc-entry:{index}"] = entry.title
             texts[f"toc-page:{index}"] = f"第 {entry.start_page} 頁"
-        texts["toc-note"] = _TOC_NOTE_TEXT
     elif plan.section == "closing":
         closing = _closing_texts(plan, identity)
         texts = {
@@ -2081,7 +2065,6 @@ def _allowed_number_tokens(
         chunks.extend((report.title, report.subtitle, report.thesis))
         chunks.extend((identity.presenter, identity.presentation_date, identity.contact_url))
     elif slide_plan.section == "toc":
-        chunks.append(_TOC_NOTE_TEXT)
         for entry in report.toc:
             chunks.extend((entry.title, str(entry.start_page)))
     elif slide_plan.section == "closing":
