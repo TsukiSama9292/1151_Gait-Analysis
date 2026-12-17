@@ -1,11 +1,11 @@
 {
-  "visuals_git_commit": "dc06bf6d743e4386b72aa80a2fc73a699e6651e4",
+  "visuals_git_commit": "bbb7c6986592200c3f202e939d87206b8c11c7e5",
   "visuals_git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
-  "source_report_run_id": "20261217T033005770932Z-6c3ecd3b-890ff9",
-  "source_report_git_commit": "dc06bf6d743e4386b72aa80a2fc73a699e6651e4",
-  "generated_at_utc": "2026-12-17T03:30:07.805556+00:00",
-  "source_report_sha256": "5db59456e8ac5b8788673f9d9f12923841c20c872174d9f6a64e8775054ffad0",
+  "source_report_run_id": "20261217T034119746642Z-6c3ecd3b-c19416",
+  "source_report_git_commit": "bbb7c6986592200c3f202e939d87206b8c11c7e5",
+  "generated_at_utc": "2026-12-17T03:41:21.757982+00:00",
+  "source_report_sha256": "299ad7a9ccd339753a178611d225ae8e12d2207540fbc3156e21d7cd07f72ee2",
   "source_report_path": "results/deck_numbers.json",
   "assets": [
     {
@@ -451,7 +451,7 @@
       "type": "data_structure",
       "source": "results/deck_numbers.json#provenance",
       "license": "repo-internal",
-      "sha256": "d943731a2bd443776ccbed77cae8e21b7d8baa29836976cf01f065a488a3c8a3",
+      "sha256": "2a3d8c557e399863362c69fbd0d941aded93f1eb9222a6c0b93c9c9bef21eecb",
       "alt_text": "報告執行紀錄與核心產物雜湊面板：列出執行編號、程式提交與產生時間，以及 10 項核心產物（核心誤差結果、可靠度分析、融合結果、姿勢壓力測試、跨相機移轉、校準區間、權重探索、視窗長度掃描、相機分層、模型一致度）的雜湊前段；路徑已遮蔽，完整雜湊見彙總報告資料與執行紀錄。",
       "synthetic": false,
       "path": "results/visuals/provenance_manifest.png",
@@ -470,7 +470,7 @@
       "type": "data_structure",
       "source": "src/gait_analysis/visuals.py#_render_glossary_panel",
       "license": "repo-internal",
-      "sha256": "4c1afeea0bf6a1a328ea6ae3b73e93c45f3482bc6cd11b979fdf2f3da175f4da",
+      "sha256": "41396a15b88f1374ee4b180806cb4de6ffe98e137965fbad50eb0652af25cce3",
       "alt_text": "名詞釋義示意（非參與者資料）：列出五個名詞的解釋。步頻是每分鐘步數（步／分鐘）；平均絕對誤差是預測值與參考值差距的平均（步／分鐘）；共形預測用過去誤差分布決定區間寬度，讓新個體有指定命中率；共同失效是多個模型在同一片段一起出錯；跨相機外推只換視角、不換場域，不是外部驗證。",
       "synthetic": true,
       "path": "results/visuals/glossary_panel.png",
@@ -478,7 +478,7 @@
       "n": null,
       "count_label": null,
       "units": "名詞釋義（無量測單位）",
-      "takeaway": "被問到名詞時用這頁回答，答完回到主線。",
+      "takeaway": "步頻、平均絕對誤差、共形預測、共同失效與跨相機外推的定義都列在這裡。",
       "width_px": 2000,
       "height_px": 1125,
       "contains_identifiable_media": false
