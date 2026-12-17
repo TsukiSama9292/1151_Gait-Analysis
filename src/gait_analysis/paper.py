@@ -428,7 +428,7 @@ def _abstract_text(n: _Numbers) -> str:
         f"參考值差距的平均）為 {n('p2_mae')}，未達預設門檻 {n('g1_threshold')}；信心分數可"
         f"排序誤差，但整體相關僅 {n('reliability_overall_rho')}；"
         f"壓力測試的 {n('stress_n_conditions')}"
-        f"中有 {n('stress_n_ranking_changes')}個排名改變，跨相機外推不被支持；八成共形區間"
+        f"中有 {n('stress_n_ranking_changes')} 個排名改變，跨相機外推不被支持；八成共形區間"
         f"命中比例 {n('calibration_primary_80_coverage')}，"
         f"平均寬度 {n('calibration_primary_80_mean_width')}，"
         "判定為校準有效但區間太寬。本研究不主張信心分數、跨模型比較或不確定性量化的首創，"
@@ -594,14 +594,14 @@ def _write_document(
         "信心分數可以排序誤差，但不能保證校準或高覆蓋。選擇性輸出的"
         f"目標覆蓋率為 {n('coverage_target')}，實際覆蓋率為 {n('coverage_actual')}，"
         f"主要分析集覆蓋率為 {n('coverage_primary')}；共同失效（多個模型一起出錯）"
-        f"在門檻 {n('agreement_common_mode_threshold')} 下只有 "
+        f"在門檻 {n('agreement_common_mode_threshold')}下只有 "
         f"{n('agreement_common_mode_cases')}。",
         first_line_indent=0.74,
     )
     _add_paragraph(
         doc,
         f"壓力與跨相機邊界方面，壓力測試的 {n('stress_n_conditions')}中有 "
-        f"{n('stress_n_ranking_changes')}個排名改變，本研究方法誤差範圍介於 "
+        f"{n('stress_n_ranking_changes')} 個排名改變，本研究方法誤差範圍介於 "
         f"{n('stress_p2_mae_min')}至 {n('stress_p2_mae_max')}。跨相機外推的排序相關為 "
         f"{n('transport_t1_rho')}，跨相機覆蓋率 {n('transport_t2_coverage')} 低於目標 "
         f"{n('transport_t2_target_coverage')}；視窗長度檢查中，首個完整覆蓋長度為 "
@@ -661,19 +661,19 @@ def _write_document(
             ),
             (
                 "壓力與跨相機",
-                f"{n('stress_n_conditions')}中 {n('stress_n_ranking_changes')}個排名改變；"
+                f"{n('stress_n_conditions')}中 {n('stress_n_ranking_changes')} 個排名改變；"
                 f"跨相機覆蓋率 {n('transport_t2_coverage')}",
                 f"跨相機排序相關 {n('transport_t1_rho')}，外推不被支持",
             ),
             (
                 "八成共形區間",
-                f"命中 {n('calibration_primary_80_coverage')}；"
+                f"命中比例 {n('calibration_primary_80_coverage')}；"
                 f"平均寬度 {n('calibration_primary_80_mean_width')}",
                 f"寬度超過上限 {n('calibration_primary_80_max_mean_width')}：校準有效但太寬",
             ),
             (
                 "九成共形區間",
-                f"命中 {n('calibration_primary_90_coverage')}；"
+                f"命中比例 {n('calibration_primary_90_coverage')}；"
                 f"平均寬度 {n('calibration_primary_90_mean_width')}",
                 f"寬度未超過上限 {n('calibration_primary_90_max_mean_width')}：達標",
             ),

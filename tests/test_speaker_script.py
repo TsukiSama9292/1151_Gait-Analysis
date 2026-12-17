@@ -490,6 +490,18 @@ def test_audit_script_reports_every_check() -> None:
     assert all(check.ok for check in checks)
 
 
+def test_rendered_script_has_no_duplicated_units_or_awkward_spacing() -> None:
+    script = _script()
+    lines = [line for section in script.sections for line in section.lines]
+    qa_lines = [text for item in script.qa for text in (item.question, item.answer, item.boundary)]
+    rendered = "\n".join([*lines, *qa_lines])
+
+    assert "例 例" not in rendered
+    assert "步／分鐘 超過" not in rendered
+    assert "共同失效目前只偵測到 1 例" in rendered
+    assert "目前只觀察到 1 例" in rendered
+
+
 def test_committed_docs_match_the_script_generator() -> None:
     script_doc = REPO_ROOT / "docs" / "speaker-script.md"
     qa_doc = REPO_ROOT / "docs" / "qa.md"

@@ -1,7 +1,7 @@
 {
-  "run_id": "20261216T222233666440Z-6c3ecd3b-d5bf25",
-  "created_at_utc": "2026-12-16T22:22:33.666440+00:00",
-  "git_commit": "1d9358bd38b0130c0f4591a4b52804a438f9eee3",
+  "run_id": "20261217T005641419694Z-6c3ecd3b-bbaced",
+  "created_at_utc": "2026-12-17T00:56:41.419694+00:00",
+  "git_commit": "de95630a99e122acd49caa2625718da28fed709a",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
@@ -867,7 +867,7 @@
       "name": "limitations",
       "title": "限制、倫理與不能說的話",
       "content": [
-        "樣本只有 11 位高齡者、單一公開資料集；參與者層級分析讓有效樣本數看起來更小。",
+        "樣本只有 11 位高齡者、單一公開資料集；參與者層級分析讓有效樣本數更小。",
         "沒有外部多模型資料集，所以不能說外部驗證；跨相機只換視角，不是換場域。",
         "Health & Gait 只有單一模型，不能用來驗證融合或共同失效；光流補位與臨床關聯分析沒有執行，不能寫成結果。",
         "所有結果只作測量與決策支援，不是診斷、跌倒預測或治療建議；資料不足時，停下來比補數字重要。",
@@ -19731,11 +19731,11 @@
     "[12] A. N. Angelopoulos and S. Bates, \"A gentle introduction to conformal prediction and distribution-free uncertainty quantification,\" arXiv:2107.07511, 2021. [Online]. Available: https://arxiv.org/abs/2107.07511."
   ],
   "provenance": {
-    "run_id": "20261216T222233666440Z-6c3ecd3b-d5bf25",
+    "run_id": "20261217T005641419694Z-6c3ecd3b-bbaced",
     "artifact_role": "canonical",
     "git_dirty": false,
-    "code_commit": "1d9358bd38b0130c0f4591a4b52804a438f9eee3",
-    "generated_at_utc": "2026-12-16T22:22:33.666285+00:00",
+    "code_commit": "de95630a99e122acd49caa2625718da28fed709a",
+    "generated_at_utc": "2026-12-17T00:56:41.419471+00:00",
     "artifacts": [
       {
         "artifact": "internal",

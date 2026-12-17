@@ -425,7 +425,7 @@ _SECTION_SPECS: tuple[tuple[str, str, int | None, str, tuple[str, ...], bool], .
             "跨相機外推整體而言不被支持：排序相關係數是 {transport_t1_rho}；覆蓋比例只保留 "
             "{transport_t2_coverage}，低於目標 {transport_t2_target_coverage}。",
             "共同失效是多個模型在同一個片段一起出錯，目前只觀察到 "
-            "{agreement_common_mode_cases} 例；這是警告，不是我們解決了問題。",
+            "{agreement_common_mode_cases}；這只是警告，不是我們解決了問題。",
             "最短可用視窗是 {window_first_complete_coverage_duration}，但最差模型誤差達 "
             "{window_first_complete_worst_model_mae}；視窗越短，能說的就越少。",
             "跨相機只換視角，不是換場域，也不是外部驗證。",
@@ -664,7 +664,8 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "common_mode",
         "共同失效只有 {agreement_common_mode_cases}，還能說什麼？",
-        "我們只能說偵測到 {agreement_common_mode_cases}共同失效（多個模型在同一個片段一起出錯），"
+        "我們只能說共同失效目前只偵測到 {agreement_common_mode_cases}，"
+        "也就是多個模型在同一個片段一起出錯；"
         "發生比例不可估計。這是警告訊號，"
         "不是選擇性停止有效的證明。下一步需要更大的樣本與更多失效案例。",
         "不能說我們解決了共同失效。",
@@ -767,7 +768,7 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
         "區間太寬仍算有價值的結果嗎？",
         "低目標區間命中 {calibration_primary_80_hits}，區間覆蓋率 "
         "{calibration_primary_80_coverage}，"
-        "但平均寬度 {calibration_primary_80_mean_width} 超過門檻 "
+        "但平均寬度 {calibration_primary_80_mean_width}超過門檻 "
         "{calibration_primary_80_max_mean_width}。這不是成功也不是失敗，"
         "是把能不能用變成命中與寬度可分別檢查的承諾。寬度告訴我們現在的資料還不足以給出實用區間，"
         "下一步要補資料與驗證，而不是假裝很窄。",

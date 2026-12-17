@@ -1,24 +1,24 @@
 {
-  "run_id": "20261216T222631806317Z-413eeb1e-82bc75",
-  "created_at_utc": "2026-12-16T22:26:31.806317+00:00",
-  "finished_at_utc": "2026-12-16T22:26:38.587072+00:00",
-  "git_commit": "94fa7947b534662f07f0d7d59d0d99c9116948cc",
+  "run_id": "20261217T005648975111Z-ed275aae-b46631",
+  "created_at_utc": "2026-12-17T00:56:48.975111+00:00",
+  "finished_at_utc": "2026-12-17T00:56:55.984015+00:00",
+  "git_commit": "de95630a99e122acd49caa2625718da28fed709a",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
     "schema_version": 1,
     "report": "results/deck_numbers.json",
-    "report_sha256": "9dc16104abde2c58842bbc376f8fcc032aacfe9d6d00201e17aacd3becabf779",
-    "report_run_id": "20261216T222233666440Z-6c3ecd3b-d5bf25",
-    "report_git_commit": "1d9358bd38b0130c0f4591a4b52804a438f9eee3",
+    "report_sha256": "ea7a5f685e24de45905507efa450f5aad71d4ac2864901388bf5a0cf7c9991a1",
+    "report_run_id": "20261217T005641419694Z-6c3ecd3b-bbaced",
+    "report_git_commit": "de95630a99e122acd49caa2625718da28fed709a",
     "report_config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
     "report_uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
     "visuals": "results/visual_assets.json",
-    "visuals_sha256": "d5617b51c56e2181258a752e539f2a5debae6db4260a1ecb59dccf18d7c5f1e7",
+    "visuals_sha256": "4d563a34d043121535700b214298a60c57a40bd5a6bef11921e2efba865cbcf3",
     "speaker_script": "results/speaker_script.json",
-    "speaker_script_sha256": "77a4927cf140ddcf10afb8cd7c39050120256c67f16f621e305070ce143c8660",
+    "speaker_script_sha256": "47b06e0152333f4612f1af50bed9476e8bee8b18388ad939b6fb356841006e4e",
     "speaker_script_manifest": "results/speaker_script.manifest.json",
-    "speaker_script_manifest_sha256": "9a6a99f5f174f1957451e0bccccf087518e0290bc920adda62cddde82342019e",
+    "speaker_script_manifest_sha256": "77eb035150d8ee9a738be8d34c5aa40656eed2af8e1ccd92bac0ffb02c8b81e0",
     "page_plan": {
       "cover": 1,
       "toc": 1,
@@ -52,7 +52,7 @@
     "pdf_renderer": "libreoffice",
     "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
   },
-  "config_sha256": "413eeb1e1c326893a0ceb6ee98635c11521b7308d4c4385e13240992283f870b",
+  "config_sha256": "ed275aae6c17ff3a82baa47362e2e3ba2323ee1279d4860a43e8686508073e4b",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -72,41 +72,41 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "9dc16104abde2c58842bbc376f8fcc032aacfe9d6d00201e17aacd3becabf779",
-      "bytes": 1211787
+      "sha256": "ea7a5f685e24de45905507efa450f5aad71d4ac2864901388bf5a0cf7c9991a1",
+      "bytes": 1211778
     },
     {
       "path": "results/visual_assets.json",
-      "sha256": "d5617b51c56e2181258a752e539f2a5debae6db4260a1ecb59dccf18d7c5f1e7",
-      "bytes": 28900
+      "sha256": "4d563a34d043121535700b214298a60c57a40bd5a6bef11921e2efba865cbcf3",
+      "bytes": 28940
     },
     {
       "path": "results/speaker_script.json",
-      "sha256": "77a4927cf140ddcf10afb8cd7c39050120256c67f16f621e305070ce143c8660",
-      "bytes": 34910
+      "sha256": "47b06e0152333f4612f1af50bed9476e8bee8b18388ad939b6fb356841006e4e",
+      "bytes": 34923
     },
     {
       "path": "results/speaker_script.manifest.json",
-      "sha256": "9a6a99f5f174f1957451e0bccccf087518e0290bc920adda62cddde82342019e",
+      "sha256": "77eb035150d8ee9a738be8d34c5aa40656eed2af8e1ccd92bac0ffb02c8b81e0",
       "bytes": 2713
     }
   ],
   "outputs": [
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pptx",
-      "sha256": "e427671b93b5d5dc26c42a5baaa77d97cea4479b69f146e52752c50b52df63cb",
-      "bytes": 6305817
+      "sha256": "65af5983e84ac77ab00dc037dcce80115778ce321b848e14db3d9348a3175540",
+      "bytes": 6312533
     },
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pdf",
-      "sha256": "a77b8442c8f8858430ba07e6a3041b0274238bfac076b96246b23965218538a3",
-      "bytes": 5229786
+      "sha256": "07d69194265c0ab085a5e9fd1d7d81a526b861dead783273a2e4321f97430b96",
+      "bytes": 5231437
     }
   ],
   "notes": {
     "stage": "deck",
     "schema_version": 1,
-    "generated_at_utc": "2026-12-16T22:26:31.806317+00:00",
+    "generated_at_utc": "2026-12-17T00:56:48.975111+00:00",
     "slide_count": 22,
     "pdf_page_count": 22,
     "toc": [
@@ -463,26 +463,26 @@
     ],
     "source_report": {
       "path": "results/deck_numbers.json",
-      "sha256": "9dc16104abde2c58842bbc376f8fcc032aacfe9d6d00201e17aacd3becabf779",
-      "run_id": "20261216T222233666440Z-6c3ecd3b-d5bf25",
-      "git_commit": "1d9358bd38b0130c0f4591a4b52804a438f9eee3",
+      "sha256": "ea7a5f685e24de45905507efa450f5aad71d4ac2864901388bf5a0cf7c9991a1",
+      "run_id": "20261217T005641419694Z-6c3ecd3b-bbaced",
+      "git_commit": "de95630a99e122acd49caa2625718da28fed709a",
       "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
       "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
       "artifact_role": "canonical"
     },
     "source_visuals": {
       "path": "results/visual_assets.json",
-      "sha256": "d5617b51c56e2181258a752e539f2a5debae6db4260a1ecb59dccf18d7c5f1e7",
-      "visuals_git_commit": "c968747676a31144a6a3786c12174cbc764a5711"
+      "sha256": "4d563a34d043121535700b214298a60c57a40bd5a6bef11921e2efba865cbcf3",
+      "visuals_git_commit": "de95630a99e122acd49caa2625718da28fed709a"
     },
     "source_speaker_script": {
       "path": "results/speaker_script.json",
-      "sha256": "77a4927cf140ddcf10afb8cd7c39050120256c67f16f621e305070ce143c8660",
+      "sha256": "47b06e0152333f4612f1af50bed9476e8bee8b18388ad939b6fb356841006e4e",
       "manifest_path": "results/speaker_script.manifest.json",
-      "manifest_sha256": "9a6a99f5f174f1957451e0bccccf087518e0290bc920adda62cddde82342019e",
+      "manifest_sha256": "77eb035150d8ee9a738be8d34c5aa40656eed2af8e1ccd92bac0ffb02c8b81e0",
       "artifact_role": "draft",
-      "run_id": "20261216T222507672156Z-feb2ba92-0b840a",
-      "report_run_id": "20261216T222233666440Z-6c3ecd3b-d5bf25",
+      "run_id": "20261217T005647425887Z-d45e39de-3f2bd6",
+      "report_run_id": "20261217T005641419694Z-6c3ecd3b-bbaced",
       "rehearsal_status": "pending_human"
     }
   },

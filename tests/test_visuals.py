@@ -507,6 +507,17 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
             assert abs(asset.width_px / asset.height_px - 16 / 9) < 0.01, asset.id
         else:
             assert asset.n is None and asset.count_label is None, asset.id
+    for asset in registry.assets:
+        copy = " ".join(text for text in (asset.alt_text, asset.caption, asset.takeaway) if text)
+        assert "例 例" not in copy, asset.id
+        assert "步／分鐘 超過" not in copy, asset.id
+        assert re.search(r"參與者 \d{2}的", copy) is None, asset.id
+        assert "為 參與者" not in copy, asset.id
+    subject = next(asset for asset in registry.assets if asset.id == "per_subject_errors")
+    assert "最差為參與者" in subject.takeaway
+    before_after = next(asset for asset in registry.assets if asset.id == "before_after_comparison")
+    assert "2026-12-05 結案" not in before_after.alt_text
+    assert "2026-12-05 進入校準與最終報告" in before_after.alt_text
     ranking = next(asset for asset in registry.assets if asset.id == "reliability_ranking")
     assert ranking.type == "data_chart"
     assert ranking.n == len(report.reliability.points)
@@ -681,6 +692,9 @@ def test_committed_visual_copy_is_traditional_chinese_without_codes_or_abbreviat
     assert "： " not in readiness["alt_text"]
     assert "、 " not in readiness["alt_text"]
     assert "：" in readiness["alt_text"]
+    before_after = next(asset for asset in assets if asset["id"] == "before_after_comparison")
+    assert "2026-12-05 結案" not in before_after["alt_text"]
+    assert "2026-12-05 進入校準與最終報告" in before_after["alt_text"]
 
 
 BANNED_OVERCLAIMS = ("首創", "第一個", "據我們所知", "率先", "前所未有")

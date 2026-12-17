@@ -485,8 +485,8 @@ def build_visual_assets(
         source="results/deck_numbers.json#methods；docs/proposal-2026-11-18/",
         alt_text=(
             "提案與結案對照示意（非參與者資料）：左欄為 2026-11-18 提案，"
-            "右欄為 2026-12-05 結案，依研究問題、資料、方法與結果四列對照；"
-            "提案聚焦可靠度加權融合與光流補位，結案轉為可信邊界與停止報告條件。"
+            "右欄為 2026-12-05 進入校準與最終報告的期末階段，依研究問題、資料、方法與結果四列對照；"
+            "提案聚焦可靠度加權融合與光流補位，期末階段轉為可信邊界與停止報告條件。"
         ),
         caption="提案與結案對照示意：研究問題、資料、方法與結果",
         synthetic=True,
@@ -1645,7 +1645,7 @@ def _render_before_after_comparison(report: ReportData, path: Path) -> None:
     dataset = report.dataset
     headers = (
         (2.75, "提案：2026-11-18", PALETTE["ink_muted"]),
-        (6.55, "結案：2026-12-05", PALETTE["primary"]),
+        (6.55, "期末階段：2026-12-05", PALETTE["primary"]),
     )
     for x, label, color in headers:
         ax.text(
@@ -4041,9 +4041,9 @@ def _subject_alt(report: ReportData) -> str:
     best = min(row.subject_errors, key=lambda item: item.abs_error_steps_min)
     return (
         f"橫向點圖顯示本研究方法在 {len(row.subject_errors)} 位參與者的步頻絕對誤差"
-        f"（步／分鐘）：最高為{_participant_label(worst.participant_id)}的 "
+        f"（步／分鐘）：最高為{_participant_label(worst.participant_id)} 的 "
         f"{worst.abs_error_steps_min:.2f}，最低為"
-        f"{_participant_label(best.participant_id)}的 {best.abs_error_steps_min:.2f}。"
+        f"{_participant_label(best.participant_id)} 的 {best.abs_error_steps_min:.2f}。"
     )
 
 
@@ -4054,7 +4054,7 @@ def _subject_takeaway(report: ReportData) -> str:
         row.subject_errors
     )
     return (
-        f"最差為 {_participant_label(worst.participant_id)}，誤差 "
+        f"最差為{_participant_label(worst.participant_id)}，誤差 "
         f"{worst.abs_error_steps_min:.2f} 步／分鐘；逐位平均 "
         f"{mean_error:.2f} 步／分鐘。"
     )
@@ -4351,7 +4351,7 @@ def _intervals_80_alt(report: ReportData) -> str:
     return (
         f"水平區間圖顯示 {target.n_participants} 位參與者的 80% 校準區間與 Xsens"
         f"（動作捕捉參考系統）參考步頻（步／分鐘）；命中 {target.hits} 位、"
-        f"未命中為 {miss_text}，平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
+        f"未命中為{miss_text}，平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
         f"各人區間寬度介於 {min_width:.2f}–{max_width:.2f}；未命中者的絕對誤差為 "
         f"{'、'.join(f'{item.abs_error_steps_min:.2f}' for item in misses) or '無'}。"
     )
@@ -4363,7 +4363,7 @@ def _per_participant_calibration_alt(report: ReportData) -> str:
     worst = rows[-1]
     return (
         f"雙面板長條圖顯示 {target.n_participants} 位參與者在 80% 校準下的絕對誤差與"
-        f"區間寬度（步／分鐘），依誤差由小到大排序。最大誤差為 "
+        f"區間寬度（步／分鐘），依誤差由小到大排序。最大誤差為"
         f"{_participant_label(worst.participant_id)} 的 {worst.abs_error_steps_min:.2f}，"
         f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘。"
     )
@@ -4380,7 +4380,7 @@ def _per_participant_calibration_takeaway(report: ReportData) -> str:
     else:
         miss_text = "無"
     return (
-        f"80% 目標命中 {target.hits}/{target.n_participants}；未命中為 {miss_text}；"
+        f"80% 目標命中 {target.hits}/{target.n_participants}；未命中為{miss_text}；"
         f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
         "寬度是部署時的主要限制。"
     )

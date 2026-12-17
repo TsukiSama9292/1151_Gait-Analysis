@@ -265,6 +265,26 @@ def test_paper_copy_has_no_internal_codes_or_unexplained_jargon(
 
 
 @requires_pdf_tools
+def test_paper_copy_has_consistent_number_spacing_and_hit_proportion_wording(
+    paper_build: PaperBuild,
+) -> None:
+    doc = Document(str(paper_build.docx_path))
+    paragraphs = [paragraph.text.strip() for paragraph in doc.paragraphs]
+    table_cells = [
+        cell.text.strip() for table in doc.tables for row in table.rows for cell in row.cells
+    ]
+    full_text = "\n".join([*paragraphs, *table_cells])
+
+    assert "12個" not in full_text
+    assert "12 個排名改變" in full_text
+    assert "步／分鐘 下" not in full_text
+    assert "命中 81.8%" not in full_text
+    assert "命中 90.9%" not in full_text
+    assert any("命中比例 81.8%" in cell for cell in table_cells)
+    assert any("命中比例 90.9%" in cell for cell in table_cells)
+
+
+@requires_pdf_tools
 def test_paper_numbers_are_interpolated_from_the_canonical_report(
     paper_build: PaperBuild,
     committed_inputs: tuple[ReportData, VisualRegistry],

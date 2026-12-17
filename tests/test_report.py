@@ -2215,6 +2215,16 @@ def test_display_label_fails_closed_for_unknown_machine_values(
     )
 
 
+def test_limitations_copy_states_smaller_effective_sample_plainly() -> None:
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+    text = "\n".join(
+        line for section in report.sections for line in (*section.title, *section.content)
+    )
+
+    assert "參與者層級分析讓有效樣本數更小" in text
+    assert "看起來更小" not in text
+
+
 def test_public_report_copy_has_no_overclaiming_wording() -> None:
     report = _build(page_plan=CANONICAL_PAGE_PLAN)
     texts = [report.title, report.subtitle, report.thesis]
