@@ -1122,7 +1122,9 @@ def _plan_page_texts(report, plan) -> list[str]:
         else:
             text = slide.title
         if slide.section == "toc":
-            text += "\n" + "\n".join(f"{entry.title} {entry.start_page}" for entry in report.toc)
+            text += "\n" + "\n".join(
+                f"{entry.title} 第 {entry.start_page} 頁" for entry in report.toc
+            )
         elif slide.section not in {"cover", "closing"}:
             if slide.takeaway:
                 text += "\n" + slide.takeaway

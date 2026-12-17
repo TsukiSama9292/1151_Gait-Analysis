@@ -27,7 +27,7 @@ from typing import Any, Protocol
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
@@ -74,6 +74,7 @@ INK = RGBColor(*hex_to_rgb(PALETTE["ink"]))
 PRIMARY = RGBColor(*hex_to_rgb(PALETTE["primary"]))
 ACCENT = RGBColor(*hex_to_rgb(PALETTE["accent"]))
 INK_MUTED = RGBColor(*hex_to_rgb(PALETTE["ink_muted"]))
+LINE = RGBColor(*hex_to_rgb(PALETTE["line"]))
 CANVAS = RGBColor(*hex_to_rgb(PALETTE["canvas"]))
 NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
 PLACEHOLDER_RE = re.compile(
@@ -787,18 +788,64 @@ def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
             color=INK_MUTED,
             name="takeaway",
         )
+    entries = list(report.toc)
+    split = (len(entries) + 1) // 2
+    columns = (
+        (SPACING["toc_left_x_in"], entries[:split]),
+        (SPACING["toc_right_x_in"], entries[split:]),
+    )
+    for column_x, column_entries in columns:
+        for offset, entry in enumerate(column_entries):
+            index = entries.index(entry)
+            block_y = SPACING["toc_first_block_y_in"] + offset * SPACING["toc_block_pitch_in"]
+            _add_text(
+                slide,
+                x=column_x,
+                y=block_y,
+                w=SPACING["toc_column_width_in"],
+                h=SPACING["toc_entry_height_in"],
+                text=entry.title,
+                font_pt=DECK_TYPE["toc_entry_pt"],
+                bold=True,
+                color=INK,
+                name=f"toc-entry:{index}",
+                font_name=HEADING_FONT_NAME,
+            )
+            _add_text(
+                slide,
+                x=column_x,
+                y=block_y + SPACING["toc_page_offset_y_in"],
+                w=SPACING["toc_column_width_in"],
+                h=SPACING["toc_page_height_in"],
+                text=f"第 {entry.start_page} 頁",
+                font_pt=DECK_TYPE["toc_page_pt"],
+                bold=False,
+                color=INK_MUTED,
+                name=f"toc-page:{index}",
+            )
+            rule = slide.shapes.add_shape(
+                MSO_SHAPE.RECTANGLE,
+                Inches(column_x),
+                Inches(block_y + SPACING["toc_rule_offset_y_in"]),
+                Inches(SPACING["toc_column_width_in"]),
+                Inches(SPACING["toc_rule_height_in"]),
+            )
+            rule.fill.solid()
+            rule.fill.fore_color.rgb = LINE
+            rule.line.fill.background()
+            rule.name = f"toc-rule:{index}"
     _add_text(
         slide,
-        x=SPACING["toc_body_x_in"],
-        y=SPACING["toc_body_y_in"],
-        w=SPACING["toc_body_width_in"],
-        h=SPACING["toc_body_height_in"],
-        text=_toc_body(report),
-        font_pt=DECK_TYPE["toc_body_pt"],
+        x=SPACING["toc_right_x_in"],
+        y=SPACING["toc_note_y_in"],
+        w=SPACING["toc_column_width_in"],
+        h=SPACING["toc_note_height_in"],
+        text=_TOC_NOTE_TEXT,
+        font_pt=DECK_TYPE["toc_note_pt"],
         bold=False,
-        color=INK,
-        name="body",
-        line_spacing=1.45,
+        color=INK_MUTED,
+        name="toc-note",
+        line_spacing=1.3,
     )
 
 
@@ -1195,8 +1242,7 @@ def _cover_texts(report: DeckReport, identity: DeckIdentity) -> dict[str, str]:
     }
 
 
-def _toc_body(report: DeckReport) -> str:
-    return "\n".join(f"{entry.title}    {entry.start_page}" for entry in report.toc)
+_TOC_NOTE_TEXT = "備用頁（第 21–22 頁）不列入目錄，只在被問到時使用。"
 
 
 def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
@@ -1294,7 +1340,10 @@ def _expected_shape_texts(
         texts = {"title": plan.title}
         if plan.takeaway:
             texts["takeaway"] = plan.takeaway
-        texts["body"] = _toc_body(report)
+        for index, entry in enumerate(report.toc):
+            texts[f"toc-entry:{index}"] = entry.title
+            texts[f"toc-page:{index}"] = f"第 {entry.start_page} 頁"
+        texts["toc-note"] = _TOC_NOTE_TEXT
     elif plan.section == "closing":
         closing = _closing_texts(plan, identity)
         texts = {
@@ -1677,7 +1726,9 @@ def audit_pdf_sections(
         for entry in report.toc:
             if _squash_text(entry.title) not in toc_text:
                 problems.append(f"toc page missing {entry.title!r}")
-            if _squash_text(entry.title) + str(entry.start_page) not in toc_text:
+            # 雙欄目錄的頁碼標籤在標題下一行，PDF 擷取順序為逐行左至右，
+            # 因此分開比對標題與「第 N 頁」，不要求兩者在擷取文字中相鄰。
+            if _squash_text(f"第 {entry.start_page} 頁") not in toc_text:
                 problems.append(f"toc page has wrong page for {entry.title!r}")
     return not problems, "; ".join(problems) or "every PDF page matches the plan"
 
@@ -1719,18 +1770,18 @@ def _audit_toc(
 ) -> tuple[bool, str]:
     if len(slides) < 2:
         return False, "deck has no table-of-contents slide"
-    text = _slide_text(slides[1])
     problems: list[str] = []
     starts = {
         name: next((slide.page for slide in plan if slide.section == name), None)
         for name in CONTENT_SECTIONS
     }
-    for entry in report.toc:
+    for index, entry in enumerate(report.toc):
         actual_start = starts.get(entry.section)
         if actual_start != entry.start_page:
             problems.append(f"{entry.section}: toc={entry.start_page} actual={actual_start}")
-        pattern = re.compile(re.escape(entry.title) + r"\s+" + str(entry.start_page) + r"(?:\D|$)")
-        if not pattern.search(text):
+        if _shape_text(slides[1], f"toc-entry:{index}") != entry.title:
+            problems.append(f"toc slide missing entry {entry.title!r}")
+        if _shape_text(slides[1], f"toc-page:{index}") != f"第 {entry.start_page} 頁":
             problems.append(f"toc slide missing {entry.title} {entry.start_page}")
     if len(report.toc) != len(TOC_GROUPS):
         problems.append(f"toc has {len(report.toc)} entries, expected {len(TOC_GROUPS)}")
@@ -2030,6 +2081,7 @@ def _allowed_number_tokens(
         chunks.extend((report.title, report.subtitle, report.thesis))
         chunks.extend((identity.presenter, identity.presentation_date, identity.contact_url))
     elif slide_plan.section == "toc":
+        chunks.append(_TOC_NOTE_TEXT)
         for entry in report.toc:
             chunks.extend((entry.title, str(entry.start_page)))
     elif slide_plan.section == "closing":
