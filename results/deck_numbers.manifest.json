@@ -1,8 +1,8 @@
 {
-  "run_id": "20261217T011826327719Z-6c3ecd3b-426ccf",
-  "created_at_utc": "2026-12-17T01:18:26.327719+00:00",
-  "finished_at_utc": "2026-12-17T01:18:26.390305+00:00",
-  "git_commit": "d18119604d731ebf757dcecb300fcabeb48197af",
+  "run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
+  "created_at_utc": "2026-12-17T01:56:56.457595+00:00",
+  "finished_at_utc": "2026-12-17T01:56:56.569204+00:00",
+  "git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
@@ -166,8 +166,8 @@
   "outputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "754ff1062da3d855d578052a6868d4ca6eb378f9b518571c566cc190a344bd49",
-      "bytes": 1211775
+      "sha256": "c96fbb58fa264603bd14332c36f5f78e128ce6995a27674f3686c9834af1012b",
+      "bytes": 1211832
     }
   ],
   "notes": {
@@ -177,7 +177,43 @@
       "camera_stratified": true,
       "agreement": true
     },
-    "generated_at_utc": "2026-12-17T01:18:26.327564+00:00"
+    "generated_at_utc": "2026-12-17T01:56:56.457411+00:00",
+    "dirty_check_ignored_paths": [
+      "docs/qa.md",
+      "docs/speaker-script.md",
+      "results/agreement.json",
+      "results/agreement.manifest.json",
+      "results/calibration.json",
+      "results/calibration.manifest.json",
+      "results/camera_stratified.json",
+      "results/camera_stratified.manifest.json",
+      "results/deck",
+      "results/deck_manifest.json",
+      "results/deck_numbers.json",
+      "results/deck_numbers.manifest.json",
+      "results/fusion.json",
+      "results/fusion.manifest.json",
+      "results/internal.json",
+      "results/internal.manifest.json",
+      "results/paper",
+      "results/paper_manifest.json",
+      "results/pipeline_parity.json",
+      "results/pipeline_parity.manifest.json",
+      "results/reliability.json",
+      "results/reliability.manifest.json",
+      "results/speaker_script.json",
+      "results/speaker_script.manifest.json",
+      "results/stress_pose.json",
+      "results/stress_pose.manifest.json",
+      "results/transport.json",
+      "results/transport.manifest.json",
+      "results/visual_assets.json",
+      "results/visuals",
+      "results/weight_exploration.json",
+      "results/weight_exploration.manifest.json",
+      "results/window_sweep.json",
+      "results/window_sweep.manifest.json"
+    ]
   },
   "schema_version": 2
 }

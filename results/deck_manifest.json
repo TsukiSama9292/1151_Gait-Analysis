@@ -1,24 +1,24 @@
 {
-  "run_id": "20261217T011841979149Z-17a589af-a8307f",
-  "created_at_utc": "2026-12-17T01:18:41.979149+00:00",
-  "finished_at_utc": "2026-12-17T01:18:48.814564+00:00",
-  "git_commit": "d18119604d731ebf757dcecb300fcabeb48197af",
+  "run_id": "20261217T015700624470Z-ba30f91d-c86d77",
+  "created_at_utc": "2026-12-17T01:57:00.624470+00:00",
+  "finished_at_utc": "2026-12-17T01:57:07.471709+00:00",
+  "git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
     "schema_version": 1,
     "report": "results/deck_numbers.json",
-    "report_sha256": "754ff1062da3d855d578052a6868d4ca6eb378f9b518571c566cc190a344bd49",
-    "report_run_id": "20261217T011826327719Z-6c3ecd3b-426ccf",
-    "report_git_commit": "d18119604d731ebf757dcecb300fcabeb48197af",
+    "report_sha256": "c96fbb58fa264603bd14332c36f5f78e128ce6995a27674f3686c9834af1012b",
+    "report_run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
+    "report_git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
     "report_config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
     "report_uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
     "visuals": "results/visual_assets.json",
-    "visuals_sha256": "824017f09445fded6343868e9b70acba69bb0561fe558f18ca6806b8818cbc98",
+    "visuals_sha256": "faa3c106f84a115a29d1abd13417a7a6cd02c62097a3c58f23b9bd0c18ea87ad",
     "speaker_script": "results/speaker_script.json",
-    "speaker_script_sha256": "f70617149b51c761672ffa0f934a93737d35dae6a0bcac4a6402ea38fbc054e8",
+    "speaker_script_sha256": "90cab29ec0031c87793163c243dd969ab25a3d63fc9d7ab18247665cc264421d",
     "speaker_script_manifest": "results/speaker_script.manifest.json",
-    "speaker_script_manifest_sha256": "c73f2a4d91ec0b3df0ad1f25c431ecc0b75804e2c33d90307451d82c7252f7fa",
+    "speaker_script_manifest_sha256": "496a09802af154d768918b2c8e31be72f522ea583926a94e1357360986533331",
     "page_plan": {
       "cover": 1,
       "toc": 1,
@@ -52,7 +52,7 @@
     "pdf_renderer": "libreoffice",
     "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
   },
-  "config_sha256": "17a589afd7d6b078972517c02e76df6b05b88fefe17dfcef68e2701b56d1d31d",
+  "config_sha256": "ba30f91ddb1d689d2e2b419a73dc6ea40c21658767e8cdf15e4120bc0e21ae4f",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -72,41 +72,77 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "754ff1062da3d855d578052a6868d4ca6eb378f9b518571c566cc190a344bd49",
-      "bytes": 1211775
+      "sha256": "c96fbb58fa264603bd14332c36f5f78e128ce6995a27674f3686c9834af1012b",
+      "bytes": 1211832
     },
     {
       "path": "results/visual_assets.json",
-      "sha256": "824017f09445fded6343868e9b70acba69bb0561fe558f18ca6806b8818cbc98",
-      "bytes": 28942
+      "sha256": "faa3c106f84a115a29d1abd13417a7a6cd02c62097a3c58f23b9bd0c18ea87ad",
+      "bytes": 30290
     },
     {
       "path": "results/speaker_script.json",
-      "sha256": "f70617149b51c761672ffa0f934a93737d35dae6a0bcac4a6402ea38fbc054e8",
-      "bytes": 34923
+      "sha256": "90cab29ec0031c87793163c243dd969ab25a3d63fc9d7ab18247665cc264421d",
+      "bytes": 34917
     },
     {
       "path": "results/speaker_script.manifest.json",
-      "sha256": "c73f2a4d91ec0b3df0ad1f25c431ecc0b75804e2c33d90307451d82c7252f7fa",
-      "bytes": 2713
+      "sha256": "496a09802af154d768918b2c8e31be72f522ea583926a94e1357360986533331",
+      "bytes": 4006
     }
   ],
   "outputs": [
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pptx",
-      "sha256": "302e341925dcd48565e257ba1e95bdd1c0e7d3e921ed561babde940feb15325c",
-      "bytes": 6315095
+      "sha256": "57af369b806fe7f4684eb785049574dd6274c33c5afbd68012378e9604d2db44",
+      "bytes": 6309096
     },
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pdf",
-      "sha256": "8949e5ec463495285cba9fa2dc41259d8e4095186251383ea1f54f25233e42db",
-      "bytes": 5230925
+      "sha256": "19de9ea5b2b85311cc26ff2767c78b25e1683a387237a00ef92b040c8d96e20a",
+      "bytes": 5237982
     }
   ],
   "notes": {
     "stage": "deck",
+    "dirty_check_ignored_paths": [
+      "docs/qa.md",
+      "docs/speaker-script.md",
+      "results/agreement.json",
+      "results/agreement.manifest.json",
+      "results/calibration.json",
+      "results/calibration.manifest.json",
+      "results/camera_stratified.json",
+      "results/camera_stratified.manifest.json",
+      "results/deck",
+      "results/deck_manifest.json",
+      "results/deck_numbers.json",
+      "results/deck_numbers.manifest.json",
+      "results/fusion.json",
+      "results/fusion.manifest.json",
+      "results/internal.json",
+      "results/internal.manifest.json",
+      "results/paper",
+      "results/paper_manifest.json",
+      "results/pipeline_parity.json",
+      "results/pipeline_parity.manifest.json",
+      "results/reliability.json",
+      "results/reliability.manifest.json",
+      "results/speaker_script.json",
+      "results/speaker_script.manifest.json",
+      "results/stress_pose.json",
+      "results/stress_pose.manifest.json",
+      "results/transport.json",
+      "results/transport.manifest.json",
+      "results/visual_assets.json",
+      "results/visuals",
+      "results/weight_exploration.json",
+      "results/weight_exploration.manifest.json",
+      "results/window_sweep.json",
+      "results/window_sweep.manifest.json"
+    ],
     "schema_version": 1,
-    "generated_at_utc": "2026-12-17T01:18:41.979149+00:00",
+    "generated_at_utc": "2026-12-17T01:57:00.624470+00:00",
     "slide_count": 22,
     "pdf_page_count": 22,
     "toc": [
@@ -226,7 +262,7 @@
       {
         "page": 5,
         "section": "before_after",
-        "title": "從提案到結案：前後對照",
+        "title": "從提案到期末階段：前後對照",
         "visual_ids": [
           "before_after_comparison"
         ],
@@ -458,31 +494,31 @@
       {
         "name": "speaker-notes",
         "ok": true,
-        "detail": "speaker notes cite sources"
+        "detail": "speaker notes match generated presenter copy"
       }
     ],
     "source_report": {
       "path": "results/deck_numbers.json",
-      "sha256": "754ff1062da3d855d578052a6868d4ca6eb378f9b518571c566cc190a344bd49",
-      "run_id": "20261217T011826327719Z-6c3ecd3b-426ccf",
-      "git_commit": "d18119604d731ebf757dcecb300fcabeb48197af",
+      "sha256": "c96fbb58fa264603bd14332c36f5f78e128ce6995a27674f3686c9834af1012b",
+      "run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
+      "git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
       "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
       "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
       "artifact_role": "canonical"
     },
     "source_visuals": {
       "path": "results/visual_assets.json",
-      "sha256": "824017f09445fded6343868e9b70acba69bb0561fe558f18ca6806b8818cbc98",
-      "visuals_git_commit": "d18119604d731ebf757dcecb300fcabeb48197af"
+      "sha256": "faa3c106f84a115a29d1abd13417a7a6cd02c62097a3c58f23b9bd0c18ea87ad",
+      "visuals_git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f"
     },
     "source_speaker_script": {
       "path": "results/speaker_script.json",
-      "sha256": "f70617149b51c761672ffa0f934a93737d35dae6a0bcac4a6402ea38fbc054e8",
+      "sha256": "90cab29ec0031c87793163c243dd969ab25a3d63fc9d7ab18247665cc264421d",
       "manifest_path": "results/speaker_script.manifest.json",
-      "manifest_sha256": "c73f2a4d91ec0b3df0ad1f25c431ecc0b75804e2c33d90307451d82c7252f7fa",
+      "manifest_sha256": "496a09802af154d768918b2c8e31be72f522ea583926a94e1357360986533331",
       "artifact_role": "draft",
-      "run_id": "20261217T011837957727Z-cfd91f4f-142ebe",
-      "report_run_id": "20261217T011826327719Z-6c3ecd3b-426ccf",
+      "run_id": "20261217T015700299897Z-79049f80-8a55af",
+      "report_run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
       "rehearsal_status": "pending_human"
     }
   },

@@ -1,7 +1,7 @@
 {
-  "run_id": "20261217T011826327719Z-6c3ecd3b-426ccf",
-  "created_at_utc": "2026-12-17T01:18:26.327719+00:00",
-  "git_commit": "d18119604d731ebf757dcecb300fcabeb48197af",
+  "run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
+  "created_at_utc": "2026-12-17T01:56:56.457595+00:00",
+  "git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
@@ -170,10 +170,10 @@
     },
     {
       "name": "before_after",
-      "title": "從提案到結案：前後對照",
+      "title": "從提案到期末階段：前後對照",
       "content": [
         "提案時，我們想證明可靠度加權融合能改善步頻；當時的重點是模型排名與平均誤差。",
-        "結案時，問題改成可信邊界：可靠度能不能預測誤差、選擇性輸出（只保留有信心片段）夠不夠、跨相機能不能外推、不確定性區間有多寬。",
+        "期末階段，問題改成可信邊界：可靠度能不能預測誤差、選擇性輸出（只保留有信心片段）夠不夠、跨相機能不能外推、不確定性區間有多寬。",
         "同樣的資料與模型，結論從『誰比較準』變成『什麼時候不能報』；負面結果與未執行項目都留在交付物裡。"
       ],
       "sources": [
@@ -279,7 +279,7 @@
       "content": [
         "十一月十八日：公開提案，主軸是融合與模型比較，假設可靠度加權會帶來更好的步頻。",
         "十二月二日：文獻回顧與負面結果迫使我們轉向可信度研究；舊提案線封存，不再當成結果。",
-        "十二月五日進入校準與最終報告；十二月十日完成校準工作與參考文獻查核。",
+        "十二月五日進入校準與最終報告；十二月九日訂定期末報告目標檔名；十二月十日完成校準工作與參考文獻查核。",
         "沒有做的包括光流補位（用畫面像素移動補回步伐時間）、臨床關聯分析，以及 Health & Gait 的三模型完整外部驗證；這些缺口如實寫在限制裡。"
       ],
       "sources": [
@@ -19731,11 +19731,11 @@
     "[12] A. N. Angelopoulos and S. Bates, \"A gentle introduction to conformal prediction and distribution-free uncertainty quantification,\" arXiv:2107.07511, 2021. [Online]. Available: https://arxiv.org/abs/2107.07511."
   ],
   "provenance": {
-    "run_id": "20261217T011826327719Z-6c3ecd3b-426ccf",
+    "run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
     "artifact_role": "canonical",
     "git_dirty": false,
-    "code_commit": "d18119604d731ebf757dcecb300fcabeb48197af",
-    "generated_at_utc": "2026-12-17T01:18:26.327564+00:00",
+    "code_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
+    "generated_at_utc": "2026-12-17T01:56:56.457411+00:00",
     "artifacts": [
       {
         "artifact": "internal",

@@ -1,17 +1,17 @@
 {
-  "run_id": "20261217T011837957727Z-cfd91f4f-142ebe",
-  "created_at_utc": "2026-12-17T01:18:37.957727+00:00",
-  "finished_at_utc": "2026-12-17T01:18:37.975014+00:00",
-  "git_commit": "d18119604d731ebf757dcecb300fcabeb48197af",
+  "run_id": "20261217T015700299897Z-79049f80-8a55af",
+  "created_at_utc": "2026-12-17T01:57:00.299897+00:00",
+  "finished_at_utc": "2026-12-17T01:57:00.325498+00:00",
+  "git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
     "schema_version": "speaker-script/1",
     "report": "results/deck_numbers.json",
     "report_manifest": "results/deck_numbers.manifest.json",
-    "report_sha256": "754ff1062da3d855d578052a6868d4ca6eb378f9b518571c566cc190a344bd49",
-    "report_manifest_sha256": "b5d6d858219053f73621bbe21a0586c59e09e6c09b4ed51b2b8f613ea6057f90",
-    "report_run_id": "20261217T011826327719Z-6c3ecd3b-426ccf",
+    "report_sha256": "c96fbb58fa264603bd14332c36f5f78e128ce6995a27674f3686c9834af1012b",
+    "report_manifest_sha256": "ecace62d2561ff5b4a2501b17b1367758dd1d1fb50f4350a623889027c219f98",
+    "report_run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
     "speaking_rate_cpm": 220,
     "script_seconds": 990,
     "buffer_seconds": 210,
@@ -25,7 +25,7 @@
       "qa_doc": "docs/qa.md"
     }
   },
-  "config_sha256": "cfd91f4fe08ed936eb4ecc09443d08cb9bcb6f31adccb7aae7146303c79bf1ec",
+  "config_sha256": "79049f800736c34760bc9f00d843e961d85ba25f1415ac4f5cf31a2986e9b83a",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -45,29 +45,29 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "754ff1062da3d855d578052a6868d4ca6eb378f9b518571c566cc190a344bd49",
-      "bytes": 1211775
+      "sha256": "c96fbb58fa264603bd14332c36f5f78e128ce6995a27674f3686c9834af1012b",
+      "bytes": 1211832
     },
     {
       "path": "results/deck_numbers.manifest.json",
-      "sha256": "b5d6d858219053f73621bbe21a0586c59e09e6c09b4ed51b2b8f613ea6057f90",
-      "bytes": 5462
+      "sha256": "ecace62d2561ff5b4a2501b17b1367758dd1d1fb50f4350a623889027c219f98",
+      "bytes": 6755
     }
   ],
   "outputs": [
     {
       "path": "results/speaker_script.json",
-      "sha256": "f70617149b51c761672ffa0f934a93737d35dae6a0bcac4a6402ea38fbc054e8",
-      "bytes": 34923
+      "sha256": "90cab29ec0031c87793163c243dd969ab25a3d63fc9d7ab18247665cc264421d",
+      "bytes": 34917
     },
     {
       "path": "docs/speaker-script.md",
-      "sha256": "048232edb0fc2d361082e746d379b22000c3af2626bde9e559ce058edccbcefe",
+      "sha256": "318a6d8e5d92f629f039daa3c3ab08484ce8ca3533562a0ef5dad4f92c6f7387",
       "bytes": 26779
     },
     {
       "path": "docs/qa.md",
-      "sha256": "013372931842c558217422494197cdfabf196bf7072e0cb986ba2a80532601e3",
+      "sha256": "9ff99275224918fbde1cccd2ec92688058ee42d0262d1df7e9d931482536458b",
       "bytes": 9401
     }
   ],
@@ -78,7 +78,43 @@
       "ok": null,
       "detail": "not recorded; a human rehearsal is required before the presentation",
       "status": "pending_human"
-    }
+    },
+    "dirty_check_ignored_paths": [
+      "docs/qa.md",
+      "docs/speaker-script.md",
+      "results/agreement.json",
+      "results/agreement.manifest.json",
+      "results/calibration.json",
+      "results/calibration.manifest.json",
+      "results/camera_stratified.json",
+      "results/camera_stratified.manifest.json",
+      "results/deck",
+      "results/deck_manifest.json",
+      "results/deck_numbers.json",
+      "results/deck_numbers.manifest.json",
+      "results/fusion.json",
+      "results/fusion.manifest.json",
+      "results/internal.json",
+      "results/internal.manifest.json",
+      "results/paper",
+      "results/paper_manifest.json",
+      "results/pipeline_parity.json",
+      "results/pipeline_parity.manifest.json",
+      "results/reliability.json",
+      "results/reliability.manifest.json",
+      "results/speaker_script.json",
+      "results/speaker_script.manifest.json",
+      "results/stress_pose.json",
+      "results/stress_pose.manifest.json",
+      "results/transport.json",
+      "results/transport.manifest.json",
+      "results/visual_assets.json",
+      "results/visuals",
+      "results/weight_exploration.json",
+      "results/weight_exploration.manifest.json",
+      "results/window_sweep.json",
+      "results/window_sweep.manifest.json"
+    ]
   },
   "schema_version": 2
 }
