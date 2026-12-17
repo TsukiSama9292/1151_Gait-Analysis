@@ -169,6 +169,22 @@ def git_commit(repo_root: str | Path) -> str:
     return commit
 
 
+def add_ignore_dirty_path_argument(parser: Any) -> None:
+    """Add the repeatable canonical-chain output ignore option to a CLI parser."""
+
+    parser.add_argument(
+        "--ignore-dirty-path",
+        action="append",
+        type=Path,
+        default=[],
+        metavar="PATH",
+        help=(
+            "additional output path produced by the same canonical run to ignore "
+            "when checking worktree cleanliness; repeatable"
+        ),
+    )
+
+
 def git_dirty(
     repo_root: str | Path,
     ignore_paths: Sequence[str | Path] = (),

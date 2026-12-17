@@ -32,6 +32,7 @@ from gait_analysis.events import (
     summarize_clip,
 )
 from gait_analysis.manifest import (
+    add_ignore_dirty_path_argument,
     display_path,
     new_run_manifest,
     sha256_file,
@@ -68,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="write a failed run to --out instead of the .failed artefact",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
 
     pose_root = args.toaga_root / "pose" / "Pose Tracking"
@@ -113,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         input_paths=[pilot_clip_csv, pilot_subject_csv, pilot_excluded_csv],
         seed=args.seed,
         repo_root=args.repo_root,
-        ignore_paths=ignored_outputs,
+        ignore_paths=[*ignored_outputs, *args.ignore_dirty_path],
         notes={
             "dataset": DATASET["id"],
             "dataset_doi": DATASET["doi"],

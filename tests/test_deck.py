@@ -878,6 +878,59 @@ def test_deck_runner_input_failure_removes_stale_outputs_and_manifest(
     assert unrelated.read_bytes() == b"unrelated deck"
 
 
+def test_deck_runner_rejects_dirty_worktree_with_actionable_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from types import SimpleNamespace
+
+    from gait_analysis.cli import deck as runner
+
+    out_dir = tmp_path / "deck"
+    out_dir.mkdir()
+    stale_pptx = out_dir / "dirty.pptx"
+    stale_pdf = out_dir / "dirty.pdf"
+    stale_pptx.write_bytes(b"old pptx")
+    stale_pdf.write_bytes(b"old pdf")
+    manifest_path = tmp_path / "deck_manifest.json"
+    manifest_path.write_text("{}", encoding="utf-8")
+
+    monkeypatch.setattr(
+        runner,
+        "new_run_manifest",
+        lambda **kwargs: SimpleNamespace(
+            git_dirty=True,
+            git_commit="0" * 40,
+            created_at_utc="2026-12-16T00:00:00+00:00",
+            uv_lock_sha256="0" * 64,
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_validated_script",
+        lambda *args, **kwargs: SimpleNamespace(payload={}, script_lines={}),
+    )
+    with pytest.raises(SystemExit) as excinfo:
+        runner.main(
+            [
+                "--out-dir",
+                str(out_dir),
+                "--manifest",
+                str(manifest_path),
+                "--basename",
+                "dirty",
+            ]
+        )
+    err = capsys.readouterr().err
+    assert excinfo.value.code == 2
+    assert "clean tree" in err
+    assert "--allow-dirty" in err
+    assert not manifest_path.exists()
+    assert not stale_pptx.exists()
+    assert not stale_pdf.exists()
+
+
 def test_deck_runner_manifest_write_failure_removes_outputs_and_manifest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

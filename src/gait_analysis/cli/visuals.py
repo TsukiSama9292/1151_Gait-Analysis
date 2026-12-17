@@ -18,6 +18,7 @@ from pathlib import Path
 
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
+    add_ignore_dirty_path_argument,
     git_commit,
     git_dirty,
     sha256_file,
@@ -53,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
 
     if not args.report.is_file():
@@ -77,7 +79,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--out-dir must be under results/visuals")
     if args.registry.resolve().parent != (args.repo_root / "results").resolve():
         parser.error("--registry must live in results/")
-    dirty = git_dirty(args.repo_root, ignore_paths=(args.out_dir, args.registry))
+    dirty = git_dirty(
+        args.repo_root,
+        ignore_paths=(args.out_dir, args.registry, *args.ignore_dirty_path),
+    )
     if dirty and not args.allow_dirty:
         parser.error(
             "visual build requires a clean tree outside its own outputs; commit or stash "

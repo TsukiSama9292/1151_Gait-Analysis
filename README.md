@@ -79,7 +79,7 @@ uv run pytest
 node scripts/check-tracked-secrets.cjs
 ```
 
-完整 canonical 主鏈可從單一入口執行，依序重建上游分析、報告資料、視覺、講稿、簡報與論文；論文使用同一份 canonical 報告與視覺資料。任何一步失敗就停止，該步會清除自己的半成品、輸出與舊 manifest（較早步驟失敗時，下游既有產物不會被自動刪除，需從失敗步驟重新執行）。所有輸出與 manifest 以原子方式寫入，manifest 記錄程式版本、設定、輸入與輸出 sha256（檔案雜湊值）、`git_dirty` 與執行編號；正式 canonical 發布要求 `git_dirty` 為 false，髒工作樹會拒絕發布（本機重現可加 `--allow-dirty`，但 manifest 仍會如實記錄）：
+完整 canonical 主鏈可從單一入口執行，依序重建上游分析、報告資料、視覺、講稿、簡報與論文；論文使用同一份 canonical 報告與視覺資料。canonical 啟動時要求工作樹乾淨，整條主鏈會把本鏈自身的產出視為同一次執行，因此各步驟 manifest 可維持 `git_dirty=false`。任何一步失敗就停止，該步會清除自己的半成品、輸出與舊 manifest（失敗步驟之前已完成的輸出會保留，需從失敗步驟重新執行）。所有輸出與 manifest 以原子方式寫入，manifest 記錄程式版本、設定、輸入與輸出 sha256（檔案雜湊值）、`git_dirty` 與執行編號；正式 canonical 發布要求 `git_dirty` 為 false，髒工作樹會拒絕發布（本機重現可加 `--allow-dirty`，但 manifest 仍會如實記錄）：
 
 ```bash
 uv run gait canonical --toaga-root <path> --pilot-results <path> --pose-root <path>
@@ -98,7 +98,7 @@ uv run gait deck
 uv run gait paper
 ```
 
-各產生器都會先驗證來源 manifest 與雜湊，再原子替換輸出與 manifest，並要求工作樹乾淨（只允許自己的輸出被改寫）。因此每一步產生受版控的新輸出與 manifest 後，必須先提交，再執行下一步；若只在本機重現而尚未逐步提交，可對每個子命令加上 `--allow-dirty`，但 manifest 會如實記錄 `git_dirty=true`，不可當成正式 canonical 發布。若已有人工試講實測秒數，可在 `gait canonical` 或 `gait speaker-script` 加上 `--rehearsal-seconds <秒>` 記錄；未提供時講稿維持待人工試講。`gait deck` 與 `gait paper` 分別產生 22 頁簡報與 5 頁論文，並拒絕缺漏、過期或髒工作樹的來源。簡報、論文與講稿的測試會檢查 manifest 是否指向同一份 `results/deck_numbers.json` run 與相同雜湊。外部傳輸協定與 Health & Gait 單模型附錄不在 canonical 主鏈中，需各自以 `uv run gait external-transport` 與 `uv run gait health-gait` 執行；兩者都不是外部驗證。完整指令說明見 `uv run gait --help` 與 `uv run gait <command> --help`。
+各產生器都會先驗證來源 manifest 與雜湊，再原子替換輸出與 manifest，並要求工作樹乾淨（只允許自己的輸出被改寫）。因此以個別子命令逐步重建時，每一步產生受版控的新輸出與 manifest 後，必須先提交，再執行下一步；`gait canonical` 會在一次執行內把整條主鏈的產出視為自身輸出，仍要求啟動前工作樹乾淨。若只在本機重現而尚未逐步提交，可對子命令加上 `--allow-dirty`，但 manifest 會如實記錄 `git_dirty=true`，不可當成正式 canonical 發布。若已有人工試講實測秒數，可在 `gait canonical` 或 `gait speaker-script` 加上 `--rehearsal-seconds <秒>` 記錄；未提供時講稿維持待人工試講。`gait deck` 與 `gait paper` 分別產生 22 頁簡報與 5 頁論文，並拒絕缺漏、過期或髒工作樹的來源。簡報、論文與講稿的測試會檢查 manifest 是否指向同一份 `results/deck_numbers.json` run 與相同雜湊。外部傳輸協定與 Health & Gait 單模型附錄不在 canonical 主鏈中，需各自以 `uv run gait external-transport` 與 `uv run gait health-gait` 執行；兩者都不是外部驗證。完整指令說明見 `uv run gait --help` 與 `uv run gait <command> --help`。
 
 ## 資料與隱私邊界
 

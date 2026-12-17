@@ -30,6 +30,7 @@ from typing import Any
 
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
+    add_ignore_dirty_path_argument,
     display_path,
     new_run_manifest,
     sha256_file,
@@ -164,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
     report_manifest_path = args.report_manifest or _report_manifest(args.report)
     repo_root = args.repo_root.resolve()
@@ -229,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
         input_paths=[args.report, report_manifest_path],
         seed=0,
         repo_root=repo_root,
-        ignore_paths=ignored_outputs,
+        ignore_paths=[*ignored_outputs, *args.ignore_dirty_path],
         notes={
             "stage": "speaker_script",
             "rehearsal": {**asdict(rehearsal), "status": rehearsal.status},

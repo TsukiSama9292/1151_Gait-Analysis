@@ -21,6 +21,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from gait_analysis.manifest import (
+    add_ignore_dirty_path_argument,
     display_path,
     new_run_manifest,
     sha256_file,
@@ -72,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
 
     if not args.reliability_results.is_file():
@@ -167,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
         ],
         seed=args.seed,
         repo_root=args.repo_root,
-        ignore_paths=ignored_outputs,
+        ignore_paths=[*ignored_outputs, *args.ignore_dirty_path],
         notes={
             "dataset": DATASET["id"],
             "dataset_doi": DATASET["doi"],

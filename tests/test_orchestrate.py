@@ -159,6 +159,35 @@ def test_canonical_stops_on_first_failure_without_running_downstream(
     assert "reliability" in out and "fail" in out
 
 
+def test_canonical_passes_chain_output_ignores_to_every_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder(monkeypatch)
+    assert orchestrate.main(_base_args(tmp_path)) == 0
+    results = tmp_path / "results"
+    expected = {
+        str(results / "pipeline_parity.json"),
+        str(results / "pipeline_parity.manifest.json"),
+        str(results / "deck_numbers.json"),
+        str(results / "deck_numbers.manifest.json"),
+        str(results / "visuals"),
+        str(results / "visual_assets.json"),
+        str(results / "speaker_script.json"),
+        str(results / "speaker_script.manifest.json"),
+        str(tmp_path / "docs" / "speaker-script.md"),
+        str(tmp_path / "docs" / "qa.md"),
+        str(results / "deck"),
+        str(results / "deck_manifest.json"),
+        str(results / "paper"),
+        str(results / "paper_manifest.json"),
+    }
+    for name, argv in recorder.calls:
+        values = {
+            argv[index + 1] for index, flag in enumerate(argv) if flag == "--ignore-dirty-path"
+        }
+        assert expected <= values, name
+
+
 def test_allow_dirty_forwarded_only_when_explicitly_requested(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

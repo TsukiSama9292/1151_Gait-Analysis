@@ -540,8 +540,9 @@ def _validate_build_provenance(
     if deck_git_dirty and not allow_dirty:
         raise StageError(
             "deck",
-            "a dirty deck build cannot be canonical; commit or stash changes, or pass "
-            "--allow-dirty for local reproduction (manifest will record git_dirty=true)",
+            "a dirty deck build cannot be canonical; rebuild on a clean tree "
+            "(commit or stash changes), or pass --allow-dirty for local reproduction "
+            "(manifest will record git_dirty=true)",
         )
     if not deck_git_commit:
         raise StageError("deck", "deck_git_commit is required")

@@ -23,6 +23,20 @@ from gait_analysis.manifest import sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SEED = 20261118
+_CHAIN_RESULT_STEMS = (
+    "pipeline_parity",
+    "reliability",
+    "fusion",
+    "internal",
+    "calibration",
+    "weight_exploration",
+    "agreement",
+    "transport",
+    "camera_stratified",
+    "stress_pose",
+    "window_sweep",
+    "deck_numbers",
+)
 
 
 @dataclass(frozen=True)
@@ -44,6 +58,39 @@ class _Step:
     build_argv: Callable[[], list[str]]
     allow_dirty: bool = False
     seed: bool = False
+
+
+def _chain_output_paths(opts: _Options) -> tuple[Path, ...]:
+    """Every tracked artefact a canonical run rewrites in its own worktree."""
+
+    results = opts.results_dir
+    repo = opts.repo_root
+    paths: list[Path] = []
+    for stem in _CHAIN_RESULT_STEMS:
+        payload = results / f"{stem}.json"
+        paths.extend((payload, payload.with_suffix(".manifest.json")))
+    paths.extend(
+        (
+            results / "visuals",
+            results / "visual_assets.json",
+            results / "speaker_script.json",
+            results / "speaker_script.manifest.json",
+            repo / "docs" / "speaker-script.md",
+            repo / "docs" / "qa.md",
+            results / "deck",
+            results / "deck_manifest.json",
+            results / "paper",
+            results / "paper_manifest.json",
+        )
+    )
+    return tuple(dict.fromkeys(paths))
+
+
+def _ignore_dirty_args(opts: _Options) -> list[str]:
+    argv: list[str] = []
+    for path in _chain_output_paths(opts):
+        argv.extend(("--ignore-dirty-path", str(path)))
+    return argv
 
 
 def _steps(opts: _Options) -> list[_Step]:
@@ -359,10 +406,11 @@ def _run(argv: list[str] | None, *, include_auxiliary: bool) -> int:
         rehearsal_seconds=args.rehearsal_seconds,
     )
     steps = _steps(opts)
+    ignore_args = _ignore_dirty_args(opts)
     completed: list[str] = []
     for index, step in enumerate(steps, start=1):
         print(f"[{label}] {index}/{len(steps)} {step.name} ...", flush=True)
-        step_argv: list[str] = step.build_argv()
+        step_argv: list[str] = [*step.build_argv(), *ignore_args]
         if step.seed:
             step_argv += ["--seed", str(opts.seed)]
         if opts.allow_dirty and step.allow_dirty:

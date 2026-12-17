@@ -31,6 +31,7 @@ from gait_analysis.calibration import (
 )
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
+    add_ignore_dirty_path_argument,
     display_path,
     new_run_manifest,
     source_artefact_record,
@@ -925,6 +926,7 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
 
     inputs = _load_inputs(parser, args)
@@ -956,7 +958,7 @@ def main(argv: list[str] | None = None) -> int:
         ],
         seed=config.bootstrap_seed,
         repo_root=args.repo_root,
-        ignore_paths=ignored_outputs,
+        ignore_paths=[*ignored_outputs, *args.ignore_dirty_path],
         notes={
             "dataset": DATASET["id"],
             "dataset_doi": DATASET["doi"],

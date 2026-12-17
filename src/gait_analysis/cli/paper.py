@@ -25,6 +25,7 @@ from typing import Any, NoReturn
 
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
+    add_ignore_dirty_path_argument,
     display_path,
     libreoffice_version,
     new_run_manifest,
@@ -166,7 +167,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--basename",
         default=DEFAULT_BASENAME,
-        help="output basename without extension (default: 成果報告書_2026-12-16)",
+        help=(
+            "output basename without extension "
+            "(default: 成果報告書_2026-12-16, the frozen report date)"
+        ),
     )
     parser.add_argument(
         "--allow-dirty",
@@ -174,6 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
     report_manifest_path = args.report_manifest or _report_manifest(args.report)
 
@@ -222,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
             input_paths=input_paths,
             seed=0,
             repo_root=args.repo_root,
-            ignore_paths=[args.out_dir, args.manifest],
+            ignore_paths=[args.out_dir, args.manifest, *args.ignore_dirty_path],
             notes={"stage": "paper"},
         )
         if manifest.git_dirty and not args.allow_dirty:

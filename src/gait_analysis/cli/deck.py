@@ -33,6 +33,7 @@ from gait_analysis.deck import (
 )
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
+    add_ignore_dirty_path_argument,
     display_path,
     libreoffice_version,
     new_run_manifest,
@@ -192,7 +193,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--basename",
         default=DEFAULT_BASENAME,
-        help="output basename without extension (default: 期末報告_20分鐘_2026-12-16)",
+        help=(
+            "output basename without extension "
+            "(default: 期末報告_20分鐘_2026-12-16, the frozen presentation date)"
+        ),
     )
     parser.add_argument("--presenter", default=DEFAULT_IDENTITY.presenter)
     parser.add_argument("--presentation-date", default=DEFAULT_IDENTITY.presentation_date)
@@ -208,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
 
     def fail(message: str) -> NoReturn:
@@ -296,7 +301,7 @@ def main(argv: list[str] | None = None) -> int:
             input_paths=input_paths,
             seed=0,
             repo_root=args.repo_root,
-            ignore_paths=[args.out_dir, args.manifest],
+            ignore_paths=[args.out_dir, args.manifest, *args.ignore_dirty_path],
             notes={"stage": "deck"},
         )
         build = build_deck(
