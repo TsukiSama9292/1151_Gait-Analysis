@@ -1,21 +1,21 @@
 {
-  "run_id": "20261217T031214965707Z-edb4b676-80a824",
-  "created_at_utc": "2026-12-17T03:12:14.965707+00:00",
-  "finished_at_utc": "2026-12-17T03:12:17.561974+00:00",
-  "git_commit": "2a48a27ed8ddad116c19ac265de294456d91697f",
+  "run_id": "20261217T033021701856Z-d8e163a6-1700ca",
+  "created_at_utc": "2026-12-17T03:30:21.701856+00:00",
+  "finished_at_utc": "2026-12-17T03:30:24.274771+00:00",
+  "git_commit": "dc06bf6d743e4386b72aa80a2fc73a699e6651e4",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
     "schema_version": 1,
     "title": "步頻量測的可信邊界：高齡者影片步頻分析的可重現性、不確定性與校準",
     "report": "results/deck_numbers.json",
-    "report_sha256": "575a2d603f60edc825290b67f976fb3deaff132c573535f2c3cc5b45fab05590",
-    "report_run_id": "20261217T031158776472Z-6c3ecd3b-51db18",
-    "report_git_commit": "2a48a27ed8ddad116c19ac265de294456d91697f",
+    "report_sha256": "5db59456e8ac5b8788673f9d9f12923841c20c872174d9f6a64e8775054ffad0",
+    "report_run_id": "20261217T033005770932Z-6c3ecd3b-890ff9",
+    "report_git_commit": "dc06bf6d743e4386b72aa80a2fc73a699e6651e4",
     "report_config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
     "report_uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
     "visuals": "results/visual_assets.json",
-    "visuals_sha256": "36613c0396e14fb9801ff6faea8ea756ed0d43cfd8033691211725ad087efabd",
+    "visuals_sha256": "4e65a4f51a90d246c6315de380af0b35782707189b8e3bb0e4ad1111d0775f23",
     "figures": [
       "before_after_comparison",
       "mae_dot_plot",
@@ -39,7 +39,7 @@
     "pdf_renderer": "libreoffice",
     "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
   },
-  "config_sha256": "edb4b6765f30f0654d17d639522a9f4e0de703cd983ad099428ee081848f745e",
+  "config_sha256": "d8e163a6e0839f86ac7e8c17418201d9fe85c0af7e091008195e986fda5e74fc",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -59,29 +59,29 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "575a2d603f60edc825290b67f976fb3deaff132c573535f2c3cc5b45fab05590",
+      "sha256": "5db59456e8ac5b8788673f9d9f12923841c20c872174d9f6a64e8775054ffad0",
       "bytes": 1211832
     },
     {
       "path": "results/deck_numbers.manifest.json",
-      "sha256": "d14ae451a0ad2bf75ae291b59f4d769e93879a5d6eed20792fe48655a6ae4b26",
+      "sha256": "073c1b53e35a56bb23ecc94cea6f69995586c282913da7333a4c5f7553a66832",
       "bytes": 6755
     },
     {
       "path": "results/visual_assets.json",
-      "sha256": "36613c0396e14fb9801ff6faea8ea756ed0d43cfd8033691211725ad087efabd",
+      "sha256": "4e65a4f51a90d246c6315de380af0b35782707189b8e3bb0e4ad1111d0775f23",
       "bytes": 30290
     }
   ],
   "outputs": [
     {
       "path": "results/paper/成果報告書_2026-12-16.docx",
-      "sha256": "c2c84317948ccef7fa0b4f5763d45ec75fe20b4ad2c4c332d07c71350f34de5e",
+      "sha256": "d3cf72ff2570ac178f3eaaed27e60d7db41b8becd0ee26d9c9c80339d21bd52b",
       "bytes": 731611
     },
     {
       "path": "results/paper/成果報告書_2026-12-16.pdf",
-      "sha256": "bf9cf00648b431c8983ed28dc3fba7523e66196e895b59bdb8b686e0f4bd9bca",
+      "sha256": "5a8521bbb52ba049f2feef3e15451339173a45c6ad5a91aff5ec51ce5f212a4b",
       "bytes": 718970
     }
   ],
@@ -250,11 +250,11 @@
     },
     "source_report": {
       "path": "results/deck_numbers.json",
-      "sha256": "575a2d603f60edc825290b67f976fb3deaff132c573535f2c3cc5b45fab05590",
+      "sha256": "5db59456e8ac5b8788673f9d9f12923841c20c872174d9f6a64e8775054ffad0",
       "manifest_path": "results/deck_numbers.manifest.json",
-      "manifest_sha256": "d14ae451a0ad2bf75ae291b59f4d769e93879a5d6eed20792fe48655a6ae4b26",
-      "run_id": "20261217T031158776472Z-6c3ecd3b-51db18",
-      "git_commit": "2a48a27ed8ddad116c19ac265de294456d91697f",
+      "manifest_sha256": "073c1b53e35a56bb23ecc94cea6f69995586c282913da7333a4c5f7553a66832",
+      "run_id": "20261217T033005770932Z-6c3ecd3b-890ff9",
+      "git_commit": "dc06bf6d743e4386b72aa80a2fc73a699e6651e4",
       "git_dirty": false,
       "artifact_role": "canonical",
       "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
@@ -262,8 +262,8 @@
     },
     "source_visuals": {
       "path": "results/visual_assets.json",
-      "sha256": "36613c0396e14fb9801ff6faea8ea756ed0d43cfd8033691211725ad087efabd",
-      "visuals_git_commit": "2a48a27ed8ddad116c19ac265de294456d91697f"
+      "sha256": "4e65a4f51a90d246c6315de380af0b35782707189b8e3bb0e4ad1111d0775f23",
+      "visuals_git_commit": "dc06bf6d743e4386b72aa80a2fc73a699e6651e4"
     }
   },
   "schema_version": 2
