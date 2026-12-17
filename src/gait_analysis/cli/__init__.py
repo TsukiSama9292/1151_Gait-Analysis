@@ -86,7 +86,7 @@ COMMANDS: dict[str, CommandInfo] = {
     ),
     "report": CommandInfo(
         "gait_analysis.cli.report_data",
-        "彙整權威結果產物為型別化報告數字",
+        "彙整研究結果產物為型別化報告數字",
     ),
     "visuals": CommandInfo(
         "gait_analysis.cli.visuals",
@@ -98,7 +98,7 @@ COMMANDS: dict[str, CommandInfo] = {
     ),
     "deck": CommandInfo(
         "gait_analysis.cli.deck",
-        "組裝 22 頁、20 分鐘權威簡報並產出品質稽核工作清單",
+        "組裝 22 頁、20 分鐘期末簡報並產出品質稽核工作清單",
     ),
     "paper": CommandInfo(
         "gait_analysis.cli.paper",

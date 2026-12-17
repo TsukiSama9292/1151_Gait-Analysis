@@ -1570,6 +1570,19 @@ def test_public_slide_copy_has_no_overclaiming_wording(valid_build) -> None:
         assert phrase not in joined
 
 
+def test_timeline_slide_takeaway_matches_locked_delivery_status() -> None:
+    plan = build_slide_plan(
+        _report(),
+        PAGE_PLAN,
+        available_visual_ids=tuple(ASSET_SECTIONS),
+    )
+    timeline_slide = next(slide for slide in plan if slide.section == "timeline")
+
+    assert timeline_slide.takeaway == "兩週內從提案轉向可信度研究；失敗與未執行項目都保留。"
+    assert timeline_slide.takeaway is not None
+    assert "結案" not in timeline_slide.takeaway
+
+
 def test_references_slide_preserves_the_registered_numbered_list() -> None:
     report = _report()
     plan = build_slide_plan(

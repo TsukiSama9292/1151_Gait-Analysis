@@ -502,6 +502,16 @@ def test_rendered_script_has_no_duplicated_units_or_awkward_spacing() -> None:
     assert "目前只觀察到 1 例" in rendered
 
 
+def test_timeline_spoken_copy_matches_locked_delivery_status() -> None:
+    script = _script()
+    section = next(section for section in script.sections if section.key == "timeline")
+    text = "\n".join(section.lines)
+
+    assert "接著進入校準與最終報告，再完成校準工作與參考文獻查核。" in text
+    assert "交付封存" not in text
+    assert "校準與最終規格定案" not in text
+
+
 def test_committed_docs_match_the_script_generator() -> None:
     script_doc = REPO_ROOT / "docs" / "speaker-script.md"
     qa_doc = REPO_ROOT / "docs" / "qa.md"

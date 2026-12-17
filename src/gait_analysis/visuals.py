@@ -4274,7 +4274,7 @@ def _transport_takeaway(report: ReportData) -> str:
     return (
         f"跨相機移轉整體判定為「{status}」：相機間排序相關係數 "
         f"{transport.t1_spearman:.2f}（門檻 {transport.t1_threshold:.2f}），"
-        f"跨相機覆蓋率 {transport.t2_coverage:.0%} 低於目標 "
+        f"跨相機覆蓋率 {transport.t2_coverage:.1%} 低於目標 "
         f"{transport.t2_target_coverage:.0%}；只描述現象，不宣稱臨床效果。"
     )
 

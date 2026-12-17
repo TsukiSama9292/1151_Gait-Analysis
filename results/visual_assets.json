@@ -1,11 +1,11 @@
 {
-  "visuals_git_commit": "5ea3df4765858392f0450788c6aaf53ed54102dc",
+  "visuals_git_commit": "fa4d4be86a7b8b8028a662cf05698f5c5db01e0e",
   "visuals_git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
-  "source_report_run_id": "20261217T010116425156Z-6c3ecd3b-fa4d76",
-  "source_report_git_commit": "5ea3df4765858392f0450788c6aaf53ed54102dc",
-  "generated_at_utc": "2026-12-17T01:01:17.748354+00:00",
-  "source_report_sha256": "58612ef915713982023c07b2d0bf613c6fe8546dc79078590858f0406b2be0e4",
+  "source_report_run_id": "20261217T011439285617Z-6c3ecd3b-2a1e54",
+  "source_report_git_commit": "fa4d4be86a7b8b8028a662cf05698f5c5db01e0e",
+  "generated_at_utc": "2026-12-17T01:14:44.120377+00:00",
+  "source_report_sha256": "3c9dc97620436ac1720fe4d5c493a26b189ccd03552552210234dab58e1049df",
   "source_report_path": "results/deck_numbers.json",
   "assets": [
     {
@@ -155,7 +155,7 @@
       "n": 11,
       "count_label": "參與者數",
       "units": "steps/min",
-      "takeaway": "跨相機移轉整體判定為「不被支持」：相機間排序相關係數 -0.04（門檻 0.30），跨相機覆蓋率 62% 低於目標 80%；只描述現象，不宣稱臨床效果。",
+      "takeaway": "跨相機移轉整體判定為「不被支持」：相機間排序相關係數 -0.04（門檻 0.30），跨相機覆蓋率 62.5% 低於目標 80%；只描述現象，不宣稱臨床效果。",
       "width_px": 2000,
       "height_px": 1125,
       "contains_identifiable_media": false
@@ -451,7 +451,7 @@
       "type": "data_structure",
       "source": "results/deck_numbers.json#provenance",
       "license": "repo-internal",
-      "sha256": "9fcd9e3923d36a04aa5cfb17e91491b781955b9b110fd5e1508d163c997b865f",
+      "sha256": "07dcef4ef91a70c38c9400e60e06e6aa4085836b33df1faa081ff24dff2bfe5b",
       "alt_text": "報告執行紀錄與核心產物雜湊面板：列出執行編號、程式提交與產生時間，以及 10 項核心產物（核心誤差結果、可靠度分析、融合結果、姿勢壓力測試、跨相機移轉、校準區間、權重探索、視窗長度掃描、相機分層、模型一致度）的雜湊前段；路徑已遮蔽，完整雜湊見彙總報告資料與執行紀錄。",
       "synthetic": false,
       "path": "results/visuals/provenance_manifest.png",

@@ -1,7 +1,7 @@
 {
-  "run_id": "20261217T010116425156Z-6c3ecd3b-fa4d76",
-  "created_at_utc": "2026-12-17T01:01:16.425156+00:00",
-  "git_commit": "5ea3df4765858392f0450788c6aaf53ed54102dc",
+  "run_id": "20261217T011439285617Z-6c3ecd3b-2a1e54",
+  "created_at_utc": "2026-12-17T01:14:39.285617+00:00",
+  "git_commit": "fa4d4be86a7b8b8028a662cf05698f5c5db01e0e",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
@@ -279,7 +279,7 @@
       "content": [
         "十一月十八日：公開提案，主軸是融合與模型比較，假設可靠度加權會帶來更好的步頻。",
         "十二月二日：文獻回顧與負面結果迫使我們轉向可信度研究；舊提案線封存，不再當成結果。",
-        "十二月五日：校準與最終規格定案；十二月十日完成參考文獻查核與交付封存。",
+        "十二月五日進入校準與最終報告；十二月十日完成校準工作與參考文獻查核。",
         "沒有做的包括光流補位（用畫面像素移動補回步伐時間）、臨床關聯分析，以及 Health & Gait 的三模型完整外部驗證；這些缺口如實寫在限制裡。"
       ],
       "sources": [
@@ -19731,11 +19731,11 @@
     "[12] A. N. Angelopoulos and S. Bates, \"A gentle introduction to conformal prediction and distribution-free uncertainty quantification,\" arXiv:2107.07511, 2021. [Online]. Available: https://arxiv.org/abs/2107.07511."
   ],
   "provenance": {
-    "run_id": "20261217T010116425156Z-6c3ecd3b-fa4d76",
+    "run_id": "20261217T011439285617Z-6c3ecd3b-2a1e54",
     "artifact_role": "canonical",
     "git_dirty": false,
-    "code_commit": "5ea3df4765858392f0450788c6aaf53ed54102dc",
-    "generated_at_utc": "2026-12-17T01:01:16.425002+00:00",
+    "code_commit": "fa4d4be86a7b8b8028a662cf05698f5c5db01e0e",
+    "generated_at_utc": "2026-12-17T01:14:39.285450+00:00",
     "artifacts": [
       {
         "artifact": "internal",

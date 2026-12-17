@@ -515,6 +515,8 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
         assert "為 參與者" not in copy, asset.id
     subject = next(asset for asset in registry.assets if asset.id == "per_subject_errors")
     assert "最差為參與者" in subject.takeaway
+    transport = next(asset for asset in registry.assets if asset.id == "transport_dumbbell")
+    assert "跨相機覆蓋率 62.5% 低於目標 80%" in transport.takeaway
     before_after = next(asset for asset in registry.assets if asset.id == "before_after_comparison")
     assert "2026-12-05 結案" not in before_after.alt_text
     assert "2026-12-05 進入校準與最終報告" in before_after.alt_text
@@ -695,6 +697,8 @@ def test_committed_visual_copy_is_traditional_chinese_without_codes_or_abbreviat
     before_after = next(asset for asset in assets if asset["id"] == "before_after_comparison")
     assert "2026-12-05 結案" not in before_after["alt_text"]
     assert "2026-12-05 進入校準與最終報告" in before_after["alt_text"]
+    transport = next(asset for asset in assets if asset["id"] == "transport_dumbbell")
+    assert "跨相機覆蓋率 62.5% 低於目標 80%" in transport["takeaway"]
 
 
 BANNED_OVERCLAIMS = ("首創", "第一個", "據我們所知", "率先", "前所未有")
