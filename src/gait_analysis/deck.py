@@ -1952,9 +1952,7 @@ def _audit_visuals(
             continue
         if by_section.get(section, 0) < 1:
             problems.append(f"content section {section} has no visual")
-    # provenance_manifest 已退出簡報；尚未重建的舊登記冊仍可能列出它，
-    # 重建後的登記冊不再包含此資產，此排除屆時不再命中。
-    missing = sorted(set(assets) - used - {"provenance_manifest"})
+    missing = sorted(set(assets) - used)
     if missing:
         problems.append(f"registry visuals not used: {', '.join(missing)}")
     return not problems, "; ".join(problems) or f"used {len(used)} registered visuals"

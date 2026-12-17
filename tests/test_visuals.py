@@ -663,9 +663,9 @@ def test_committed_visual_registry_is_complete_and_traceable() -> None:
     )
     assets = payload["assets"]
     assert isinstance(assets, list)
-    assert len(assets) == 25
-    assert len({asset["id"] for asset in assets}) == 25
-    assert len({asset["path"] for asset in assets}) == 25
+    assert len(assets) == 24
+    assert len({asset["id"] for asset in assets}) == 24
+    assert len({asset["path"] for asset in assets}) == 24
     assert {asset["id"] for asset in assets} == set(expected_ids) | EXTRA_VISUAL_IDS
     for asset in assets:
         assert len(asset["alt_text"].strip()) >= 20, asset["id"]
