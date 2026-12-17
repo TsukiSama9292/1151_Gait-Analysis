@@ -66,18 +66,13 @@ TRACKED_DERIVED_CSV_EXCEPTION = {
     "docs/proposal-2026-11-18/pilot/results/subject_xsens_rebuilt.csv",
     "results/health_gait_appendix.participant_speed.csv",
 }
-TRACKED_MEDIA_SUFFIXES = (
+TRACKED_RAW_MEDIA_SUFFIXES = (
     ".mp4",
     ".mov",
     ".avi",
     ".mkv",
     ".webm",
     ".m4v",
-    ".jpg",
-    ".jpeg",
-    ".bmp",
-    ".tif",
-    ".tiff",
     ".npy",
     ".npz",
     ".pkl",
@@ -87,8 +82,23 @@ TRACKED_MEDIA_SUFFIXES = (
     ".ckpt",
     ".onnx",
 )
+TRACKED_IMAGE_SUFFIXES = (
+    ".jpg",
+    ".jpeg",
+    ".bmp",
+    ".tif",
+    ".tiff",
+    ".png",
+)
+TRACKED_IMAGE_ALLOWED_PREFIXES = (
+    "results/visuals/",
+    "docs/proposal-2026-11-18/pilot/figures/",
+    ".scratch/archive/proposal-rewrite/wip/docs/proposal-2026-11-18/final/figures/",
+)
 INTERNAL_CODE_RE = re.compile(
-    r"(?<![A-Za-z0-9])(?:RQ[1-4]|\b[PLBTG]\d\b|\bB[1-6]\b|\bS[12]\b)(?![A-Za-z0-9])"
+    r"(?<![A-Za-z0-9])"
+    r"(?:RQ[1-4]|\b[PLBTG]\d\b|\bB[1-6]\b|\bS[12]\b|\bH[1-4]b?(?:-\d+)?\b)"
+    r"(?![A-Za-z0-9])"
 )
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PARTICIPANT_ID_RE = re.compile(
@@ -145,8 +155,7 @@ def test_readme_explains_motivation_before_after_and_data_provenance() -> None:
         "2026-12-02",
         "2026-12-05",
         "2026-12-09",
-        "2026-12-10",
-        "完成期末交付",
+        "2026-12-10 完成校準工作與參考文獻查核",
         "期末階段（2026-12-05 進入校準與最終報告）",
         "Before",
         "After",
@@ -168,6 +177,8 @@ def test_readme_explains_motivation_before_after_and_data_provenance() -> None:
     ):
         assert phrase in readme, phrase
     assert "高齡者步態分析資料集" not in readme
+    assert "完成期末交付" not in readme
+    assert "期末交付完成日" not in readme
 
 
 def test_readme_data_pipeline_counts_match_pipeline_parity() -> None:
@@ -206,6 +217,50 @@ def test_readme_explains_proper_nouns_and_abbreviations_on_first_use() -> None:
         assert explanation in after, term
     assert "年齡分布偏年輕" in readme
     assert "CI（持續整合）" in readme
+    for phrase in (
+        "JSON 文字資料檔",
+        "PPTX 格式簡報檔",
+        "PDF（可攜式文件格式）",
+        "A4（紙張尺寸）",
+        "DOCX 格式 Word 文件檔",
+        "manifest（產出清單）",
+        "sha256（檔案雜湊值）",
+        "MIT（寬鬆開源授權）",
+        "`CITATION.cff`（引用資訊檔）",
+    ):
+        assert phrase in readme, phrase
+
+    data_use = _read(DATA_USE_PATH)
+    for phrase in (
+        "Health & Gait（公開步態資料集，參與者年齡分布偏年輕）",
+        "CSV（逗號分隔值）",
+        "TOAGA（多倫多高齡者步態資料庫）",
+        "manifest（產出清單）",
+        "MIT（寬鬆開源授權）",
+        "第三方技能（skill，",
+        "Apache-2.0（Apache 授權第 2 版）",
+        "IEEE（電機電子工程師學會）",
+        "Issue（問題單）",
+        "Pull Request（拉取請求）",
+    ):
+        assert phrase in data_use, phrase
+
+    contributing = _read(CONTRIBUTING_PATH)
+    for phrase in (
+        "PDF（可攜式文件格式）",
+        "小型煙霧測試（smoke test）",
+        "manifest（產出清單）",
+        "API（應用程式介面）",
+        "CSV（逗號分隔值）",
+        "日誌（log）",
+        "PPTX 格式簡報檔",
+        "DOCX 格式 Word 文件檔",
+        "功能（feature）",
+        "Pull Request（拉取請求）",
+        "CI（持續整合）",
+        "Issue（問題單）",
+    ):
+        assert phrase in contributing, phrase
 
 
 def test_readme_results_match_the_canonical_report_numbers() -> None:
@@ -331,10 +386,10 @@ def test_readme_uses_canonical_numbers_in_unambiguous_contexts() -> None:
         "reliability_g4_threshold": "點估計高於預設門檻 0.30",
         "calibration_bin_0_abs_error_median": "誤差中位數仍有 1.91 步／分鐘",
         "coverage_target": "選擇性輸出目標是保留 80%",
-        "coverage_actual": "實際覆蓋率為 58%",
-        "coverage_primary": "主要分析覆蓋率只有 53%",
-        "coverage_retained": "實際覆蓋率為 58%（58 個片段）",
-        "coverage_primary_clips": "主要分析覆蓋率只有 53%（53 個片段）",
+        "coverage_actual": "實際保留比例為 58%",
+        "coverage_primary": "主要分析保留比例只有 53%",
+        "coverage_retained": "實際保留比例為 58%（58 個片段）",
+        "coverage_primary_clips": "主要分析保留比例只有 53%（53 個片段）",
         "agreement_common_mode_cases": "共同失效只觀察到 1 例",
         "stress_n_conditions": "35 個條件中",
         "stress_n_ranking_changes": "有 12 個條件的第一名改變",
@@ -375,7 +430,7 @@ def test_readme_reports_scope_quality_calibration_and_transport_status() -> None
     report = report_from_payload(json.loads(REPORT_PATH.read_text(encoding="utf-8")))
     for phrase in (
         report.number_text("scope_frame_rate_hz"),
-        "另有 12 個片段缺至少一個模型輸出",
+        f"另有 {report.number_text('scope_n_incomplete_clips')}缺至少一個模型輸出",
         "二維影像關節點座標",
         "結果的座標框架與校準狀態皆為不適用",
         "不適用",
@@ -410,6 +465,62 @@ def test_readme_qualifies_camera_results_weak_evidence_and_window_limits() -> No
         "analysis_role=secondary_descriptive",
     ):
         assert phrase in readme, phrase
+
+
+def test_readme_claim_numbers_are_internally_consistent() -> None:
+    report = report_from_payload(json.loads(REPORT_PATH.read_text(encoding="utf-8")))
+    raw = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    values = {key: record["value"] for key, record in raw["numbers"].items()}
+
+    assert values["n_complete_case_clips"] + values["scope_n_incomplete_clips"] == values["n_clips"]
+    assert (
+        values["head_to_head_p2_vs_b3_wins"]
+        + values["head_to_head_p2_vs_b3_ties"]
+        + values["head_to_head_p2_vs_b3_losses"]
+        == values["head_to_head_p2_vs_b3_n_participants"]
+        == values["n_participants"]
+    )
+    assert values["scope_complete_fraction"] == pytest.approx(
+        values["n_complete_case_clips"] / values["n_clips"]
+    )
+    assert values["p2_mae"] == pytest.approx(values["g1_value"])
+    assert values["p2_mae"] > values["g1_threshold"]
+    assert values["reliability_overall_rho"] > values["reliability_g4_threshold"]
+    assert values["reliability_overall_ci_low"] < values["reliability_g4_threshold"]
+    assert values["reliability_overall_ci_high"] > values["reliability_g4_threshold"]
+    for target in ("80", "90"):
+        assert values[f"calibration_primary_{target}_coverage"] == pytest.approx(
+            values[f"calibration_primary_{target}_hits"]
+            / values["calibration_primary_n_participants"]
+        )
+    assert values["coverage_actual"] == pytest.approx(
+        values["coverage_retained"] / values["coverage_eligible"]
+    )
+    assert values["coverage_primary"] == pytest.approx(
+        values["coverage_primary_clips"] / values["coverage_eligible"]
+    )
+    assert (
+        values["calibration_primary_80_mean_width"]
+        > values["calibration_primary_80_max_mean_width"]
+    )
+    assert (
+        values["weights_weighted_vs_detectron_ci_low"]
+        < 0
+        < values["weights_weighted_vs_detectron_ci_high"]
+    )
+    assert values["transport_t1_rho"] < values["transport_t1_threshold"]
+    assert values["transport_t1_ci_high"] < values["transport_t1_threshold"]
+    assert values["stress_p2_mae_min"] < values["stress_p2_mae_max"]
+    assert values["window_first_complete_worst_model_mae"] > values["p2_mae"]
+    for key in (
+        "n_participants",
+        "p2_mae",
+        "g1_threshold",
+        "reliability_g4_threshold",
+        "coverage_actual",
+        "transport_t1_ci_high",
+    ):
+        assert report.number_text(key) in _read(README_PATH), key
 
 
 def test_readme_limitations_deliverables_and_privacy_boundaries() -> None:
@@ -642,13 +753,28 @@ def test_only_documented_derived_csv_exceptions_and_no_raw_media_are_tracked() -
     tracked = [line for line in result.stdout.splitlines() if line.strip()]
     tracked_csv = {path for path in tracked if path.lower().endswith(".csv")}
     assert tracked_csv == TRACKED_DERIVED_CSV_EXCEPTION
-    tracked_media = [path for path in tracked if path.lower().endswith(TRACKED_MEDIA_SUFFIXES)]
-    assert not tracked_media
+    tracked_raw_media = [
+        path for path in tracked if path.lower().endswith(TRACKED_RAW_MEDIA_SUFFIXES)
+    ]
+    assert not tracked_raw_media
+    tracked_images = [path for path in tracked if path.lower().endswith(TRACKED_IMAGE_SUFFIXES)]
+    unexpected_images = [
+        path for path in tracked_images if not path.startswith(TRACKED_IMAGE_ALLOWED_PREFIXES)
+    ]
+    assert not unexpected_images
     readme = _read(README_PATH)
     data_use = _read(DATA_USE_PATH)
     for document in (readme, data_use):
         assert "results/health_gait_appendix.participant_speed.csv" in document
         assert "凍結" in document
+
+
+def test_public_privacy_exception_wording_is_explicit() -> None:
+    assert "除本節所列既有凍結去識別衍生 CSV 例外外，不得重新散布參與者資料。" in _read(README_PATH)
+    assert "除下列既有凍結去識別衍生 CSV（逗號分隔值）例外外，不得重新散布參與者資料。" in _read(
+        DATA_USE_PATH
+    )
+    assert "除已記錄的凍結例外外，不得提交參與者資料。" in _read(CONTRIBUTING_PATH)
 
 
 def test_no_ci_issue_templates_or_release_workflows_were_added() -> None:
