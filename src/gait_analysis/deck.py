@@ -27,7 +27,7 @@ from typing import Any, Protocol
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
@@ -55,10 +55,10 @@ from .speaker_script import script_section_lines
 from .visual_theme import (
     DECK_TYPE,
     FONT_NAME,
+    HEADING_FONT_NAME,
     PALETTE,
     SPACING,
     STANDARD_BODY_WIDTHS,
-    figure_source,
     hex_to_rgb,
 )
 from .visuals import (
@@ -106,7 +106,12 @@ STANDARD_BOTTOM_IN = SPACING["standard_bottom_in"]
 PAIR_BODY_TOP_IN = SPACING["pair_body_top_in"]
 PAIR_BODY_HEIGHT_IN = SPACING["pair_body_height_in"]
 PAIR_BODY_FONT_PT = DECK_TYPE["pair_body_pt"]
-PAIR_BODY_LINE_SPACING = 0.86
+# 行距與段後距：在凍結的頁面文字量、18pt 下限與圖面面積下限同時成立時，
+# 以全頁模擬驗證可行的最大呼吸（舊版行距 86%、段後 2pt，折行與條目黏在一起）。
+# 條目之間另以段後距（見 DECK_TYPE["bullet_space_after_pt"]）分段。
+BULLET_LINE_SPACING = 0.92
+# 雙圖頁上方的內文帶只有 1.80in 高，行距略收至 90%，段後距與標準頁相同。
+PAIR_BODY_LINE_SPACING = 0.90
 PAIR_VISUAL_TOP_IN = SPACING["pair_visual_top_in"]
 PAIR_VISUAL_BOTTOM_IN = SPACING["pair_visual_bottom_in"]
 PAIR_BODY_WIDTH_IN = SPACING["pair_body_width_in"]
@@ -660,20 +665,10 @@ def _render_pptx(
 
 
 def _paint_background(slide: Any) -> None:
+    # 研究手稿方向：純白底，不加頂部色條或側邊裝飾線，層級靠留白與字級。
     fill = slide.background.fill
     fill.solid()
     fill.fore_color.rgb = CANVAS
-    bar = slide.shapes.add_shape(
-        MSO_SHAPE.RECTANGLE,
-        0,
-        0,
-        Inches(PAGE_WIDTH_IN),
-        Inches(SPACING["accent_bar_height_in"]),
-    )
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = PRIMARY
-    bar.line.fill.background()
-    bar.name = "accent-bar"
 
 
 def _render_cover(
@@ -696,7 +691,7 @@ def _render_cover(
         text=texts["kicker"],
         font_pt=DECK_TYPE["cover_kicker_pt"],
         bold=True,
-        color=ACCENT,
+        color=INK_MUTED,
         name="kicker",
     )
     _add_text(
@@ -710,6 +705,7 @@ def _render_cover(
         bold=True,
         color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     _add_text(
         slide,
@@ -776,6 +772,7 @@ def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
         bold=True,
         color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     if plan.takeaway:
         _add_text(
@@ -798,10 +795,10 @@ def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
         h=SPACING["toc_body_height_in"],
         text=_toc_body(report),
         font_pt=DECK_TYPE["toc_body_pt"],
-        bold=True,
-        color=PRIMARY,
+        bold=False,
+        color=INK,
         name="body",
-        line_spacing=1.3,
+        line_spacing=1.45,
     )
 
 
@@ -822,7 +819,7 @@ def _render_closing(
         text=texts["kicker"],
         font_pt=DECK_TYPE["closing_kicker_pt"],
         bold=True,
-        color=ACCENT,
+        color=INK_MUTED,
         name="kicker",
     )
     _add_text(
@@ -836,6 +833,7 @@ def _render_closing(
         bold=True,
         color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     if "question" in texts:
         _add_text(
@@ -847,7 +845,7 @@ def _render_closing(
             text=texts["question"],
             font_pt=DECK_TYPE["closing_question_pt"],
             bold=True,
-            color=ACCENT,
+            color=PRIMARY,
             name="question",
         )
     if "takeaway" in texts:
@@ -888,18 +886,6 @@ def _render_closing(
         color=INK_MUTED,
         name="contact",
     )
-    _add_text(
-        slide,
-        x=SPACING["closing_x_in"],
-        y=SPACING["closing_provenance_y_in"],
-        w=SPACING["closing_width_in"],
-        h=SPACING["closing_provenance_height_in"],
-        text=texts["provenance"],
-        font_pt=DECK_TYPE["closing_provenance_pt"],
-        bold=False,
-        color=INK_MUTED,
-        name="provenance",
-    )
 
 
 def _render_references(
@@ -923,6 +909,7 @@ def _render_references(
         bold=True,
         color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     _add_text(
         slide,
@@ -994,6 +981,7 @@ def _render_standard(
         bold=True,
         color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     if plan.backup:
         _add_text(
@@ -1010,17 +998,6 @@ def _render_standard(
             align=PP_ALIGN.RIGHT,
         )
     if plan.takeaway:
-        accent = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE,
-            Inches(SPACING["standard_takeaway_rule_x_in"]),
-            Inches(SPACING["standard_takeaway_rule_y_in"]),
-            Inches(SPACING["standard_takeaway_rule_width_in"]),
-            Inches(SPACING["standard_takeaway_rule_height_in"]),
-        )
-        accent.fill.solid()
-        accent.fill.fore_color.rgb = ACCENT
-        accent.line.fill.background()
-        accent.name = "takeaway-rule"
         _add_text(
             slide,
             x=SPACING["standard_takeaway_x_in"],
@@ -1029,8 +1006,8 @@ def _render_standard(
             h=SPACING["standard_takeaway_height_in"],
             text=plan.takeaway,
             font_pt=DECK_TYPE["takeaway_pt"],
-            bold=True,
-            color=ACCENT,
+            bold=False,
+            color=INK_MUTED,
             name="takeaway",
         )
     body = list(plan.content)
@@ -1046,6 +1023,7 @@ def _render_standard(
                 name="body",
                 font_pt=PAIR_BODY_FONT_PT,
                 line_spacing=PAIR_BODY_LINE_SPACING,
+                space_after_pt=DECK_TYPE["pair_bullet_space_after_pt"],
             )
         _place_visuals(
             slide,
@@ -1096,14 +1074,17 @@ def _body_width(lines: Sequence[str], *, height_in: float) -> float:
         total = 0.0
         for line in lines:
             count = _estimate_lines(
-                f"• {line}",
+                line,
                 font_pt=DECK_TYPE["body_pt"],
-                width_in=width - SPACING["bullet_text_inset_in"],
+                width_in=width - SPACING["bullet_indent_in"],
             )
-            total += count * DECK_TYPE["body_pt"] * 1.2 * 0.86 / 72 + 2 / 72
+            total += (
+                count * DECK_TYPE["body_pt"] * 1.2 * BULLET_LINE_SPACING / 72
+                + DECK_TYPE["bullet_space_after_pt"] / 72
+            )
         if total <= height_in:
             return width
-    return STANDARD_BODY_WIDTHS[0]
+    return STANDARD_BODY_WIDTHS[-1]
 
 
 def _place_visuals(
@@ -1227,7 +1208,6 @@ def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
         "title": "謝謝",
         "question": question,
         "contact": f"聯絡：{identity.contact_url}",
-        "provenance": "完整來源與檔案雜湊見簡報中繼資料清單",
         "extra": {},
     }
     if len(content) > 1:
@@ -1261,16 +1241,13 @@ def _references_texts(plan: SlidePlan) -> dict[str, str]:
 
 
 def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
-    # 中繼資料依語意分行：第一行只放圖說，第二行放樣本數／單位／來源（或
-    # 示意標記／單位／來源），避免渲染後的圖說在「單位」或「模型數」等詞
-    # 中間斷行。
+    # 圖說只放圖題與量測資訊（樣本數／單位，或示意標記），不放所謂
+    # 「來源」：這些圖都是本研究由彙總數值重繪，不是外部出處；
+    # 真正的外部引用寫在參考文獻頁，機器溯源留在 manifest。
     lines = [f"圖 {figure_number} ｜ {asset.caption}"]
     if asset.type == DATA_CHART_TYPE and asset.n is not None and asset.units:
         count_label = asset.count_label or "樣本數"
-        lines.append(
-            f"{count_label} {asset.n}；單位：{display_unit(asset.units)} ｜ "
-            f"來源：{figure_source(asset.path)}"
-        )
+        lines.append(f"{count_label} {asset.n}；單位：{display_unit(asset.units)}")
         return "\n".join(lines)
     detail: list[str] = []
     if asset.synthetic or asset.type == "synthetic_pose":
@@ -1279,7 +1256,6 @@ def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
         detail.append(f"單位：{display_unit(asset.units)}")
     if detail:
         lines.append(" ｜ ".join(detail))
-    lines.append(f"來源：{figure_source(asset.path)}")
     return "\n".join(lines)
 
 
@@ -1292,7 +1268,7 @@ def _caption_height(text: str, *, width_in: float) -> float:
 
 
 def _footer_text() -> str:
-    return "來源：可重現的彙總報告資料"
+    return "步頻量測的可信邊界"
 
 
 def _figure_numbers(plan: Sequence[SlidePlan]) -> dict[tuple[int, str], int]:
@@ -1336,7 +1312,7 @@ def _expected_shape_texts(
         if plan.takeaway:
             texts["takeaway"] = plan.takeaway
         if plan.content:
-            texts["body"] = "\n".join(f"• {line}" for line in plan.content)
+            texts["body"] = "\n".join(plan.content)
     texts["footer"] = _footer_text()
     texts["page-number"] = str(plan.page)
     for visual_id in plan.visual_ids:
@@ -1363,6 +1339,7 @@ def _add_text(
     name: str,
     align: PP_ALIGN = PP_ALIGN.LEFT,
     line_spacing: float = 1.15,
+    font_name: str = FONT_NAME,
 ) -> Any:
     shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     shape.name = name
@@ -1382,7 +1359,7 @@ def _add_text(
         paragraph.space_after = Pt(0)
         run = paragraph.add_run()
         run.text = line
-        _style_run(run, font_pt=font_pt, bold=bold, color=color)
+        _style_run(run, font_pt=font_pt, bold=bold, color=color, font_name=font_name)
     return shape
 
 
@@ -1396,7 +1373,8 @@ def _add_bullets(
     h: float,
     name: str = "body",
     font_pt: int = DECK_TYPE["body_pt"],
-    line_spacing: float = 0.86,
+    line_spacing: float = BULLET_LINE_SPACING,
+    space_after_pt: int = DECK_TYPE["bullet_space_after_pt"],
 ) -> None:
     shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     shape.name = name
@@ -1408,18 +1386,41 @@ def _add_bullets(
     frame.margin_right = Inches(SLIDE_CONTENT_PADDING_IN)
     frame.margin_top = Inches(SPACING["text_frame_margin_vertical_in"])
     frame.margin_bottom = Inches(SPACING["text_frame_margin_vertical_in"])
+    # 真 bullet：marL 是文字左邊界、indent 負值是圓點掛在邊界外。
+    # 圓點與文字的距離由 bullet_indent_in 精確控制（0.22in），折行
+    # 第二行起對齊文字邊界，不再對齊圓點。段距用段後距分條目，
+    # 行距只管同一條目內折行的呼吸。
+    indent_emu = int(Inches(SPACING["bullet_indent_in"]))
+    bullet_hex = PALETTE["ink_muted"].lstrip("#")
     for index, line in enumerate(lines):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         paragraph.level = 0
-        paragraph.space_after = Pt(2)
+        paragraph.space_after = Pt(space_after_pt)
         paragraph.line_spacing = line_spacing
+        p_pr = paragraph._p.get_or_add_pPr()
+        p_pr.set("marL", str(indent_emu))
+        p_pr.set("indent", str(-indent_emu))
+        bu_clr = p_pr.makeelement(qn("a:buClr"), {})
+        srgb = p_pr.makeelement(qn("a:srgbClr"), {"val": bullet_hex})
+        bu_clr.append(srgb)
+        p_pr.append(bu_clr)
+        p_pr.append(p_pr.makeelement(qn("a:buSzPct"), {"val": "60000"}))
+        p_pr.append(p_pr.makeelement(qn("a:buFont"), {"typeface": FONT_NAME}))
+        p_pr.append(p_pr.makeelement(qn("a:buChar"), {"char": "•"}))
         run = paragraph.add_run()
-        run.text = f"• {line}"
+        run.text = line
         _style_run(run, font_pt=font_pt, bold=False, color=INK)
 
 
-def _style_run(run: Any, *, font_pt: int, bold: bool, color: RGBColor) -> None:
-    run.font.name = FONT_NAME
+def _style_run(
+    run: Any,
+    *,
+    font_pt: int,
+    bold: bool,
+    color: RGBColor,
+    font_name: str = FONT_NAME,
+) -> None:
+    run.font.name = font_name
     run.font.size = Pt(font_pt)
     run.font.bold = bold
     run.font.color.rgb = color
@@ -1428,7 +1429,7 @@ def _style_run(run: Any, *, font_pt: int, bold: bool, color: RGBColor) -> None:
     if east_asian is None:
         east_asian = rpr.makeelement(qn("a:ea"), {})
         rpr.append(east_asian)
-    east_asian.set("typeface", FONT_NAME)
+    east_asian.set("typeface", font_name)
 
 
 def _split_even(items: Sequence[str], count: int) -> tuple[tuple[str, ...], ...]:

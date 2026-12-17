@@ -172,7 +172,7 @@ def test_paper_has_three_figures_two_tables_and_chinese_captions(
     for index, text in enumerate(paragraphs):
         if re.match(r"^(?:圖|表)\s*\d+", text):
             assert "說明：" in paragraphs[index + 1]
-            assert "資料來源：" in paragraphs[index + 1]
+            assert "資料來源：研究結果彙整報告" not in paragraphs[index + 1]
     assets = {asset.id: asset for asset in registry.assets}
     for figure_id in PAPER_FIGURE_IDS:
         assert assets[figure_id].contains_identifiable_media is False

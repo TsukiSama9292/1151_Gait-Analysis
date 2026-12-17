@@ -60,7 +60,6 @@ from .visual_theme import (  # noqa: E402
     SIDE_COLORS,
     SPACING,
     chart_rc,
-    figure_source,
     model_color,
     model_marker,
     register_colormaps,
@@ -884,17 +883,9 @@ def _save(
     bottom: float = 0.11,
     adjust: bool = True,
     type_map: Mapping[str, float] = CHART_TYPE,
-    source: str | None = None,
 ) -> None:
-    fig.text(
-        0.5,
-        SPACING["source_footer_y"],
-        f"來源：{source if source is not None else figure_source(path)}",
-        ha="center",
-        va="bottom",
-        fontsize=type_map["footer_pt"],
-        color=PALETTE["ink_muted"],
-    )
+    # 圖面不寫「來源：」：圖由本研究數值重繪，量測資訊寫在圖題與軸標籤，
+    # 外部引用見參考文獻；重現溯源留在 visual registry 與 manifest。
     if adjust:
         fig.subplots_adjust(
             left=left,
@@ -3987,7 +3978,6 @@ def _render_disabled_panel(path: Path, *, title: str, detail: str) -> None:
         right=0.95,
         top=0.9,
         bottom=0.1,
-        source="視覺產生器（面板停用，無資料）",
     )
 
 

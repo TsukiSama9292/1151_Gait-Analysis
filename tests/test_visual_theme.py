@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
@@ -17,7 +16,8 @@ from gait_analysis.visual_theme import (
     CHART_TYPE,
     DECK_TYPE,
     FALLBACK_FONTS,
-    FIGURE_SOURCES,
+    FONT_NAME,
+    HEADING_FONT_NAME,
     MODEL_COLORS,
     MODEL_MARKERS,
     OUTCOME_COLORS,
@@ -32,7 +32,6 @@ from gait_analysis.visual_theme import (
     SIDE_COLORS,
     SPACING,
     chart_rc,
-    figure_source,
     hex_to_rgb,
     model_color,
     model_marker,
@@ -83,7 +82,9 @@ def test_palette_is_bright_neutral_with_one_cool_primary_and_warm_accent() -> No
     accent = hex_to_rgb(PALETTE["accent"])
     assert primary[2] > primary[1] > primary[0]
     assert accent[0] > accent[2]
-    assert len(set(PALETTE.values())) == len(PALETTE)
+    # 研究手稿方向：畫布與面板同為純白，其餘色票互不重複。
+    assert PALETTE["canvas"] == PALETTE["surface"] == "#FFFFFF"
+    assert len(set(PALETTE.values())) == len(PALETTE) - 1
 
 
 def test_theme_uses_no_banned_colors_or_motifs() -> None:
@@ -279,18 +280,10 @@ def test_chart_rc_and_colormap_use_theme_tokens() -> None:
     assert "gait_blue" in colormaps
 
 
-def test_figure_sources_cover_the_committed_registry() -> None:
-    payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
-    assets = payload["assets"]
-    basenames = {Path(asset["path"]).name for asset in assets}
-    assert len(assets) == 25
-    assert len(basenames) == 25
-    assert set(FIGURE_SOURCES) == basenames
-    assert len(set(FIGURE_SOURCES.values())) == 25
-    assert all(source.strip() for source in FIGURE_SOURCES.values())
-    sample = next(iter(FIGURE_SOURCES))
-    assert figure_source(f"results/visuals/{sample}") == FIGURE_SOURCES[sample]
-    assert figure_source("unknown.png") == "彙總報告"
+def test_manuscript_theme_uses_white_canvas_and_serif_headings() -> None:
+    assert PALETTE["canvas"] == "#FFFFFF"
+    assert HEADING_FONT_NAME == "Noto Serif CJK TC"
+    assert FONT_NAME == "Noto Sans CJK TC"
 
 
 def test_visual_builders_delegate_palette_and_type_to_the_theme_module() -> None:

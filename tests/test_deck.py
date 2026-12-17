@@ -699,6 +699,7 @@ def test_footer_does_not_repeat_the_section_title(valid_build) -> None:
     for slide, plan in zip(prs.slides, valid_build.plan, strict=True):
         footer = next(shape for shape in slide.shapes if shape.name == "footer")
         footer_text = footer.text_frame.text
+        assert "來源" not in footer_text
         assert "區段" not in footer_text
         title = SECTION_TITLES.get(plan.section)
         if title is not None:
@@ -1152,14 +1153,13 @@ def test_visual_metadata_uses_semantic_line_breaks(png: Path) -> None:
     chart = _visual_meta(assets["mae_dot_plot"], 10).splitlines()
     assert chart == [
         "圖 10 ｜ 測試用步頻誤差圖說（步／分鐘）",
-        "participants 3；單位：步／分鐘 ｜ 來源：彙總報告",
+        "participants 3；單位：步／分鐘",
     ]
     assert _estimate_lines("\n".join(chart), font_pt=12, width_in=6.015) == 2
     synthetic = _visual_meta(assets["methods_evolution"], 9).splitlines()
     assert synthetic == [
         "圖 9 ｜ 測試用步頻誤差圖說（步／分鐘）",
         "示意圖（非參與者資料） ｜ 單位：無量測單位",
-        "來源：彙總報告",
     ]
 
 
@@ -1430,8 +1430,8 @@ def test_qa_catches_missing_per_figure_metadata(
     def strip_source(prs) -> None:
         meta = _shape(prs.slides[9], "visual-meta:mae_dot_plot")
         meta.text_frame.text = meta.text_frame.text.replace(
-            "來源：彙總報告",
-            "來源：unknown",
+            "單位：步／分鐘",
+            "單位：未知",
         )
 
     path = _tampered(valid_build, tmp_path / "metadata.pptx", strip_source)

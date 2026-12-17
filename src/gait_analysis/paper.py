@@ -184,15 +184,15 @@ _NEGATION_WORDS = ("不主張", "不宣稱", "並非", "不是", "未主張", "�
 _FIGURE_CAPTIONS: Mapping[str, tuple[str, str]] = {
     "before_after_comparison": (
         "提案（Before）與期末階段（After）的研究問題與方法對照（研究設計，無量測單位）",
-        "資料來源：研究結果彙整報告與提案封存文件；圖為示意，不含參與者影像。",
+        "圖為研究設計對照示意，不含參與者影像。",
     ),
     "mae_dot_plot": (
         "各方法步頻誤差的平均絕對誤差與 95% 信賴區間（單位：步／分鐘）",
-        "資料來源：研究結果彙整報告的模型比較結果；圖表由數值重新繪製。",
+        "圖表由本研究分析結果重新繪製（11 位參與者、88 個完整個案片段）。",
     ),
     "calibration_intervals_80": (
         "80% 校準區間與參與者步頻參考值（單位：步／分鐘）",
-        "資料來源：研究結果彙整報告的參與者層級共形校準結果。",
+        "區間由參與者層級共形校準產生（11 位參與者）。",
     ),
 }
 
@@ -329,11 +329,11 @@ def _add_figure(doc: Document, asset: VisualAsset, figure_number: int, repo_root
         raise StageError("paper", f"figure asset {asset.id} has no takeaway description")
     picture_paragraph = doc.add_paragraph()
     picture_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    picture_paragraph.paragraph_format.space_before = Pt(4)
+    picture_paragraph.paragraph_format.space_before = Pt(2)
     picture_paragraph.paragraph_format.space_after = Pt(2)
     picture_paragraph.paragraph_format.keep_with_next = True
     run = picture_paragraph.add_run()
-    run.add_picture(str(image_path), width=Cm(12.0))
+    run.add_picture(str(image_path), width=Cm(12.5))
     title, source_line = _FIGURE_CAPTIONS[asset.id]
     caption = _add_paragraph(
         doc,
@@ -352,10 +352,37 @@ def _add_figure(doc: Document, asset: VisualAsset, figure_number: int, repo_root
         f"說明：{asset.takeaway} {source_line}",
         size=SMALL_PT,
         align=WD_ALIGN_PARAGRAPH.LEFT,
-        space_after=5,
+        space_after=3,
         line_spacing=1.0,
     )
     detail.paragraph_format.left_indent = Cm(0.3)
+
+
+def _set_booktabs_borders(table: Any) -> None:
+    """三線表：頂線與底線粗、表頭下線細，其餘無框線。"""
+
+    def _border(name: str, val: str, sz: str) -> Any:
+        element = OxmlElement(name if ":" in name else f"w:{name}")
+        element.set(qn("w:val"), val)
+        element.set(qn("w:sz"), sz)
+        element.set(qn("w:space"), "0")
+        element.set(qn("w:color"), "191919")
+        return element
+
+    tbl_pr = table._tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    borders.append(_border("w:top", "single", "12"))
+    borders.append(_border("w:left", "nil", "0"))
+    borders.append(_border("w:bottom", "single", "12"))
+    borders.append(_border("w:right", "nil", "0"))
+    borders.append(_border("w:insideH", "nil", "0"))
+    borders.append(_border("w:insideV", "nil", "0"))
+    tbl_pr.append(borders)
+    for cell in table.rows[0].cells:
+        tc_pr = cell._tc.get_or_add_tcPr()
+        tc_borders = OxmlElement("w:tcBorders")
+        tc_borders.append(_border("w:bottom", "single", "6"))
+        tc_pr.append(tc_borders)
 
 
 def _add_table(
@@ -392,7 +419,7 @@ def _add_table(
     )
     note.paragraph_format.left_indent = Cm(0.3)
     table = doc.add_table(rows=1 + len(rows), cols=len(header))
-    table.style = "Table Grid"
+    _set_booktabs_borders(table)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
     all_rows = [tuple(header), *(tuple(row) for row in rows)]
@@ -550,7 +577,7 @@ def _write_document(
         doc,
         number=1,
         title="研究問題、資料與方法的前後對照（研究設計，無量測單位）",
-        source_note="資料來源：研究結果彙整報告與提案封存文件；此表為研究設計對照，無數值測量單位。",
+        source_note="此表為研究設計對照，無數值測量單位。",
         header=("面向", "提案時（Before）", "期末階段（After）"),
         rows=(
             ("研究問題", "哪個模型最準、加權融合能否改善", "誤差何時可預測、何時應停止報告"),
@@ -638,8 +665,7 @@ def _write_document(
         number=2,
         title="主要結果、判定與可信邊界（單位：步／分鐘、% 或文字所列單位）",
         source_note=(
-            "資料來源：研究結果彙整報告的模型比較、可靠度、壓力、跨相機、共形校準與權重探索結果；"
-            "所有數值均由同一數值來源代入。"
+            "數值來自同一分析流程的模型比較、可靠度、壓力、跨相機、共形校準與權重探索結果。"
         ),
         header=("面向", "主要結果", "判定與邊界"),
         rows=(
@@ -704,7 +730,7 @@ def _write_document(
         "未做多視角三維三角化 [5]；跨相機只換視角，不是換場域；"
         "Health & Gait 只有單一模型，也不能補上這個缺口。所有數字僅供測量與決策支援，"
         "不是診斷、跌倒預測或治療建議；參與者資料只用於已核准的研究目的，"
-        "本論文只呈現由研究結果彙整報告數值重新繪製的圖表，不包含參與者影片、原始骨架或可辨識資訊。",
+        "本論文只呈現由彙總數值重新繪製的圖表，不包含參與者影片、原始骨架或可辨識資訊。",
         first_line_indent=0.74,
     )
 
@@ -989,8 +1015,8 @@ def audit_paper(
         detail = paragraphs[index + 1]
         if "單位" not in text and "單位" not in detail:
             figure_checks.append(f"caption lacks unit: {text[:30]}")
-        if "說明：" not in detail or "資料來源：" not in detail:
-            figure_checks.append(f"caption lacks Chinese description/source: {text[:24]}")
+        if "說明：" not in detail or "資料來源：" in detail:
+            figure_checks.append(f"caption lacks Chinese description: {text[:24]}")
     asset_map = {asset.id: asset for asset in registry.assets}
     for asset_id in PAPER_FIGURE_IDS:
         asset = asset_map.get(asset_id)
@@ -1003,8 +1029,7 @@ def audit_paper(
     record(
         "figures_tables",
         not figure_checks,
-        f"{len(figure_captions)} figures with captions/source/description "
-        f"and {len(table_captions)} tables"
+        f"{len(figure_captions)} figures with captions/description and {len(table_captions)} tables"
         if not figure_checks
         else "; ".join(figure_checks[:4]),
     )

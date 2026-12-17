@@ -3,38 +3,39 @@
 所有顏色、字級、間距與圖表語意都集中在這裡；``visuals.py`` 與 ``deck.py``
 只透過本模組取用 token，不在各頁各自hard-code色碼或字級。
 
-主題原則：明亮中性底色、近黑文字、單一冷色主色與少量暖紅強調。墨綠色框、
-米白色底、深橘黃輔助色、紫色漸層、奶油色加陶土色、裝飾光暈、卡片牆、
-無意義編號與 emoji 圖示都不屬於這套語彙。
+主題原則（研究手稿方向）：純白底、近黑文字、深墨藍主色與少量暗紅強調；
+標題用襯線字、正文用黑體，靠留白與字級分層，不靠頂部色條或標題底線。
+墨綠色框、米白色底、深橘黃輔助色、紫色漸層、奶油色加陶土色、裝飾光暈、
+卡片牆、無意義編號與 emoji 圖示都不屬於這套語彙。
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
 FONT_NAME = "Noto Sans CJK TC"
+HEADING_FONT_NAME = "Noto Serif CJK TC"
 # DejaVu 不含 CJK 字形；先把具 CJK 覆蓋的後備字型排在前面，避免 Noto
-# 缺字重時默默漏掉繁體中文。
+# 缺字重時默默漏掉繁體中文。圖表內文維持黑體，只有簡報標題用襯線字。
 FALLBACK_FONTS = ("Noto Sans CJK TC", "Droid Sans Fallback", "DejaVu Sans")
 
-# 基礎色票：冷調近白底、近黑文字、單一冷藍主色與少量暖紅強調。
+# 基礎色票：純白底、近黑文字、深墨藍主色與少量暗紅強調（研究手稿方向）。
 PALETTE: Mapping[str, str] = MappingProxyType(
     {
-        "canvas": "#F7F9FC",
+        "canvas": "#FFFFFF",
         "surface": "#FFFFFF",
-        "surface_alt": "#EDF2F8",
-        "ink": "#14181C",
-        "ink_muted": "#4B5563",
-        "line": "#CBD5E1",
-        "line_soft": "#E2E8F0",
-        "primary": "#1D5FBF",
-        "primary_mid": "#5B8FD6",
-        "primary_soft": "#DCE8F7",
-        "accent": "#C0392B",
-        "accent_soft": "#F7E3E1",
+        "surface_alt": "#F3F3F1",
+        "ink": "#191919",
+        "ink_muted": "#4F5B66",
+        "line": "#D8DDE3",
+        "line_soft": "#E8ECEF",
+        "primary": "#23405E",
+        "primary_mid": "#637D99",
+        "primary_soft": "#DDE5EE",
+        "accent": "#8C3B2E",
+        "accent_soft": "#F3E2DC",
     }
 )
 
@@ -80,11 +81,11 @@ OUTCOME_COLORS: Mapping[str, str] = MappingProxyType(
     }
 )
 
-# 相機視角語意：同相機與跨相機對照。
+# 相機視角語意：同相機與跨相機對照（cross 與主色相同，屬同語意）。
 CAMERA_COLORS: Mapping[str, str] = MappingProxyType(
     {
         "same": "#4B5563",
-        "cross": "#1D5FBF",
+        "cross": "#23405E",
     }
 )
 
@@ -97,12 +98,12 @@ READINESS_COLORS: Mapping[str, str] = MappingProxyType(
     }
 )
 
-# 單色系順序色階（避免紫色或多色漸層）。
+# 單色系順序色階（避免紫色或多色漸層），由淺到深的墨藍階。
 SEQUENTIAL_COLORS: tuple[str, ...] = (
     "#EEF3F9",
     "#B7CDE8",
     "#6E9BD3",
-    "#1D5FBF",
+    "#23405E",
     "#123B6D",
 )
 
@@ -117,6 +118,9 @@ BANNED_HEX_COLORS: tuple[str, ...] = (
     "#C96F53",  # 陶土色
     "#7C3AED",  # 紫色漸層起點
     "#4C1D95",  # 紫色漸層終點
+    "#1D5FBF",  # 舊版亮藍主色（模板藍）
+    "#C0392B",  # 舊版亮紅強調
+    "#F7F9FC",  # 舊版冷白底（帶藍灰色偏）
 )
 
 BANNED_MOTIFS: tuple[str, ...] = (
@@ -207,7 +211,8 @@ DECK_TYPE: Mapping[str, int] = MappingProxyType(
         "closing_takeaway_pt": 22,
         "closing_extra_pt": 18,
         "closing_contact_pt": 16,
-        "closing_provenance_pt": 12,
+        "bullet_space_after_pt": 5,
+        "pair_bullet_space_after_pt": 3,
         "references_pt": 11,
     }
 )
@@ -222,12 +227,11 @@ SPACING: Mapping[str, float] = MappingProxyType(
         "dpi": 200,
         "slide_width_in": 13.333,
         "slide_height_in": 7.5,
-        "accent_bar_height_in": 0.09,
         "text_frame_margin_vertical_in": 0.01,
         "caption_gap_in": 0.03,
         "min_visual_image_height_in": 0.8,
         "standard_x_in": 0.65,
-        "standard_top_in": 1.60,
+        "standard_top_in": 1.42,
         "standard_bottom_in": 7.06,
         "standard_title_y_in": 0.14,
         "standard_title_width_in": 11.8,
@@ -236,16 +240,12 @@ SPACING: Mapping[str, float] = MappingProxyType(
         "standard_backup_y_in": 0.22,
         "standard_backup_width_in": 1.23,
         "standard_backup_height_in": 0.36,
-        "standard_takeaway_rule_x_in": 0.65,
-        "standard_takeaway_rule_y_in": 0.82,
-        "standard_takeaway_rule_width_in": 0.08,
-        "standard_takeaway_rule_height_in": 0.44,
-        "standard_takeaway_x_in": 0.85,
+        "standard_takeaway_x_in": 0.65,
         "standard_takeaway_y_in": 0.80,
         "standard_takeaway_width_in": 11.7,
         "standard_takeaway_height_in": 0.52,
         "standard_body_visual_gap_in": 0.15,
-        "bullet_text_inset_in": 0.06,
+        "bullet_indent_in": 0.22,
         "pair_body_top_in": 1.38,
         "pair_body_height_in": 1.80,
         "pair_visual_left_in": 0.55,
@@ -296,8 +296,6 @@ SPACING: Mapping[str, float] = MappingProxyType(
         "closing_extra_height_in": 0.45,
         "closing_contact_y_in": 5.95,
         "closing_contact_height_in": 0.4,
-        "closing_provenance_y_in": 6.45,
-        "closing_provenance_height_in": 0.35,
         "references_title_x_in": 0.65,
         "references_title_y_in": 0.16,
         "references_title_width_in": 11.8,
@@ -326,47 +324,11 @@ SPACING: Mapping[str, float] = MappingProxyType(
         "page_number_height_in": 0.25,
         "caption_height_in": 0.42,
         "slide_content_padding_in": 0.03,
-        "source_footer_y": 0.008,
     }
 )
 
 # 標準頁內文欄可選寬度（由窄到寬，配合內文高度挑選）。
 STANDARD_BODY_WIDTHS: tuple[float, ...] = (3.35, 3.45, 3.6, 3.8, 4.0)
-
-# 停用面板的登記冊來源與圖像頁尾來源，讓 registry、PNG 與簡報圖說一致。
-DISABLED_PANEL_ASSET_SOURCE = "report panel config"
-DISABLED_PANEL_FIGURE_SOURCE = "視覺產生器（面板停用，無資料）"
-
-# 圖表來源說明（顯示在每張圖的頁尾，與視覺登記的 source 對應）。
-FIGURE_SOURCES: Mapping[str, str] = MappingProxyType(
-    {
-        "mae_dot_ci.png": "彙總報告（各方法誤差比較）",
-        "model_disagreement.png": "彙總報告（代表片段模型比較）",
-        "subject_errors_p2.png": "彙總報告（本研究方法逐人誤差）",
-        "calibration_bins.png": "彙總報告（可靠度分箱）",
-        "reliability_ranking.png": "彙總報告（可靠度排名對照）",
-        "coverage_curve.png": "彙總報告（覆蓋率取捨曲線）",
-        "stress_window_summary.png": "彙總報告（壓力與視窗）",
-        "transport_dumbbell.png": "彙總報告（跨相機移轉比較）",
-        "readiness_matrix.png": "外部移轉協定（資料集就緒矩陣）",
-        "three_act_map.png": "研究設計示意（三幕流程，非參與者資料）",
-        "before_after_comparison.png": "研究設計示意（提案與期末階段對照，非參與者資料）",
-        "trust_boundary.png": "研究設計示意（決策邊界，非參與者資料）",
-        "positioning_comparison.png": "研究設計示意（研究定位對照，非參與者資料）",
-        "calibration_loo_diagram.png": "研究設計與彙總報告（留一參與者校準示意）",
-        "calibration_intervals_80.png": "彙總報告（80% 校準區間）",
-        "calibration_per_participant.png": "彙總報告（80% 逐人校準）",
-        "calibration_tradeoff_80_90.png": "彙總報告（80/90% 取捨）",
-        "weight_simplex_grid.png": "彙總報告（三模型權重網格）",
-        "weight_oof_comparison.png": "彙總報告（樣本外權重比較）",
-        "cover_camera_view.png": "視覺產生器（相機視角示意）",
-        "methods_evolution.png": "視覺產生器（方法演進示意，非參與者資料）",
-        "synthetic_skeleton.png": "合成骨架示意（非真實參與者資料）",
-        "trust_checklist.png": "彙總報告（可信使用檢查表）",
-        "provenance_manifest.png": "彙總報告（報告溯源）",
-        "glossary_panel.png": "視覺產生器（名詞釋義示意，非參與者資料）",
-    }
-)
 
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:
@@ -448,13 +410,6 @@ def chart_rc() -> dict[str, Any]:
         "legend.frameon": False,
         "legend.fontsize": CHART_TYPE["legend_pt"],
     }
-
-
-def figure_source(path: str | Path) -> str:
-    """依圖檔檔名取得對應的繁中來源說明；未知檔名退回彙總報告。"""
-
-    name = Path(str(path)).name
-    return FIGURE_SOURCES.get(name, "彙總報告")
 
 
 def register_colormaps() -> None:
