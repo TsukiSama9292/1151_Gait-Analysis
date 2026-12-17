@@ -260,6 +260,8 @@ def test_paper_copy_has_no_internal_codes_or_unexplained_jargon(
 
     assert not _INTERNAL_CODE_RE.findall(full_text)
     assert "受試者" not in full_text
+    assert "結案" not in full_text
+    assert "期末階段" in full_text
     for banned in ("MAE", "coverage", "steps/min", "pose estimation", "bootstrap"):
         assert banned not in full_text
 

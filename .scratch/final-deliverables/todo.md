@@ -11,6 +11,6 @@ Fixed point: `origin/main` at `e10d28e` (branch `feat/final-deliverables`, 0 beh
 | 05 | 5 頁純中文研討會論文 | done | clean (Standards+Spec) | done |
 | 06 | README 與 MIT 開源整備 | done | clean (Standards+Spec; pre-existing CSV exception documented) | done |
 | 07 | 單一重建路徑與 canonical 編排 | done | clean (Standards+Spec; findings fixed) | done |
-| 08 | 跨交付物一致性與交付驗證 | pending | pending | pending |
+| 08 | 跨交付物一致性與交付驗證 | done | pending | pending |
 
 Each ticket runs its own `mattpocock-skills-code-review` pass (Standards + Spec) before the commit.

@@ -28,9 +28,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from gait_analysis.canonical_chain import (
+    add_ignore_dirty_path_argument,
+    parse_ignore_dirty_paths,
+)
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
-    add_ignore_dirty_path_argument,
     display_path,
     new_run_manifest,
     sha256_file,
@@ -167,6 +170,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
+    ignored_paths = parse_ignore_dirty_paths(
+        parser,
+        args.ignore_dirty_path,
+        repo_root=args.repo_root,
+        results_dir=Path(args.out).resolve().parent,
+    )
     report_manifest_path = args.report_manifest or _report_manifest(args.report)
     repo_root = args.repo_root.resolve()
 
@@ -231,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
         input_paths=[args.report, report_manifest_path],
         seed=0,
         repo_root=repo_root,
-        ignore_paths=[*ignored_outputs, *args.ignore_dirty_path],
+        ignore_paths=[*ignored_outputs, *ignored_paths],
         notes={
             "stage": "speaker_script",
             "rehearsal": {**asdict(rehearsal), "status": rehearsal.status},

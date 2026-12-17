@@ -2225,16 +2225,28 @@ def test_limitations_copy_states_smaller_effective_sample_plainly() -> None:
     assert "看起來更小" not in text
 
 
-def test_timeline_copy_matches_locked_dates_and_delivery_status() -> None:
+def test_timeline_copy_matches_locked_dates_and_final_stage() -> None:
     report = _build(page_plan=CANONICAL_PAGE_PLAN)
     timeline = next(section for section in report.sections if section.name == "timeline")
     text = "\n".join((*timeline.title, *timeline.content))
 
     assert "十一月十八日：公開提案" in text
     assert "十二月二日：文獻回顧與負面結果迫使我們轉向可信度研究" in text
-    assert "十二月五日進入校準與最終報告；十二月十日完成校準工作與參考文獻查核。" in text
+    assert "十二月五日進入校準與最終報告" in text
+    assert "十二月九日訂定期末報告目標檔名" in text
+    assert "十二月十日完成校準工作與參考文獻查核。" in text
+    assert "結案" not in text
     assert "交付封存" not in text
     assert "校準與最終規格定案" not in text
+
+
+def test_public_report_copy_uses_final_stage_terminology() -> None:
+    report = _build(page_plan=CANONICAL_PAGE_PLAN)
+    joined = "\n".join(
+        line for section in report.sections for line in (section.title, *section.content)
+    )
+    assert "從提案到期末階段：前後對照" in joined
+    assert "結案" not in joined
 
 
 def test_public_report_copy_has_no_overclaiming_wording() -> None:

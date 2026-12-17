@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import uuid
 from pathlib import Path
 
 import pytest
 
+from gait_analysis.canonical_chain import ChainOutputs
 from gait_analysis.cli import orchestrate
 
 # command name -> cli module whose ``main`` the orchestrator dispatches to
@@ -91,7 +93,31 @@ class Recorder:
         return dict(self.calls)[name]
 
 
+def _init_repo(repo: Path) -> None:
+    repo.mkdir(parents=True, exist_ok=True)
+    (repo / "uv.lock").write_text("version = 1\n", encoding="utf-8")
+    (repo / ".gitignore").write_text("results/\ndocs/\n", encoding="utf-8")
+    (repo / "tracked.txt").write_text("clean\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "-qm",
+            "init",
+        ],
+        cwd=repo,
+        check=True,
+    )
+
+
 def _base_args(tmp_path: Path) -> list[str]:
+    _init_repo(tmp_path)
     return [
         "--toaga-root",
         str(tmp_path / "toaga"),
@@ -164,43 +190,62 @@ def test_canonical_passes_chain_output_ignores_to_every_step(
 ) -> None:
     recorder = Recorder(monkeypatch)
     assert orchestrate.main(_base_args(tmp_path)) == 0
-    results = tmp_path / "results"
     expected = {
-        str(results / "pipeline_parity.json"),
-        str(results / "pipeline_parity.manifest.json"),
-        str(results / "deck_numbers.json"),
-        str(results / "deck_numbers.manifest.json"),
-        str(results / "visuals"),
-        str(results / "visual_assets.json"),
-        str(results / "speaker_script.json"),
-        str(results / "speaker_script.manifest.json"),
-        str(tmp_path / "docs" / "speaker-script.md"),
-        str(tmp_path / "docs" / "qa.md"),
-        str(results / "deck"),
-        str(results / "deck_manifest.json"),
-        str(results / "paper"),
-        str(results / "paper_manifest.json"),
+        str(path)
+        for path in ChainOutputs(
+            repo_root=tmp_path,
+            results_dir=tmp_path / "results",
+        ).all_paths
     }
     for name, argv in recorder.calls:
         values = {
             argv[index + 1] for index, flag in enumerate(argv) if flag == "--ignore-dirty-path"
         }
-        assert expected <= values, name
+        assert values == expected, name
+        assert len(values) == len(expected), name
 
 
 def test_allow_dirty_forwarded_only_when_explicitly_requested(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    first = tmp_path / "dirty-run"
     recorder = Recorder(monkeypatch)
-    assert orchestrate.main([*_base_args(tmp_path), "--allow-dirty"]) == 0
+    assert orchestrate.main([*_base_args(first), "--allow-dirty"]) == 0
     assert "--allow-dirty" in recorder.argv_for("speaker-script")
     assert "--allow-dirty" in recorder.argv_for("deck")
     assert "--allow-dirty" in recorder.argv_for("paper")
 
+    second = tmp_path / "clean-run"
     recorder2 = Recorder(monkeypatch)
-    assert orchestrate.main(_base_args(tmp_path)) == 0
+    assert orchestrate.main(_base_args(second)) == 0
     assert "--allow-dirty" not in recorder2.argv_for("speaker-script")
     assert "--allow-dirty" not in recorder2.argv_for("paper")
+
+
+def test_canonical_refuses_dirty_worktree_at_startup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = _base_args(tmp_path)
+    (tmp_path / "tracked.txt").write_text("dirty\n", encoding="utf-8")
+    recorder = Recorder(monkeypatch)
+
+    assert orchestrate.main(args) == 1
+
+    assert recorder.calls == []
+    out = capsys.readouterr().out
+    assert "dirty" in out.lower() and "startup" in out.lower()
+    assert "--allow-dirty" in out
+
+
+def test_canonical_allow_dirty_bypasses_startup_clean_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    args = _base_args(tmp_path)
+    (tmp_path / "tracked.txt").write_text("dirty\n", encoding="utf-8")
+    recorder = Recorder(monkeypatch)
+
+    assert orchestrate.main([*args, "--allow-dirty"]) == 0
+    assert recorder.names == CANONICAL_ORDER
 
 
 def test_rehearsal_seconds_forwarded_to_speaker_script_only_when_given(

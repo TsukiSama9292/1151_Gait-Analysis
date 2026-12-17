@@ -24,6 +24,10 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, NoReturn
 
+from gait_analysis.canonical_chain import (
+    add_ignore_dirty_path_argument,
+    parse_ignore_dirty_paths,
+)
 from gait_analysis.deck import (
     DECK_SCHEMA_VERSION,
     DEFAULT_IDENTITY,
@@ -33,7 +37,6 @@ from gait_analysis.deck import (
 )
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
-    add_ignore_dirty_path_argument,
     display_path,
     libreoffice_version,
     new_run_manifest,
@@ -214,6 +217,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
+    ignored_paths = parse_ignore_dirty_paths(
+        parser,
+        args.ignore_dirty_path,
+        repo_root=args.repo_root,
+        results_dir=args.manifest.resolve().parent,
+    )
 
     def fail(message: str) -> NoReturn:
         _clear_target_outputs(args.out_dir, args.basename, args.manifest)
@@ -301,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
             input_paths=input_paths,
             seed=0,
             repo_root=args.repo_root,
-            ignore_paths=[args.out_dir, args.manifest, *args.ignore_dirty_path],
+            ignore_paths=[args.out_dir, args.manifest, *ignored_paths],
             notes={"stage": "deck"},
         )
         build = build_deck(

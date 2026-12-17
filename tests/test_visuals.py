@@ -503,6 +503,7 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert owned_sections <= set(SECTIONS) | {"cover"}
     for asset in registry.assets:
         assert asset.units is not None and asset.units.strip(), asset.id
+        assert asset.takeaway is not None and asset.takeaway.strip(), asset.id
         if asset.type == "data_chart":
             assert abs(asset.width_px / asset.height_px - 16 / 9) < 0.01, asset.id
         else:
@@ -517,9 +518,25 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
     assert "最差為參與者" in subject.takeaway
     transport = next(asset for asset in registry.assets if asset.id == "transport_dumbbell")
     assert "跨相機覆蓋率 62.5% 低於目標 80%" in transport.takeaway
+    assert registry_payload["dirty_check_ignored_paths"] == []
     before_after = next(asset for asset in registry.assets if asset.id == "before_after_comparison")
-    assert "2026-12-05 結案" not in before_after.alt_text
+    before_after_copy = " ".join(
+        text
+        for text in (before_after.alt_text, before_after.caption, before_after.takeaway)
+        if text
+    )
+    assert "結案" not in before_after_copy
+    assert "提案與期末階段對照" in before_after.alt_text
+    assert "提案與期末階段對照" in before_after.caption
     assert "2026-12-05 進入校準與最終報告" in before_after.alt_text
+    three_act = next(asset for asset in registry.assets if asset.id == "three_act_map")
+    three_act_copy = " ".join(
+        text for text in (three_act.alt_text, three_act.caption, three_act.takeaway) if text
+    )
+    assert "診斷" not in three_act_copy
+    assert "檢視問題與轉向" in three_act.alt_text
+    cover = next(asset for asset in registry.assets if asset.id == "cover_camera_view")
+    assert "不同視角不能混成同一個數字" in cover.takeaway
     ranking = next(asset for asset in registry.assets if asset.id == "reliability_ranking")
     assert ranking.type == "data_chart"
     assert ranking.n == len(report.reliability.points)
@@ -643,6 +660,7 @@ def test_committed_visual_registry_is_complete_and_traceable() -> None:
         assert asset["license"] == "repo-internal", asset["id"]
         assert asset["contains_identifiable_media"] is False, asset["id"]
         assert isinstance(asset["units"], str) and asset["units"].strip(), asset["id"]
+        assert isinstance(asset["takeaway"], str) and asset["takeaway"].strip(), asset["id"]
         if asset["type"] == "data_chart":
             assert isinstance(asset["n"], int) and asset["n"] >= 1, asset["id"]
             assert asset["count_label"].strip(), asset["id"]
@@ -695,8 +713,21 @@ def test_committed_visual_copy_is_traditional_chinese_without_codes_or_abbreviat
     assert "、 " not in readiness["alt_text"]
     assert "：" in readiness["alt_text"]
     before_after = next(asset for asset in assets if asset["id"] == "before_after_comparison")
-    assert "2026-12-05 結案" not in before_after["alt_text"]
+    before_after_copy = " ".join(
+        str(before_after[key] or "") for key in ("alt_text", "caption", "takeaway")
+    )
+    assert "結案" not in before_after_copy
+    assert "提案與期末階段對照" in before_after["alt_text"]
+    assert "提案與期末階段對照" in before_after["caption"]
     assert "2026-12-05 進入校準與最終報告" in before_after["alt_text"]
+    three_act = next(asset for asset in assets if asset["id"] == "three_act_map")
+    three_act_copy = " ".join(
+        str(three_act[key] or "") for key in ("alt_text", "caption", "takeaway")
+    )
+    assert "診斷" not in three_act_copy
+    assert "檢視問題與轉向" in three_act["alt_text"]
+    cover = next(asset for asset in assets if asset["id"] == "cover_camera_view")
+    assert "不同視角不能混成同一個數字" in cover["takeaway"]
     transport = next(asset for asset in assets if asset["id"] == "transport_dumbbell")
     assert "跨相機覆蓋率 62.5% 低於目標 80%" in transport["takeaway"]
 

@@ -169,22 +169,6 @@ def git_commit(repo_root: str | Path) -> str:
     return commit
 
 
-def add_ignore_dirty_path_argument(parser: Any) -> None:
-    """Add the repeatable canonical-chain output ignore option to a CLI parser."""
-
-    parser.add_argument(
-        "--ignore-dirty-path",
-        action="append",
-        type=Path,
-        default=[],
-        metavar="PATH",
-        help=(
-            "additional output path produced by the same canonical run to ignore "
-            "when checking worktree cleanliness; repeatable"
-        ),
-    )
-
-
 def git_dirty(
     repo_root: str | Path,
     ignore_paths: Sequence[str | Path] = (),
@@ -243,6 +227,10 @@ def new_run_manifest(
     created_at = datetime.now(UTC)
     input_records = [_input_record(path, root) for path in input_paths]
     lock_path = _uv_lock_path(root)
+    manifest_notes = dict(notes or {})
+    manifest_notes["dirty_check_ignored_paths"] = sorted(
+        {display_path(path, root) for path in ignore_paths}
+    )
     return RunManifest(
         run_id=f"{created_at.strftime('%Y%m%dT%H%M%S%fZ')}-{digest[:8]}-{uuid4().hex[:6]}",
         created_at_utc=created_at.isoformat(),
@@ -257,7 +245,7 @@ def new_run_manifest(
         machine=machine_info(),
         packages=package_versions(),
         inputs=input_records,
-        notes=dict(notes or {}),
+        notes=manifest_notes,
     )
 
 

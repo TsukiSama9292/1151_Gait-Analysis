@@ -20,8 +20,11 @@ from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
-from gait_analysis.manifest import (
+from gait_analysis.canonical_chain import (
     add_ignore_dirty_path_argument,
+    parse_ignore_dirty_paths,
+)
+from gait_analysis.manifest import (
     display_path,
     new_run_manifest,
     sha256_file,
@@ -75,6 +78,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
+    ignored_paths = parse_ignore_dirty_paths(
+        parser,
+        args.ignore_dirty_path,
+        repo_root=args.repo_root,
+        results_dir=Path(args.out).resolve().parent,
+    )
 
     if not args.reliability_results.is_file():
         parser.error(f"reliability artefact not found: {args.reliability_results}")
@@ -169,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         ],
         seed=args.seed,
         repo_root=args.repo_root,
-        ignore_paths=[*ignored_outputs, *args.ignore_dirty_path],
+        ignore_paths=[*ignored_outputs, *ignored_paths],
         notes={
             "dataset": DATASET["id"],
             "dataset_doi": DATASET["doi"],

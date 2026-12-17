@@ -17,9 +17,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from gait_analysis.canonical_chain import (
+    add_ignore_dirty_path_argument,
+    parse_ignore_dirty_paths,
+)
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
-    add_ignore_dirty_path_argument,
     display_path,
     new_run_manifest,
     sha256_file,
@@ -84,6 +87,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
+    ignored_paths = parse_ignore_dirty_paths(
+        parser,
+        args.ignore_dirty_path,
+        repo_root=args.repo_root,
+        results_dir=Path(args.out).resolve().parent,
+    )
 
     if not args.readiness_source.is_file():
         parser.error(f"readiness source not found: {args.readiness_source}")
@@ -150,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         input_paths=input_paths,
         seed=0,
         repo_root=args.repo_root,
-        ignore_paths=[*ignored_outputs, *args.ignore_dirty_path],
+        ignore_paths=[*ignored_outputs, *ignored_paths],
         notes={
             "stage": "report_data",
             "panels": panel_config,

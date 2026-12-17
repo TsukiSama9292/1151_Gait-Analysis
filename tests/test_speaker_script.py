@@ -502,14 +502,30 @@ def test_rendered_script_has_no_duplicated_units_or_awkward_spacing() -> None:
     assert "目前只觀察到 1 例" in rendered
 
 
-def test_timeline_spoken_copy_matches_locked_delivery_status() -> None:
+def test_timeline_spoken_copy_matches_locked_dates_and_final_stage() -> None:
     script = _script()
     section = next(section for section in script.sections if section.key == "timeline")
     text = "\n".join(section.lines)
 
-    assert "接著進入校準與最終報告，再完成校準工作與參考文獻查核。" in text
+    assert "十二月五日進入校準與最終報告" in text
+    assert "十二月九日訂定期末報告目標檔名" in text
+    assert "十二月十日完成校準工作與參考文獻查核。" in text
+    assert "結案" not in text
     assert "交付封存" not in text
     assert "校準與最終規格定案" not in text
+
+
+def test_script_copy_uses_final_stage_terminology() -> None:
+    script = _script()
+    rendered = "\n".join(
+        [
+            *(section.title for section in script.sections),
+            *(line for section in script.sections for line in section.lines),
+            *(text for item in script.qa for text in (item.question, item.answer, item.boundary)),
+        ]
+    )
+    assert "從提案到期末階段：前後對照" in rendered
+    assert "結案" not in rendered
 
 
 def test_committed_docs_match_the_script_generator() -> None:

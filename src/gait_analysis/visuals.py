@@ -200,6 +200,7 @@ class VisualRegistry:
     source_report_sha256: str
     source_report_path: str
     assets: tuple[VisualAsset, ...]
+    dirty_check_ignored_paths: tuple[str, ...] = ()
 
 
 def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
@@ -227,6 +228,14 @@ def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
         )
         for row in payload["assets"]
     )
+    raw_ignored = payload.get("dirty_check_ignored_paths", [])
+    if not isinstance(raw_ignored, (list, tuple)) or any(
+        not isinstance(item, str) or not item for item in raw_ignored
+    ):
+        raise StageError(
+            "visuals",
+            "visual registry dirty_check_ignored_paths must be a list of paths",
+        )
     return VisualRegistry(
         visuals_git_commit=str(payload["visuals_git_commit"]),
         visuals_git_dirty=bool(payload["visuals_git_dirty"]),
@@ -237,6 +246,7 @@ def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
         source_report_sha256=str(payload["source_report_sha256"]),
         source_report_path=str(payload["source_report_path"]),
         assets=assets,
+        dirty_check_ignored_paths=tuple(raw_ignored),
     )
 
 
@@ -303,6 +313,7 @@ def build_visual_assets(
     visuals_git_dirty: bool,
     uv_lock_sha256: str,
     allow_dirty: bool = False,
+    dirty_check_ignored_paths: Sequence[str] = (),
 ) -> VisualRegistry:
     """渲染全部簡報視覺並回傳通過驗證的登記冊。"""
 
@@ -484,11 +495,11 @@ def build_visual_assets(
         path=out_dir / "before_after_comparison.png",
         source="results/deck_numbers.json#methods；docs/proposal-2026-11-18/",
         alt_text=(
-            "提案與結案對照示意（非參與者資料）：左欄為 2026-11-18 提案，"
+            "提案與期末階段對照示意（非參與者資料）：左欄為 2026-11-18 提案，"
             "右欄為 2026-12-05 進入校準與最終報告的期末階段，依研究問題、資料、方法與結果四列對照；"
             "提案聚焦可靠度加權融合與光流補位，期末階段轉為可信邊界與停止報告條件。"
         ),
-        caption="提案與結案對照示意：研究問題、資料、方法與結果",
+        caption="提案與期末階段對照示意：研究問題、資料、方法與結果",
         synthetic=True,
         units="研究設計（無量測單位）",
         takeaway="同樣的資料與模型，結論從「誰比較準」變成「什麼時候不能報」。",
@@ -502,7 +513,7 @@ def build_visual_assets(
         source="src/gait_analysis/visuals.py#_render_three_act_map",
         alt_text=(
             "研究流程示意圖（非參與者資料）：三幕依序為初步做法與發現、"
-            "診斷、調整後的做法與結果；前期追求模型排名，後期界定可信邊界與停止條件。"
+            "檢視問題與轉向、調整後的做法與結果；前期追求模型排名，後期界定可信邊界與停止條件。"
         ),
         caption="研究設計流程示意：三幕與判定規則",
         synthetic=True,
@@ -685,6 +696,7 @@ def build_visual_assets(
         caption="相機視角示意：側面（矢狀面）與正面（冠狀面）",
         synthetic=True,
         units="相機視角（無量測單位）",
+        takeaway="側面看步長與步幅，正面看步寬與左右搖擺；不同視角不能混成同一個數字。",
     )
 
     _render_methods_evolution(report, out_dir / "methods_evolution.png")
@@ -770,6 +782,7 @@ def build_visual_assets(
         source_report_sha256=source_report_sha256,
         source_report_path=source_report_display,
         assets=tuple(builder.assets),
+        dirty_check_ignored_paths=tuple(dirty_check_ignored_paths),
     )
     payload = visual_registry_to_payload(registry)
     expected_visual_ids, expected_visual_sections = report_visual_expectations(report)
@@ -1638,7 +1651,7 @@ def _render_readiness_matrix(report: ReportData, path: Path) -> None:
 
 def _render_before_after_comparison(report: ReportData, path: Path) -> None:
     fig, ax = _diagram_axes()
-    _fig_title(fig, "提案與結案對照：研究問題、資料、方法與結果")
+    _fig_title(fig, "提案與期末階段對照：研究問題、資料、方法與結果")
     p2 = _method(report.methods, "P2")
     best_model = _method(report.methods, "B3")
     target_80 = report.calibration.primary.target(0.8)
@@ -1739,7 +1752,7 @@ def _render_three_act_map(path: Path) -> None:
         (
             6.0,
             "2026-12-02",
-            "第二幕｜診斷與轉向",
+            "第二幕｜檢視與轉向",
             "覆蓋率不足與共同失效\n跨相機邊界\n舊提案線封存、不再當結果",
         ),
         (
@@ -4535,6 +4548,7 @@ def visual_registry_to_payload(registry: VisualRegistry) -> dict[str, Any]:
         "source_report_sha256": registry.source_report_sha256,
         "source_report_path": registry.source_report_path,
         "assets": [_asset_payload(asset) for asset in registry.assets],
+        "dirty_check_ignored_paths": list(registry.dirty_check_ignored_paths),
     }
 
 
@@ -4572,6 +4586,14 @@ def validate_visual_registry(
         raise StageError("visuals", "visual registry has no visuals_git_commit")
     if require_clean and payload["visuals_git_dirty"] is not False:
         raise StageError("visuals", "visual registry was produced from a dirty tree")
+    ignored_paths = payload.get("dirty_check_ignored_paths", [])
+    if not isinstance(ignored_paths, list) or any(
+        not isinstance(item, str) or not item for item in ignored_paths
+    ):
+        raise StageError(
+            "visuals",
+            "visual registry dirty_check_ignored_paths must be a list of paths",
+        )
     if not _non_empty_str(payload["uv_lock_sha256"]):
         raise StageError("visuals", "visual registry has no uv_lock_sha256")
     if not _non_empty_str(payload["source_report_run_id"]):

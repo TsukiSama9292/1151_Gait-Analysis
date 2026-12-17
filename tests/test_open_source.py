@@ -40,7 +40,7 @@ PYPROJECT_PATH = REPO_ROOT / "pyproject.toml"
 
 REQUIRED_README_SECTIONS = (
     "研究動機與銀髮族關聯",
-    "從提案到結案：Before/After",
+    "從提案到期末階段：Before/After",
     "資料來源與分析集",
     "主要結果",
     "限制與研究定位",
@@ -178,7 +178,7 @@ def test_readme_explains_motivation_before_after_and_data_provenance() -> None:
         "Before",
         "After",
         "提案",
-        "結案",
+        "期末階段",
         "模型排名",
         "可信邊界",
         "TOAGA",
@@ -194,6 +194,7 @@ def test_readme_explains_motivation_before_after_and_data_provenance() -> None:
         "外部效度",
     ):
         assert phrase in readme, phrase
+    assert "結案" not in readme
     assert "高齡者步態分析資料集" not in readme
     assert "完成期末交付" not in readme
     assert "期末交付完成日" not in readme

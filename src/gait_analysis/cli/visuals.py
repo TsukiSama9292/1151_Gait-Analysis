@@ -16,9 +16,13 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from gait_analysis.canonical_chain import (
+    add_ignore_dirty_path_argument,
+    parse_ignore_dirty_paths,
+)
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
-    add_ignore_dirty_path_argument,
+    display_path,
     git_commit,
     git_dirty,
     sha256_file,
@@ -56,6 +60,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
+    ignored_paths = parse_ignore_dirty_paths(
+        parser,
+        args.ignore_dirty_path,
+        repo_root=args.repo_root,
+        results_dir=args.registry.resolve().parent,
+    )
 
     if not args.report.is_file():
         parser.error(f"report payload not found: {args.report}")
@@ -79,10 +89,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--out-dir must be under results/visuals")
     if args.registry.resolve().parent != (args.repo_root / "results").resolve():
         parser.error("--registry must live in results/")
-    dirty = git_dirty(
-        args.repo_root,
-        ignore_paths=(args.out_dir, args.registry, *args.ignore_dirty_path),
-    )
+    ignore_paths = (args.out_dir, args.registry, *ignored_paths)
+    dirty = git_dirty(args.repo_root, ignore_paths=ignore_paths)
     if dirty and not args.allow_dirty:
         parser.error(
             "visual build requires a clean tree outside its own outputs; commit or stash "
@@ -103,6 +111,9 @@ def main(argv: list[str] | None = None) -> int:
             visuals_git_dirty=dirty,
             allow_dirty=args.allow_dirty,
             uv_lock_sha256=sha256_file(args.repo_root / "uv.lock"),
+            dirty_check_ignored_paths=sorted(
+                {display_path(path, args.repo_root) for path in ignore_paths}
+            ),
         )
         registry_payload = visual_registry_to_payload(registry)
         validate_registry_for_report(

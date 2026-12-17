@@ -350,7 +350,7 @@ FIGURE_SOURCES: Mapping[str, str] = MappingProxyType(
         "transport_dumbbell.png": "彙總報告（跨相機移轉比較）",
         "readiness_matrix.png": "外部移轉協定（資料集就緒矩陣）",
         "three_act_map.png": "研究設計示意（三幕流程，非參與者資料）",
-        "before_after_comparison.png": "研究設計示意（提案與結案對照，非參與者資料）",
+        "before_after_comparison.png": "研究設計示意（提案與期末階段對照，非參與者資料）",
         "trust_boundary.png": "研究設計示意（決策邊界，非參與者資料）",
         "positioning_comparison.png": "研究設計示意（研究定位對照，非參與者資料）",
         "calibration_loo_diagram.png": "研究設計與彙總報告（留一參與者校準示意）",

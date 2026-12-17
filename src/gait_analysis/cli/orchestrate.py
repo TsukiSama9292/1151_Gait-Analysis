@@ -19,24 +19,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
-from gait_analysis.manifest import sha256_file
+from gait_analysis.canonical_chain import ChainOutputs
+from gait_analysis.manifest import git_dirty, sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SEED = 20261118
-_CHAIN_RESULT_STEMS = (
-    "pipeline_parity",
-    "reliability",
-    "fusion",
-    "internal",
-    "calibration",
-    "weight_exploration",
-    "agreement",
-    "transport",
-    "camera_stratified",
-    "stress_pose",
-    "window_sweep",
-    "deck_numbers",
-)
 
 
 @dataclass(frozen=True)
@@ -63,27 +50,7 @@ class _Step:
 def _chain_output_paths(opts: _Options) -> tuple[Path, ...]:
     """Every tracked artefact a canonical run rewrites in its own worktree."""
 
-    results = opts.results_dir
-    repo = opts.repo_root
-    paths: list[Path] = []
-    for stem in _CHAIN_RESULT_STEMS:
-        payload = results / f"{stem}.json"
-        paths.extend((payload, payload.with_suffix(".manifest.json")))
-    paths.extend(
-        (
-            results / "visuals",
-            results / "visual_assets.json",
-            results / "speaker_script.json",
-            results / "speaker_script.manifest.json",
-            repo / "docs" / "speaker-script.md",
-            repo / "docs" / "qa.md",
-            results / "deck",
-            results / "deck_manifest.json",
-            results / "paper",
-            results / "paper_manifest.json",
-        )
-    )
-    return tuple(dict.fromkeys(paths))
+    return ChainOutputs(repo_root=opts.repo_root, results_dir=opts.results_dir).all_paths
 
 
 def _ignore_dirty_args(opts: _Options) -> list[str]:
@@ -405,6 +372,12 @@ def _run(argv: list[str] | None, *, include_auxiliary: bool) -> int:
         allow_dirty=args.allow_dirty,
         rehearsal_seconds=args.rehearsal_seconds,
     )
+    if not opts.allow_dirty and git_dirty(opts.repo_root):
+        print(
+            f"[{label}] startup dirty worktree: commit or stash changes, or pass "
+            "--allow-dirty for local reproduction (manifests will record git_dirty=true)"
+        )
+        return 1
     steps = _steps(opts)
     ignore_args = _ignore_dirty_args(opts)
     completed: list[str] = []

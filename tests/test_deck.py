@@ -142,11 +142,11 @@ SECTION_CONTENT = {
         "平均誤差會藏住個體與條件差異。",
     ),
     "before_after": (
-        "提案時追求模型排名，結案時改問可信邊界。",
+        "提案時追求模型排名，期末階段改問可信邊界。",
         "負面結果與未執行項目都保留在交付物裡。",
     ),
     "timeline": (
-        "提案到結案的三階段時間線。",
+        "提案到期末階段的三階段時間線。",
         "失敗與未執行項目都如實寫在限制裡。",
     ),
     "questions": (
@@ -661,10 +661,14 @@ def test_build_deck_passes_every_qa_gate(valid_build) -> None:
             assert "只在被問到時使用" in notes
     for index in range(10, 19):
         notes = prs.slides[index - 1].notes_slide.notes_text_frame.text
-        assert "數字來源" in notes
-        assert "run_id=" in notes
-    assert "demo_mae" in prs.slides[9].notes_slide.notes_text_frame.text
-    assert "重點：" in prs.slides[9].notes_slide.notes_text_frame.text
+        assert "章節來源" not in notes
+        assert "視覺來源" not in notes
+        assert "數字來源" not in notes
+        assert "run_id=" not in notes
+        assert "sha256=" not in notes
+    notes = prs.slides[9].notes_slide.notes_text_frame.text
+    assert "demo_mae" not in notes
+    assert "重點：" in notes
 
 
 @requires_pdf_tools
@@ -1476,16 +1480,16 @@ def test_qa_catches_a_wrong_pptx_page_count(valid_build, png: Path) -> None:
 
 
 @requires_pdf_tools
-def test_qa_catches_missing_number_sources_in_three_acts_notes(
+def test_qa_catches_internal_provenance_leaking_into_notes(
     valid_build,
     tmp_path: Path,
     png: Path,
 ) -> None:
-    def strip_run_id(prs) -> None:
+    def leak_provenance(prs) -> None:
         frame = prs.slides[9].notes_slide.notes_text_frame
-        frame.text = frame.text.replace("run_id=", "run=")
+        frame.text = f"{frame.text}\n來源 run_id=abc"
 
-    path = _tampered(valid_build, tmp_path / "notes.pptx", strip_run_id)
+    path = _tampered(valid_build, tmp_path / "notes.pptx", leak_provenance)
     with pytest.raises(StageError, match="speaker-notes"):
         audit_deck(
             path,
@@ -1568,9 +1572,11 @@ def test_public_slide_copy_has_no_overclaiming_wording(valid_build) -> None:
     joined = "\n".join(texts)
     for phrase in banned:
         assert phrase not in joined
+    assert "結案" not in joined
+    assert "期末階段" in joined
 
 
-def test_timeline_slide_takeaway_matches_locked_delivery_status() -> None:
+def test_timeline_slide_takeaway_matches_locked_final_stage() -> None:
     plan = build_slide_plan(
         _report(),
         PAGE_PLAN,
@@ -1579,8 +1585,6 @@ def test_timeline_slide_takeaway_matches_locked_delivery_status() -> None:
     timeline_slide = next(slide for slide in plan if slide.section == "timeline")
 
     assert timeline_slide.takeaway == "兩週內從提案轉向可信度研究；失敗與未執行項目都保留。"
-    assert timeline_slide.takeaway is not None
-    assert "結案" not in timeline_slide.takeaway
 
 
 def test_references_slide_preserves_the_registered_numbered_list() -> None:

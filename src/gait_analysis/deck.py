@@ -654,7 +654,7 @@ def _render_pptx(
                 figure_numbers=figure_numbers,
             )
         _render_footer(slide, slide_plan, report)
-        notes = _speaker_notes(report, slide_plan, assets, figure_numbers, script_lines)
+        notes = _speaker_notes(report, slide_plan, script_lines)
         slide.notes_slide.notes_text_frame.text = notes
     prs.save(path)
 
@@ -1260,15 +1260,6 @@ def _references_texts(plan: SlidePlan) -> dict[str, str]:
     return texts
 
 
-def _short_source(source: str) -> str:
-    path, marker, fragment = source.partition("#")
-    if Path(path).name == "deck_numbers.json":
-        return f"deck{marker}{fragment}"
-    if fragment:
-        return f"{marker}{fragment}"
-    return Path(path).name
-
-
 def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
     # 中繼資料依語意分行：第一行只放圖說，第二行放樣本數／單位／來源（或
     # 示意標記／單位／來源），避免渲染後的圖說在「單位」或「模型數」等詞
@@ -1465,8 +1456,6 @@ def _script_section_lines(
 def _speaker_notes(
     report: DeckReport,
     plan: SlidePlan,
-    assets: Mapping[str, VisualAsset] | None = None,
-    figure_numbers: Mapping[tuple[int, str], int] | None = None,
     script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> str:
     lines = [f"第 {plan.page} 頁｜{SECTION_TITLES.get(plan.section, plan.section)}"]
@@ -1483,46 +1472,6 @@ def _speaker_notes(
     if body:
         lines.append("正文：")
         lines.extend(f"- {line}" for line in body)
-    section = next((item for item in report.sections if item.name == plan.section), None)
-    if section is not None:
-        lines.append("章節來源：")
-        for ref in section.sources:
-            lines.append(f"- {ref.artifact} run_id={ref.run_id} field={ref.field_path or '(root)'}")
-    if assets and plan.visual_ids:
-        figures = figure_numbers or _figure_numbers((plan,))
-        lines.append("視覺來源：")
-        for visual_id in plan.visual_ids:
-            asset = assets.get(visual_id)
-            if asset is None:
-                continue
-            figure_number = figures[(plan.page, visual_id)]
-            n_text = str(asset.n) if asset.n is not None else "—"
-            units = display_unit(asset.units) if asset.units else "—"
-            lines.append(
-                f"- 圖 {figure_number} {asset.id} n={n_text} 單位={units} "
-                f"來源={_short_source(asset.source)} sha256={asset.sha256[:12]}"
-            )
-            if asset.takeaway:
-                lines.append(f"- {asset.id} 重點：{asset.takeaway}")
-    keys = list(_number_keys_on_slide(report, plan))
-    for key in _transport_keys_on_slide(report, plan):
-        if key not in keys:
-            keys.append(key)
-    lines.append("數字來源（彙總報告資料）：")
-    if keys:
-        for key in keys:
-            record = report.numbers[key]
-            source = record.source
-            lines.append(
-                f"- {key} = {format_number(record)} — {source.artifact} "
-                f"run_id={source.run_id} field={source.field_path} "
-                f"sha256={source.sha256[:12] if source.sha256 else 'N/A'}"
-            )
-    else:
-        lines.append(f"- 本頁無數值；文字來自彙總報告章節，run_id={report.provenance.run_id}。")
-    lines.append(
-        "投影片與視覺皆來自彙總報告資料。所有百分比與信賴區間以同一份彙總報告資料為唯一來源。"
-    )
     return "\n".join(lines)
 
 
@@ -1655,14 +1604,7 @@ def audit_deck(
     )
     record("number-audit", number_ok, number_detail)
 
-    notes_ok, notes_detail = _audit_notes(
-        slides,
-        report,
-        plan,
-        registry,
-        figure_numbers,
-        script_lines,
-    )
+    notes_ok, notes_detail = _audit_notes(slides, report, plan, script_lines)
     record("speaker-notes", notes_ok, notes_detail)
 
     failed = [check for check in checks if not check.ok]
@@ -2140,19 +2082,17 @@ def _audit_notes(
     slides: Sequence[Any],
     report: DeckReport,
     plan: Sequence[SlidePlan],
-    registry: VisualRegistry,
-    figure_numbers: Mapping[tuple[int, str], int],
     script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> tuple[bool, str]:
-    assets = {asset.id: asset for asset in registry.assets}
     problems: list[str] = []
+    internal_markers = ("章節來源：", "視覺來源：", "數字來源", "run_id=", "sha256=")
     for index, (slide, slide_plan) in enumerate(zip(slides, plan, strict=False), start=1):
         notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
-        expected = _speaker_notes(report, slide_plan, assets, figure_numbers, script_lines)
+        expected = _speaker_notes(report, slide_plan, script_lines)
         if notes != expected:
             problems.append(f"p{index} speaker notes do not match the generated source")
-        if "數字來源" not in notes or "run_id=" not in notes:
-            problems.append(f"p{index} speaker notes have no number source")
+        if any(marker in notes for marker in internal_markers):
+            problems.append(f"p{index} speaker notes leak internal provenance codes")
         if "逐字講稿：" not in notes:
             problems.append(f"p{index} speaker notes have no verbatim script")
         if "回答完後，用一句話接回剛才的主線。" not in notes:
@@ -2163,16 +2103,9 @@ def _audit_notes(
                     f"p{index} speaker notes are missing script line: {_short(spoken, 24)}"
                 )
                 break
-        keys = list(_number_keys_on_slide(report, slide_plan))
-        for key in _transport_keys_on_slide(report, slide_plan):
-            if key not in keys:
-                keys.append(key)
-        for key in keys:
-            if f"- {key} =" not in notes:
-                problems.append(f"p{index} notes missing number source for {key}")
         if slide_plan.backup and ("備用" not in notes or "只在被問到時使用" not in notes):
             problems.append(f"p{index} backup notes are not marked as backup-only")
-    return not problems, "; ".join(problems) or "speaker notes cite sources"
+    return not problems, "; ".join(problems) or "speaker notes match generated presenter copy"
 
 
 def _is_textbox(shape: Any) -> bool:

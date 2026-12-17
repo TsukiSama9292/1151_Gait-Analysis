@@ -1,6 +1,6 @@
 # 06: README 與 MIT 開源整備
 
-**What to build:** 把 README 改成繁體中文主體，讓第一次看到專案的人能在幾分鐘內理解：研究動機與銀髮族關聯、2026-11-18 提案到 2026-12-05 結案的 Before/After、資料來源與分析集、主要結果與限制、交付物清單、重建指令、IEEE 參考文獻，以及資料與隱私邊界。新增 MIT `LICENSE`（著作權人為「2026 Gait-Analysis contributors」）、`CITATION.cff`、`CONTRIBUTING.md` 與資料使用聲明。資料使用聲明要清楚寫出：本專案不是臨床工具、不得用於診斷或跌倒預測、不得重新散布參與者資料、外部資料集各自受其授權條款約束。這次只做最低限度的公開閱讀與合法使用整備，不建立 CI、Issue 模板或 release。
+**What to build:** 把 README 改成繁體中文主體，讓第一次看到專案的人能在幾分鐘內理解：研究動機與銀髮族關聯、2026-11-18 提案到 2026-12-05 期末階段的 Before/After、資料來源與分析集、主要結果與限制、交付物清單、重建指令、IEEE 參考文獻，以及資料與隱私邊界。新增 MIT `LICENSE`（著作權人為「2026 Gait-Analysis contributors」）、`CITATION.cff`、`CONTRIBUTING.md` 與資料使用聲明。資料使用聲明要清楚寫出：本專案不是臨床工具、不得用於診斷或跌倒預測、不得重新散布參與者資料、外部資料集各自受其授權條款約束。這次只做最低限度的公開閱讀與合法使用整備，不建立 CI、Issue 模板或 release。
 
 **Blocked by:** 02. IEEE 文獻與誠實研究定位; 05. 5 頁純中文研討會論文.
 
