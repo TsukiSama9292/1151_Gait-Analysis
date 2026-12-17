@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from .errors import StageError
+from .report import TIMELINE_DATE_LABELS
 
 SCRIPT_SECONDS = 990
 BUFFER_SECONDS = 210
@@ -53,9 +54,7 @@ _CN_NUMERAL_ALLOWED = (
     "一律",
     # Locked calendar dates in the timeline narration; these are provenance
     # dates, not measurements rendered from the report.
-    "十二月五日",
-    "十二月九日",
-    "十二月十日",
+    *TIMELINE_DATE_LABELS.values(),
 )
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 _LATIN_NUMBER_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:[&+.\-][A-Za-z0-9]+)*")
@@ -310,8 +309,9 @@ _SECTION_SPECS: tuple[tuple[str, str, int | None, str, tuple[str, ...], bool], .
         (
             "中間發生什麼？提案當天公開融合與模型比較計畫，假設可靠度加權能改善步頻。",
             "轉向那天，文獻回顧與負面結果讓我們停下：舊提案線封存，不當成結果。",
-            "接著十二月五日進入校準與最終報告，十二月九日訂定期末報告目標檔名，"
-            "十二月十日完成校準工作與參考文獻查核。",
+            f"接著{TIMELINE_DATE_LABELS['calibration']}進入校準與最終報告，"
+            f"{TIMELINE_DATE_LABELS['target_filename']}訂定期末報告目標檔名，"
+            f"{TIMELINE_DATE_LABELS['reference_check']}完成校準工作與參考文獻查核。",
             "這條路有幾個沒做的：光流補位（用畫面像素移動補回步伐時間）、臨床關聯分析"
             "及公開步態資料集 Health & Gait 的完整模型外部驗證。",
             "Health & Gait 只釋出姿勢模型 AlphaPose 與輪廓，沒有彩色影像或其他姿勢模型。",

@@ -4,7 +4,7 @@
 
 **Blocked by:** 07. 單一重建路徑與 canonical 編排.
 
-**Status:** ready-for-agent
+**Status:** completed
 
 ## Skills to load
 

@@ -17,7 +17,7 @@ import struct
 import textwrap
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import matplotlib
@@ -34,6 +34,7 @@ from matplotlib.patches import (  # noqa: E402
     Rectangle,
 )
 
+from .canonical_chain import ChainOutputs  # noqa: E402
 from .errors import StageError  # noqa: E402
 from .report import (  # noqa: E402
     CALIBRATION_STATUS_LABELS,
@@ -203,6 +204,29 @@ class VisualRegistry:
     dirty_check_ignored_paths: tuple[str, ...] = ()
 
 
+def _validate_ignored_paths(raw: Any) -> tuple[str, ...]:
+    if not isinstance(raw, (list, tuple)):
+        raise StageError(
+            "visuals",
+            "visual registry dirty_check_ignored_paths must be a list of paths",
+        )
+    validated: list[str] = []
+    for item in raw:
+        if not isinstance(item, str) or not item.strip():
+            raise StageError(
+                "visuals",
+                "visual registry dirty_check_ignored_paths must be a list of paths",
+            )
+        pure = PurePosixPath(item)
+        if pure.is_absolute() or ".." in pure.parts or "\\" in item or pure.as_posix() != item:
+            raise StageError(
+                "visuals",
+                "visual registry dirty_check_ignored_paths must contain repo-relative paths",
+            )
+        validated.append(item)
+    return tuple(validated)
+
+
 def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
     """Decode the validated visual registry into typed assets."""
 
@@ -228,14 +252,7 @@ def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
         )
         for row in payload["assets"]
     )
-    raw_ignored = payload.get("dirty_check_ignored_paths", [])
-    if not isinstance(raw_ignored, (list, tuple)) or any(
-        not isinstance(item, str) or not item for item in raw_ignored
-    ):
-        raise StageError(
-            "visuals",
-            "visual registry dirty_check_ignored_paths must be a list of paths",
-        )
+    ignored_paths = _validate_ignored_paths(payload.get("dirty_check_ignored_paths", []))
     return VisualRegistry(
         visuals_git_commit=str(payload["visuals_git_commit"]),
         visuals_git_dirty=bool(payload["visuals_git_dirty"]),
@@ -246,7 +263,7 @@ def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
         source_report_sha256=str(payload["source_report_sha256"]),
         source_report_path=str(payload["source_report_path"]),
         assets=assets,
-        dirty_check_ignored_paths=tuple(raw_ignored),
+        dirty_check_ignored_paths=ignored_paths,
     )
 
 
@@ -4586,14 +4603,14 @@ def validate_visual_registry(
         raise StageError("visuals", "visual registry has no visuals_git_commit")
     if require_clean and payload["visuals_git_dirty"] is not False:
         raise StageError("visuals", "visual registry was produced from a dirty tree")
-    ignored_paths = payload.get("dirty_check_ignored_paths", [])
-    if not isinstance(ignored_paths, list) or any(
-        not isinstance(item, str) or not item for item in ignored_paths
-    ):
-        raise StageError(
-            "visuals",
-            "visual registry dirty_check_ignored_paths must be a list of paths",
-        )
+    ignored_paths = _validate_ignored_paths(payload.get("dirty_check_ignored_paths", []))
+    chain = ChainOutputs(repo_root=repo_root, results_dir=repo_root / "results")
+    for item in ignored_paths:
+        if not chain.is_declared(repo_root / item):
+            raise StageError(
+                "visuals",
+                f"visual registry ignored path is not a declared chain output: {item}",
+            )
     if not _non_empty_str(payload["uv_lock_sha256"]):
         raise StageError("visuals", "visual registry has no uv_lock_sha256")
     if not _non_empty_str(payload["source_report_run_id"]):

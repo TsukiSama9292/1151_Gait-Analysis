@@ -94,6 +94,16 @@ MIN_DECK_PAGES = 22
 MAX_DECK_PAGES = 22
 MAIN_DECK_PAGES = 20
 BACKUP_DECK_PAGES = 2
+# Locked provenance dates in the report and speaker-script timeline copy.
+# These are calendar labels, not measurements rendered from the report; keeping
+# one shared mapping avoids drift between the narrative and its audit allowlist.
+TIMELINE_DATE_LABELS = {
+    "proposal": "十一月十八日",
+    "pivot": "十二月二日",
+    "calibration": "十二月五日",
+    "target_filename": "十二月九日",
+    "reference_check": "十二月十日",
+}
 CALIBRATION_STATUSES = frozenset(get_args(CalibrationStatus))
 _DEFAULT_CALIBRATION = ConformalCalibrationConfig()
 _DEFAULT_WEIGHTS = WeightExplorationConfig()
@@ -5684,10 +5694,13 @@ def _sections(
         "負面結果與未執行項目都留在交付物裡。",
     )
     timeline_content = (
-        "十一月十八日：公開提案，主軸是融合與模型比較，假設可靠度加權會帶來更好的步頻。",
-        "十二月二日：文獻回顧與負面結果迫使我們轉向可信度研究；舊提案線封存，不再當成結果。",
-        "十二月五日進入校準與最終報告；十二月九日訂定期末報告目標檔名；"
-        "十二月十日完成校準工作與參考文獻查核。",
+        f"{TIMELINE_DATE_LABELS['proposal']}：公開提案，主軸是融合與模型比較，"
+        "假設可靠度加權會帶來更好的步頻。",
+        f"{TIMELINE_DATE_LABELS['pivot']}：文獻回顧與負面結果迫使我們轉向可信度研究；"
+        "舊提案線封存，不再當成結果。",
+        f"{TIMELINE_DATE_LABELS['calibration']}進入校準與最終報告；"
+        f"{TIMELINE_DATE_LABELS['target_filename']}訂定期末報告目標檔名；"
+        f"{TIMELINE_DATE_LABELS['reference_check']}完成校準工作與參考文獻查核。",
         "沒有做的包括光流補位（用畫面像素移動補回步伐時間）、臨床關聯分析，"
         "以及 Health & Gait 的三模型完整外部驗證；這些缺口如實寫在限制裡。",
     )

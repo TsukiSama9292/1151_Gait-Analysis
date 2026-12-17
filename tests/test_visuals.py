@@ -445,6 +445,20 @@ def test_payload_copy_is_not_mutated_by_validation(tmp_path: Path) -> None:
     assert payload == original
 
 
+def test_registry_accepts_only_declared_repo_relative_ignored_paths(tmp_path: Path) -> None:
+    payload = _payload(tmp_path)
+    payload["dirty_check_ignored_paths"] = ["results/deck_numbers.json"]
+    _validate(payload, tmp_path)
+
+    payload["dirty_check_ignored_paths"] = ["src/gait_analysis/manifest.py"]
+    with pytest.raises(StageError, match="not a declared chain output"):
+        _validate(payload, tmp_path)
+
+    payload["dirty_check_ignored_paths"] = ["../outside.txt"]
+    with pytest.raises(StageError, match="repo-relative paths"):
+        _validate(payload, tmp_path)
+
+
 def _report_payload() -> dict:
     """Assemble the canonical report payload from the committed artefacts."""
 

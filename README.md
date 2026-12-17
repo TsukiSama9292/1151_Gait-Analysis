@@ -98,7 +98,7 @@ uv run gait deck
 uv run gait paper
 ```
 
-各產生器都會先驗證來源 manifest 與雜湊，再原子替換輸出與 manifest，並要求工作樹乾淨（只允許自己的輸出被改寫）。因此以個別子命令逐步重建時，每一步產生受版控的新輸出與 manifest 後，必須先提交，再執行下一步；`gait canonical` 會在一次執行內把整條主鏈的產出視為自身輸出，仍要求啟動前工作樹乾淨。若只在本機重現而尚未逐步提交，可對子命令加上 `--allow-dirty`，但 manifest 會如實記錄 `git_dirty=true`，不可當成正式 canonical 發布。若已有人工試講實測秒數，可在 `gait canonical` 或 `gait speaker-script` 加上 `--rehearsal-seconds <秒>` 記錄；未提供時講稿維持待人工試講。`gait deck` 與 `gait paper` 分別產生 22 頁簡報與 5 頁論文，並拒絕缺漏、過期或髒工作樹的來源。簡報、論文與講稿的測試會檢查 manifest 是否指向同一份 `results/deck_numbers.json` run 與相同雜湊。外部傳輸協定與 Health & Gait 單模型附錄不在 canonical 主鏈中，需各自以 `uv run gait external-transport` 與 `uv run gait health-gait` 執行；兩者都不是外部驗證。完整指令說明見 `uv run gait --help` 與 `uv run gait <command> --help`。
+各產生器都會先驗證來源 manifest 與雜湊，再原子替換輸出與 manifest，並要求工作樹乾淨。若同一次 canonical 主鏈先前步驟已改寫受版控輸出，可用可重複的 `--ignore-dirty-path` 將主鏈已宣告的輸出路徑列入忽略；原始碼、未宣告路徑與其他變更仍會被拒絕，實際忽略的清單也會記錄在 manifest 與視覺登記冊。因此以個別子命令逐步重建、未使用主鏈忽略清單時，每一步產生受版控的新輸出與 manifest 後，必須先提交，再執行下一步；`gait canonical` 會在一次執行內把整條主鏈的產出視為自身輸出，仍要求啟動前工作樹乾淨。若只在本機重現而尚未逐步提交，可對子命令加上 `--allow-dirty`，但 manifest 會如實記錄 `git_dirty=true`，不可當成正式 canonical 發布。若已有人工試講實測秒數，可在 `gait canonical` 或 `gait speaker-script` 加上 `--rehearsal-seconds <秒>` 記錄；未提供時講稿維持待人工試講。`gait deck` 與 `gait paper` 分別產生 22 頁簡報與 5 頁論文，並拒絕缺漏、過期或髒工作樹的來源。簡報、論文與講稿的測試會檢查 manifest 是否指向同一份 `results/deck_numbers.json` run 與相同雜湊。外部傳輸協定與 Health & Gait 單模型附錄不在 canonical 主鏈中，需各自以 `uv run gait external-transport` 與 `uv run gait health-gait` 執行；兩者都不是外部驗證。完整指令說明見 `uv run gait --help` 與 `uv run gait <command> --help`。
 
 ## 資料與隱私邊界
 
