@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from gait_analysis import cli
@@ -68,6 +70,15 @@ def test_help_describes_the_22_page_deck_and_canonical_paper_step(
     assert "22-page" in deck_help
     assert "20-minute" in deck_help
     assert "期末報告_20分鐘_YYYY-MM-DD.pptx" in deck_help
+
+    with pytest.raises(SystemExit) as excinfo:
+        cli.main(["paper", "--help"])
+    assert excinfo.value.code == 0
+    paper_help = capsys.readouterr().out
+    assert "five-page" in paper_help
+    compact_help = re.sub(r"\s+", "", paper_help)
+    assert "成果報告書_YYYY-MM-DD.docx" in compact_help
+    assert "--allow-dirty" in paper_help
 
     with pytest.raises(SystemExit) as excinfo:
         cli.main(["canonical", "--help"])

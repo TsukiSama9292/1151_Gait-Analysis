@@ -136,7 +136,11 @@ def load_validated_inputs(
     if report.provenance.artifact_role != "canonical":
         raise StageError("paper", "paper requires a canonical report")
     if report.provenance.git_dirty and not allow_dirty:
-        raise StageError("paper", "paper cannot use a report produced from a dirty tree")
+        raise StageError(
+            "paper",
+            "paper cannot use a report produced from a dirty tree; rebuild the report "
+            "on a clean tree or pass --allow-dirty",
+        )
 
     validate_registry_for_report(
         visual_payload,

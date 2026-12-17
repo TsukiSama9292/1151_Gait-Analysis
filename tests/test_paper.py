@@ -452,6 +452,12 @@ def test_runner_rejects_a_tampered_report(tmp_path: Path) -> None:
         )
 
 
+def test_cli_paper_default_basename_is_the_final_report() -> None:
+    from gait_analysis.cli import paper as runner
+
+    assert re.fullmatch(r"成果報告書_\d{4}-\d{2}-\d{2}", runner.DEFAULT_BASENAME)
+
+
 def test_runner_rejects_a_dirty_report_without_override(tmp_path: Path) -> None:
     from gait_analysis.cli import paper as runner
 

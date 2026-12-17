@@ -63,7 +63,10 @@ def main(argv: list[str] | None = None) -> int:
     except StageError as exc:
         parser.error(str(exc))
     if report.provenance.git_dirty and not args.allow_dirty:
-        parser.error("report payload was produced from a dirty tree")
+        parser.error(
+            "report payload was produced from a dirty tree; rebuild the report on a clean "
+            "tree or pass --allow-dirty"
+        )
     if payload.get("run_id") != report.provenance.run_id:
         parser.error("report envelope run_id disagrees with provenance")
 

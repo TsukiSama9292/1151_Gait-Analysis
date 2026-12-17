@@ -133,7 +133,8 @@ def load_validated_report(
     if report.provenance.git_dirty and not allow_dirty:
         raise StageError(
             "speaker-script",
-            "speaker script cannot use a report produced from a dirty tree",
+            "speaker script cannot use a report produced from a dirty tree; rebuild the "
+            "report on a clean tree or pass --allow-dirty",
         )
     return ValidatedReport(payload=report_payload, report=report)
 

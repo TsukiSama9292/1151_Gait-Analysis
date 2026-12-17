@@ -1977,7 +1977,11 @@ def _validate_common(artifact: Artifact, *, require_clean: bool = True) -> None:
     if artifact.payload.get("artifact_role") != "canonical":
         raise StageError("report", f"{artifact.name} artefact is not canonical")
     if require_clean and artifact.payload.get("git_dirty") is not False:
-        raise StageError("report", f"{artifact.name} artefact was produced from a dirty tree")
+        raise StageError(
+            "report",
+            f"{artifact.name} artefact was produced from a dirty tree; rebuild it on a "
+            "clean tree or pass --allow-dirty",
+        )
     if not artifact.payload.get("run_id"):
         raise StageError("report", f"{artifact.name} artefact has no run_id")
     if not artifact.payload.get("git_commit"):

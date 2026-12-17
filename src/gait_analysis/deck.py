@@ -550,7 +550,11 @@ def _validate_build_provenance(
     if not uv_lock_sha256:
         raise StageError("deck", "uv_lock_sha256 is required")
     if registry.visuals_git_dirty and not allow_dirty:
-        raise StageError("deck", "visual registry was produced from a dirty tree")
+        raise StageError(
+            "deck",
+            "visual registry was produced from a dirty tree; rebuild visuals on a clean "
+            "tree or pass --allow-dirty",
+        )
     if not registry.visuals_git_commit:
         raise StageError("deck", "visual registry has no visual build commit")
     if registry.source_report_run_id != report.provenance.run_id:
