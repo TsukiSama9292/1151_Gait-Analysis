@@ -82,19 +82,23 @@ TRACKED_RAW_MEDIA_SUFFIXES = (
     ".ckpt",
     ".onnx",
 )
-TRACKED_IMAGE_SUFFIXES = (
+TRACKED_CAMERA_IMAGE_SUFFIXES = (
     ".jpg",
     ".jpeg",
     ".bmp",
     ".tif",
     ".tiff",
-    ".png",
+    ".gif",
+    ".webp",
+    ".heic",
 )
+TRACKED_IMAGE_SUFFIXES = (".png",)
 TRACKED_IMAGE_ALLOWED_PREFIXES = (
     "results/visuals/",
     "docs/proposal-2026-11-18/pilot/figures/",
     ".scratch/archive/proposal-rewrite/wip/docs/proposal-2026-11-18/final/figures/",
 )
+ASCII_TERM_RE = re.compile(r"^[A-Za-z0-9 &.-]+$")
 INTERNAL_CODE_RE = re.compile(
     r"(?<![A-Za-z0-9])"
     r"(?:RQ[1-4]|\b[PLBTG]\d\b|\bB[1-6]\b|\bS[12]\b|\bH[1-4]b?(?:-\d+)?\b)"
@@ -119,6 +123,20 @@ def _headings(markdown: str) -> tuple[str, ...]:
         match.group(1).strip()
         for match in re.finditer(r"^##\s+(.+?)\s*$", markdown, flags=re.MULTILINE)
     )
+
+
+def _first_occurrence(text: str, term: str) -> int:
+    if ASCII_TERM_RE.fullmatch(term):
+        match = re.search(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", text)
+        assert match is not None, term
+        return match.start()
+    return text.index(term)
+
+
+def _line_at(text: str, index: int) -> str:
+    start = text.rfind("\n", 0, index) + 1
+    end = text.find("\n", index)
+    return text[start : end if end != -1 else len(text)]
 
 
 def _public_documents() -> dict[str, str]:
@@ -197,70 +215,72 @@ def test_readme_data_pipeline_counts_match_pipeline_parity() -> None:
 
 def test_readme_explains_proper_nouns_and_abbreviations_on_first_use() -> None:
     readme = _read(README_PATH)
-    explanations = {
-        "TOAGA": "多倫多高齡者步態資料庫",
-        "Xsens": "穿戴式",
-        "AlphaPose": "姿勢估計",
-        "Detectron": "電腦視覺",
-        "OpenPose": "姿勢估計",
-        "Health & Gait": "公開步態資料集",
-        "CSV": "逗號分隔值",
-        "IEEE": "電機電子工程師學會",
-        "Pull Request": "拉取請求",
-        "Issue": "問題單",
-        "release": "發布",
+    first_use_explanations = {
+        "TOAGA": "TOAGA（Toronto Older Adults Gait Archive，多倫多高齡者步態資料庫）",
+        "Xsens": "Xsens（穿戴式感測器）",
+        "AlphaPose": "AlphaPose（開源全身人體姿勢估計工具）",
+        "Detectron": "Detectron（Meta 開發的開源電腦視覺模型框架）",
+        "OpenPose": "OpenPose（卡內基美隆大學開發的開源二維人體姿勢估計工具）",
+        "Health & Gait": "Health & Gait（公開步態資料集，參與者年齡分布偏年輕）",
+        "CSV": "CSV（逗號分隔值）",
+        "IEEE": "IEEE（電機電子工程師學會）",
+        "Pull Request": "Pull Request（拉取請求）",
+        "Issue": "Issue（問題單）",
+        "release": "release（發布）",
+        "JSON": "JSON 文字資料檔",
+        "PPTX": "PPTX 格式簡報檔",
+        "PDF": "PDF（可攜式文件格式）",
+        "A4": "A4（紙張尺寸）",
+        "DOCX": "DOCX 格式 Word 文件檔",
+        "manifest": "manifest（產出清單）",
+        "sha256": "sha256（檔案雜湊值）",
+        "MIT": "MIT（寬鬆開源授權）",
+        "CITATION.cff": "`CITATION.cff`（引用資訊檔）",
+        "CI": "CI（持續整合）",
     }
-    for term, explanation in explanations.items():
-        first = readme.index(term)
-        after = readme[first : first + 140]
-        assert "（" in after[: len(term) + 1], term
-        assert explanation in after, term
+    for term, explanation in first_use_explanations.items():
+        line = _line_at(readme, _first_occurrence(readme, term))
+        assert explanation in line, f"{term}: first use must be explained: {line}"
     assert "年齡分布偏年輕" in readme
-    assert "CI（持續整合）" in readme
-    for phrase in (
-        "JSON 文字資料檔",
-        "PPTX 格式簡報檔",
-        "PDF（可攜式文件格式）",
-        "A4（紙張尺寸）",
-        "DOCX 格式 Word 文件檔",
-        "manifest（產出清單）",
-        "sha256（檔案雜湊值）",
-        "MIT（寬鬆開源授權）",
-        "`CITATION.cff`（引用資訊檔）",
-    ):
-        assert phrase in readme, phrase
 
     data_use = _read(DATA_USE_PATH)
-    for phrase in (
-        "Health & Gait（公開步態資料集，參與者年齡分布偏年輕）",
-        "CSV（逗號分隔值）",
-        "TOAGA（多倫多高齡者步態資料庫）",
-        "manifest（產出清單）",
-        "MIT（寬鬆開源授權）",
-        "第三方技能（skill，",
-        "Apache-2.0（Apache 授權第 2 版）",
-        "IEEE（電機電子工程師學會）",
-        "Issue（問題單）",
-        "Pull Request（拉取請求）",
-    ):
-        assert phrase in data_use, phrase
+    data_use_first_uses = {
+        "Health & Gait": "Health & Gait（公開步態資料集，參與者年齡分布偏年輕）",
+        "CSV": "CSV（逗號分隔值）",
+        "TOAGA": "TOAGA（多倫多高齡者步態資料庫）",
+        "manifest": "manifest（產出清單）",
+        "Issue": "Issue（問題單）",
+        "Pull Request": "Pull Request（拉取請求）",
+        "MIT": "MIT（寬鬆開源授權）",
+        "skill": "第三方技能（skill，",
+        "Apache-2.0": "Apache-2.0（Apache 授權第 2 版）",
+        "IEEE": "IEEE（電機電子工程師學會）",
+    }
+    for term, explanation in data_use_first_uses.items():
+        line = _line_at(data_use, _first_occurrence(data_use, term))
+        assert explanation in line, f"{term}: first use must be explained: {line}"
 
     contributing = _read(CONTRIBUTING_PATH)
-    for phrase in (
-        "PDF（可攜式文件格式）",
-        "小型煙霧測試（smoke test）",
-        "manifest（產出清單）",
-        "API（應用程式介面）",
-        "CSV（逗號分隔值）",
-        "日誌（log）",
-        "PPTX 格式簡報檔",
-        "DOCX 格式 Word 文件檔",
-        "功能（feature）",
-        "Pull Request（拉取請求）",
-        "CI（持續整合）",
-        "Issue（問題單）",
-    ):
-        assert phrase in contributing, phrase
+    contributing_first_uses = {
+        "PDF": "PDF（可攜式文件格式）",
+        "fixture": "fixture（測試資料）",
+        "smoke test": "煙霧測試（smoke test）",
+        "manifest": "manifest（產出清單）",
+        "Pull Request": "Pull Request（拉取請求）",
+        "API": "API（應用程式介面）",
+        "CI": "CI（持續整合）",
+        "CSV": "CSV（逗號分隔值",
+        "log": "日誌（log）",
+        "Issue": "Issue（問題單）",
+        "TOAGA": "TOAGA（多倫多高齡者步態資料庫）",
+        "Health & Gait": "Health & Gait（公開步態資料集）",
+        "PPTX": "PPTX 格式簡報檔",
+        "DOCX": "DOCX 格式 Word 文件檔",
+        "feature": "功能（feature）",
+    }
+    for term, explanation in contributing_first_uses.items():
+        line = _line_at(contributing, _first_occurrence(contributing, term))
+        assert explanation in line, f"{term}: first use must be explained: {line}"
 
 
 def test_readme_results_match_the_canonical_report_numbers() -> None:
@@ -385,11 +405,11 @@ def test_readme_uses_canonical_numbers_in_unambiguous_contexts() -> None:
         "reliability_within_ci_high": "同一位參與者內的相關為 0.61（信賴區間 0.40–0.73）",
         "reliability_g4_threshold": "點估計高於預設門檻 0.30",
         "calibration_bin_0_abs_error_median": "誤差中位數仍有 1.91 步／分鐘",
-        "coverage_target": "選擇性輸出目標是保留 80%",
-        "coverage_actual": "實際保留比例為 58%",
-        "coverage_primary": "主要分析保留比例只有 53%",
-        "coverage_retained": "實際保留比例為 58%（58 個片段）",
-        "coverage_primary_clips": "主要分析保留比例只有 53%（53 個片段）",
+        "coverage_target": "目標覆蓋率是 80%",
+        "coverage_actual": "實際覆蓋率為 58%",
+        "coverage_primary": "主要分析覆蓋率只有 53%",
+        "coverage_retained": "實際覆蓋率為 58%（58 個片段）",
+        "coverage_primary_clips": "主要分析覆蓋率只有 53%（53 個片段）",
         "agreement_common_mode_cases": "共同失效只觀察到 1 例",
         "stress_n_conditions": "35 個條件中",
         "stress_n_ranking_changes": "有 12 個條件的第一名改變",
@@ -408,6 +428,7 @@ def test_readme_uses_canonical_numbers_in_unambiguous_contexts() -> None:
         "calibration_primary_80_coverage_ci_low": "覆蓋率 81.8%（95% 信賴區間 48.2%–97.7%）",
         "calibration_primary_80_coverage_ci_high": "覆蓋率 81.8%（95% 信賴區間 48.2%–97.7%）",
         "calibration_primary_80_mean_width": "平均寬度 5.49 步／分鐘",
+        # Pre-registered mean-width cap, not an observed estimate.
         "calibration_primary_80_max_mean_width": "超過事先設定的上限 5.00 步／分鐘",
         "calibration_primary_90_hits": "命中 10 位",
         "calibration_primary_90_coverage": "覆蓋率 90.9%",
@@ -757,6 +778,10 @@ def test_only_documented_derived_csv_exceptions_and_no_raw_media_are_tracked() -
         path for path in tracked if path.lower().endswith(TRACKED_RAW_MEDIA_SUFFIXES)
     ]
     assert not tracked_raw_media
+    tracked_camera_images = [
+        path for path in tracked if path.lower().endswith(TRACKED_CAMERA_IMAGE_SUFFIXES)
+    ]
+    assert not tracked_camera_images
     tracked_images = [path for path in tracked if path.lower().endswith(TRACKED_IMAGE_SUFFIXES)]
     unexpected_images = [
         path for path in tracked_images if not path.startswith(TRACKED_IMAGE_ALLOWED_PREFIXES)
@@ -770,11 +795,16 @@ def test_only_documented_derived_csv_exceptions_and_no_raw_media_are_tracked() -
 
 
 def test_public_privacy_exception_wording_is_explicit() -> None:
-    assert "除本節所列既有凍結去識別衍生 CSV 例外外，不得重新散布參與者資料。" in _read(README_PATH)
-    assert "除下列既有凍結去識別衍生 CSV（逗號分隔值）例外外，不得重新散布參與者資料。" in _read(
-        DATA_USE_PATH
-    )
+    readme = _read(README_PATH)
+    data_use = _read(DATA_USE_PATH)
+    assert "除本節所列既有凍結去識別衍生 CSV 例外外，不得重新散布參與者資料。" in readme
+    assert "除下列既有凍結去識別衍生 CSV（逗號分隔值）例外外，不得重新散布參與者資料。" in data_use
     assert "除已記錄的凍結例外外，不得提交參與者資料。" in _read(CONTRIBUTING_PATH)
+    for document in (readme, data_use):
+        assert "參與者層級與片段層級衍生 CSV" in document
+        assert "參與者層級衍生 CSV" not in document
+        assert "合成或去識別示意圖" in document
+        assert "只用彙總數字與合成示意圖" not in document
 
 
 def test_no_ci_issue_templates_or_release_workflows_were_added() -> None:

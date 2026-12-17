@@ -13,7 +13,7 @@
 
 - 除下列既有凍結去識別衍生 CSV（逗號分隔值）例外外，不得重新散布參與者資料。原始影片、影格、姿勢原始檔、嵌入向量、模型檢查點與其他可辨識衍生資料都不得上傳、公開、分享或提交到版本控制。
 - `data/` 目錄除 `data/README.md` 外全部不進版控；參與者資料應存放在受控且限制存取的環境，並與程式碼倉庫分離。
-- 既有版本控制中例外保留少數去識別、匿名的參與者層級衍生 CSV（`results/health_gait_appendix.participant_speed.csv`，以及 `.scratch/archive/proposal-rewrite/wip/results/` 與 `docs/proposal-2026-11-18/pilot/results/` 下的凍結表格），作為公開資料集 TOAGA（多倫多高齡者步態資料庫）與 Health & Gait 分析結果的重現證據；這些檔案不含原始影片、影格、影像、原始骨架或直接識別資訊，仍受原始資料集授權條款約束，不新增同類參與者層級檔案。
+- 既有版本控制中例外保留少數去識別、匿名的參與者層級與片段層級衍生 CSV（包含排除清單與片段清單，例如 `results/health_gait_appendix.participant_speed.csv`，以及 `.scratch/archive/proposal-rewrite/wip/results/` 與 `docs/proposal-2026-11-18/pilot/results/` 下的凍結表格），作為公開資料集 TOAGA（多倫多高齡者步態資料庫）與 Health & Gait 分析結果的重現證據；這些檔案不含原始影片、影格、影像、原始骨架或直接識別資訊，仍受原始資料集授權條款約束，不新增同類參與者或片段層級檔案。
 - 除上述既有凍結去識別衍生表格外，公開展示與交付物只使用彙總數字、manifest（產出清單）、文字來源與合成或去識別示意圖；不得放入參與者影片、影像、骨架原始檔或可辨識資料。
 - 即使臉部已模糊，步態、體態、衣著、刺青與背景仍可能讓參與者被再識別；所有原始錄影都視為敏感資料，不得嘗試再識別。
 
