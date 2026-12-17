@@ -1,7 +1,7 @@
 {
-  "run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
-  "created_at_utc": "2026-12-17T01:56:56.457595+00:00",
-  "git_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
+  "run_id": "20261217T020425131792Z-6c3ecd3b-834cfd",
+  "created_at_utc": "2026-12-17T02:04:25.131792+00:00",
+  "git_commit": "cdd90e3af315ca173cec34ff72e0ad9c0e04f2f0",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
@@ -19731,11 +19731,11 @@
     "[12] A. N. Angelopoulos and S. Bates, \"A gentle introduction to conformal prediction and distribution-free uncertainty quantification,\" arXiv:2107.07511, 2021. [Online]. Available: https://arxiv.org/abs/2107.07511."
   ],
   "provenance": {
-    "run_id": "20261217T015656457595Z-6c3ecd3b-e16ec0",
+    "run_id": "20261217T020425131792Z-6c3ecd3b-834cfd",
     "artifact_role": "canonical",
     "git_dirty": false,
-    "code_commit": "5a2f2686f7aec1a5f26786cf7255c80f89ef351f",
-    "generated_at_utc": "2026-12-17T01:56:56.457411+00:00",
+    "code_commit": "cdd90e3af315ca173cec34ff72e0ad9c0e04f2f0",
+    "generated_at_utc": "2026-12-17T02:04:25.131602+00:00",
     "artifacts": [
       {
         "artifact": "internal",
