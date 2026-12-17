@@ -1223,19 +1223,33 @@ def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
 
 def _references_texts(plan: SlidePlan) -> dict[str, str]:
     texts = {"title": plan.title}
-    # Balance columns by estimated rendered lines at the references column
-    # width, not by entry count — early entries are much longer than late ones.
-    groups: list[list[str]] = [[], []]
-    heights = [0, 0]
-    for ref in plan.content:
-        lines = _estimate_lines(
-            ref,
-            font_pt=REFERENCES_FONT_PT,
-            width_in=SPACING["references_column_width_in"],
-        )
-        index = heights.index(min(heights))
-        groups[index].append(ref)
-        heights[index] += lines
+    # 雙欄依序填滿：左欄放連續的前段文獻、右欄接續後段文獻，先左後右讀
+    # 就是編號順序，不可為了平衡高度而左右交錯分配（會造成 [1][4]…/[2][3]…
+    # 的跳號閱讀）。斷點只選一個位置，以估計行數平衡兩欄高度——早期條目
+    # 較長，不能只按條目數對半切。
+    refs = list(plan.content)
+    if len(refs) < 2:
+        groups = [refs, []]
+    else:
+        heights = [
+            _estimate_lines(
+                ref,
+                font_pt=REFERENCES_FONT_PT,
+                width_in=SPACING["references_column_width_in"],
+            )
+            for ref in refs
+        ]
+        total = sum(heights)
+        left_height = 0
+        split = 1
+        best_gap = None
+        for index in range(1, len(refs)):
+            left_height += heights[index - 1]
+            gap = abs(total - 2 * left_height)
+            if best_gap is None or gap < best_gap:
+                best_gap = gap
+                split = index
+        groups = [refs[:split], refs[split:]]
     for index, group in enumerate(groups):
         if group:
             texts[f"body:{index}"] = "\n".join(group)

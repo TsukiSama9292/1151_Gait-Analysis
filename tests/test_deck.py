@@ -1636,6 +1636,16 @@ def test_references_slide_preserves_the_registered_numbered_list() -> None:
 
 
 @requires_pdf_tools
+def test_references_columns_read_in_document_order(valid_build) -> None:
+    # 雙欄由左至右讀（先左欄、再右欄）時，編號必須依序出現：
+    # 左欄是一段連續前綴、右欄接續其後，不得左右交錯跳號。
+    prs = Presentation(valid_build.pptx_path)
+    slide = prs.slides[18]
+    columns = [_shape(slide, name).text_frame.text.splitlines() for name in ("body:0", "body:1")]
+    assert columns[0] + columns[1] == list(SECTION_CONTENT["references"])
+
+
+@requires_pdf_tools
 def test_canonical_report_and_committed_visuals_pass_every_qa_gate(tmp_path: Path) -> None:
     report_path = REPO_ROOT / "results" / "deck_numbers.json"
     visuals_path = REPO_ROOT / "results" / "visual_assets.json"
