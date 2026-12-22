@@ -1,24 +1,24 @@
 {
-  "run_id": "20261217T072755733195Z-eb8ccc40-46d847",
-  "created_at_utc": "2026-12-17T07:27:55.733195+00:00",
-  "finished_at_utc": "2026-12-17T07:28:01.822005+00:00",
-  "git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
+  "run_id": "20261222T064207988125Z-8a27022c-c3ea5d",
+  "created_at_utc": "2026-12-22T06:42:07.988125+00:00",
+  "finished_at_utc": "2026-12-22T06:42:14.137230+00:00",
+  "git_commit": "0e1795ad98a13e863a5fa4cf358409e7b1cde614",
   "git_dirty": false,
   "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
     "schema_version": 1,
     "report": "results/deck_numbers.json",
-    "report_sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
-    "report_run_id": "20261217T072751407504Z-6c3ecd3b-70a9f9",
-    "report_git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
+    "report_sha256": "94c7e78d163efc39b4a4d339f69bd5ee2914f0cd7203a8f75f27cea30cc26441",
+    "report_run_id": "20261222T064200811062Z-6c3ecd3b-51e92e",
+    "report_git_commit": "0e1795ad98a13e863a5fa4cf358409e7b1cde614",
     "report_config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
     "report_uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
     "visuals": "results/visual_assets.json",
-    "visuals_sha256": "74a9fcd3658ebac332a28aadf39daf3b36840acf32d711cf0364744c77320adc",
+    "visuals_sha256": "71f174c186997673cb65653ee25dd2a20febc409942a85532bb14f0d22f7d662",
     "speaker_script": "results/speaker_script.json",
-    "speaker_script_sha256": "adc213d11d1fced9b6afcee314c922ed2ecd1f3326fcec355b1270d7d2884ade",
+    "speaker_script_sha256": "f13eb7c3842e0513e971ab520304d91bb64563137b2456f57058347afb3ee930",
     "speaker_script_manifest": "results/speaker_script.manifest.json",
-    "speaker_script_manifest_sha256": "aeb8f1218f6f3ecd111d9ae84fa7235a7c41597cf0d42ad60d0f9437804824f1",
+    "speaker_script_manifest_sha256": "e5b04b6aede0f6d59a6a4cd8202b91ab1937ff5b2d7b0ea36c9ecefe3572c218",
     "page_plan": {
       "cover": 1,
       "toc": 1,
@@ -52,7 +52,7 @@
     "pdf_renderer": "libreoffice",
     "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
   },
-  "config_sha256": "eb8ccc40712dcad52f154d69ee788d6addc9cbe859fe843c3c21e47949984e04",
+  "config_sha256": "8a27022cc13da020bda93086034fd93e097204a64867c0b7863d7201b8b5f37f",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -72,35 +72,35 @@
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
-      "bytes": 1211633
+      "sha256": "94c7e78d163efc39b4a4d339f69bd5ee2914f0cd7203a8f75f27cea30cc26441",
+      "bytes": 1211760
     },
     {
       "path": "results/visual_assets.json",
-      "sha256": "74a9fcd3658ebac332a28aadf39daf3b36840acf32d711cf0364744c77320adc",
-      "bytes": 28978
+      "sha256": "71f174c186997673cb65653ee25dd2a20febc409942a85532bb14f0d22f7d662",
+      "bytes": 28454
     },
     {
       "path": "results/speaker_script.json",
-      "sha256": "adc213d11d1fced9b6afcee314c922ed2ecd1f3326fcec355b1270d7d2884ade",
-      "bytes": 34917
+      "sha256": "f13eb7c3842e0513e971ab520304d91bb64563137b2456f57058347afb3ee930",
+      "bytes": 35097
     },
     {
       "path": "results/speaker_script.manifest.json",
-      "sha256": "aeb8f1218f6f3ecd111d9ae84fa7235a7c41597cf0d42ad60d0f9437804824f1",
-      "bytes": 4006
+      "sha256": "e5b04b6aede0f6d59a6a4cd8202b91ab1937ff5b2d7b0ea36c9ecefe3572c218",
+      "bytes": 3147
     }
   ],
   "outputs": [
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pptx",
-      "sha256": "08d1d64e4d57a9930db241a6df50c380ca17f0cfa2bce20be7fcd4e00c43bceb",
-      "bytes": 5153442
+      "sha256": "a89cf2fa3317a701c205db01023e4e3017f4151a45ac21462fd11e758b647217",
+      "bytes": 5172295
     },
     {
       "path": "results/deck/期末報告_20分鐘_2026-12-16.pdf",
-      "sha256": "fd9c9e3934b41794dcfc4013b615acaff8a038f989489775f4571e28164ffac8",
-      "bytes": 4597237
+      "sha256": "88ff43aa0df00fd722e4a1c0b30a86ca9bdba17475b1b1b8fea840d058fa1471",
+      "bytes": 4621882
     }
   ],
   "notes": {
@@ -108,41 +108,19 @@
     "dirty_check_ignored_paths": [
       "docs/qa.md",
       "docs/speaker-script.md",
-      "results/agreement.json",
-      "results/agreement.manifest.json",
-      "results/calibration.json",
-      "results/calibration.manifest.json",
-      "results/camera_stratified.json",
-      "results/camera_stratified.manifest.json",
       "results/deck",
       "results/deck_manifest.json",
       "results/deck_numbers.json",
       "results/deck_numbers.manifest.json",
-      "results/fusion.json",
-      "results/fusion.manifest.json",
-      "results/internal.json",
-      "results/internal.manifest.json",
       "results/paper",
       "results/paper_manifest.json",
-      "results/pipeline_parity.json",
-      "results/pipeline_parity.manifest.json",
-      "results/reliability.json",
-      "results/reliability.manifest.json",
       "results/speaker_script.json",
       "results/speaker_script.manifest.json",
-      "results/stress_pose.json",
-      "results/stress_pose.manifest.json",
-      "results/transport.json",
-      "results/transport.manifest.json",
       "results/visual_assets.json",
-      "results/visuals",
-      "results/weight_exploration.json",
-      "results/weight_exploration.manifest.json",
-      "results/window_sweep.json",
-      "results/window_sweep.manifest.json"
+      "results/visuals"
     ],
     "schema_version": 1,
-    "generated_at_utc": "2026-12-17T07:27:55.733195+00:00",
+    "generated_at_utc": "2026-12-22T06:42:07.988125+00:00",
     "slide_count": 22,
     "pdf_page_count": 22,
     "toc": [
@@ -497,26 +475,26 @@
     ],
     "source_report": {
       "path": "results/deck_numbers.json",
-      "sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
-      "run_id": "20261217T072751407504Z-6c3ecd3b-70a9f9",
-      "git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
+      "sha256": "94c7e78d163efc39b4a4d339f69bd5ee2914f0cd7203a8f75f27cea30cc26441",
+      "run_id": "20261222T064200811062Z-6c3ecd3b-51e92e",
+      "git_commit": "0e1795ad98a13e863a5fa4cf358409e7b1cde614",
       "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
       "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
       "artifact_role": "canonical"
     },
     "source_visuals": {
       "path": "results/visual_assets.json",
-      "sha256": "74a9fcd3658ebac332a28aadf39daf3b36840acf32d711cf0364744c77320adc",
-      "visuals_git_commit": "9507960a850516665158291c5e81c15be03b5eb9"
+      "sha256": "71f174c186997673cb65653ee25dd2a20febc409942a85532bb14f0d22f7d662",
+      "visuals_git_commit": "0e1795ad98a13e863a5fa4cf358409e7b1cde614"
     },
     "source_speaker_script": {
       "path": "results/speaker_script.json",
-      "sha256": "adc213d11d1fced9b6afcee314c922ed2ecd1f3326fcec355b1270d7d2884ade",
+      "sha256": "f13eb7c3842e0513e971ab520304d91bb64563137b2456f57058347afb3ee930",
       "manifest_path": "results/speaker_script.manifest.json",
-      "manifest_sha256": "aeb8f1218f6f3ecd111d9ae84fa7235a7c41597cf0d42ad60d0f9437804824f1",
+      "manifest_sha256": "e5b04b6aede0f6d59a6a4cd8202b91ab1937ff5b2d7b0ea36c9ecefe3572c218",
       "artifact_role": "draft",
-      "run_id": "20261217T072755299167Z-6319d17f-2a39e1",
-      "report_run_id": "20261217T072751407504Z-6c3ecd3b-70a9f9",
+      "run_id": "20261222T064206510693Z-b78b777a-c11957",
+      "report_run_id": "20261222T064200811062Z-6c3ecd3b-51e92e",
       "rehearsal_status": "pending_human"
     }
   },
