@@ -1,7 +1,7 @@
 # Spec — 期末交付：20 分鐘簡報、研討會論文與開源整備
 
 **Feature slug:** `final-deliverables`
-**Status:** `ready-for-agent`
+**Status:** `completed`
 **Date:** 2026-12-16
 **Branch:** `feat/final-deliverables`
 **Owner:** 研究者與 AI 協作
@@ -320,14 +320,14 @@
 
 ### Definition of Done
 
-- [ ] spec 已提交，且 `.scratch/final-deliverables/` 是唯一 active feature 目錄。
-- [ ] tickets 已拆分、實作完成並逐張通過 code review。
-- [ ] 新的 22 頁期末簡報可重建，主文配時約 16 分 30 秒，備用頁有清楚標示。
-- [ ] 22 頁都有完整逐字講稿，沒有內部代號、沒有未解釋縮寫、沒有未渲染數字。
-- [ ] 5 頁純中文研討會論文可重建，含中文摘要、3 圖＋2 表、IEEE 參考文獻。
-- [ ] README、MIT LICENSE、CITATION、CONTRIBUTING 與資料使用聲明完成。
-- [ ] 所有測量值與既有 canonical 結果一致，manifest 記錄完整 provenance。
-- [ ] 所有人類可讀交付物不含參與者資料、影片、影像、識別資訊或機密資訊。
-- [ ] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 全綠。
-- [ ] 舊的 25 頁版本不再被文件或指令稱為 canonical。
-- [ ] 使用者已確認 pipeline 可跑、輸出合理，之後才進入封存與 PR。
+- [x] spec 已提交，且 `.scratch/final-deliverables/` 是唯一 active feature 目錄。
+- [x] tickets 已拆分、實作完成並逐張通過 code review。
+- [x] 新的 22 頁期末簡報可重建，主文配時約 16 分 30 秒，備用頁有清楚標示。
+- [x] 22 頁都有完整逐字講稿，沒有內部代號、沒有未解釋縮寫、沒有未渲染數字。
+- [x] 5 頁純中文研討會論文可重建，含中文摘要、3 圖＋2 表、IEEE 參考文獻。
+- [x] README、MIT LICENSE、CITATION、CONTRIBUTING 與資料使用聲明完成。
+- [x] 所有測量值與既有 canonical 結果一致，manifest 記錄完整 provenance。
+- [x] 所有人類可讀交付物不含參與者資料、影片、影像、識別資訊或機密資訊。
+- [x] `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest` 全綠。
+- [x] 舊的 25 頁版本不再被文件或指令稱為 canonical。
+- [x] 使用者已確認 pipeline 可跑、輸出合理，之後才進入封存與 PR。
