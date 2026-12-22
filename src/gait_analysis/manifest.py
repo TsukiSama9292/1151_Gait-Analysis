@@ -118,7 +118,7 @@ def config_hash(config: Any) -> str:
 
 
 def package_versions(
-    names: Sequence[str] = ("numpy", "scipy", "pandas", "matplotlib", "python-pptx"),
+    names: Sequence[str] = ("numpy", "scipy", "pandas", "matplotlib", "python-pptx", "python-docx"),
 ) -> dict[str, str]:
     versions: dict[str, str] = {}
     for name in names:
@@ -227,6 +227,10 @@ def new_run_manifest(
     created_at = datetime.now(UTC)
     input_records = [_input_record(path, root) for path in input_paths]
     lock_path = _uv_lock_path(root)
+    manifest_notes = dict(notes or {})
+    manifest_notes["dirty_check_ignored_paths"] = sorted(
+        {display_path(path, root) for path in ignore_paths}
+    )
     return RunManifest(
         run_id=f"{created_at.strftime('%Y%m%dT%H%M%S%fZ')}-{digest[:8]}-{uuid4().hex[:6]}",
         created_at_utc=created_at.isoformat(),
@@ -241,7 +245,7 @@ def new_run_manifest(
         machine=machine_info(),
         packages=package_versions(),
         inputs=input_records,
-        notes=dict(notes or {}),
+        notes=manifest_notes,
     )
 
 

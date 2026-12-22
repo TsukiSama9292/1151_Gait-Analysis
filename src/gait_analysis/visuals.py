@@ -1,12 +1,12 @@
-"""Evidence visuals and the ``visual_assets`` registry.
+"""證據圖表與 ``visual_assets`` 登記冊。
 
-The deck builder may only use images listed in ``visual_assets.json``. Every
-asset records its section, source, licence, SHA256, alt text, and whether it is
-synthetic. Data charts are rendered from :class:`~gait_analysis.report.ReportData`
-so their numbers match ``deck_numbers.json``; diagrams are generated from
-templates or a deterministic synthetic pose.
+簡報建置器只能使用 ``visual_assets.json`` 列出的圖片。每張視覺都記錄
+章節、資料來源、授權、SHA256、替代文字、caption 與是否為合成示意。資料
+圖表直接由 :class:`~gait_analysis.report.ReportData` 繪製，數值與
+``deck_numbers.json`` 一致；示意圖由版型或決定性合成骨架產生。
 
-Nothing here reads participant video, frames, pose dumps, or identifiers.
+視覺樣式只從 :mod:`gait_analysis.visual_theme` 取得；本模組不讀取參與者
+影片、影格、姿勢原始檔或任何識別資訊。
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import struct
 import textwrap
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import matplotlib
@@ -27,17 +27,41 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
+from matplotlib.patches import (  # noqa: E402
+    Ellipse,
+    FancyArrowPatch,
+    FancyBboxPatch,
+    Rectangle,
+)
 
+from .canonical_chain import ChainOutputs  # noqa: E402
 from .errors import StageError  # noqa: E402
 from .report import (  # noqa: E402
     CALIBRATION_STATUS_LABELS,
     CONTENT_SECTIONS,
+    METHOD_DISPLAY_NAMES,
     SECTION_ORDER,
+    TRANSPORT_STATUS_LABELS,
     WEIGHT_DECISION_LABELS,
     GateRow,
     MethodRow,
     ReportData,
+    display_label,
+)
+from .visual_theme import (  # noqa: E402
+    CAMERA_COLORS,
+    CHART_TYPE,
+    OUTCOME_COLORS,
+    PAIR_CHART_TYPE,
+    PALETTE,
+    QUALITY_COLORS,
+    READINESS_COLORS,
+    SIDE_COLORS,
+    SPACING,
+    chart_rc,
+    model_color,
+    model_marker,
+    register_colormaps,
 )
 
 ASSET_TYPES = ("data_chart", "data_structure", "synthetic_pose")
@@ -54,18 +78,77 @@ REQUIRED_ASSET_KEYS = (
     "path",
     "caption",
     "n",
+    "count_label",
     "units",
     "takeaway",
     "width_px",
     "height_px",
     "contains_identifiable_media",
 )
-FIGURE_SIZE = (10.0, 5.625)
-DPI = 200
+
+
+def _method_label(code: str) -> str:
+    return display_label(METHOD_DISPLAY_NAMES, code, kind="method")
+
+
+FIGURE_SIZE = (SPACING["figure_width_in"], SPACING["figure_height_in"])
+DPI = int(SPACING["dpi"])
 MIN_WIDTH_PX = 1200
 MIN_HEIGHT_PX = 600
 MIN_BYTES = 10_000
 MIN_ALT_LENGTH = 20
+
+_MODEL_LABELS: Mapping[str, str] = {
+    "alphapose": "AlphaPose",
+    "detectron": "Detectron",
+    "openpose": "OpenPose",
+}
+_COVERAGE_KIND_LABELS: Mapping[str, str] = {
+    "all_clips": "全部影片",
+    "gate_primary_set": "達標主分析集",
+    "ranked": "依信心分數排序",
+}
+_GRADE_LABELS: Mapping[str, str] = {
+    "Strong": "強",
+    "Moderate": "中等",
+    "Weak": "弱",
+    "Not validated": "尚未驗證",
+}
+_CHECKLIST_ACTION_LABELS: Mapping[str, str] = {
+    "report": "可報告（附品質旗標）",
+    "caution": "謹慎（加註限制）",
+    "stop": "停止報告",
+}
+_CHECKLIST_ITEM_LABELS: Mapping[str, str] = {
+    "影片長度／步態週期數": "影片長度／步態週期數",
+    "缺失率與長段缺漏": "缺失率與長段缺漏",
+    "時間窗位置": "時間窗位置",
+    "模型選擇": "模型選擇",
+    "跨模型一致": "跨模型一致",
+    "相機視角與場域": "相機視角與場域",
+}
+_STRESS_FAMILY_ORDER: tuple[str, ...] = (
+    "reference",
+    "window",
+    "channel_shift",
+    "filter",
+    "peak",
+    "resampling",
+    "dropped_frames",
+    "jitter",
+    "missing",
+)
+_STRESS_FAMILY_LABELS: Mapping[str, str] = {
+    "reference": "基準",
+    "window": "視窗位移",
+    "channel_shift": "通道位移",
+    "filter": "濾波",
+    "peak": "峰值偵測",
+    "resampling": "重取樣",
+    "dropped_frames": "掉格",
+    "jitter": "時間抖動",
+    "missing": "缺值",
+}
 
 
 @dataclass(frozen=True)
@@ -83,6 +166,7 @@ class VisualAsset:
     path: str
     caption: str
     n: int | None
+    count_label: str | None
     units: str | None
     takeaway: str | None
     width_px: int
@@ -103,6 +187,70 @@ class VisualRegistry:
     source_report_sha256: str
     source_report_path: str
     assets: tuple[VisualAsset, ...]
+    dirty_check_ignored_paths: tuple[str, ...] = ()
+
+
+def _validate_ignored_paths(raw: Any) -> tuple[str, ...]:
+    if not isinstance(raw, (list, tuple)):
+        raise StageError(
+            "visuals",
+            "visual registry dirty_check_ignored_paths must be a list of paths",
+        )
+    validated: list[str] = []
+    for item in raw:
+        if not isinstance(item, str) or not item.strip():
+            raise StageError(
+                "visuals",
+                "visual registry dirty_check_ignored_paths must be a list of paths",
+            )
+        pure = PurePosixPath(item)
+        if pure.is_absolute() or ".." in pure.parts or "\\" in item or pure.as_posix() != item:
+            raise StageError(
+                "visuals",
+                "visual registry dirty_check_ignored_paths must contain repo-relative paths",
+            )
+        validated.append(item)
+    return tuple(validated)
+
+
+def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
+    """Decode the validated visual registry into typed assets."""
+
+    assets = tuple(
+        VisualAsset(
+            id=str(row["id"]),
+            section=str(row["section"]),
+            type=str(row["type"]),
+            source=str(row["source"]),
+            license=str(row["license"]),
+            sha256=str(row["sha256"]),
+            alt_text=str(row["alt_text"]),
+            synthetic=bool(row["synthetic"]),
+            path=str(row["path"]),
+            caption=str(row["caption"]),
+            n=row["n"] if isinstance(row.get("n"), int) else None,
+            count_label=str(row["count_label"]) if row.get("count_label") else None,
+            units=str(row["units"]) if row.get("units") else None,
+            takeaway=str(row["takeaway"]) if row.get("takeaway") else None,
+            width_px=int(row["width_px"]),
+            height_px=int(row["height_px"]),
+            contains_identifiable_media=bool(row["contains_identifiable_media"]),
+        )
+        for row in payload["assets"]
+    )
+    ignored_paths = _validate_ignored_paths(payload.get("dirty_check_ignored_paths", []))
+    return VisualRegistry(
+        visuals_git_commit=str(payload["visuals_git_commit"]),
+        visuals_git_dirty=bool(payload["visuals_git_dirty"]),
+        uv_lock_sha256=str(payload["uv_lock_sha256"]),
+        source_report_run_id=str(payload["source_report_run_id"]),
+        source_report_git_commit=str(payload["source_report_git_commit"]),
+        generated_at_utc=str(payload["generated_at_utc"]),
+        source_report_sha256=str(payload["source_report_sha256"]),
+        source_report_path=str(payload["source_report_path"]),
+        assets=assets,
+        dirty_check_ignored_paths=ignored_paths,
+    )
 
 
 class _Builder:
@@ -124,6 +272,7 @@ class _Builder:
         caption: str,
         synthetic: bool = False,
         n: int | None = None,
+        count_label: str | None = None,
         units: str | None = None,
         takeaway: str | None = None,
         license: str = "repo-internal",
@@ -145,6 +294,7 @@ class _Builder:
                 path=_display_path(path, self.root),
                 caption=caption,
                 n=n,
+                count_label=count_label,
                 units=units,
                 takeaway=takeaway,
                 width_px=width,
@@ -166,15 +316,20 @@ def build_visual_assets(
     visuals_git_dirty: bool,
     uv_lock_sha256: str,
     allow_dirty: bool = False,
+    dirty_check_ignored_paths: Sequence[str] = (),
 ) -> VisualRegistry:
-    """Render every deck visual and return the validated registry."""
+    """渲染全部簡報視覺並回傳通過驗證的登記冊。"""
 
     if report.provenance.artifact_role != "canonical":
         raise StageError("visuals", "visuals require a canonical report run")
     if report.provenance.git_dirty and not allow_dirty:
         raise StageError("visuals", "cannot build visuals from a dirty report run")
     if visuals_git_dirty and not allow_dirty:
-        raise StageError("visuals", "a dirty visual build cannot be canonical")
+        raise StageError(
+            "visuals",
+            "a dirty visual build cannot be canonical; commit or stash changes, or "
+            "pass --allow-dirty for local reproduction (manifest will record git_dirty=true)",
+        )
     if not visuals_git_commit:
         raise StageError("visuals", "visuals_git_commit is required")
     if not uv_lock_sha256:
@@ -193,13 +348,14 @@ def build_visual_assets(
     _render_mae_dot(report, out_dir / "mae_dot_ci.png")
     builder.add(
         asset_id="mae_dot_plot",
-        section="three_acts",
+        section="accuracy",
         asset_type="data_chart",
         path=out_dir / "mae_dot_ci.png",
         source="results/deck_numbers.json#methods",
         alt_text=_mae_alt(report),
-        caption="各方法 subject-level MAE 與 95% CI（steps/min）",
+        caption="各方法步頻誤差的平均絕對誤差與 95% 信賴區間（步／分鐘）",
         n=report.methods[0].n_participants,
+        count_label="參與者數",
         units="steps/min",
         takeaway=_mae_takeaway(report),
     )
@@ -207,169 +363,164 @@ def build_visual_assets(
         _render_model_disagreement(report, out_dir / "model_disagreement.png")
         builder.add(
             asset_id="model_disagreement",
-            section="motivation",
+            section="why_trust",
             asset_type="data_chart",
             path=out_dir / "model_disagreement.png",
             source="results/deck_numbers.json#representative_clip",
             alt_text=_model_disagreement_alt(report),
-            caption="同一個 clip 的三模型 cadence 與 Xsens 參考值（steps/min）",
+            caption="同一段步態影片：三個姿勢估計模型的步頻比較（步／分鐘）",
             n=len(report.representative_clip.models),
+            count_label="模型數",
             units="steps/min",
             takeaway=_model_disagreement_takeaway(report),
         )
     else:
         _render_disabled_panel(
             out_dir / "model_disagreement.png",
-            title="Representative clip：panel disabled",
-            detail="Agreement panel 不可用，因此沒有模型分歧圖。",
+            title="代表片段：面板停用",
+            detail="模型一致度面板不可用，因此沒有模型分歧圖。",
         )
         builder.add(
             asset_id="model_disagreement",
-            section="motivation",
+            section="why_trust",
             asset_type="data_structure",
             path=out_dir / "model_disagreement.png",
             source="report panel config",
-            alt_text=(
-                "Representative clip panel is disabled because the agreement panel "
-                "is unavailable; no model cadence comparison is shown."
-            ),
-            caption="Representative clip panel disabled（沒有模型分歧資料）",
-            takeaway="沒有 agreement panel 時不展示模型分歧。",
+            alt_text="模型一致度面板不可用，因此不顯示代表片段的模型步頻比較圖。",
+            caption="代表片段面板停用（沒有模型分歧資料）",
+            units="模型比較",
+            takeaway="沒有模型一致度面板時，不展示模型分歧。",
         )
     _render_subject_errors(report, out_dir / "subject_errors_p2.png")
     builder.add(
         asset_id="per_subject_errors",
-        section="three_acts",
+        section="accuracy",
         asset_type="data_chart",
         path=out_dir / "subject_errors_p2.png",
         source="results/deck_numbers.json#methods[P2]",
         alt_text=_subject_alt(report),
-        caption="P2 每位受試者的絕對步頻誤差（steps/min）",
+        caption="本研究方法：逐位參與者的步頻誤差（步／分鐘）",
         n=len(_method(report.methods, "P2").subject_errors),
+        count_label="參與者數",
         units="steps/min",
         takeaway=_subject_takeaway(report),
     )
     _render_calibration_bins(report, out_dir / "calibration_bins.png")
     builder.add(
         asset_id="calibration_bins",
-        section="three_acts",
+        section="reliability",
         asset_type="data_chart",
         path=out_dir / "calibration_bins.png",
         source="results/deck_numbers.json#reliability.bins",
         alt_text=_calibration_alt(report),
-        caption="Reliability sigma 分箱後的絕對誤差中位數與 IQR（steps/min）",
+        caption="依信心分數分箱的步頻誤差中位數與四分位距（步／分鐘）",
         n=sum(bin_row.n for bin_row in report.reliability.bins),
+        count_label="預測筆數",
         units="steps/min",
         takeaway=_calibration_takeaway(report),
     )
     _render_reliability_ranking(report, out_dir / "reliability_ranking.png")
     builder.add(
         asset_id="reliability_ranking",
-        section="three_acts",
+        section="reliability",
         asset_type="data_chart",
         path=out_dir / "reliability_ranking.png",
         source="results/deck_numbers.json#reliability.points",
-        alt_text=(
-            "Rank-percentile scatter of the reliability sigma score against absolute "
-            "cadence error for every out-of-fold prediction; points near the diagonal "
-            "mean the reliability ranking matches the observed error ranking."
-        ),
-        caption="Reliability sigma 與絕對步頻誤差的 rank–rank（rank percentile）",
+        alt_text=_reliability_alt(report),
+        caption="信心分數與步頻誤差的排名百分位對照",
         n=len(report.reliability.points),
-        units="rank percentile",
-        takeaway=(
-            f"整體排序 ρ={report.reliability.overall_spearman:.3f}、"
-            f"個體內 ρ={report.reliability.within_subject_spearman:.3f}；"
-            "可靠度可排序誤差，但不保證校準。"
-        ),
+        count_label="對照點數",
+        units="排名百分位",
+        takeaway=_reliability_takeaway(report),
     )
     _render_coverage_curve(report, out_dir / "coverage_curve.png")
     builder.add(
         asset_id="coverage_curve",
-        section="three_acts",
+        section="limitations",
         asset_type="data_chart",
         path=out_dir / "coverage_curve.png",
         source="results/deck_numbers.json#coverage.points",
         alt_text=_coverage_alt(report),
-        caption="Coverage 與 P2 MAE 的取捨曲線（steps/min）",
+        caption="覆蓋率與本研究方法步頻誤差的取捨（步／分鐘）",
         n=report.coverage.curve_universe_clips,
+        count_label="片段數",
         units="steps/min",
         takeaway=_coverage_takeaway(report),
     )
-    if report.agreement is not None:
-        _render_agreement_scatter(report, out_dir / "agreement_scatter.png")
-        builder.add(
-            asset_id="agreement_scatter",
-            section="three_acts",
-            asset_type="data_chart",
-            path=out_dir / "agreement_scatter.png",
-            source="results/deck_numbers.json#agreement.points",
-            alt_text=_agreement_alt(report),
-            caption="模型間 cadence range 與最大絕對誤差（steps/min）",
-            n=report.agreement.n_clips,
-            units="steps/min",
-            takeaway="Agreement 是 warning signal，不是 correctness proof。",
-        )
-    else:
-        _render_disabled_panel(
-            out_dir / "agreement_scatter.png",
-            title="Agreement：panel disabled",
-            detail="Agreement panel 不可用，因此沒有模型一致度散佈圖。",
-        )
-        builder.add(
-            asset_id="agreement_scatter",
-            section="three_acts",
-            asset_type="data_structure",
-            path=out_dir / "agreement_scatter.png",
-            source="report panel config",
-            alt_text=(
-                "Agreement scatter panel is disabled because the agreement panel "
-                "is unavailable; no cross-model range comparison is shown."
-            ),
-            caption="Agreement scatter panel disabled（沒有 agreement 資料）",
-            takeaway="沒有 agreement panel 時不展示模型一致度。",
-        )
+    _render_stress_window_summary(report, out_dir / "stress_window_summary.png")
+    window_conditions = report.window.n_conditions if report.window is not None else 0
+    builder.add(
+        asset_id="stress_window_summary",
+        section="robustness",
+        asset_type="data_chart",
+        path=out_dir / "stress_window_summary.png",
+        source="results/deck_numbers.json#stress；results/deck_numbers.json#window",
+        alt_text=_stress_window_alt(report),
+        caption="壓力與視窗檢查：誤差範圍與安全視窗（步／分鐘）",
+        n=report.stress.n_conditions + window_conditions,
+        count_label="條件數",
+        units="steps/min",
+        takeaway=_stress_window_takeaway(report),
+    )
     _render_transport_dumbbell(report, out_dir / "transport_dumbbell.png")
     builder.add(
         asset_id="transport_dumbbell",
-        section="three_acts",
+        section="robustness",
         asset_type="data_chart",
         path=out_dir / "transport_dumbbell.png",
         source="results/deck_numbers.json#transport.participants",
         alt_text=_transport_alt(report),
-        caption="Same-camera 與 cross-camera MAE 的 participant-level dumbbell",
+        caption="同相機與跨相機的參與者層級誤差比較（啞鈴圖）",
         n=len(report.transport.participants),
+        count_label="參與者數",
         units="steps/min",
         takeaway=_transport_takeaway(report),
     )
     _render_readiness_matrix(report, out_dir / "readiness_matrix.png")
     builder.add(
         asset_id="dataset_readiness_matrix",
-        section="final_results",
+        section="data",
         asset_type="data_chart",
         path=out_dir / "readiness_matrix.png",
         source="docs/external-transport-protocol.md#7-dataset-readiness-matrix",
         alt_text=_readiness_alt(report),
-        caption="Dataset readiness matrix：哪些資料集能測完整 scheme",
+        caption="資料集就緒矩陣：哪些資料集能檢驗完整分析設計",
         n=len(report.readiness),
-        units="datasets",
+        count_label="資料集數",
+        units="個資料集",
         takeaway=_readiness_takeaway(report),
+    )
+    _render_before_after_comparison(report, out_dir / "before_after_comparison.png")
+    builder.add(
+        asset_id="before_after_comparison",
+        section="before_after",
+        asset_type="data_structure",
+        path=out_dir / "before_after_comparison.png",
+        source="results/deck_numbers.json#methods；docs/proposal-2026-11-18/",
+        alt_text=(
+            "提案與期末階段對照示意（非參與者資料）：左欄為 2026-11-18 提案，"
+            "右欄為 2026-12-05 進入校準與最終報告的期末階段，依研究問題、資料、方法與結果四列對照；"
+            "提案聚焦可靠度加權融合與光流補位，期末階段轉為可信邊界與停止報告條件。"
+        ),
+        caption="提案與期末階段對照示意：研究問題、資料、方法與結果",
+        synthetic=True,
+        units="研究設計",
+        takeaway="同樣的資料與模型，結論從「誰比較準」變成「什麼時候不能報」。",
     )
     _render_three_act_map(out_dir / "three_act_map.png")
     builder.add(
         asset_id="three_act_map",
-        section="purpose",
+        section="timeline",
         asset_type="data_structure",
         path=out_dir / "three_act_map.png",
         source="src/gait_analysis/visuals.py#_render_three_act_map",
         alt_text=(
-            "Illustrative three-act research map: initial findings compare three "
-            "pose models and fusion, diagnosis examines coverage and common-mode "
-            "failure, and the adjusted act adds participant-level calibration and "
-            "weight exploration. No participant media is shown."
+            "研究流程示意圖（非參與者資料）：三幕依序為初步做法與發現、"
+            "檢視問題與轉向、調整後的做法與結果；前期追求模型排名，後期界定可信邊界與停止條件。"
         ),
-        caption="三幕研究設計流程（illustrative，非參與者資料）",
+        caption="研究設計流程示意：三幕與判定規則",
         synthetic=True,
+        units="研究流程",
         takeaway="三幕依序回答排名、邊界與調整後結果，判定規則事先寫好。",
     )
     _render_trust_boundary(out_dir / "trust_boundary.png")
@@ -380,14 +531,31 @@ def build_visual_assets(
         path=out_dir / "trust_boundary.png",
         source="src/gait_analysis/visuals.py#_render_trust_boundary",
         alt_text=(
-            "Illustrative trust-boundary diagram: a point estimate needs units, "
-            "calibration status, and quality flags; an interval needs participant-"
-            "level calibration and width; otherwise the report stops with a fail-"
-            "closed explanation. No participant media is shown."
+            "決策邊界示意圖（非參與者資料）：點估計需要單位、參考值、"
+            "校準狀態與品質旗標；區間需要參與者層級校準；資料或場域不足時停止報告。"
         ),
-        caption="可信邊界示意：點估計→區間→停止報告（illustrative，非參與者資料）",
+        caption="可信邊界示意：點估計→區間→可行動的報告",
         synthetic=True,
+        units="決策邊界",
         takeaway="當資料、校準或場域不足時，停止報告比給出一個漂亮數字更誠實。",
+    )
+    _render_positioning_comparison(out_dir / "positioning_comparison.png")
+    builder.add(
+        asset_id="positioning_comparison",
+        section="positioning",
+        asset_type="data_structure",
+        path=out_dir / "positioning_comparison.png",
+        source="src/gait_analysis/visuals.py#_render_positioning_comparison",
+        alt_text=(
+            "研究定位對照示意（非參與者資料）：左欄列出既有影像步態研究已建立的方向，"
+            "包含姿勢模型信心分數、跨模型比較與不確定性量化；右欄列出本研究的不同，"
+            "包含組合誤差訊號、以共形預測建立停止報告條件、"
+            "把可靠度加權與選擇性輸出放進同一評估框架，以及保留負面結果。"
+        ),
+        caption="研究定位對照示意：既有基礎與本研究的不同",
+        synthetic=True,
+        units="研究定位",
+        takeaway="信心分數與跨模型比較不是本研究提出；差異在組合訊號、停止報告條件與共同評估框架。",
     )
     primary_80 = report.calibration.primary.target(0.8)
     _render_calibration_loo_diagram(
@@ -395,131 +563,99 @@ def build_visual_assets(
     )
     builder.add(
         asset_id="calibration_loo_diagram",
-        section="three_acts",
+        section="questions",
         asset_type="data_structure",
         path=out_dir / "calibration_loo_diagram.png",
         source="src/gait_analysis/visuals.py#_render_calibration_loo_diagram",
         alt_text=(
-            "Illustrative leave-one-participant-out calibration diagram: "
-            f"{primary_80.n_participants} participants take turns being held out; "
-            "the remaining participants supply the residuals that set the interval "
-            "width, which is then applied to the held-out participant. No real "
-            "skeleton or participant media is shown."
+            "四個研究問題與留一參與者校準示意圖（非參與者資料）："
+            "四個問題依序為哪個模型比較準、信心分數能不能預測誤差、"
+            "換條件與換相機是否仍成立、不確定性怎麼變成可檢查的區間；"
+            f"下方為 {primary_80.n_participants} 位參與者輪流被留出，"
+            "其餘參與者提供留一殘差，用來決定 80% 區間寬度，"
+            "再套用到留出者並檢查是否覆蓋參考步頻。"
         ),
-        caption=(
-            f"留一校準設計：{primary_80.n_participants} 人輪流當考官（illustrative，非參與者資料）"
-        ),
+        caption=(f"四問題與留一參與者校準設計：{primary_80.n_participants} 人輪流留出（示意）"),
         synthetic=True,
+        units="校準設計",
         takeaway="每個人當一次留出者；區間寬度只由其他人的殘差決定。",
     )
     _render_calibration_intervals_80(report, out_dir / "calibration_intervals_80.png")
     builder.add(
         asset_id="calibration_intervals_80",
-        section="three_acts",
+        section="calibration",
         asset_type="data_chart",
         path=out_dir / "calibration_intervals_80.png",
         source=(
             "results/deck_numbers.json#calibration.primary.targets[coverage_target=0.8].intervals"
         ),
-        alt_text=(
-            f"Participant-level 80% calibration intervals for "
-            f"{primary_80.n_participants} older adults; {primary_80.hits} intervals "
-            f"cover the Xsens reference and {primary_80.n_participants - primary_80.hits} "
-            f"miss; mean interval width is {primary_80.mean_width_steps_min:.2f} "
-            "steps per minute. Hit and miss rows carry text labels, not colour alone."
-        ),
+        alt_text=_intervals_80_alt(report),
         caption=(
             f"80% 校準區間：{primary_80.hits}/{primary_80.n_participants} 命中"
-            f"（平均寬度 {primary_80.mean_width_steps_min:.2f} steps/min）"
+            f"（平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘）"
         ),
         n=primary_80.n_participants,
+        count_label="參與者數",
         units="steps/min",
         takeaway=(
             f"80% 區間 {primary_80.hits}/{primary_80.n_participants} 命中，"
-            f"平均寬度 {primary_80.mean_width_steps_min:.2f} steps/min；"
-            f"判定 {CALIBRATION_STATUS_LABELS[primary_80.decision.status]}。"
+            f"平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘；"
+            f"判定為「{CALIBRATION_STATUS_LABELS[primary_80.decision.status]}」。"
         ),
     )
     _render_calibration_per_participant(report, out_dir / "calibration_per_participant.png")
-    errors_80 = [row.abs_error_steps_min for row in primary_80.intervals]
-    widths_80 = [row.width_steps_min for row in primary_80.intervals]
     builder.add(
         asset_id="calibration_per_participant",
-        section="three_acts",
+        section="backup_thresholds",
         asset_type="data_chart",
         path=out_dir / "calibration_per_participant.png",
         source=(
             "results/deck_numbers.json#calibration.primary.targets[coverage_target=0.8].intervals"
         ),
-        alt_text=(
-            f"Per-participant 80% calibration panel for {primary_80.n_participants} "
-            f"older adults, sorted by absolute error; errors range from "
-            f"{min(errors_80):.2f} to {max(errors_80):.2f} steps per minute and "
-            f"interval widths range from {min(widths_80):.2f} to {max(widths_80):.2f} "
-            "steps per minute. Hit and miss labels are written on the participant rows."
-        ),
-        caption="80% 逐人誤差與區間寬度（依誤差排序）",
+        alt_text=_per_participant_calibration_alt(report),
+        caption="80% 逐位參與者誤差與區間寬度（依誤差排序）",
         n=primary_80.n_participants,
+        count_label="參與者數",
         units="steps/min",
-        takeaway=(
-            f"最大誤差 {max(errors_80):.2f} steps/min；區間寬度 "
-            f"{min(widths_80):.2f}–{max(widths_80):.2f} steps/min；"
-            "命中／未命中以文字標在列上。"
-        ),
+        takeaway=_per_participant_calibration_takeaway(report),
     )
     _render_calibration_tradeoff(report, out_dir / "calibration_tradeoff_80_90.png")
     primary_90 = report.calibration.primary.target(0.9)
     builder.add(
         asset_id="calibration_tradeoff_80_90",
-        section="three_acts",
+        section="calibration",
         asset_type="data_chart",
         path=out_dir / "calibration_tradeoff_80_90.png",
         source="results/deck_numbers.json#calibration.primary.targets",
-        alt_text=(
-            f"Coverage and width trade-off for {primary_80.n_participants} older "
-            f"adults: the 80% target covers {primary_80.coverage:.0%} with mean width "
-            f"{primary_80.mean_width_steps_min:.2f} steps per minute; the 90% target "
-            f"covers {primary_90.coverage:.0%} with mean width "
-            f"{primary_90.mean_width_steps_min:.2f} steps per minute. "
-            "Width error bars are bootstrap 95% confidence intervals; coverage "
-            "error bars are Clopper-Pearson 95% confidence intervals."
-        ),
-        caption="80% 與 90% 的覆蓋率／寬度取捨（95% CI）",
+        alt_text=_calibration_tradeoff_alt(report),
+        caption="80% 與 90% 覆蓋率與區間寬度取捨",
         n=primary_80.n_participants,
-        units="steps/min / percent",
+        count_label="參與者數",
+        units="steps/min、%",
         takeaway=(
-            f"80% {primary_80.hits}/{primary_80.n_participants}、寬度 "
-            f"{primary_80.mean_width_steps_min:.2f}；90% {primary_90.hits}/"
-            f"{primary_90.n_participants}、寬度 "
-            f"{primary_90.mean_width_steps_min:.2f} steps/min；兩者一起看。"
+            f"80% 目標 {primary_80.hits}/{primary_80.n_participants} 命中、平均寬度 "
+            f"{primary_80.mean_width_steps_min:.2f} 步／分鐘；90% 目標 {primary_90.hits}/"
+            f"{primary_90.n_participants} 命中、平均寬度 "
+            f"{primary_90.mean_width_steps_min:.2f} 步／分鐘；兩者一起看。"
         ),
     )
     _render_weight_simplex_grid(report, out_dir / "weight_simplex_grid.png")
     selected = report.weights.full_sample_weights
     builder.add(
         asset_id="weight_simplex_grid",
-        section="three_acts",
+        section="weights",
         asset_type="data_chart",
         path=out_dir / "weight_simplex_grid.png",
         source="results/deck_numbers.json#weights.surface",
-        alt_text=(
-            f"Two-dimensional simplex scatter of {len(report.weights.surface)} "
-            "five-percent grid weight triples for AlphaPose, Detectron, and OpenPose; "
-            f"colour encodes mean absolute error, and the selected full-sample "
-            f"weights are AlphaPose {selected.alphapose:.2f}, Detectron "
-            f"{selected.detectron:.2f}, OpenPose {selected.openpose:.2f}, marked with "
-            "a star and a text annotation."
-        ),
-        caption=(
-            f"三模型權重單純形：{len(report.weights.surface)} 點格子搜尋誤差"
-            "（steps/min，全樣本描述）"
-        ),
+        alt_text=_weight_simplex_alt(report),
+        caption=(f"三模型權重網格：{len(report.weights.surface)} 點誤差表面（全樣本描述）"),
         n=len(report.weights.surface),
+        count_label="網格點數",
         units="steps/min",
         takeaway=(
             f"全樣本選中 AlphaPose {selected.alphapose:.2f}／Detectron "
             f"{selected.detectron:.2f}／OpenPose {selected.openpose:.2f}；"
-            "只用於描述，不用於樣本外評估。"
+            "只用於描述，不作樣本外評估。"
         ),
     )
     _render_weight_oof_comparison(report, out_dir / "weight_oof_comparison.png")
@@ -533,24 +669,19 @@ def build_visual_assets(
     )
     builder.add(
         asset_id="weight_oof_comparison",
-        section="three_acts",
+        section="weights",
         asset_type="data_chart",
         path=out_dir / "weight_oof_comparison.png",
         source="results/deck_numbers.json#weights.oof",
-        alt_text=(
-            f"Per-participant out-of-sample absolute cadence error for {len(oof)} "
-            f"older adults across three methods: Detectron mean {detectron_mean:.2f}, "
-            f"grid search mean {grid_mean:.2f}, and genetic algorithm mean "
-            f"{genetic_mean:.2f} steps per minute. Detectron is unfitted and uses all "
-            "88 clips; grid and the genetic algorithm use nested leave-one-out."
-        ),
-        caption="逐人樣本外誤差：Detectron、格子搜尋、基因演算法（steps/min）",
+        alt_text=_weight_oof_alt(report),
+        caption="逐位參與者樣本外誤差比較（步／分鐘）",
         n=len(oof),
+        count_label="參與者數",
         units="steps/min",
         takeaway=(
-            f"平均 OOF：Detectron {detectron_mean:.2f}、格子 {grid_mean:.2f}、"
-            f"GA {genetic_mean:.2f} steps/min；比較判定 "
-            f"{weight_decision}，只作 exploratory secondary。"
+            f"平均樣本外誤差：Detectron {detectron_mean:.2f}、格子搜尋 {grid_mean:.2f}、"
+            f"基因演算法 {genetic_mean:.2f} 步／分鐘；比較判定為「{weight_decision}」，"
+            "只作探索性次要分析。"
         ),
     )
 
@@ -562,67 +693,74 @@ def build_visual_assets(
         path=out_dir / "cover_camera_view.png",
         source="src/gait_analysis/visuals.py#_render_cover_camera_view",
         alt_text=(
-            "Abstract camera-view diagram with sagittal and frontal panels, a "
-            "camera box, a walking-direction arrow, and a floor line; no person or "
-            "participant media is shown."
+            "相機視角抽象示意，無人物：左側為側面（矢狀面），量步長與步幅；"
+            "右側為正面（冠狀面），量步寬與左右搖擺；圖中只有相機方塊、行走方向箭頭與地面線。"
         ),
-        caption="相機視角示意圖：sagittal／frontal（abstract，無人物）",
+        caption="相機視角示意：側面（矢狀面）與正面（冠狀面）",
+        synthetic=True,
+        units="相機視角",
+        takeaway="側面看步長與步幅，正面看步寬與左右搖擺；不同視角不能混成同一個數字。",
     )
 
-    _render_pipeline_diagram(out_dir / "pipeline_diagram.png")
+    _render_methods_evolution(report, out_dir / "methods_evolution.png")
     builder.add(
-        asset_id="pipeline_diagram",
-        section="background",
+        asset_id="methods_evolution",
+        section="methods",
         asset_type="data_structure",
-        path=out_dir / "pipeline_diagram.png",
-        source="src/gait_analysis/visuals.py#_render_pipeline_diagram",
-        alt_text=(
-            "Nine-stage pipeline diagram from ingest and decode through pose, "
-            "track, calibrate, segment, measure, quality, and report; each stage "
-            "has a typed boundary."
-        ),
-        caption="九階段分析管線與 typed stage boundary",
+        path=out_dir / "methods_evolution.png",
+        source="src/gait_analysis/visuals.py#_render_methods_evolution",
+        alt_text=_methods_evolution_alt(report),
+        caption="方法演進示意：四層設計與九階段管線",
+        synthetic=True,
+        units="方法層次",
+        takeaway=_methods_evolution_takeaway(report),
     )
     _render_synthetic_skeleton(out_dir / "synthetic_skeleton.png")
     builder.add(
         asset_id="synthetic_skeleton",
-        section="background",
+        section="older_adults",
         asset_type="synthetic_pose",
         path=out_dir / "synthetic_skeleton.png",
         source="src/gait_analysis/visuals.py#synthetic_skeleton_fixture",
         alt_text=(
-            "Three synthetic stick-figure poses at heel strike, midstance, and "
-            "toe-off; illustrative only, not a real participant or real pose dump."
+            "合成骨架示意圖（非參與者資料）：三個動作相位為腳跟著地、"
+            "支撐中期與腳尖離地；左腳、右腳與軀幹使用不同顏色與文字圖例。"
         ),
-        caption="Synthetic skeleton 動作相位示意（illustrative，非參與者資料）",
+        caption="合成骨架動作相位示意：腳跟著地、支撐中期、腳尖離地",
         synthetic=True,
-        takeaway="同一個動作、不同模型會給出不同 cadence。",
+        units="合成示意",
+        takeaway="同一個動作、不同姿勢模型可能給出不同步頻。",
     )
     _render_checklist(report, out_dir / "trust_checklist.png")
     builder.add(
         asset_id="trust_checklist",
-        section="final_results",
+        section="checklist",
         asset_type="data_structure",
         path=out_dir / "trust_checklist.png",
         source="results/deck_numbers.json#checklist",
         alt_text=_checklist_alt(report),
-        caption=f"{len(report.checklist)} 個 trust checklist 條件、action 與 grade",
-        takeaway="報告數字必須同時帶 quality flags、不確定性與適用邊界。",
+        caption=f"可信使用檢查表：{len(report.checklist)} 個條件、報告動作與證據等級",
+        units="檢查表",
+        takeaway="報告數字必須同時帶品質旗標、不確定性與適用邊界。",
     )
-    _render_provenance(report, out_dir / "provenance_manifest.png")
+    _render_glossary_panel(out_dir / "glossary_panel.png")
     builder.add(
-        asset_id="provenance_manifest",
-        section="references",
+        asset_id="glossary_panel",
+        section="backup_glossary",
         asset_type="data_structure",
-        path=out_dir / "provenance_manifest.png",
-        source="results/deck_numbers.json#provenance",
+        path=out_dir / "glossary_panel.png",
+        source="src/gait_analysis/visuals.py#_render_glossary_panel",
         alt_text=(
-            f"Provenance panel with report run id, code commit, config hash, uv lock "
-            f"hash, and truncated hashes for {len(report.provenance.artifacts)} "
-            "canonical artefacts."
+            "名詞釋義示意（非參與者資料）：列出五個名詞的解釋。"
+            "步頻是每分鐘步數（步／分鐘）；平均絕對誤差是預測值與參考值差距的平均"
+            "（步／分鐘）；共形預測用過去誤差分布決定區間寬度，讓新個體有指定命中率；"
+            "共同失效是多個模型在同一片段一起出錯；跨相機外推只換視角、不換場域，"
+            "不是外部驗證。"
         ),
-        caption="Run manifest 與 canonical artefact hashes（路徑 redact）",
-        takeaway="每個結果都能回溯到 commit、config、model 與 input hash。",
+        caption="名詞釋義示意：步頻、誤差、共形預測與邊界",
+        synthetic=True,
+        units="名詞釋義",
+        takeaway="步頻、平均絕對誤差、共形預測、共同失效與跨相機外推的定義都列在這裡。",
     )
 
     registry = VisualRegistry(
@@ -635,17 +773,10 @@ def build_visual_assets(
         source_report_sha256=source_report_sha256,
         source_report_path=source_report_display,
         assets=tuple(builder.assets),
+        dirty_check_ignored_paths=tuple(dirty_check_ignored_paths),
     )
     payload = visual_registry_to_payload(registry)
-    expected_visual_ids = [
-        visual_id for section in report.sections for visual_id in section.visual_ids
-    ]
-    expected_visual_sections = {
-        visual_id: tuple(
-            section.name for section in report.sections if visual_id in section.visual_ids
-        )
-        for visual_id in expected_visual_ids
-    }
+    expected_visual_ids, expected_visual_sections = report_visual_expectations(report)
     validate_visual_registry(
         payload,
         repo_root=repo_root,
@@ -658,6 +789,3531 @@ def build_visual_assets(
         asset_root=out_dir,
     )
     return registry
+
+
+# ---------------------------------------------------------------------------
+# 樣式、輸出與顯示文字輔助
+# ---------------------------------------------------------------------------
+
+
+def _style(type_map: Mapping[str, float] = CHART_TYPE) -> None:
+    register_colormaps()
+    rc = chart_rc()
+    rc.update(
+        {
+            "font.size": type_map["tick_pt"],
+            "axes.titlesize": type_map["panel_title_pt"],
+            "axes.labelsize": type_map["axis_label_pt"],
+            "xtick.labelsize": type_map["tick_pt"],
+            "ytick.labelsize": type_map["tick_pt"],
+            "legend.fontsize": type_map["legend_pt"],
+        }
+    )
+    plt.rcParams.update(rc)
+
+
+def _new_fig(
+    height: float = FIGURE_SIZE[1],
+    *,
+    width: float = FIGURE_SIZE[0],
+    type_map: Mapping[str, float] = CHART_TYPE,
+) -> tuple[Any, Any]:
+    _style(type_map)
+    fig, ax = plt.subplots(figsize=(width, height), dpi=DPI)
+    fig.patch.set_facecolor(PALETTE["canvas"])
+    ax.set_facecolor(PALETTE["surface"])
+    return fig, ax
+
+
+def _new_grid(
+    nrows: int,
+    ncols: int,
+    *,
+    height: float = FIGURE_SIZE[1],
+    width: float = FIGURE_SIZE[0],
+    sharey: bool = False,
+    type_map: Mapping[str, float] = CHART_TYPE,
+) -> tuple[Any, Any]:
+    _style(type_map)
+    fig, axes = plt.subplots(
+        nrows,
+        ncols,
+        figsize=(width, height),
+        dpi=DPI,
+        sharey=sharey,
+    )
+    fig.patch.set_facecolor(PALETTE["canvas"])
+    for ax in np.ravel(axes):
+        ax.set_facecolor(PALETTE["surface"])
+    return fig, axes
+
+
+def _save(
+    fig: Any,
+    path: Path,
+    *,
+    left: float = 0.06,
+    right: float = 0.985,
+    top: float = 0.88,
+    bottom: float = 0.11,
+    adjust: bool = True,
+    type_map: Mapping[str, float] = CHART_TYPE,
+) -> None:
+    # 圖面不寫「來源：」：圖由本研究數值重繪，量測資訊寫在圖題與軸標籤，
+    # 外部引用見參考文獻；重現溯源留在 visual registry 與 manifest。
+    if adjust:
+        fig.subplots_adjust(
+            left=left,
+            right=right,
+            top=top,
+            bottom=max(bottom, 0.075),
+        )
+    fig.savefig(path, dpi=DPI, metadata={"Software": "gait-analysis visuals"})
+    plt.close(fig)
+
+
+def _participant_label(participant_id: str) -> str:
+    digits = "".join(ch for ch in participant_id if ch.isdigit())
+    if not digits:
+        return "參與者"
+    return f"參與者 {int(digits):02d}"
+
+
+def _model_display(name: str) -> str:
+    lowered = name.strip().replace("_", "").lower()
+    for key, value in _MODEL_LABELS.items():
+        if key == lowered:
+            return value
+    return name.strip()
+
+
+def _signed(value: float) -> str:
+    if abs(value) < 0.005:
+        return "0.00"
+    return f"{value:+.2f}"
+
+
+def _fig_title(
+    fig: Any,
+    text: str,
+    *,
+    x: float = 0.04,
+    y: float = 0.972,
+    type_map: Mapping[str, float] = CHART_TYPE,
+) -> None:
+    fig.suptitle(
+        text,
+        x=x,
+        y=y,
+        ha="left",
+        va="top",
+        fontsize=type_map["figure_title_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+    )
+
+
+def _round_box(
+    ax: Any,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    *,
+    face: str,
+    edge: str,
+    linewidth: float = 1.3,
+    hatch: str | None = None,
+    zorder: int = 1,
+) -> None:
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            width,
+            height,
+            boxstyle="round,pad=0.008,rounding_size=0.07",
+            facecolor=face,
+            edgecolor=edge,
+            linewidth=linewidth,
+            hatch=hatch,
+            zorder=zorder,
+        )
+    )
+
+
+def _diagram_axes(
+    height: float = 6.6,
+    *,
+    type_map: Mapping[str, float] = CHART_TYPE,
+) -> tuple[Any, Any]:
+    fig, ax = _new_fig(type_map=type_map)
+    ax.set_xlim(0.0, 12.0)
+    ax.set_ylim(0.0, height)
+    ax.axis("off")
+    return fig, ax
+
+
+# ---------------------------------------------------------------------------
+# 資料圖表
+# ---------------------------------------------------------------------------
+
+
+def _render_mae_dot(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    rows = sorted(report.methods, key=lambda row: row.mae_steps_min)
+    fig, ax = _new_fig(type_map=ct)
+    y = np.arange(len(rows), dtype=float)
+    for index, row in enumerate(rows):
+        if row.ci_low_steps_min is not None and row.ci_high_steps_min is not None:
+            ax.hlines(
+                index,
+                row.ci_low_steps_min,
+                row.ci_high_steps_min,
+                color=PALETTE["primary_mid"],
+                linewidth=2.4,
+                alpha=0.85,
+                zorder=1,
+            )
+    for index, row in enumerate(rows):
+        is_ours = row.method == "P2"
+        if row.is_oracle:
+            ax.scatter(
+                row.mae_steps_min,
+                index,
+                s=95,
+                facecolors=PALETTE["surface"],
+                edgecolors=PALETTE["ink_muted"],
+                linewidths=1.8,
+                zorder=3,
+            )
+        else:
+            color = PALETTE["accent"] if is_ours else PALETTE["primary"]
+            ax.scatter(row.mae_steps_min, index, s=95, color=color, zorder=3)
+        label_x = row.mae_steps_min + 0.42
+        if row.ci_high_steps_min is not None:
+            label_x = max(label_x, row.ci_high_steps_min + 0.35)
+        ax.text(
+            label_x,
+            index,
+            f"{row.mae_steps_min:.2f}",
+            va="center",
+            ha="left",
+            fontsize=ct["tick_pt"],
+            fontweight="bold" if is_ours else "normal",
+            color=PALETTE["accent"] if is_ours else PALETTE["ink"],
+        )
+    ax.set_yticks(y, [_method_label(row.method) for row in rows])
+    for label in ax.get_yticklabels():
+        if label.get_text() == METHOD_DISPLAY_NAMES["P2"]:
+            label.set_color(PALETTE["accent"])
+            label.set_fontweight("bold")
+    threshold = _gate(report.gates, "G1").threshold
+    ax.axvline(threshold, color=PALETTE["accent"], linestyle="--", linewidth=1.4, zorder=0)
+    ax.text(
+        threshold + 0.3,
+        len(rows) - 0.05,
+        f"整體精度門檻 {threshold:.2f} 步／分鐘",
+        color=PALETTE["accent"],
+        va="top",
+        ha="left",
+        fontsize=ct["annotation_pt"],
+        fontweight="bold",
+    )
+    ours = _method(report.methods, "P2")
+    ax.text(
+        0.99,
+        0.02,
+        f"{ours.n_participants} 位參與者、{ours.n_clips} 個片段",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    ax.set_xlim(0.0, 19.2)
+    ax.set_ylim(-0.65, len(rows) + 0.15)
+    ax.set_xlabel("平均絕對誤差（步／分鐘）")
+    ax.set_title(
+        "各方法步頻誤差的平均絕對誤差與 95% 信賴區間",
+        loc="left",
+        pad=14,
+    )
+    ax.grid(axis="y", visible=False)
+    ax.tick_params(axis="y", length=0)
+    _save(fig, path, left=0.31, right=0.985, top=0.875, bottom=0.19, type_map=ct)
+
+
+def _render_model_disagreement(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    rep = report.representative_clip
+    if rep is None:
+        raise StageError("visuals", "model disagreement needs a representative clip")
+    fig, ax = _new_fig(type_map=ct)
+    count = len(rep.models)
+    for index, (model, value) in enumerate(zip(rep.models, rep.cadence_steps_min, strict=True)):
+        y = count - 1 - index
+        ax.barh(
+            y,
+            value,
+            height=0.46,
+            color=model_color(model),
+            alpha=0.92,
+            zorder=2,
+        )
+        ax.text(
+            value + 3.0,
+            y,
+            f"{value:.2f} 步／分鐘",
+            va="center",
+            ha="left",
+            fontsize=ct["tick_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+    reference = rep.reference_cadence_steps_min
+    ax.axvline(reference, color=PALETTE["accent"], linestyle="--", linewidth=1.6, zorder=3)
+    ax.text(
+        reference + 1.8,
+        count - 0.22,
+        f"Xsens 參考值 {reference:.2f} 步／分鐘",
+        color=PALETTE["accent"],
+        va="top",
+        ha="left",
+        fontsize=ct["annotation_pt"],
+        fontweight="bold",
+    )
+    ax.text(
+        292.0,
+        -0.55,
+        f"模型間差距 {rep.cadence_range_steps_min:.2f} 步／分鐘",
+        color=PALETTE["ink_muted"],
+        va="center",
+        ha="right",
+        fontsize=ct["annotation_pt"],
+    )
+    ax.set_yticks(
+        np.arange(count, dtype=float),
+        [_model_display(model) for model in reversed(rep.models)],
+    )
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0.0, 300.0)
+    ax.set_ylim(-0.78, count - 0.15)
+    ax.set_xticks([0, 50, 100, 150, 200, 250])
+    ax.set_xlabel("步頻（步／分鐘）")
+    ax.set_title(
+        "同一段步態影片：三個姿勢估計模型的步頻比較",
+        loc="left",
+        pad=14,
+    )
+    _save(fig, path, type_map=ct, left=0.145, right=0.985, top=0.875, bottom=0.19)
+
+
+def _render_subject_errors(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    method = _method(report.methods, "P2")
+    rows = sorted(method.subject_errors, key=lambda row: row.abs_error_steps_min)
+    if not rows:
+        raise StageError("visuals", "subject error chart needs participant rows")
+    fig, ax = _new_fig(type_map=ct)
+    y = np.arange(len(rows), dtype=float)
+    mean_error = sum(row.abs_error_steps_min for row in rows) / len(rows)
+    worst = rows[-1]
+    for index, row in enumerate(rows):
+        is_worst = row is worst
+        color = PALETTE["accent"] if is_worst else PALETTE["primary"]
+        ax.hlines(index, 0.0, row.abs_error_steps_min, color=color, linewidth=2.0, alpha=0.5)
+        ax.scatter(row.abs_error_steps_min, index, color=color, s=70, zorder=3)
+        ax.text(
+            row.abs_error_steps_min + 0.09,
+            index,
+            f"{row.abs_error_steps_min:.2f}",
+            va="center",
+            ha="left",
+            fontsize=ct["tick_pt"],
+            fontweight="bold" if is_worst else "normal",
+            color=color if is_worst else PALETTE["ink"],
+        )
+    ax.axvline(mean_error, color=PALETTE["ink_muted"], linestyle="--", linewidth=1.2)
+    ax.text(
+        mean_error + 0.06,
+        len(rows) + 0.15,
+        f"平均 {mean_error:.2f} 步／分鐘",
+        color=PALETTE["ink_muted"],
+        va="top",
+        ha="left",
+        fontsize=ct["annotation_pt"],
+    )
+    ax.set_yticks(y, [_participant_label(row.participant_id) for row in rows])
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(-0.09, 3.6)
+    ax.set_ylim(-0.65, len(rows) + 0.3)
+    ax.set_xlabel("絕對誤差（步／分鐘）")
+    ax.set_title("本研究方法：逐位參與者的步頻誤差", loc="left", pad=14)
+    _save(fig, path, type_map=ct, left=0.15, right=0.975, top=0.875, bottom=0.19)
+
+
+def _render_calibration_bins(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    bins = report.reliability.bins
+    if not bins:
+        raise StageError("visuals", "calibration bins chart needs reliability bins")
+    x = np.arange(len(bins), dtype=float)
+    medians = np.asarray([item.abs_error_median_steps_min for item in bins], dtype=float)
+    q1 = np.asarray([item.abs_error_q1_steps_min for item in bins], dtype=float)
+    q3 = np.asarray([item.abs_error_q3_steps_min for item in bins], dtype=float)
+    upper = float(max(np.max(q3), np.max(medians))) + 4.0
+    fig, ax = _new_fig(type_map=ct)
+    ax.errorbar(
+        x,
+        medians,
+        yerr=[medians - q1, q3 - medians],
+        fmt="o-",
+        color=PALETTE["primary"],
+        ecolor=PALETTE["primary_mid"],
+        elinewidth=2.2,
+        capsize=7,
+        markersize=8,
+        linewidth=1.5,
+        zorder=3,
+    )
+    for index in range(len(bins)):
+        is_tail = index == len(bins) - 1
+        ax.text(
+            x[index],
+            q3[index] + 0.9,
+            f"{medians[index]:.2f}",
+            ha="center",
+            va="bottom",
+            fontsize=ct["tick_pt"],
+            fontweight="bold" if is_tail else "normal",
+            color=PALETTE["accent"] if is_tail else PALETTE["ink"],
+        )
+    ax.set_xticks(x, [f"第 {item.bin_index + 1} 箱\n樣本 {item.n}" for item in bins])
+    ax.set_xlabel("信心分數分箱（由低到高）")
+    ax.set_ylabel("步頻絕對誤差（步／分鐘）")
+    ax.set_title("依信心分數分箱的步頻誤差中位數與四分位距", loc="left", pad=14)
+    ax.set_ylim(0.0, upper)
+    ax.set_yticks(np.arange(0.0, upper + 0.1, 5.0))
+    tail = bins[-1]
+    ax.text(
+        0.02,
+        0.96,
+        f"最高信心箱誤差中位數 {tail.abs_error_median_steps_min:.2f} 步／分鐘",
+        transform=ax.transAxes,
+        ha="left",
+        va="top",
+        color=PALETTE["accent"],
+        fontsize=ct["annotation_pt"],
+        fontweight="bold",
+    )
+    _save(fig, path, type_map=ct, left=0.10, right=0.98, top=0.875, bottom=0.245)
+
+
+def _percentile_ranks(values: np.ndarray) -> np.ndarray:
+    if values.size < 2:
+        return np.zeros(values.size, dtype=float)
+    order = np.argsort(values, kind="mergesort")
+    ranks = np.empty(values.size, dtype=float)
+    sorted_values = values[order]
+    start = 0
+    while start < values.size:
+        end = start + 1
+        while end < values.size and sorted_values[end] == sorted_values[start]:
+            end += 1
+        ranks[order[start:end]] = (start + end - 1) / 2
+        start = end
+    return ranks / (values.size - 1)
+
+
+def _render_reliability_ranking(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    reliability = report.reliability
+    points = reliability.points
+    if not points:
+        raise StageError("visuals", "reliability ranking needs per-prediction rows")
+    sigma = np.asarray([item.sigma_hat_steps_min for item in points], dtype=float)
+    errors = np.asarray([item.abs_error_steps_min for item in points], dtype=float)
+    sigma_rank = _percentile_ranks(sigma) * 100.0
+    error_rank = _percentile_ranks(errors) * 100.0
+    models = sorted({item.model for item in points}, key=_model_display)
+    fig, ax = _new_fig(type_map=ct)
+    for model in models:
+        mask = np.asarray([item.model == model for item in points])
+        ax.scatter(
+            sigma_rank[mask],
+            error_rank[mask],
+            s=24,
+            alpha=0.62,
+            color=model_color(model),
+            marker=model_marker(model),
+            linewidths=0,
+            label=_model_display(model),
+        )
+    ax.plot([0, 100], [0, 100], color=PALETTE["line"], linestyle="--", linewidth=1.2, zorder=0)
+    ax.text(
+        4.0,
+        96.0,
+        "對角線：排名完全一致",
+        ha="left",
+        va="top",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    ax.text(
+        96.0,
+        4.0,
+        f"整體排序相關係數 {reliability.overall_spearman:.2f}（95% 信賴區間 "
+        f"{reliability.overall_ci_low:.2f}–{reliability.overall_ci_high:.2f}）\n"
+        f"參與者內排序相關係數 {reliability.within_subject_spearman:.2f}",
+        ha="right",
+        va="bottom",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink"],
+        linespacing=1.5,
+        bbox={
+            "facecolor": PALETTE["surface"],
+            "edgecolor": "none",
+            "alpha": 0.88,
+            "pad": 2.0,
+        },
+        zorder=6,
+    )
+    ax.set_xlim(-2.0, 102.0)
+    ax.set_ylim(-2.0, 102.0)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_xlabel("信心分數的排名百分位（0–100）")
+    ax.set_ylabel("實際誤差的排名百分位（0–100）")
+    _fig_title(fig, "信心分數與步頻誤差的排名百分位對照", type_map=ct)
+    ax.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.01),
+        ncol=max(len(models), 1),
+        frameon=False,
+        fontsize=ct["legend_pt"],
+        markerscale=1.8,
+        handletextpad=0.3,
+        columnspacing=1.8,
+        borderaxespad=0.0,
+    )
+    _save(fig, path, type_map=ct, left=0.10, right=0.98, top=0.78, bottom=0.19)
+
+
+def _render_coverage_curve(report: ReportData, path: Path) -> None:
+    coverage = report.coverage
+    points = sorted(coverage.points, key=lambda item: item.coverage)
+    if not points:
+        raise StageError("visuals", "coverage curve needs coverage points")
+    fig, ax = _new_fig()
+    xs = [item.coverage * 100.0 for item in points]
+    ys = [item.p2_mae_steps_min for item in points]
+    ax.plot(
+        xs,
+        ys,
+        color=PALETTE["primary"],
+        marker="o",
+        markersize=7,
+        linewidth=2.0,
+        zorder=3,
+    )
+    placements: tuple[tuple[tuple[int, int], str, str], ...] = (
+        ((-2, 10), "left", "bottom"),
+        ((0, 12), "center", "bottom"),
+        ((0, -24), "center", "top"),
+        ((-4, 12), "right", "bottom"),
+        ((0, 10), "left", "bottom"),
+        ((0, -14), "center", "top"),
+        ((-6, -12), "right", "top"),
+    )
+    for index, item in enumerate(points):
+        is_primary = item.kind == "gate_primary_set"
+        is_all = item.kind == "all_clips"
+        text = (
+            f"{display_label(_COVERAGE_KIND_LABELS, item.kind, kind='coverage kind')}\n"
+            f"保留 {item.n_clips} 個片段\n"
+            f"誤差 {item.p2_mae_steps_min:.2f}"
+        )
+        placement_index = min(index, len(placements) - 1)
+        xytext, ha, va = placements[placement_index]
+        if is_all:
+            xytext, ha, va = (-6, -12), "right", "top"
+        elif is_primary:
+            xytext, ha, va = (0, -14), "center", "top"
+        ax.annotate(
+            text,
+            (xs[index], ys[index]),
+            textcoords="offset points",
+            xytext=xytext,
+            ha=ha,
+            va=va,
+            fontsize=CHART_TYPE["annotation_soft_pt"],
+            color=PALETTE["primary"] if is_primary else PALETTE["ink_muted"],
+            fontweight="bold" if is_primary else "normal",
+            linespacing=1.35,
+            bbox={
+                "facecolor": PALETTE["surface"],
+                "edgecolor": "none",
+                "alpha": 0.88,
+                "pad": 1.2,
+            },
+            zorder=5,
+        )
+    target_x = coverage.target * 100.0
+    ax.axvline(target_x, color=PALETTE["accent"], linestyle="--", linewidth=1.4)
+    ax.text(
+        target_x + 1.2,
+        2.64,
+        f"目標覆蓋率 {coverage.target:.0%}",
+        ha="left",
+        va="top",
+        color=PALETTE["accent"],
+        fontsize=CHART_TYPE["annotation_pt"],
+        fontweight="bold",
+    )
+    actual_x = coverage.actual_coverage * 100.0
+    ax.axvline(actual_x, color=PALETTE["ink_muted"], linestyle=":", linewidth=1.3)
+    ax.text(
+        actual_x - 1.2,
+        2.64,
+        f"實際覆蓋率 {coverage.actual_coverage:.0%}",
+        ha="right",
+        va="top",
+        color=PALETTE["ink_muted"],
+        fontsize=CHART_TYPE["annotation_pt"],
+    )
+    ax.set_xlabel("覆蓋率（保留片段比例，%）")
+    ax.set_ylabel("本研究方法平均絕對誤差（步／分鐘）")
+    ax.set_title("覆蓋率與誤差的取捨：目標未達，且誤差未隨覆蓋率單調改善", loc="left", pad=14)
+    ax.set_xlim(14.0, 106.0)
+    ax.set_ylim(0.25, 2.72)
+    ax.set_xticks([20, 30, 40, 50, 60, 70, 80, 90, 100])
+    ax.set_yticks([0.5, 1.0, 1.5, 2.0, 2.5])
+    ax.grid(axis="x", visible=False)
+    _save(fig, path, left=0.11, right=0.98, top=0.865, bottom=0.15)
+
+
+def _render_transport_dumbbell(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    transport = report.transport
+    participants = sorted(transport.participants, key=lambda item: item.delta_mae_steps_min)
+    if not participants:
+        raise StageError("visuals", "transport dumbbell needs participant rows")
+    fig, ax = _new_fig(type_map=ct)
+    y = np.arange(len(participants), dtype=float)
+    for index, item in enumerate(participants):
+        ax.plot(
+            [item.same_camera_mae_steps_min, item.cross_camera_mae_steps_min],
+            [index - 0.14, index + 0.14],
+            color=PALETTE["line"],
+            linewidth=1.8,
+            zorder=1,
+        )
+    ax.scatter(
+        [item.same_camera_mae_steps_min for item in participants],
+        y - 0.14,
+        color=CAMERA_COLORS["same"],
+        marker="o",
+        s=58,
+        zorder=3,
+    )
+    ax.scatter(
+        [item.cross_camera_mae_steps_min for item in participants],
+        y + 0.14,
+        color=CAMERA_COLORS["cross"],
+        marker="s",
+        s=58,
+        zorder=3,
+    )
+    for index, item in enumerate(participants):
+        ax.text(
+            4.02,
+            index,
+            f"同 {item.same_camera_mae_steps_min:.2f} → 跨 "
+            f"{item.cross_camera_mae_steps_min:.2f}（{_signed(item.delta_mae_steps_min)}）",
+            va="center",
+            ha="left",
+            fontsize=ct["annotation_soft_pt"],
+            color=PALETTE["ink_muted"],
+        )
+    ax.text(
+        4.02,
+        len(participants) - 0.25,
+        "同相機 → 跨相機（差距）",
+        va="bottom",
+        ha="left",
+        fontsize=ct["annotation_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+    )
+    ax.set_yticks(y, [_participant_label(item.participant_id) for item in participants])
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0.0, 6.5)
+    ax.set_ylim(-0.65, len(participants) - 0.05)
+    ax.set_xlabel("參與者層級平均絕對誤差（步／分鐘）")
+    _fig_title(fig, "跨相機移轉不被支持：同相機與跨相機誤差比較", type_map=ct)
+    status = display_label(
+        TRANSPORT_STATUS_LABELS, transport.overall_status, kind="transport status"
+    )
+    fig.text(
+        0.03,
+        0.895,
+        f"整體判定：{status}；排序相關係數 "
+        f"{transport.t1_spearman:.2f}（門檻 {transport.t1_threshold:.2f}）；"
+        f"中位差 {transport.t3_median_delta_mae:.2f} 步／分鐘",
+        ha="left",
+        va="top",
+        fontsize=ct["annotation_soft_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="none",
+            markerfacecolor=CAMERA_COLORS["same"],
+            markeredgecolor=CAMERA_COLORS["same"],
+            markersize=9,
+            label="同相機（圓形）",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="s",
+            linestyle="none",
+            markerfacecolor=CAMERA_COLORS["cross"],
+            markeredgecolor=CAMERA_COLORS["cross"],
+            markersize=9,
+            label="跨相機（方形）",
+        ),
+    ]
+    fig.legend(
+        handles=handles,
+        loc="upper left",
+        bbox_to_anchor=(0.03, 0.842),
+        ncol=2,
+        frameon=False,
+        fontsize=ct["legend_small_pt"],
+        handletextpad=0.3,
+        columnspacing=1.2,
+        borderaxespad=0.0,
+    )
+    _save(fig, path, type_map=ct, left=0.145, right=0.985, top=0.755, bottom=0.205)
+
+
+def _readiness_cells(row: Any) -> tuple[str, str, str, str, str]:
+    dataset = row.dataset
+    if dataset == "TOAGA":
+        return (
+            "TOAGA\n高齡者步態公開資料集",
+            "3 個模型：\nAlphaPose、Detectron、\nOpenPose",
+            "有（Videos.zip）",
+            "Xsens",
+            "可以（透過跨相機\n移轉設計）",
+        )
+    if dataset == "Health&Gait":
+        return (
+            "Health & Gait\n高齡者步態公開資料集",
+            "1 個模型：\nAlphaPose",
+            "沒有，\n只有輪廓影像",
+            "OptoGait",
+            "不可以（有效樣本數\n僅 1，無法估計）",
+        )
+    if dataset == "Future external":
+        return (
+            "未來外部資料集",
+            "至少 2 個模型，\n或彩色影像＋姿勢模型",
+            "未提供模型時\n必須提供",
+            "每個片段\n皆須具備",
+            "待執行（需先接上\n轉接器）",
+        )
+    return (
+        str(dataset),
+        str(row.models),
+        str(row.source_rgb),
+        str(row.reference),
+        str(row.full_scheme_testable),
+    )
+
+
+def _render_readiness_matrix(report: ReportData, path: Path) -> None:
+    fig, ax = _diagram_axes()
+    _fig_title(fig, "資料集就緒矩陣：哪些資料集能檢驗完整分析設計")
+    headers = ("資料集", "姿勢估計模型", "原始彩色影像", "參考標準", "完整方案可測")
+    col_x = (0.45, 2.85, 5.55, 7.35, 8.85)
+    header_y = 5.85
+    ax.add_patch(
+        Rectangle(
+            (0.35, 5.62),
+            11.3,
+            0.56,
+            facecolor=PALETTE["surface_alt"],
+            edgecolor="none",
+            zorder=0,
+        )
+    )
+    for x_pos, label in zip(col_x, headers, strict=True):
+        ax.text(
+            x_pos,
+            header_y,
+            label,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["tick_large_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+    row_tops = (5.48, 3.93, 2.38)
+    row_height = 1.40
+    status_styles = {
+        "可以": (READINESS_COLORS["ready"], "bold"),
+        "不可以": (READINESS_COLORS["blocked"], "bold"),
+        "待執行": (READINESS_COLORS["pending"], "bold"),
+    }
+    for row_index, row in enumerate(report.readiness):
+        top = row_tops[min(row_index, len(row_tops) - 1)]
+        center = top - row_height / 2
+        ax.axhline(top, xmin=0.03, xmax=0.97, color=PALETTE["line"], linewidth=0.9)
+        cells = _readiness_cells(row)
+        for col_index, (x_pos, text) in enumerate(zip(col_x, cells, strict=True)):
+            if col_index == 0:
+                ax.text(
+                    x_pos,
+                    center,
+                    text,
+                    ha="left",
+                    va="center",
+                    fontsize=CHART_TYPE["tick_pt"],
+                    fontweight="bold",
+                    color=PALETTE["ink"],
+                    linespacing=1.4,
+                )
+            elif col_index == 4:
+                prefix = text.split("（", 1)[0]
+                color, weight = status_styles.get(
+                    prefix,
+                    (PALETTE["ink"], "bold"),
+                )
+                ax.text(
+                    x_pos,
+                    center,
+                    text,
+                    ha="left",
+                    va="center",
+                    fontsize=CHART_TYPE["body_medium_pt"],
+                    fontweight=weight,
+                    color=color,
+                    linespacing=1.4,
+                )
+            else:
+                ax.text(
+                    x_pos,
+                    center,
+                    text,
+                    ha="left",
+                    va="center",
+                    fontsize=CHART_TYPE["body_medium_pt"],
+                    color=PALETTE["ink_muted"],
+                    linespacing=1.4,
+                )
+    ax.axhline(2.38, xmin=0.03, xmax=0.97, color=PALETTE["line"], linewidth=0.9)
+    ax.text(
+        0.45,
+        0.72,
+        "Xsens：動作捕捉參考系統；OptoGait：光學步態量測系統；Videos.zip：公開彩色影片檔。",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_before_after_comparison(report: ReportData, path: Path) -> None:
+    fig, ax = _diagram_axes()
+    _fig_title(fig, "提案與期末階段對照：研究問題、資料、方法與結果")
+    p2 = _method(report.methods, "P2")
+    best_model = _method(report.methods, "B3")
+    target_80 = report.calibration.primary.target(0.8)
+    dataset = report.dataset
+    headers = (
+        (2.75, "提案：2026-11-18", PALETTE["ink_muted"]),
+        (6.55, "期末階段：2026-12-05", PALETTE["primary"]),
+    )
+    for x, label, color in headers:
+        ax.text(
+            x,
+            5.55,
+            label,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["panel_title_pt"],
+            fontweight="bold",
+            color=color,
+        )
+    rows = (
+        (
+            "研究問題",
+            "可靠度加權融合\n能不能改善步頻？",
+            "什麼時候可以相信\n這個步頻、什麼時候\n停止報告？",
+        ),
+        (
+            "資料",
+            "TOAGA 與 Health & Gait\n外部前導（僅單模型）",
+            f"TOAGA {dataset.n_participants} 位參與者、"
+            f"{dataset.n_complete_case_clips} 個完整三元組；\n"
+            "Health & Gait 僅作單模型可攜性提醒",
+        ),
+        (
+            "方法",
+            "可靠度加權融合＋光流補位",
+            "精度基準、可靠度、壓力測試、跨相機外推；\n不執行光流補位",
+        ),
+        (
+            "結果",
+            "待三週驗證",
+            f"融合未勝最佳單模型（{p2.mae_steps_min:.2f} 對\n"
+            f"{best_model.mae_steps_min:.2f} 步／分鐘）；"
+            "跨相機外推不被支持；\n"
+            f"80% 區間 {target_80.hits}/{target_80.n_participants} 命中、平均寬度\n"
+            f"{target_80.mean_width_steps_min:.2f} 步／分鐘",
+        ),
+    )
+    centers = (4.72, 3.52, 2.32, 1.12)
+    for index, (label, proposal, closing) in enumerate(rows):
+        center = centers[index]
+        if index:
+            rule_y = center + 0.60
+            ax.plot([0.35, 11.65], [rule_y, rule_y], color=PALETTE["line_soft"], linewidth=0.9)
+        ax.text(
+            0.40,
+            center,
+            label,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["panel_title_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+        ax.text(
+            2.75,
+            center,
+            proposal,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_pt"],
+            color=PALETTE["ink_muted"],
+            linespacing=1.45,
+        )
+        ax.text(
+            6.55,
+            center,
+            closing,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_pt"],
+            color=PALETTE["ink"],
+            linespacing=1.45,
+        )
+    ax.plot([6.15, 6.15], [0.55, 5.35], color=PALETTE["line"], linewidth=1.0)
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_three_act_map(path: Path) -> None:
+    fig, ax = _diagram_axes()
+    _fig_title(fig, "三幕研究設計：從初步發現到可信邊界")
+    acts = (
+        (
+            2.1,
+            "2026-11-18",
+            "第一幕｜初步做法與發現",
+            "三個姿勢模型與融合排名\n可靠度加權假設\n平均誤差與不確定性",
+        ),
+        (
+            6.0,
+            "2026-12-02",
+            "第二幕｜檢視與轉向",
+            "覆蓋率不足與共同失效\n跨相機邊界\n舊提案線封存、不再當結果",
+        ),
+        (
+            9.9,
+            "2026-12-05",
+            "第三幕｜調整後的做法與結果",
+            "參與者層級校準\n80% 區間與寬度取捨\n權重探索（次要分析）",
+        ),
+    )
+    line_y = 4.62
+    ax.plot([0.6, 11.4], [line_y, line_y], color=PALETTE["line"], linewidth=1.6, zorder=1)
+    ax.add_patch(
+        FancyArrowPatch(
+            (10.9, line_y),
+            (11.55, line_y),
+            arrowstyle="-|>",
+            mutation_scale=16,
+            linewidth=1.6,
+            color=PALETTE["ink_muted"],
+            zorder=2,
+        )
+    )
+    for index, (center, date, title, body) in enumerate(acts):
+        is_pivot = index == 1
+        marker_color = PALETTE["accent"] if is_pivot else PALETTE["primary"]
+        ax.scatter(center, line_y, s=90, color=marker_color, zorder=3)
+        ax.text(
+            center,
+            5.55,
+            date,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["tick_medium_pt"],
+            fontweight="bold",
+            color=marker_color,
+        )
+        ax.text(
+            center,
+            5.08,
+            title,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["panel_title_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+        ax.text(
+            center,
+            3.25,
+            body,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["body_strong_pt"],
+            color=PALETTE["ink_muted"],
+            linespacing=1.75,
+        )
+    ax.text(
+        4.05,
+        line_y - 0.34,
+        "轉向前",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    ax.text(
+        7.95,
+        line_y - 0.34,
+        "轉向後",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    ax.text(
+        6.0,
+        0.95,
+        "判定規則事先寫好；結果不如預期也照實報告。",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["body_large_pt"],
+        color=PALETTE["ink"],
+    )
+    ax.text(
+        6.0,
+        0.35,
+        "示意圖，非參與者資料",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_trust_boundary(path: Path) -> None:
+    fig, ax = _diagram_axes()
+    _fig_title(fig, "可信邊界：從點估計到可行動的報告")
+    columns = (
+        (
+            2.0,
+            "點估計",
+            "需要單位、參考值、校準狀態與品質旗標",
+            "步頻（步／分鐘）\n相機視角與缺失覆蓋\n不把低信心當乾淨結果",
+        ),
+        (
+            6.0,
+            "區間",
+            "需要參與者層級校準與不確定性",
+            "80% 與 90% 區間\n命中率與平均寬度一起看\n太寬就明說限制",
+        ),
+        (
+            10.0,
+            "可行動的報告",
+            "條件式陳述、限制與下一步",
+            "說清楚適用場域\n附品質旗標與不確定性\n超出驗證範圍交給人判斷",
+        ),
+    )
+    for center, heading, key, details in columns:
+        ax.text(
+            center,
+            5.05,
+            heading,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["panel_title_medium_pt"],
+            fontweight="bold",
+            color=PALETTE["primary"],
+        )
+        ax.text(
+            center,
+            4.48,
+            key,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["body_medium_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+        ax.text(
+            center,
+            3.55,
+            details,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["body_pt"],
+            color=PALETTE["ink_muted"],
+            linespacing=1.65,
+        )
+    for start, end in ((3.72, 4.28), (7.72, 8.28)):
+        ax.add_patch(
+            FancyArrowPatch(
+                (start, 4.6),
+                (end, 4.6),
+                arrowstyle="-|>",
+                mutation_scale=16,
+                linewidth=1.8,
+                color=PALETTE["primary_mid"],
+            )
+        )
+    ax.add_patch(
+        FancyArrowPatch(
+            (6.0, 2.95),
+            (6.0, 2.52),
+            arrowstyle="-|>",
+            mutation_scale=16,
+            linewidth=1.8,
+            color=PALETTE["accent"],
+        )
+    )
+    ax.text(
+        6.18,
+        2.73,
+        "資料不足時",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        color=PALETTE["accent"],
+        fontweight="bold",
+    )
+    _round_box(
+        ax,
+        0.5,
+        1.0,
+        11.0,
+        1.42,
+        face=PALETTE["accent_soft"],
+        edge=PALETTE["accent"],
+        linewidth=1.5,
+    )
+    ax.text(
+        6.0,
+        2.0,
+        "停止報告（寧可不報）",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["panel_title_medium_pt"],
+        fontweight="bold",
+        color=PALETTE["accent"],
+    )
+    ax.text(
+        6.0,
+        1.38,
+        "缺檔、無法校準、超出驗證場域、主張超過證據",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["body_strong_pt"],
+        color=PALETTE["ink"],
+    )
+    ax.text(
+        6.0,
+        0.45,
+        "示意圖，非參與者資料",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_calibration_loo_diagram(path: Path, n_participants: int) -> None:
+    if n_participants < 2:
+        raise StageError("visuals", "leave-one-participant calibration needs at least two")
+    fig, ax = _diagram_axes(height=6.9)
+    _fig_title(fig, "四個研究問題與留一參與者校準（示意）")
+    questions = (
+        ("問題一", "哪個模型\n比較準？"),
+        ("問題二", "信心分數能不能\n預測誤差？"),
+        ("問題三", "換條件、換相機\n還成立嗎？"),
+        ("問題四", "不確定性怎麼變成\n可檢查的區間？"),
+    )
+    chip_y = 5.24
+    chip_height = 1.08
+    gap = 0.15
+    chip_width = (11.2 - gap * 3) / 4.0
+    for index, (label, question) in enumerate(questions):
+        x = 0.4 + index * (chip_width + gap)
+        is_focus = index == 3
+        _round_box(
+            ax,
+            x,
+            chip_y,
+            chip_width,
+            chip_height,
+            face=PALETTE["primary_soft"] if is_focus else PALETTE["surface"],
+            edge=PALETTE["primary"] if is_focus else PALETTE["line"],
+            linewidth=1.8 if is_focus else 1.0,
+        )
+        ax.text(
+            x + chip_width / 2,
+            chip_y + chip_height / 2,
+            f"{label}\n{question}",
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["annotation_pt"],
+            fontweight="bold" if is_focus else "normal",
+            color=PALETTE["ink"],
+            linespacing=1.3,
+        )
+    box_y = 4.03
+    box_height = 0.78
+    box_gap = 0.08
+    box_width = (11.2 - box_gap * (n_participants - 1)) / n_participants
+    held_out = min(3, n_participants - 1)
+    for index in range(n_participants):
+        x = 0.4 + index * (box_width + box_gap)
+        is_held_out = index == held_out
+        _round_box(
+            ax,
+            x,
+            box_y,
+            box_width,
+            box_height,
+            face=PALETTE["surface"] if is_held_out else PALETTE["surface_alt"],
+            edge=PALETTE["accent"] if is_held_out else PALETTE["line"],
+            linewidth=2.0 if is_held_out else 1.0,
+            hatch="///" if is_held_out else None,
+        )
+        ax.text(
+            x + box_width / 2,
+            box_y + box_height / 2,
+            f"參與者\n{index + 1:02d}",
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["annotation_tiny_pt"],
+            fontweight="bold" if is_held_out else "normal",
+            color=PALETTE["ink"],
+            linespacing=1.25,
+        )
+    held_x = 0.4 + held_out * (box_width + box_gap) + box_width / 2
+    ax.text(
+        held_x,
+        box_y + box_height + 0.24,
+        "留出者",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        fontweight="bold",
+        color=PALETTE["accent"],
+    )
+    ax.text(
+        2.15,
+        3.45,
+        f"{n_participants} 位參與者輪流留出；其餘 {n_participants - 1} 位提供留一殘差。",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["body_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    flow_y = 1.32
+    flow_height = 1.55
+    boxes = (
+        (0.4, 2.8, f"其餘 {n_participants - 1} 位參與者", "提供留一殘差\n（每次少一位）"),
+        (3.75, 2.8, "決定區間寬度", "依 80% 目標\n取殘差分位數"),
+        (
+            7.1,
+            4.5,
+            "套用到留出者",
+            "檢查參考步頻是否落在區間內\n覆蓋＝命中，未覆蓋＝未命中",
+        ),
+    )
+    for x, width, title, body in boxes:
+        _round_box(
+            ax,
+            x,
+            flow_y,
+            width,
+            flow_height,
+            face=PALETTE["surface"],
+            edge=PALETTE["primary_mid"],
+            linewidth=1.5,
+        )
+        ax.text(
+            x + width / 2,
+            flow_y + flow_height - 0.45,
+            title,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["body_strong_pt"],
+            fontweight="bold",
+            color=PALETTE["primary"],
+        )
+        ax.text(
+            x + width / 2,
+            flow_y + 0.52,
+            body,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["annotation_medium_pt"],
+            color=PALETTE["ink"],
+            linespacing=1.45,
+        )
+    for start, end in ((3.24, 3.7), (6.59, 7.05)):
+        ax.add_patch(
+            FancyArrowPatch(
+                (start, flow_y + flow_height / 2),
+                (end, flow_y + flow_height / 2),
+                arrowstyle="-|>",
+                mutation_scale=15,
+                linewidth=1.6,
+                color=PALETTE["primary_mid"],
+            )
+        )
+    ax.add_patch(
+        FancyArrowPatch(
+            (1.8, 3.95),
+            (1.8, flow_y + flow_height + 0.12),
+            arrowstyle="-|>",
+            mutation_scale=14,
+            linewidth=1.4,
+            color=PALETTE["primary_mid"],
+        )
+    )
+    ax.text(
+        6.0,
+        0.5,
+        "示意圖，非參與者資料；區間寬度只由留出者以外的殘差決定。",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_calibration_intervals_80(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    target = report.calibration.primary.target(0.8)
+    rows = sorted(target.intervals, key=lambda item: item.estimated_cadence_steps_min)
+    if not rows:
+        raise StageError("visuals", "calibration interval chart needs intervals")
+    fig, ax = _new_fig(type_map=ct)
+    for index, item in enumerate(rows):
+        color = OUTCOME_COLORS["hit"] if item.covered else OUTCOME_COLORS["miss"]
+        ax.plot(
+            [item.low_steps_min, item.high_steps_min],
+            [index, index],
+            color=color,
+            linewidth=4.4,
+            solid_capstyle="round",
+            zorder=1,
+        )
+        ax.plot(
+            [item.reference_cadence_steps_min, item.reference_cadence_steps_min],
+            [index - 0.26, index + 0.26],
+            color=PALETTE["ink"],
+            linewidth=1.8,
+            zorder=2,
+        )
+        ax.scatter(
+            item.estimated_cadence_steps_min,
+            index,
+            marker="o" if item.covered else "s",
+            s=72,
+            facecolors=PALETTE["surface"],
+            edgecolors=color,
+            linewidths=2.0,
+            zorder=3,
+        )
+        outcome = "命中" if item.covered else "未命中"
+        ax.text(
+            121.5,
+            index,
+            f"{outcome}（寬度 {item.width_steps_min:.2f}）",
+            va="center",
+            ha="left",
+            fontsize=ct["annotation_pt"],
+            fontweight="bold",
+            color=color,
+        )
+    ax.text(
+        121.5,
+        len(rows) - 0.2,
+        "結果（區間寬度）",
+        va="bottom",
+        ha="left",
+        fontsize=ct["annotation_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+    )
+    ax.set_yticks(
+        np.arange(len(rows), dtype=float),
+        [_participant_label(item.participant_id) for item in rows],
+    )
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(74.0, 142.0)
+    ax.set_ylim(-0.65, len(rows) - 0.05)
+    ax.set_xticks([80, 90, 100, 110, 120])
+    ax.set_xlabel("步頻（步／分鐘）")
+    handles = [
+        Line2D([0], [0], color=OUTCOME_COLORS["hit"], linewidth=4.0, label="命中"),
+        Line2D([0], [0], color=OUTCOME_COLORS["miss"], linewidth=4.0, label="未命中"),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="none",
+            markerfacecolor=PALETTE["surface"],
+            markeredgecolor=PALETTE["ink_muted"],
+            markersize=9,
+            label="點估計",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="|",
+            linestyle="none",
+            color=PALETTE["ink"],
+            markersize=12,
+            markeredgewidth=2.0,
+            label="參考步頻",
+        ),
+    ]
+    ax.legend(
+        handles=handles,
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.012),
+        ncol=4,
+        frameon=False,
+        fontsize=ct["legend_small_pt"],
+        handletextpad=0.4,
+        columnspacing=1.4,
+        borderaxespad=0.0,
+    )
+    title = (
+        f"80% 校準：{target.hits}/{target.n_participants} 命中、"
+        f"平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘"
+    )
+    _fig_title(fig, title, type_map=ct)
+    _save(fig, path, type_map=ct, left=0.145, right=0.985, top=0.815, bottom=0.20)
+
+
+def _render_calibration_per_participant(report: ReportData, path: Path) -> None:
+    target = report.calibration.primary.target(0.8)
+    rows = sorted(target.intervals, key=lambda item: item.abs_error_steps_min)
+    if not rows:
+        raise StageError("visuals", "per-participant calibration chart needs intervals")
+    fig, axes = _new_grid(1, 2, sharey=True)
+    fig.subplots_adjust(wspace=0.35)
+    left_ax, right_ax = axes
+    y = np.arange(len(rows), dtype=float)
+    colors = [OUTCOME_COLORS["hit"] if item.covered else OUTCOME_COLORS["miss"] for item in rows]
+    left_ax.barh(
+        y, [item.abs_error_steps_min for item in rows], height=0.55, color=colors, alpha=0.9
+    )
+    right_ax.barh(
+        y,
+        [item.width_steps_min for item in rows],
+        height=0.55,
+        color=colors,
+        alpha=0.65,
+    )
+    for index, item in enumerate(rows):
+        left_ax.text(
+            item.abs_error_steps_min + 0.07,
+            index,
+            f"{item.abs_error_steps_min:.2f}",
+            va="center",
+            ha="left",
+            fontsize=CHART_TYPE["annotation_pt"],
+            color=PALETTE["ink"],
+        )
+        right_ax.text(
+            item.width_steps_min + 0.10,
+            index,
+            f"{item.width_steps_min:.2f}",
+            va="center",
+            ha="left",
+            fontsize=CHART_TYPE["annotation_pt"],
+            color=PALETTE["ink"],
+        )
+    left_ax.set_yticks(
+        y,
+        [
+            f"{_participant_label(item.participant_id)}（{'命中' if item.covered else '未命中'}）"
+            for item in rows
+        ],
+    )
+    left_ax.tick_params(axis="y", length=0, labelsize=CHART_TYPE["tick_soft_pt"])
+    left_ax.grid(axis="y", visible=False)
+    right_ax.grid(axis="y", visible=False)
+    left_ax.set_xlim(0.0, 3.7)
+    right_ax.set_xlim(0.0, 7.2)
+    left_ax.set_xlabel("絕對誤差（步／分鐘）")
+    right_ax.set_xlabel("區間寬度（步／分鐘）")
+    left_ax.set_title(
+        "絕對誤差（依誤差排序）", loc="left", pad=12, fontsize=CHART_TYPE["panel_title_pt"]
+    )
+    right_ax.set_title(
+        "區間寬度（依誤差排序）", loc="left", pad=12, fontsize=CHART_TYPE["panel_title_pt"]
+    )
+    _fig_title(
+        fig,
+        f"80% 逐位參與者誤差與區間寬度（命中 {target.hits}／{target.n_participants}）",
+    )
+    _save(fig, path, left=0.225, right=0.985, top=0.845, bottom=0.145)
+
+
+def _render_calibration_tradeoff(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    primary = report.calibration.primary
+    target_80 = primary.target(0.8)
+    target_90 = primary.target(0.9)
+    fig, ax = _new_fig(type_map=ct)
+    limit_80 = target_80.decision.max_mean_width_steps_min
+    limit_90 = target_90.decision.max_mean_width_steps_min
+    for level in (0.8, 0.9):
+        ax.axvline(level, color=PALETTE["line_soft"], linestyle=":", linewidth=1.3, zorder=0)
+        ax.text(
+            level,
+            9.24,
+            f"{int(level * 100)}% 目標",
+            ha="center",
+            va="top",
+            fontsize=ct["annotation_small_pt"],
+            color=PALETTE["ink_muted"],
+            zorder=4,
+        )
+    limit_rows = (
+        (limit_80, target_80, "80% 寬度上限"),
+        (limit_90, target_90, "90% 寬度上限"),
+    )
+    limit_colors = {0.8: PALETTE["primary"], 0.9: PALETTE["ink_muted"]}
+    for limit, target, label in limit_rows:
+        color = limit_colors[target.coverage_target]
+        ax.axhline(limit, color=color, linestyle="--", linewidth=1.4, zorder=1)
+        ax.text(
+            0.405,
+            limit + 0.08,
+            f"{label} {limit:.2f}",
+            color=color,
+            va="bottom",
+            ha="left",
+            fontsize=ct["annotation_small_pt"],
+            fontweight="bold",
+            bbox={
+                "facecolor": PALETTE["surface"],
+                "edgecolor": "none",
+                "alpha": 0.88,
+                "pad": 0.6,
+            },
+            zorder=6,
+        )
+    placements = (
+        (target_80, PALETTE["primary"], "o", (0.56, 6.85)),
+        (target_90, PALETTE["ink"], "s", (0.985, 7.35)),
+    )
+    for target, color, marker, text_xy in placements:
+        xerr = [
+            [target.coverage - target.coverage_ci_low],
+            [target.coverage_ci_high - target.coverage],
+        ]
+        yerr = [
+            [target.mean_width_steps_min - target.width_ci_low],
+            [target.width_ci_high - target.mean_width_steps_min],
+        ]
+        ax.errorbar(
+            target.coverage,
+            target.mean_width_steps_min,
+            xerr=xerr,
+            yerr=yerr,
+            fmt=marker,
+            color=color,
+            markersize=9,
+            ecolor=color,
+            elinewidth=1.8,
+            capsize=5,
+            zorder=3,
+        )
+        percent = int(round(target.coverage_target * 100))
+        ax.annotate(
+            f"{percent}%：{target.hits}/{target.n_participants} 命中\n"
+            f"{target.mean_width_steps_min:.2f} 步／分鐘",
+            xy=(target.coverage, target.mean_width_steps_min),
+            xytext=text_xy,
+            ha="right" if target is target_90 else "center",
+            va="bottom",
+            fontsize=ct["annotation_small_pt"],
+            color=color,
+            fontweight="bold",
+            arrowprops={"arrowstyle": "-", "color": color, "linewidth": 1.0},
+            bbox={
+                "facecolor": PALETTE["surface"],
+                "edgecolor": "none",
+                "alpha": 0.82,
+                "pad": 1.0,
+            },
+            zorder=5,
+        )
+    label_80 = CALIBRATION_STATUS_LABELS.get(target_80.decision.status, target_80.decision.status)
+    label_90 = CALIBRATION_STATUS_LABELS.get(target_90.decision.status, target_90.decision.status)
+    ax.text(
+        0.02,
+        0.045,
+        f"80% 判定：{label_80}\n"
+        f"平均寬度 {target_80.mean_width_steps_min:.2f} "
+        f"{'高於' if target_80.mean_width_steps_min > limit_80 else '未高於'}上限 "
+        f"{limit_80:.2f}\n覆蓋率 {target_80.coverage * 100:.1f}%",
+        transform=ax.transAxes,
+        ha="left",
+        va="bottom",
+        fontsize=ct["annotation_small_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+        linespacing=1.35,
+    )
+    ax.text(
+        0.54,
+        0.045,
+        f"90% 判定：{label_90}\n"
+        f"平均寬度 {target_90.mean_width_steps_min:.2f} "
+        f"{'高於' if target_90.mean_width_steps_min > limit_90 else '低於'}上限 "
+        f"{limit_90:.2f}\n覆蓋率 {target_90.coverage * 100:.1f}%",
+        transform=ax.transAxes,
+        ha="left",
+        va="bottom",
+        fontsize=ct["annotation_small_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+        linespacing=1.35,
+    )
+    ax.set_xlim(0.4, 1.05)
+    ax.set_ylim(0.0, 9.4)
+    ax.set_xticks(
+        [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+        ["40%", "50%", "60%", "70%", "80%", "90%", "100%"],
+    )
+    ax.set_yticks([0, 2, 4, 6, 8])
+    ax.set_xlabel("實際覆蓋率（誤差線為 95% 信賴區間）")
+    ax.set_ylabel("平均區間寬度（步／分鐘）")
+    ax.set_title("80% 與 90% 的覆蓋率與區間寬度取捨", loc="left", pad=14)
+    _save(fig, path, type_map=ct, left=0.14, right=0.965, top=0.865, bottom=0.21)
+
+
+def _render_weight_simplex_grid(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    weights = report.weights
+    surface = weights.surface
+    if not surface:
+        raise StageError("visuals", "weight simplex grid needs surface points")
+    height = math.sqrt(3.0) / 2.0
+
+    def ternary(alphapose: float, detectron: float, openpose: float) -> tuple[float, float]:
+        return detectron + 0.5 * openpose, height * openpose
+
+    points = [ternary(item.alphapose, item.detectron, item.openpose) for item in surface]
+    xs = [point[0] for point in points]
+    ys = [point[1] for point in points]
+    errors = [item.mean_abs_error_steps_min for item in surface]
+    fig, ax = _new_fig(type_map=ct)
+    fig.subplots_adjust(left=0.05, right=0.80, top=0.745, bottom=0.07)
+    ax.plot(
+        [0.0, 1.0, 0.5, 0.0],
+        [0.0, 0.0, height, 0.0],
+        color=PALETTE["line"],
+        linewidth=1.6,
+        zorder=1,
+    )
+    scatter = ax.scatter(
+        xs,
+        ys,
+        c=errors,
+        cmap="gait_blue",
+        s=34,
+        edgecolors=PALETTE["surface"],
+        linewidths=0.3,
+        zorder=2,
+    )
+    colorbar = fig.colorbar(scatter, ax=ax, fraction=0.045, pad=0.02)
+    colorbar.set_label("平均絕對誤差（步／分鐘）", fontsize=ct["annotation_medium_pt"])
+    colorbar.ax.tick_params(labelsize=ct["tick_small_pt"])
+    colorbar.outline.set_edgecolor(PALETTE["line"])
+    selected = weights.full_sample_weights
+    selected_xy = ternary(selected.alphapose, selected.detectron, selected.openpose)
+    selected_error = min(
+        surface,
+        key=lambda item: (
+            abs(item.alphapose - selected.alphapose)
+            + abs(item.detectron - selected.detectron)
+            + abs(item.openpose - selected.openpose)
+        ),
+    ).mean_abs_error_steps_min
+    best = min(surface, key=lambda item: item.mean_abs_error_steps_min)
+    same_as_best = (
+        math.isclose(best.alphapose, selected.alphapose, abs_tol=1e-9)
+        and math.isclose(best.detectron, selected.detectron, abs_tol=1e-9)
+        and math.isclose(best.openpose, selected.openpose, abs_tol=1e-9)
+    )
+    ax.scatter(
+        [selected_xy[0]],
+        [selected_xy[1]],
+        marker="*",
+        s=280,
+        color=PALETTE["accent"],
+        edgecolors=PALETTE["surface"],
+        linewidths=1.2,
+        zorder=4,
+    )
+    selection_label = (
+        f"紅色星號：全樣本選中 AlphaPose {selected.alphapose:.1f}、Detectron "
+        f"{selected.detectron:.1f}、OpenPose {selected.openpose:.1f}\n"
+        f"表面誤差 {selected_error:.2f} 步／分鐘"
+    )
+    if same_as_best:
+        selection_label += "（亦為表面最低點）"
+    else:
+        best_xy = ternary(best.alphapose, best.detectron, best.openpose)
+        ax.scatter(
+            [best_xy[0]],
+            [best_xy[1]],
+            marker="o",
+            s=240,
+            facecolors="none",
+            edgecolors=PALETTE["ink"],
+            linewidths=1.6,
+            zorder=4,
+        )
+        selection_label += f"；表面最低點 {best.mean_abs_error_steps_min:.2f} 步／分鐘"
+    fig.text(
+        0.04,
+        0.895,
+        selection_label,
+        ha="left",
+        va="top",
+        fontsize=ct["annotation_medium_pt"],
+        color=PALETTE["ink"],
+        linespacing=1.3,
+    )
+    ax.text(
+        0.0,
+        -0.055,
+        "AlphaPose 1.0",
+        ha="center",
+        va="top",
+        fontsize=ct["annotation_medium_pt"],
+        color=PALETTE["ink"],
+    )
+    ax.text(
+        1.0,
+        -0.055,
+        "Detectron 1.0",
+        ha="center",
+        va="top",
+        fontsize=ct["annotation_medium_pt"],
+        color=PALETTE["ink"],
+    )
+    ax.text(
+        0.5,
+        height + 0.03,
+        "OpenPose 1.0",
+        ha="center",
+        va="bottom",
+        fontsize=ct["annotation_medium_pt"],
+        color=PALETTE["ink"],
+    )
+    ax.set_xlim(-0.28, 1.28)
+    ax.set_ylim(-0.16, 1.0)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    _fig_title(fig, f"三模型權重搜尋：{len(surface)} 點格子搜尋誤差表面", type_map=ct)
+    _save(fig, path, type_map=ct, adjust=False)
+
+
+def _render_weight_oof_comparison(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    oof = sorted(report.weights.oof, key=lambda item: item.detectron_abs_error_steps_min)
+    if not oof:
+        raise StageError("visuals", "weight OOF comparison needs per-participant rows")
+    fig, ax = _new_fig(type_map=ct)
+    y = np.arange(len(oof), dtype=float)
+    for index, item in enumerate(oof):
+        values = (
+            item.detectron_abs_error_steps_min,
+            item.grid_abs_error_steps_min,
+            item.genetic_abs_error_steps_min,
+        )
+        ax.plot(
+            [min(values), max(values)],
+            [index, index],
+            color=PALETTE["line_soft"],
+            linewidth=2.2,
+            zorder=1,
+        )
+    ax.scatter(
+        [item.detectron_abs_error_steps_min for item in oof],
+        y + 0.13,
+        marker=model_marker("Detectron"),
+        color=model_color("Detectron"),
+        s=62,
+        zorder=3,
+    )
+    ax.scatter(
+        [item.grid_abs_error_steps_min for item in oof],
+        y,
+        marker="o",
+        color=PALETTE["primary"],
+        s=66,
+        zorder=3,
+    )
+    ax.scatter(
+        [item.genetic_abs_error_steps_min for item in oof],
+        y - 0.13,
+        marker="^",
+        color=PALETTE["ink_muted"],
+        s=68,
+        zorder=3,
+    )
+    for index, item in enumerate(oof):
+        ax.text(
+            3.72,
+            index,
+            f"{item.detectron_abs_error_steps_min:.2f} ／ "
+            f"{item.grid_abs_error_steps_min:.2f} ／ "
+            f"{item.genetic_abs_error_steps_min:.2f}",
+            va="center",
+            ha="left",
+            fontsize=ct["annotation_soft_pt"],
+            color=PALETTE["ink_muted"],
+        )
+    ax.text(
+        3.72,
+        len(oof) - 0.08,
+        "Detectron／格子／基因",
+        va="bottom",
+        ha="left",
+        fontsize=ct["annotation_soft_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+    )
+    detectron_mean = sum(item.detectron_abs_error_steps_min for item in oof) / len(oof)
+    grid_mean = sum(item.grid_abs_error_steps_min for item in oof) / len(oof)
+    genetic_mean = sum(item.genetic_abs_error_steps_min for item in oof) / len(oof)
+    ax.set_yticks(y, [_participant_label(item.participant_id) for item in oof])
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0.0, 6.6)
+    ax.set_ylim(-0.65, len(oof) + 0.35)
+    ax.set_xticks([0, 1, 2, 3])
+    ax.set_xlabel("樣本外絕對誤差（步／分鐘）")
+    _fig_title(fig, "逐位參與者樣本外誤差：三種方法比較", type_map=ct)
+    fig.text(
+        0.04,
+        0.895,
+        f"平均：Detectron {detectron_mean:.2f}、格子搜尋 {grid_mean:.2f}、"
+        f"基因演算法 {genetic_mean:.2f} 步／分鐘",
+        ha="left",
+        va="top",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="s",
+            linestyle="none",
+            markerfacecolor=model_color("Detectron"),
+            markeredgecolor=model_color("Detectron"),
+            markersize=9,
+            label="Detectron",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="none",
+            markerfacecolor=PALETTE["primary"],
+            markeredgecolor=PALETTE["primary"],
+            markersize=9,
+            label="格子搜尋",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="^",
+            linestyle="none",
+            markerfacecolor=PALETTE["ink_muted"],
+            markeredgecolor=PALETTE["ink_muted"],
+            markersize=9,
+            label="基因演算法",
+        ),
+    ]
+    ax.legend(
+        handles=handles,
+        loc="upper left",
+        frameon=True,
+        facecolor=PALETTE["surface"],
+        edgecolor=PALETTE["line_soft"],
+        framealpha=0.92,
+        fontsize=ct["legend_small_pt"],
+        handletextpad=0.3,
+        borderaxespad=0.2,
+        labelspacing=0.25,
+    )
+    _save(fig, path, type_map=ct, left=0.145, right=0.985, top=0.825, bottom=0.20)
+
+
+def _render_cover_camera_view(path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    fig, ax = _diagram_axes(height=6.2, type_map=ct)
+    _fig_title(fig, "相機視角示意：側面與正面看到不同的步態參數", type_map=ct)
+    ax.plot([6.0, 6.0], [0.65, 5.25], color=PALETTE["line_soft"], linewidth=1.0)
+    ax.text(
+        0.55,
+        5.74,
+        "側面（矢狀面）",
+        ha="left",
+        va="center",
+        fontsize=ct["panel_title_pt"],
+        fontweight="bold",
+        color=PALETTE["primary"],
+    )
+    ax.text(
+        6.35,
+        5.74,
+        "正面（冠狀面）",
+        ha="left",
+        va="center",
+        fontsize=ct["panel_title_pt"],
+        fontweight="bold",
+        color=PALETTE["primary"],
+    )
+    # 左面板：側面（矢狀面）視角。
+    ax.plot([0.55, 5.55], [1.15, 1.15], color=PALETTE["ink_muted"], linewidth=1.6)
+    ax.add_patch(
+        Rectangle(
+            (0.8, 2.85),
+            0.95,
+            0.62,
+            facecolor=PALETTE["surface_alt"],
+            edgecolor=PALETTE["ink"],
+            linewidth=1.5,
+            zorder=2,
+        )
+    )
+    ax.add_patch(
+        Ellipse((1.82, 3.16), 0.22, 0.42, facecolor=PALETTE["ink"], edgecolor=PALETTE["ink"])
+    )
+    ax.text(
+        1.27,
+        3.66,
+        "相機",
+        ha="center",
+        va="bottom",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    for target_x in (2.0, 5.1):
+        ax.plot(
+            [1.92, target_x],
+            [3.25, 1.2],
+            color=PALETTE["line"],
+            linestyle="--",
+            linewidth=1.0,
+            zorder=0,
+        )
+    footprint_x = (2.4, 3.6, 4.8)
+    sides = ("left", "right", "left")
+    side_labels = ("左", "右", "左")
+    for x_pos, side, text in zip(footprint_x, sides, side_labels, strict=True):
+        ax.add_patch(
+            Ellipse(
+                (x_pos, 1.32),
+                0.72,
+                0.24,
+                facecolor=SIDE_COLORS[side],
+                edgecolor=PALETTE["surface"],
+                linewidth=1.2,
+            )
+        )
+        ax.text(
+            x_pos,
+            1.55,
+            text,
+            ha="center",
+            va="bottom",
+            fontsize=ct["annotation_small_pt"],
+            color=PALETTE["ink"],
+        )
+    ax.add_patch(
+        FancyArrowPatch(
+            (2.4, 1.98),
+            (3.6, 1.98),
+            arrowstyle="<->",
+            mutation_scale=12,
+            linewidth=1.4,
+            color=PALETTE["ink"],
+        )
+    )
+    ax.text(
+        3.0,
+        2.10,
+        "步長",
+        ha="center",
+        va="bottom",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink"],
+    )
+    ax.add_patch(
+        FancyArrowPatch(
+            (2.4, 0.84),
+            (4.8, 0.84),
+            arrowstyle="<->",
+            mutation_scale=12,
+            linewidth=1.4,
+            color=PALETTE["ink_muted"],
+        )
+    )
+    ax.text(
+        3.6,
+        0.66,
+        "步幅（同側連續著地）",
+        ha="center",
+        va="top",
+        fontsize=ct["annotation_soft_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    ax.add_patch(
+        FancyArrowPatch(
+            (2.8, 4.5),
+            (4.9, 4.5),
+            arrowstyle="-|>",
+            mutation_scale=16,
+            linewidth=1.8,
+            color=PALETTE["ink_muted"],
+        )
+    )
+    ax.text(
+        3.85,
+        4.66,
+        "行走方向",
+        ha="center",
+        va="bottom",
+        fontsize=ct["annotation_medium_pt"],
+        color=PALETTE["ink"],
+    )
+    # 右面板：正面（冠狀面）視角。
+    ax.plot([6.45, 11.45], [1.5, 1.5], color=PALETTE["ink_muted"], linewidth=1.6)
+    ax.add_patch(
+        Rectangle(
+            (8.55, 4.55),
+            0.9,
+            0.55,
+            facecolor=PALETTE["surface_alt"],
+            edgecolor=PALETTE["ink"],
+            linewidth=1.5,
+            zorder=2,
+        )
+    )
+    ax.add_patch(
+        Ellipse((9.0, 4.5), 0.42, 0.18, facecolor=PALETTE["ink"], edgecolor=PALETTE["ink"])
+    )
+    ax.text(
+        9.0,
+        5.18,
+        "相機",
+        ha="center",
+        va="bottom",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    for start_x, end_x in ((8.62, 7.55), (9.38, 10.45)):
+        ax.plot(
+            [start_x, end_x],
+            [4.5, 1.6],
+            color=PALETTE["line"],
+            linestyle="--",
+            linewidth=1.0,
+            zorder=0,
+        )
+    ax.plot(
+        [9.0, 9.0],
+        [1.5, 4.25],
+        color=PALETTE["line"],
+        linestyle="--",
+        linewidth=1.2,
+        zorder=0,
+    )
+    ax.text(
+        9.08,
+        1.16,
+        "中心線",
+        ha="left",
+        va="bottom",
+        fontsize=ct["annotation_small_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    for x_pos, side, text in ((8.45, "left", "左"), (9.55, "right", "右")):
+        ax.add_patch(
+            Ellipse(
+                (x_pos, 2.25),
+                0.52,
+                0.95,
+                facecolor=SIDE_COLORS[side],
+                edgecolor=PALETTE["surface"],
+                linewidth=1.4,
+            )
+        )
+        ax.text(
+            x_pos,
+            2.25,
+            text,
+            ha="center",
+            va="center",
+            fontsize=ct["body_medium_pt"],
+            fontweight="bold",
+            color=PALETTE["surface"],
+        )
+    ax.add_patch(
+        FancyArrowPatch(
+            (8.45, 2.95),
+            (9.55, 2.95),
+            arrowstyle="<->",
+            mutation_scale=12,
+            linewidth=1.4,
+            color=PALETTE["ink"],
+        )
+    )
+    ax.text(
+        9.0,
+        3.08,
+        "步寬",
+        ha="center",
+        va="bottom",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink"],
+    )
+    ax.add_patch(
+        FancyArrowPatch(
+            (8.5, 3.72),
+            (9.5, 3.72),
+            arrowstyle="<->",
+            mutation_scale=12,
+            linewidth=1.4,
+            color=PALETTE["ink_muted"],
+        )
+    )
+    ax.text(
+        9.0,
+        3.86,
+        "左右搖擺",
+        ha="center",
+        va="bottom",
+        fontsize=ct["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    ax.text(
+        6.95,
+        0.95,
+        "正面量步寬與左右搖擺",
+        ha="left",
+        va="center",
+        fontsize=ct["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    ax.text(
+        6.0,
+        0.1,
+        "抽象示意，無人物；側面與正面的參數不可混用。",
+        ha="center",
+        va="center",
+        fontsize=ct["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_methods_evolution(report: ReportData, path: Path) -> None:
+    fig, ax = _diagram_axes(height=6.6)
+    _fig_title(fig, "方法演進：四層設計與九階段可重現管線")
+    dataset = report.dataset
+    stress = report.stress
+    window = report.window
+    transport = report.transport
+    label_x = 0.4
+    content_x = 2.25
+    content_right = 11.65
+    content_w = content_right - content_x
+    for rule_y in (5.24, 4.04, 2.72):
+        ax.plot(
+            [0.35, content_right],
+            [rule_y, rule_y],
+            color=PALETTE["line_soft"],
+            linewidth=1.0,
+        )
+
+    layer_labels = (
+        (5.8, "第一層\n資料與分析單位"),
+        (4.72, "第二層\n可重現管線"),
+        (3.3, "第三層\n不確定性"),
+        (1.9, "第四層\n邊界檢查"),
+    )
+    for y, label in layer_labels:
+        ax.text(
+            label_x,
+            y,
+            label,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_strong_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+            linespacing=1.45,
+        )
+
+    _round_box(
+        ax,
+        content_x,
+        5.48,
+        content_w,
+        0.64,
+        face=PALETTE["surface"],
+        edge=PALETTE["line"],
+        linewidth=1.0,
+    )
+    ax.text(
+        content_x + 0.2,
+        5.8,
+        f"TOAGA：{dataset.n_participants} 位參與者、"
+        f"{dataset.n_complete_case_clips} 個完整案例片段；"
+        "每位參與者只落在單一分割，測試集於建模前凍結。",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["body_pt"],
+        color=PALETTE["ink"],
+    )
+
+    stages = ("讀取", "解碼", "姿勢", "追蹤", "校準", "切段", "測量", "品質", "報告")
+    stage_gap = 0.24
+    stage_w = (content_w - stage_gap * (len(stages) - 1)) / len(stages)
+    for index, stage in enumerate(stages):
+        x = content_x + index * (stage_w + stage_gap)
+        _round_box(
+            ax,
+            x,
+            4.48,
+            stage_w,
+            0.5,
+            face=PALETTE["primary_soft"] if index in (0, len(stages) - 1) else PALETTE["surface"],
+            edge=PALETTE["line"],
+            linewidth=1.0,
+        )
+        ax.text(
+            x + stage_w / 2,
+            4.73,
+            stage,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["body_strong_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+        if index < len(stages) - 1:
+            ax.text(
+                x + stage_w + stage_gap / 2,
+                4.73,
+                "→",
+                ha="center",
+                va="center",
+                fontsize=CHART_TYPE["annotation_pt"],
+                color=PALETTE["primary_mid"],
+            )
+    ax.text(
+        content_x,
+        4.18,
+        "每階段有型別邊界與中繼資料清單；失敗回報具名錯誤，不默默補值、不默默跳格。",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+
+    uncertainty = ("可靠度模型", "參與者重抽樣", "信賴區間", "共形預測")
+    chip_gap = 0.16
+    chip_w = (content_w - chip_gap * (len(uncertainty) - 1)) / len(uncertainty)
+    for index, item in enumerate(uncertainty):
+        x = content_x + index * (chip_w + chip_gap)
+        _round_box(
+            ax,
+            x,
+            3.0,
+            chip_w,
+            0.62,
+            face=PALETTE["surface"],
+            edge=PALETTE["line"],
+            linewidth=1.0,
+        )
+        ax.text(
+            x + chip_w / 2,
+            3.31,
+            item,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["annotation_medium_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+
+    if window is None:
+        window_detail = "面板停用"
+    elif window.first_satisfying_duration_s is None:
+        window_detail = f"{window.n_conditions} 條件\n無安全短視窗"
+    else:
+        window_detail = (
+            f"{window.n_conditions} 條件\n最短達標 {window.first_satisfying_duration_s:.1f} 秒"
+        )
+    transport_label = display_label(
+        TRANSPORT_STATUS_LABELS, transport.overall_status, kind="transport status"
+    )
+    boundary = (
+        ("壓力測試", f"{stress.n_conditions} 條件\n{stress.n_ranking_changes} 個排名改變"),
+        ("視窗長度", window_detail),
+        ("跨相機外推", f"整體判定\n{transport_label}"),
+        ("外部協定", "失敗即停止\n不補值、不跳格"),
+    )
+    for index, (heading, detail) in enumerate(boundary):
+        x = content_x + index * (chip_w + chip_gap)
+        _round_box(
+            ax,
+            x,
+            1.45,
+            chip_w,
+            0.9,
+            face=PALETTE["surface"],
+            edge=PALETTE["line"],
+            linewidth=1.0,
+        )
+        ax.text(
+            x + chip_w / 2,
+            2.13,
+            heading,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["body_strong_pt"],
+            fontweight="bold",
+            color=PALETTE["primary"],
+        )
+        ax.text(
+            x + chip_w / 2,
+            1.76,
+            detail,
+            ha="center",
+            va="center",
+            fontsize=CHART_TYPE["body_soft_pt"],
+            color=PALETTE["ink_muted"],
+            linespacing=1.3,
+        )
+    ax.text(
+        6.0,
+        0.86,
+        "示意圖（非參與者資料）；每一層結果都能回溯到程式提交、設定與輸入雜湊。",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_positioning_comparison(path: Path) -> None:
+    fig, ax = _diagram_axes()
+    _fig_title(fig, "研究定位：既有基礎與本研究的不同")
+    left_x = 0.45
+    right_x = 6.25
+    ax.text(
+        left_x,
+        5.85,
+        "既有影像步態研究已建立",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["panel_title_pt"],
+        fontweight="bold",
+        color=PALETTE["ink_muted"],
+    )
+    ax.text(
+        right_x,
+        5.85,
+        "本研究的不同",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["panel_title_pt"],
+        fontweight="bold",
+        color=PALETTE["primary"],
+    )
+    ax.plot([left_x, 5.75], [5.5, 5.5], color=PALETTE["line"], linewidth=1.2)
+    ax.plot([right_x, 11.55], [5.5, 5.5], color=PALETTE["primary"], linewidth=1.2)
+
+    existing = ("姿勢模型信心分數", "跨模型比較與共識", "不確定性量化")
+    for index, item in enumerate(existing):
+        y = 4.9 - index * 0.9
+        ax.scatter(0.58, y, s=42, color=PALETTE["ink_muted"], zorder=3)
+        ax.text(
+            0.85,
+            y,
+            item,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_large_pt"],
+            color=PALETTE["ink"],
+        )
+    ax.text(
+        left_x,
+        2.25,
+        "這些概念已存在於影像步態研究；\n本研究不宣稱提出這些概念。",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+        linespacing=1.45,
+    )
+
+    contributions = (
+        "把信心分數、跨模型離散度、缺值率與步態週期性特徵\n組合成可預測步頻誤差的訊號",
+        "以共形預測建立停止報告條件，\n把不確定性變成可檢查的區間",
+        "把可靠度加權、選擇性輸出與區間承諾\n放進同一個評估框架",
+        "負面結果與未執行項目照實保留，\n不宣稱融合或跨相機外推有效",
+    )
+    for index, item in enumerate(contributions):
+        y = 4.95 - index * 1.12
+        ax.scatter(right_x + 0.1, y - 0.1, s=42, color=PALETTE["primary"], zorder=3)
+        ax.text(
+            right_x + 0.38,
+            y,
+            item,
+            ha="left",
+            va="top",
+            fontsize=CHART_TYPE["body_pt"],
+            color=PALETTE["ink"],
+            linespacing=1.45,
+        )
+    ax.text(
+        6.0,
+        0.72,
+        "示意圖（非參與者資料）；定位以既有文獻與方法對照，不宣稱提出新概念。",
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_stress_window_summary(report: ReportData, path: Path) -> None:
+    ct = PAIR_CHART_TYPE
+    stress = report.stress
+    window = report.window
+    conditions = stress.conditions
+    if not conditions:
+        raise StageError("visuals", "stress window summary needs stress conditions")
+    families = [
+        (family, _STRESS_FAMILY_LABELS[family])
+        for family in _STRESS_FAMILY_ORDER
+        if any(item.family == family for item in conditions)
+    ]
+    extras = sorted({item.family for item in conditions} - set(_STRESS_FAMILY_LABELS))
+    families.extend((family, family) for family in extras)
+    fig, axes = _new_grid(1, 2, type_map=ct)
+    fig.subplots_adjust(wspace=0.30)
+    left, right = axes
+    for row_index, (family, _label) in enumerate(families):
+        rows = sorted(
+            (item for item in conditions if item.family == family),
+            key=lambda item: item.p2_mae_steps_min,
+        )
+        values = [item.p2_mae_steps_min for item in rows]
+        left.hlines(
+            row_index,
+            min(values),
+            max(values),
+            color=PALETTE["line"],
+            linewidth=2.2,
+            zorder=1,
+        )
+        offsets = (
+            np.linspace(-0.13, 0.13, len(rows))
+            if len(rows) > 1
+            else np.zeros(len(rows), dtype=float)
+        )
+        for offset, item in zip(offsets, rows, strict=True):
+            changed = item.top_method_changed
+            left.scatter(
+                item.p2_mae_steps_min,
+                row_index + float(offset),
+                marker="D" if changed else "o",
+                s=62 if changed else 44,
+                color=(PALETTE["accent"] if changed else PALETTE["primary"]),
+                edgecolors="none",
+                zorder=3,
+            )
+    left.set_yticks(
+        np.arange(len(families), dtype=float),
+        [label for _family, label in families],
+    )
+    left.invert_yaxis()
+    left.tick_params(axis="y", length=0)
+    left.grid(axis="y", visible=False)
+    left.set_xlim(0.4, 5.5)
+    left.set_xticks([1, 2, 3, 4, 5])
+    left.set_xlabel(
+        "平均絕對誤差（步／分鐘）\n"
+        f"範圍 {stress.p2_mae_min_steps_min:.2f}–"
+        f"{stress.p2_mae_max_steps_min:.2f} 步／分鐘"
+    )
+    left.set_title(f"壓力測試：{stress.n_conditions} 個條件", loc="left", pad=10)
+    left.legend(
+        handles=[
+            Line2D(
+                [0],
+                [0],
+                marker="o",
+                linestyle="none",
+                markerfacecolor=PALETTE["primary"],
+                markeredgecolor=PALETTE["primary"],
+                markersize=8,
+                label="第一名不變",
+            ),
+            Line2D(
+                [0],
+                [0],
+                marker="D",
+                linestyle="none",
+                markerfacecolor=PALETTE["accent"],
+                markeredgecolor=PALETTE["accent"],
+                markersize=8,
+                label="第一名改變",
+            ),
+        ],
+        loc="center right",
+        frameon=False,
+        fontsize=ct["legend_small_pt"],
+        handletextpad=0.3,
+        borderaxespad=0.2,
+    )
+
+    if window is None:
+        right.axis("off")
+        right.set_title("視窗長度：面板停用", loc="left", pad=10)
+        right.text(
+            0.5,
+            0.5,
+            "視窗長度面板停用\n沒有安全視窗結論",
+            transform=right.transAxes,
+            ha="center",
+            va="center",
+            fontsize=ct["body_strong_pt"],
+            color=PALETTE["ink_muted"],
+            linespacing=1.5,
+        )
+    else:
+        if window.first_satisfying_duration_s is None:
+            right_title = "視窗長度：無安全短視窗"
+        else:
+            right_title = f"視窗長度：最短達標 {window.first_satisfying_duration_s:.1f} 秒"
+        right.set_title(right_title, loc="left", pad=10)
+        positions = (
+            ("centered", "置中視窗", PALETTE["primary"], "o"),
+            ("shifted", "位移視窗", PALETTE["ink_muted"], "s"),
+        )
+        centered = None
+        for position, _label, color, marker in positions:
+            condition = next(
+                (item for item in window.conditions if item.position == position),
+                None,
+            )
+            if condition is None:
+                continue
+            if position == "centered":
+                centered = condition
+            checks = sorted(condition.checks, key=lambda item: item.duration_s)
+            xs = [item.duration_s for item in checks]
+            ys = [item.worst_model_mae_steps_min for item in checks]
+            right.plot(xs, ys, color=color, linewidth=1.5, alpha=0.75, zorder=1)
+            right.scatter(xs, ys, color=color, marker=marker, s=58, zorder=3)
+        right.legend(
+            handles=[
+                Line2D(
+                    [0],
+                    [0],
+                    marker=markers,
+                    linestyle="none",
+                    markerfacecolor=colors,
+                    markeredgecolor=colors,
+                    markersize=8,
+                    label=text,
+                )
+                for _pos, text, colors, markers in positions
+            ],
+            loc="lower center",
+            ncol=2,
+            frameon=True,
+            facecolor=PALETTE["surface"],
+            edgecolor="none",
+            framealpha=0.92,
+            fontsize=ct["legend_small_pt"],
+            handletextpad=0.3,
+            columnspacing=1.2,
+        )
+        first = None
+        if centered is not None:
+            first = next(
+                (item for item in centered.checks if item.coverage_complete),
+                None,
+            )
+        tolerance = (
+            centered.tolerance_mae_max_steps_min
+            if centered is not None
+            else window.conditions[0].tolerance_mae_max_steps_min
+        )
+        right.axhline(
+            tolerance,
+            color=PALETTE["accent"],
+            linestyle="--",
+            linewidth=1.4,
+            zorder=2,
+        )
+        right.text(
+            10.7,
+            tolerance + 0.9,
+            f"容許上限 {tolerance:.2f} 步／分鐘",
+            ha="right",
+            va="bottom",
+            fontsize=ct["annotation_pt"],
+            fontweight="bold",
+            color=PALETTE["accent"],
+        )
+        right.set_xlim(2.5, 10.8)
+        right.set_ylim(-5.0, 49.5)
+        right.set_xticks(list(window.durations_s))
+        right.set_yticks([0, 10, 20, 30, 40])
+        right.set_xlabel("視窗長度（秒）")
+        right.set_ylabel("最差模型誤差\n（步／分鐘）")
+        if first is not None:
+            right.scatter(
+                first.duration_s,
+                first.worst_model_mae_steps_min,
+                s=190,
+                facecolors="none",
+                edgecolors=PALETTE["accent"],
+                linewidths=2.0,
+                zorder=4,
+            )
+            right.annotate(
+                f"首個完整覆蓋：{first.duration_s:.1f} 秒\n"
+                f"{first.worst_model_mae_steps_min:.2f} 步／分鐘",
+                xy=(first.duration_s, first.worst_model_mae_steps_min),
+                xytext=(10.5, 42.8),
+                textcoords="data",
+                ha="right",
+                va="top",
+                fontsize=ct["annotation_pt"],
+                color=PALETTE["ink"],
+                linespacing=1.35,
+                bbox={
+                    "facecolor": PALETTE["surface"],
+                    "edgecolor": "none",
+                    "alpha": 0.9,
+                    "pad": 1.8,
+                },
+                arrowprops={
+                    "arrowstyle": "->",
+                    "color": PALETTE["ink_muted"],
+                    "linewidth": 1.3,
+                    "shrinkA": 2,
+                    "shrinkB": 7,
+                },
+                zorder=5,
+            )
+        if window.first_satisfying_duration_s is None:
+            right.text(
+                2.7,
+                47.5,
+                f"{window.n_conditions} 項皆未達門檻",
+                ha="left",
+                va="top",
+                fontsize=ct["annotation_pt"],
+                color=PALETTE["accent"],
+                zorder=5,
+            )
+        else:
+            right.text(
+                0.02,
+                0.97,
+                f"最短達標 {window.first_satisfying_duration_s:.1f} 秒",
+                transform=right.transAxes,
+                ha="left",
+                va="top",
+                fontsize=ct["annotation_pt"],
+                color=PALETTE["accent"],
+                zorder=5,
+            )
+    _save(fig, path, type_map=ct, left=0.13, right=0.985, top=0.865, bottom=0.27)
+
+
+def _render_glossary_panel(path: Path) -> None:
+    fig, ax = _diagram_axes(height=6.8)
+    _fig_title(fig, "名詞釋義：五個常被問到的詞")
+    ax.add_patch(
+        Rectangle(
+            (0.35, 5.48),
+            11.3,
+            0.56,
+            facecolor=PALETTE["surface_alt"],
+            edgecolor="none",
+            zorder=0,
+        )
+    )
+    ax.text(
+        0.5,
+        5.76,
+        "名詞",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["tick_strong_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+    )
+    ax.text(
+        3.2,
+        5.76,
+        "解釋",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["tick_strong_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+    )
+    rows = (
+        ("步頻", "每分鐘步數（步／分鐘），是行動能力直觀的時序測量。"),
+        ("平均絕對誤差", "預測步頻與參考步頻差距的平均（步／分鐘），越小越好。"),
+        ("共形預測", "用過去誤差分布決定區間寬度，讓新個體有指定命中率。"),
+        ("共同失效", "多個模型在同一個片段一起出錯；共識看起來安全，其實不是。"),
+        ("跨相機外推", "只換相機視角，不換資料集與場域；它不是外部驗證。"),
+    )
+    for index, (term, description) in enumerate(rows):
+        center = 4.98 - index * 0.9
+        if index:
+            ax.plot(
+                [0.45, 11.55],
+                [center + 0.45, center + 0.45],
+                color=PALETTE["line_soft"],
+                linewidth=0.9,
+            )
+        ax.text(
+            0.5,
+            center,
+            term,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_large_pt"],
+            fontweight="bold",
+            color=PALETTE["primary"],
+        )
+        ax.text(
+            3.2,
+            center,
+            description,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_medium_pt"],
+            color=PALETTE["ink"],
+        )
+    ax.text(
+        0.5,
+        0.48,
+        "示意圖，非參與者資料",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def synthetic_skeleton_fixture(phase_index: int) -> np.ndarray:
+    """回傳單一步態相位的決定性 14 關節合成姿勢座標。
+
+    座標是手工建構的正規化影像座標，不是真實參與者骨架；只用來說明姿勢
+    結構與步態相位。
+    """
+
+    if phase_index not in (0, 1, 2):
+        raise StageError("visuals", "synthetic skeleton phase must be 0, 1, or 2")
+    swing = (0.0, 1.0, -0.7)[phase_index]
+    return np.array(
+        [
+            [0.50, 0.94],
+            [0.50, 0.70],
+            [0.42, 0.66],
+            [0.38, 0.50],
+            [0.34 + 0.03 * swing, 0.36],
+            [0.58, 0.66],
+            [0.62, 0.50],
+            [0.66 - 0.03 * swing, 0.36],
+            [0.46, 0.46],
+            [0.44 + 0.04 * swing, 0.26],
+            [0.42 + 0.08 * swing, 0.06],
+            [0.54, 0.46],
+            [0.58 - 0.04 * swing, 0.26],
+            [0.62 - 0.08 * swing, 0.06],
+        ]
+    )
+
+
+def _render_synthetic_skeleton(path: Path) -> None:
+    fig, axes = _new_grid(1, 3)
+    phases = ("腳跟著地", "支撐中期", "腳尖離地")
+    ink_bones = ((0, 1), (1, 2), (2, 3), (3, 4), (1, 5), (5, 6), (6, 7), (1, 8), (8, 11), (1, 11))
+    left_bones = ((8, 9), (9, 10))
+    right_bones = ((11, 12), (12, 13))
+    for index, (ax, phase) in enumerate(zip(np.ravel(axes), phases, strict=True)):
+        joints = synthetic_skeleton_fixture(index)
+        for start, end in ink_bones:
+            ax.plot(
+                [joints[start, 0], joints[end, 0]],
+                [joints[start, 1], joints[end, 1]],
+                color=PALETTE["ink"],
+                linewidth=4.0,
+                solid_capstyle="round",
+                zorder=2,
+            )
+        for bone_list, side in ((left_bones, "left"), (right_bones, "right")):
+            for start, end in bone_list:
+                ax.plot(
+                    [joints[start, 0], joints[end, 0]],
+                    [joints[start, 1], joints[end, 1]],
+                    color=SIDE_COLORS[side],
+                    linewidth=4.0,
+                    solid_capstyle="round",
+                    zorder=3,
+                )
+        ax.scatter(joints[0, 0], joints[0, 1], s=180, color=PALETTE["ink"], zorder=4)
+        ink_joints = (1, 2, 3, 4, 5, 6, 7)
+        ax.scatter(
+            joints[list(ink_joints), 0],
+            joints[list(ink_joints), 1],
+            s=20,
+            color=PALETTE["ink"],
+            zorder=5,
+        )
+        ax.scatter(
+            joints[[8, 9, 10], 0],
+            joints[[8, 9, 10], 1],
+            s=28,
+            color=SIDE_COLORS["left"],
+            zorder=5,
+        )
+        ax.scatter(
+            joints[[11, 12, 13], 0],
+            joints[[11, 12, 13], 1],
+            s=28,
+            color=SIDE_COLORS["right"],
+            zorder=5,
+        )
+        ax.plot([0.28, 0.72], [0.02, 0.02], color=PALETTE["line"], linewidth=1.2, zorder=0)
+        ax.set_xlim(0.24, 0.76)
+        ax.set_ylim(-0.04, 1.02)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(
+            phase,
+            fontsize=CHART_TYPE["panel_title_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+            pad=8,
+        )
+    _fig_title(fig, "合成骨架動作相位示意（非參與者資料）")
+    handles = [
+        Line2D([0], [0], color=SIDE_COLORS["left"], linewidth=4.0, label="左腳"),
+        Line2D([0], [0], color=SIDE_COLORS["right"], linewidth=4.0, label="右腳"),
+        Line2D([0], [0], color=PALETTE["ink"], linewidth=4.0, label="軀幹與手臂"),
+    ]
+    fig.legend(
+        handles=handles,
+        loc="upper right",
+        bbox_to_anchor=(0.985, 0.985),
+        ncol=3,
+        frameon=False,
+        fontsize=CHART_TYPE["legend_pt"],
+        handletextpad=0.4,
+        columnspacing=1.6,
+    )
+    _save(fig, path, left=0.04, right=0.98, top=0.84, bottom=0.06)
+
+
+def _render_checklist(report: ReportData, path: Path) -> None:
+    fig, ax = _diagram_axes(height=6.8)
+    _fig_title(fig, f"可信使用檢查表：{len(report.checklist)} 個條件、報告動作與證據等級")
+    headers = ("條件", "報告動作", "證據等級")
+    col_x = (0.5, 4.55, 8.55)
+    ax.add_patch(
+        Rectangle(
+            (0.35, 5.66),
+            11.3,
+            0.62,
+            facecolor=PALETTE["surface_alt"],
+            edgecolor="none",
+            zorder=0,
+        )
+    )
+    for x_pos, label in zip(col_x, headers, strict=True):
+        ax.text(
+            x_pos,
+            5.97,
+            label,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["tick_strong_pt"],
+            fontweight="bold",
+            color=PALETTE["ink"],
+        )
+    action_colors = {
+        "report": QUALITY_COLORS["pass"],
+        "caution": QUALITY_COLORS["caution"],
+        "stop": QUALITY_COLORS["stop"],
+    }
+    rows = report.checklist
+    top = 5.58
+    bottom = 0.72
+    step = (top - bottom) / max(len(rows), 1)
+    for row_index, row in enumerate(rows):
+        center = top - step * (row_index + 0.5)
+        if row_index:
+            separator_y = top - step * row_index
+            ax.plot(
+                [0.45, 11.55],
+                [separator_y, separator_y],
+                color=PALETTE["line_soft"],
+                linewidth=0.9,
+            )
+        condition = display_label(_CHECKLIST_ITEM_LABELS, row.item, kind="checklist item")
+        action = display_label(_CHECKLIST_ACTION_LABELS, row.action, kind="checklist action")
+        grade = display_label(_GRADE_LABELS, row.grade, kind="checklist grade")
+        ax.text(
+            col_x[0],
+            center,
+            condition,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_large_pt"],
+            color=PALETTE["ink"],
+        )
+        ax.text(
+            col_x[1],
+            center,
+            action,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_strong_pt"],
+            fontweight="bold",
+            color=action_colors.get(row.action, PALETTE["ink"]),
+        )
+        ax.text(
+            col_x[2],
+            center,
+            grade,
+            ha="left",
+            va="center",
+            fontsize=CHART_TYPE["body_strong_pt"],
+            color=PALETTE["ink_muted"],
+        )
+    ax.text(
+        0.5,
+        0.36,
+        "報告動作分為可報告（附品質旗標）、謹慎（加註限制）與停止報告；證據等級分為強、中等、弱。",
+        ha="left",
+        va="center",
+        fontsize=CHART_TYPE["annotation_medium_pt"],
+        color=PALETTE["ink_muted"],
+    )
+    _save(fig, path, left=0.02, right=0.98, top=0.88, bottom=0.06)
+
+
+def _render_disabled_panel(path: Path, *, title: str, detail: str) -> None:
+    fig, ax = _new_fig()
+    ax.axis("off")
+    ax.text(
+        0.5,
+        0.58,
+        title,
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["panel_title_large_pt"],
+        fontweight="bold",
+        color=PALETTE["ink"],
+    )
+    ax.text(
+        0.5,
+        0.40,
+        _wrap(detail, 30),
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=CHART_TYPE["body_strong_pt"],
+        color=PALETTE["ink_muted"],
+        linespacing=1.6,
+    )
+    _save(
+        fig,
+        path,
+        left=0.05,
+        right=0.95,
+        top=0.9,
+        bottom=0.1,
+    )
+
+
+def _wrap(value: str, width: int) -> str:
+    return "\n".join(textwrap.wrap(str(value), width=width)) or str(value)
+
+
+def _gate(gates: Sequence[GateRow], code: str) -> GateRow:
+    for gate in gates:
+        if gate.gate == code:
+            return gate
+    raise StageError("visuals", f"report has no gate {code}")
+
+
+def _method(rows: Sequence[MethodRow], method: str) -> MethodRow:
+    for row in rows:
+        if row.method == method:
+            return row
+    raise StageError("visuals", f"report has no method {method}")
+
+
+def _mae_alt(report: ReportData) -> str:
+    deployable = [row for row in report.methods if not row.is_oracle]
+    best = min(deployable, key=lambda row: row.mae_steps_min)
+    worst = max(deployable, key=lambda row: row.mae_steps_min)
+    ours = _method(report.methods, "P2")
+    oracle = max(report.methods, key=lambda row: row.is_oracle)
+    return (
+        f"水平點圖顯示 {len(report.methods)} 種方法的步頻平均絕對誤差與 95% 信賴區間"
+        f"（步／分鐘），樣本為 {ours.n_participants} 位參與者、{ours.n_clips} 個片段。"
+        f"可部署方法中最低為 {_method_label(best.method)} "
+        f"{best.mae_steps_min:.2f}，本研究方法 {ours.mae_steps_min:.2f}，"
+        f"上限參考 {oracle.mae_steps_min:.2f} 不可部署；最高為 "
+        f"{_method_label(worst.method)} {worst.mae_steps_min:.2f} "
+        "步／分鐘。"
+    )
+
+
+def _mae_takeaway(report: ReportData) -> str:
+    deployable = [row for row in report.methods if not row.is_oracle]
+    best = min(deployable, key=lambda row: row.mae_steps_min)
+    worst = max(deployable, key=lambda row: row.mae_steps_min)
+    ours = _method(report.methods, "P2")
+    return (
+        f"可部署方法中 {_method_label(best.method)} 平均絕對誤差最低"
+        f"（{best.mae_steps_min:.2f} 步／分鐘），本研究方法為 {ours.mae_steps_min:.2f} "
+        f"步／分鐘，最高為 {_method_label(worst.method)} "
+        f"{worst.mae_steps_min:.2f}；平均超過預設門檻 1.20 步／分鐘。"
+    )
+
+
+def _model_disagreement_alt(report: ReportData) -> str:
+    clip = report.representative_clip
+    if clip is None:
+        return "代表片段面板停用，因此沒有模型步頻比較圖。"
+    parts = "、".join(
+        f"{_model_display(model)}（姿勢估計模型）{value:.2f}"
+        for model, value in zip(clip.models, clip.cadence_steps_min, strict=True)
+    )
+    return (
+        f"長條圖顯示同一段步態影片在三個姿勢估計模型的步頻：{parts} 步／分鐘；"
+        f"Xsens（動作捕捉參考系統）參考值 "
+        f"{clip.reference_cadence_steps_min:.2f} 步／分鐘，模型間差距 "
+        f"{clip.cadence_range_steps_min:.2f} 步／分鐘。"
+    )
+
+
+def _model_disagreement_takeaway(report: ReportData) -> str:
+    clip = report.representative_clip
+    if clip is None:
+        return "代表片段面板停用，無法比較模型分歧。"
+    return (
+        f"同一段步態影片的模型間差距為 {clip.cadence_range_steps_min:.2f} 步／分鐘；"
+        "模型間一致只是警訊，不證明答案正確。"
+    )
+
+
+def _subject_alt(report: ReportData) -> str:
+    row = _method(report.methods, "P2")
+    worst = max(row.subject_errors, key=lambda item: item.abs_error_steps_min)
+    best = min(row.subject_errors, key=lambda item: item.abs_error_steps_min)
+    return (
+        f"橫向點圖顯示本研究方法在 {len(row.subject_errors)} 位參與者的步頻絕對誤差"
+        f"（步／分鐘）：最高為{_participant_label(worst.participant_id)} 的 "
+        f"{worst.abs_error_steps_min:.2f}，最低為"
+        f"{_participant_label(best.participant_id)} 的 {best.abs_error_steps_min:.2f}。"
+    )
+
+
+def _subject_takeaway(report: ReportData) -> str:
+    row = _method(report.methods, "P2")
+    worst = max(row.subject_errors, key=lambda item: item.abs_error_steps_min)
+    mean_error = sum(item.abs_error_steps_min for item in row.subject_errors) / len(
+        row.subject_errors
+    )
+    return (
+        f"最差為{_participant_label(worst.participant_id)}，誤差 "
+        f"{worst.abs_error_steps_min:.2f} 步／分鐘；逐位平均 "
+        f"{mean_error:.2f} 步／分鐘。"
+    )
+
+
+def _calibration_alt(report: ReportData) -> str:
+    bins = sorted(report.reliability.bins, key=lambda item: item.bin_index)
+    medians = [item.abs_error_median_steps_min for item in bins]
+    worst = max(bins, key=lambda item: item.abs_error_median_steps_min)
+    return (
+        f"折線圖顯示 {sum(item.n for item in bins)} 筆預測在 {len(bins)} 個信心分箱的"
+        f"步頻誤差中位數與四分位距（步／分鐘）；中位誤差介於 "
+        f"{min(medians):.2f}–{max(medians):.2f}，最高為第 "
+        f"{worst.bin_index + 1} 箱的 {worst.abs_error_median_steps_min:.2f} 步／分鐘。"
+    )
+
+
+def _calibration_takeaway(report: ReportData) -> str:
+    bins = sorted(report.reliability.bins, key=lambda item: item.bin_index)
+    largest_sigma = max(bins, key=lambda item: item.sigma_median_steps_min)
+    lower = [item.abs_error_median_steps_min for item in bins if item is not largest_sigma] or [
+        item.abs_error_median_steps_min for item in bins
+    ]
+    return (
+        f"其餘 {len(lower)} 箱的中位誤差介於 {min(lower):.2f}–{max(lower):.2f}，"
+        f"第 {largest_sigma.bin_index + 1} 箱為 "
+        f"{largest_sigma.abs_error_median_steps_min:.2f} 步／分鐘；分箱只用來描述，"
+        "不證明單調校準。"
+    )
+
+
+def _reliability_alt(report: ReportData) -> str:
+    reliability = report.reliability
+    return (
+        f"散點圖顯示 {reliability.n_predictions} 筆樣本外預測的信心分數排名百分位與"
+        f"實際誤差排名百分位，涵蓋 {reliability.n_participants} 位參與者。"
+        f"整體排序相關係數 {reliability.overall_spearman:.2f}（95% 信賴區間 "
+        f"{reliability.overall_ci_low:.2f}–{reliability.overall_ci_high:.2f}），"
+        f"參與者內排序相關係數 {reliability.within_subject_spearman:.2f}（95% 信賴區間 "
+        f"{reliability.within_ci_low:.2f}–{reliability.within_ci_high:.2f}）。"
+    )
+
+
+def _reliability_takeaway(report: ReportData) -> str:
+    reliability = report.reliability
+    verdict = "達到" if reliability.meets_g4 else "未達"
+    return (
+        f"整體排序相關係數 {reliability.overall_spearman:.2f}、參與者內 "
+        f"{reliability.within_subject_spearman:.2f}；預設門檻 "
+        f"{reliability.g4_threshold:.2f}，{verdict}門檻，但整體關聯仍偏弱。"
+    )
+
+
+def _coverage_alt(report: ReportData) -> str:
+    coverage = report.coverage
+    points = sorted(coverage.points, key=lambda item: item.coverage)
+    first = points[0]
+    last = points[-1]
+    primary = next(
+        (item for item in points if item.kind == "gate_primary_set"),
+        points[-1],
+    )
+    return (
+        f"折線圖顯示覆蓋率從 {first.coverage:.0%} 到 {last.coverage:.0%} 時，"
+        f"本研究方法的步頻平均絕對誤差（步／分鐘）：{first.coverage:.0%} 為 "
+        f"{first.p2_mae_steps_min:.2f}，達標主分析集（{primary.coverage:.0%}）為 "
+        f"{primary.p2_mae_steps_min:.2f}，{last.coverage:.0%} 為 "
+        f"{last.p2_mae_steps_min:.2f}；圖中標出 {coverage.target:.0%} 目標與 "
+        f"{coverage.actual_coverage:.0%} 實際覆蓋率。"
+    )
+
+
+def _coverage_takeaway(report: ReportData) -> str:
+    coverage = report.coverage
+    return (
+        f"目標覆蓋率 {coverage.target:.0%} 未達，實際覆蓋率 "
+        f"{coverage.actual_coverage:.0%}（保留 {coverage.retained_clips} 個片段）；"
+        f"達標主分析集 {coverage.primary_clips} 個片段的誤差不能代表 "
+        f"{coverage.target:.0%} 覆蓋率，誤差也未隨覆蓋率單調改善。"
+    )
+
+
+def _stress_window_alt(report: ReportData) -> str:
+    stress = report.stress
+    parts = [
+        f"雙面板圖：左側為 {stress.n_conditions} 個壓力測試條件下本研究方法的步頻"
+        f"平均絕對誤差（步／分鐘），範圍 "
+        f"{stress.p2_mae_min_steps_min:.2f}–{stress.p2_mae_max_steps_min:.2f}；"
+        f"其中 {stress.n_ranking_changes} 個條件的第一名方法改變，菱形標示第一名改變、"
+        "圓點標示第一名不變。"
+    ]
+    window = report.window
+    if window is None:
+        parts.append("右側視窗長度面板停用，沒有安全視窗結論。")
+        return "".join(parts)
+    centered = next(
+        (item for item in window.conditions if item.position == "centered"),
+        None,
+    )
+    tolerance = (
+        centered.tolerance_mae_max_steps_min
+        if centered is not None
+        else window.conditions[0].tolerance_mae_max_steps_min
+    )
+    right = (
+        f"右側為 {window.n_conditions} 個視窗長度條件的置中與位移檢查，"
+        f"容許上限 {tolerance:.2f} 步／分鐘"
+    )
+    if window.first_complete_coverage_duration_s is not None:
+        right += (
+            f"；首個完整覆蓋為 {window.first_complete_coverage_duration_s:.1f} 秒，"
+            f"最差模型誤差 "
+            f"{window.first_complete_coverage_worst_model_mae_steps_min:.2f} 步／分鐘"
+        )
+        if window.first_complete_coverage_worst_paired_mae_steps_min is not None:
+            right += (
+                f"、最差配對誤差 "
+                f"{window.first_complete_coverage_worst_paired_mae_steps_min:.2f} 步／分鐘"
+            )
+    if window.first_satisfying_duration_s is None:
+        right += "；所有條件皆未達門檻，因此沒有安全短視窗。"
+    else:
+        right += f"；最短達標視窗為 {window.first_satisfying_duration_s:.1f} 秒。"
+    parts.append(right)
+    return "".join(parts)
+
+
+def _stress_window_takeaway(report: ReportData) -> str:
+    stress = report.stress
+    window = report.window
+    parts = [
+        f"壓力測試 {stress.n_conditions} 個條件中有 {stress.n_ranking_changes} 個"
+        f"第一名改變，本研究方法誤差介於 "
+        f"{stress.p2_mae_min_steps_min:.2f}–{stress.p2_mae_max_steps_min:.2f} 步／分鐘。"
+    ]
+    if window is None:
+        parts.append("視窗長度面板停用。")
+        return "".join(parts)
+    if window.first_satisfying_duration_s is None:
+        parts.append(f"{window.n_conditions} 個視窗條件皆未達門檻，沒有安全短視窗")
+    else:
+        parts.append(f"最短達標視窗為 {window.first_satisfying_duration_s:.1f} 秒")
+    if window.first_complete_coverage_duration_s is not None:
+        parts.append(
+            f"；首個完整覆蓋為 {window.first_complete_coverage_duration_s:.1f} 秒，"
+            f"最差模型誤差 "
+            f"{window.first_complete_coverage_worst_model_mae_steps_min:.2f} 步／分鐘。"
+        )
+    else:
+        parts.append("。")
+    return "".join(parts)
+
+
+def _methods_evolution_alt(report: ReportData) -> str:
+    dataset = report.dataset
+    stress = report.stress
+    window = report.window
+    transport_label = display_label(
+        TRANSPORT_STATUS_LABELS, report.transport.overall_status, kind="transport status"
+    )
+    if window is None:
+        window_phrase = "視窗長度面板停用"
+    elif window.first_satisfying_duration_s is None:
+        window_phrase = f"視窗長度 {window.n_conditions} 個條件沒有安全短視窗"
+    else:
+        window_phrase = (
+            f"視窗長度 {window.n_conditions} 個條件最短達標 "
+            f"{window.first_satisfying_duration_s:.1f} 秒"
+        )
+    return (
+        "方法演進示意圖（非參與者資料）：由上而下四層依序為資料與分析單位、"
+        "可重現管線、不確定性與邊界檢查。第一層說明 TOAGA 有 "
+        f"{dataset.n_participants} 位參與者與 {dataset.n_complete_case_clips} 個完整案例片段，"
+        "每位參與者只落在單一分割且測試集於建模前凍結。第二層列出讀取、解碼、姿勢、"
+        "追蹤、校準、切段、測量、品質、報告九個階段。第三層包含可靠度模型、"
+        "參與者重抽樣、信賴區間與共形預測。第四層列出壓力測試 "
+        f"{stress.n_conditions} 個條件與 {stress.n_ranking_changes} 個排名改變、"
+        f"{window_phrase}、跨相機外推整體判定為「{transport_label}」，"
+        "以及外部協定失敗即停止、不補值、不跳格。"
+    )
+
+
+def _methods_evolution_takeaway(report: ReportData) -> str:
+    transport_label = display_label(
+        TRANSPORT_STATUS_LABELS, report.transport.overall_status, kind="transport status"
+    )
+    return (
+        "四層設計把資料單位、九階段可重現管線、不確定性與邊界檢查分開；"
+        f"壓力測試有 {report.stress.n_ranking_changes} 個排名改變，"
+        f"跨相機外推判定為「{transport_label}」。"
+    )
+
+
+def _transport_alt(report: ReportData) -> str:
+    transport = report.transport
+    deltas = [item.delta_mae_steps_min for item in transport.participants]
+    median_delta = float(np.median(deltas)) if deltas else transport.t3_median_delta_mae
+    same_median = float(
+        np.median([item.same_camera_mae_steps_min for item in transport.participants])
+    )
+    cross_median = float(
+        np.median([item.cross_camera_mae_steps_min for item in transport.participants])
+    )
+    return (
+        f"啞鈴圖比較 {len(transport.participants)} 位參與者的同相機與跨相機步頻平均"
+        f"絕對誤差（步／分鐘）；同相機誤差中位數 {same_median:.2f}，"
+        f"跨相機誤差中位數 {cross_median:.2f}，"
+        f"差距中位數 {median_delta:.2f} 步／分鐘。"
+    )
+
+
+def _transport_takeaway(report: ReportData) -> str:
+    transport = report.transport
+    status = display_label(
+        TRANSPORT_STATUS_LABELS, transport.overall_status, kind="transport status"
+    )
+    return (
+        f"跨相機移轉整體判定為「{status}」：相機間排序相關係數 "
+        f"{transport.t1_spearman:.2f}（門檻 {transport.t1_threshold:.2f}），"
+        f"跨相機覆蓋率 {transport.t2_coverage:.1%} 低於目標 "
+        f"{transport.t2_target_coverage:.0%}；只描述現象，不宣稱臨床效果。"
+    )
+
+
+def _flatten_alt_cell(text: str) -> str:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return ""
+    merged = lines[0]
+    for line in lines[1:]:
+        previous = merged[-1]
+        following = line[0]
+        needs_space = (previous.isascii() and previous.isalnum() and not following.isascii()) or (
+            following.isascii()
+            and following.isalnum()
+            and previous.isalpha()
+            and not previous.isascii()
+        )
+        merged += (" " if needs_space else "") + line
+    return merged
+
+
+def _readiness_alt(report: ReportData) -> str:
+    parts: list[str] = []
+    for row in report.readiness:
+        dataset, models, source_rgb, reference, testable = (
+            _flatten_alt_cell(cell) for cell in _readiness_cells(row)
+        )
+        parts.append(
+            f"{dataset}：姿勢模型 {models}、原始彩色影像 {source_rgb}、"
+            f"參考標準 {reference}、完整方案可測 {testable}"
+        )
+    return (
+        f"表格比較 {len(report.readiness)} 個資料集的就緒程度：" + "；".join(parts) + "。"
+        "欄位依序為姿勢估計模型、原始彩色影像、參考標準與完整方案可測性。"
+    )
+
+
+def _readiness_takeaway(report: ReportData) -> str:
+    testable = [
+        item.dataset
+        for item in report.readiness
+        if item.full_scheme_testable.lower().startswith("yes")
+        and "not yet" not in item.answers.lower()
+    ]
+    future = [
+        item.dataset
+        for item in report.readiness
+        if item.full_scheme_testable.lower().startswith("yes") and "not yet" in item.answers.lower()
+    ]
+    testable_labels = [_readiness_label(item) for item in testable]
+    future_labels = [_readiness_label(item) for item in future]
+    if testable:
+        text = f"目前只有 {'、'.join(testable_labels)} 能測完整方案。"
+        if future_labels:
+            text += f"{'、'.join(future_labels)}仍需先接上轉接器，尚未執行。"
+        return text + "其餘資料集只能做受限的附錄分析。"
+    return "沒有資料集能測完整方案，只能做受限的附錄分析。"
+
+
+def _readiness_label(dataset: str) -> str:
+    if dataset == "Future external":
+        return "未來外部資料集"
+    return dataset
+
+
+def _intervals_80_alt(report: ReportData) -> str:
+    target = report.calibration.primary.target(0.8)
+    rows = sorted(target.intervals, key=lambda item: item.estimated_cadence_steps_min)
+    misses = [item for item in rows if not item.covered]
+    min_width = min(item.width_steps_min for item in rows)
+    max_width = max(item.width_steps_min for item in rows)
+    miss_text = "、".join(_participant_label(item.participant_id) for item in misses) or "無"
+    return (
+        f"水平區間圖顯示 {target.n_participants} 位參與者的 80% 校準區間與 Xsens"
+        f"（動作捕捉參考系統）參考步頻（步／分鐘）；命中 {target.hits} 位、"
+        f"未命中為{miss_text}，平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
+        f"各人區間寬度介於 {min_width:.2f}–{max_width:.2f}；未命中者的絕對誤差為 "
+        f"{'、'.join(f'{item.abs_error_steps_min:.2f}' for item in misses) or '無'}。"
+    )
+
+
+def _per_participant_calibration_alt(report: ReportData) -> str:
+    target = report.calibration.primary.target(0.8)
+    rows = sorted(target.intervals, key=lambda item: item.abs_error_steps_min)
+    worst = rows[-1]
+    return (
+        f"雙面板長條圖顯示 {target.n_participants} 位參與者在 80% 校準下的絕對誤差與"
+        f"區間寬度（步／分鐘），依誤差由小到大排序。最大誤差為"
+        f"{_participant_label(worst.participant_id)} 的 {worst.abs_error_steps_min:.2f}，"
+        f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘。"
+    )
+
+
+def _per_participant_calibration_takeaway(report: ReportData) -> str:
+    target = report.calibration.primary.target(0.8)
+    misses = [item for item in target.intervals if not item.covered]
+    if misses:
+        miss_text = "、".join(
+            f"{_participant_label(item.participant_id)}（誤差 {item.abs_error_steps_min:.2f}）"
+            for item in misses
+        )
+    else:
+        miss_text = "無"
+    return (
+        f"80% 目標命中 {target.hits}/{target.n_participants}；未命中為{miss_text}；"
+        f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
+        "寬度是部署時的主要限制。"
+    )
+
+
+def _calibration_tradeoff_alt(report: ReportData) -> str:
+    primary = report.calibration.primary
+    target_80 = primary.target(0.8)
+    target_90 = primary.target(0.9)
+    return (
+        f"散點圖比較 80% 與 90% 校準目標：80% 目標命中 "
+        f"{target_80.hits}/{target_80.n_participants}、覆蓋率 "
+        f"{target_80.coverage:.1%}（95% 信賴區間 {target_80.coverage_ci_low:.1%}–"
+        f"{target_80.coverage_ci_high:.1%}）、平均寬度 "
+        f"{target_80.mean_width_steps_min:.2f} 步／分鐘（95% 信賴區間 "
+        f"{target_80.width_ci_low:.2f}–{target_80.width_ci_high:.2f}）；90% 目標命中 "
+        f"{target_90.hits}/{target_90.n_participants}、覆蓋率 "
+        f"{target_90.coverage:.1%}（95% 信賴區間 {target_90.coverage_ci_low:.1%}–"
+        f"{target_90.coverage_ci_high:.1%}）、平均寬度 "
+        f"{target_90.mean_width_steps_min:.2f} 步／分鐘（95% 信賴區間 "
+        f"{target_90.width_ci_low:.2f}–{target_90.width_ci_high:.2f}）。"
+    )
+
+
+def _weight_simplex_alt(report: ReportData) -> str:
+    weights = report.weights
+    surface = weights.surface
+    errors = [item.mean_abs_error_steps_min for item in surface]
+    selected = weights.full_sample_weights
+    return (
+        f"三角座標圖顯示 {len(surface)} 個權重組合的全樣本平均絕對誤差表面"
+        f"（步／分鐘），誤差範圍 {min(errors):.2f}–{max(errors):.2f}。"
+        f"全樣本選中權重為 AlphaPose（姿勢估計模型）{selected.alphapose:.1f}、"
+        f"Detectron（姿勢估計模型）{selected.detectron:.1f}、OpenPose（姿勢估計模型）"
+        f"{selected.openpose:.1f}；此圖只用於描述，不作樣本外評估。"
+    )
+
+
+def _weight_oof_alt(report: ReportData) -> str:
+    oof = report.weights.oof
+    detectron_mean = sum(item.detectron_abs_error_steps_min for item in oof) / len(oof)
+    grid_mean = sum(item.grid_abs_error_steps_min for item in oof) / len(oof)
+    genetic_mean = sum(item.genetic_abs_error_steps_min for item in oof) / len(oof)
+    comparison = report.weights.grid_vs_genetic
+    decision = WEIGHT_DECISION_LABELS.get(comparison.decision, comparison.decision)
+    return (
+        f"逐位參與者點圖比較 {len(oof)} 位參與者的樣本外步頻絕對誤差（步／分鐘）："
+        f"Detectron（姿勢估計模型）平均 {detectron_mean:.2f}、格子搜尋平均 "
+        f"{grid_mean:.2f}、基因演算法平均 {genetic_mean:.2f}。格子搜尋與基因演算法的"
+        f"平均差距 {comparison.mean_difference_steps_min:.2f} 步／分鐘（95% 信賴區間 "
+        f"{comparison.ci_low_steps_min:.2f} 至 {comparison.ci_high_steps_min:.2f}），"
+        f"比較判定為「{decision}」，只作探索性次要分析。"
+    )
+
+
+def _checklist_alt(report: ReportData) -> str:
+    items = "、".join(
+        display_label(_CHECKLIST_ITEM_LABELS, item.item, kind="checklist item")
+        for item in report.checklist
+    )
+    return (
+        f"可信使用檢查表列出 {len(report.checklist)} 個條件（{items}），"
+        "每列對應報告動作與證據等級；報告動作分為可報告、謹慎與停止報告，"
+        "證據等級分為強、中等與弱。"
+    )
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _png_size(path: Path) -> tuple[int, int]:
+    with path.open("rb") as handle:
+        header = handle.read(24)
+    if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise StageError("visuals", f"not a PNG file: {path.name}")
+    width, height = struct.unpack(">II", header[16:24])
+    return int(width), int(height)
+
+
+def _display_path(path: Path, root: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.name
 
 
 def _asset_payload(asset: VisualAsset) -> dict[str, Any]:
@@ -673,6 +4329,7 @@ def _asset_payload(asset: VisualAsset) -> dict[str, Any]:
         "path": asset.path,
         "caption": asset.caption,
         "n": asset.n,
+        "count_label": asset.count_label,
         "units": asset.units,
         "takeaway": asset.takeaway,
         "width_px": asset.width_px,
@@ -687,7 +4344,7 @@ def validate_visual_assets(
     repo_root: Path,
     asset_root: Path,
 ) -> None:
-    """Validate typed registry assets with the same rules as the JSON payload."""
+    """以與 JSON 承載相同的規則驗證具型別的登記冊視覺。"""
 
     seen: set[str] = set()
     for asset in registry.assets:
@@ -710,6 +4367,7 @@ def visual_registry_to_payload(registry: VisualRegistry) -> dict[str, Any]:
         "source_report_sha256": registry.source_report_sha256,
         "source_report_path": registry.source_report_path,
         "assets": [_asset_payload(asset) for asset in registry.assets],
+        "dirty_check_ignored_paths": list(registry.dirty_check_ignored_paths),
     }
 
 
@@ -725,7 +4383,7 @@ def validate_visual_registry(
     expected_visual_sections: Mapping[str, Sequence[str]] | None = None,
     require_clean: bool = True,
 ) -> None:
-    """Fail when a visual asset is missing, unsafe, or not traceable."""
+    """視覺資產缺失、不安全或無法回溯時回報錯誤。"""
 
     if not isinstance(payload, dict):
         raise StageError("visuals", "visual registry is not an object")
@@ -747,6 +4405,14 @@ def validate_visual_registry(
         raise StageError("visuals", "visual registry has no visuals_git_commit")
     if require_clean and payload["visuals_git_dirty"] is not False:
         raise StageError("visuals", "visual registry was produced from a dirty tree")
+    ignored_paths = _validate_ignored_paths(payload.get("dirty_check_ignored_paths", []))
+    chain = ChainOutputs(repo_root=repo_root, results_dir=repo_root / "results")
+    for item in ignored_paths:
+        if not chain.is_declared(repo_root / item):
+            raise StageError(
+                "visuals",
+                f"visual registry ignored path is not a declared chain output: {item}",
+            )
     if not _non_empty_str(payload["uv_lock_sha256"]):
         raise StageError("visuals", "visual registry has no uv_lock_sha256")
     if not _non_empty_str(payload["source_report_run_id"]):
@@ -786,14 +4452,18 @@ def validate_visual_registry(
             seen_ids=seen_ids,
         )
         sections.add(str(asset["section"]))
-    # An asset owns one primary section but may be reused by other deck
-    # sections, so coverage is checked against the report's usage when the
-    # caller knows it and falls back to the registry's own sections otherwise.
+    # 每張資產只歸屬一個主要章節，但可被簡報其他章節重用，因此呼叫端已知
+    # 使用情況時按報告內容檢查章節覆蓋，否則退回用登記冊自帶的章節。
     covered = set(sections)
     if expected_visual_sections is not None:
         for allowed_sections in expected_visual_sections.values():
             covered.update(allowed_sections)
-    missing = [section for section in CONTENT_SECTIONS if section not in covered]
+    # 參考文獻頁不配圖，不列入視覺覆蓋要求。
+    missing = [
+        section
+        for section in CONTENT_SECTIONS
+        if section != "references" and section not in covered
+    ]
     if missing:
         raise StageError("visuals", f"content sections without a visual: {', '.join(missing)}")
     expected_ids = set(expected_visual_ids or ())
@@ -820,7 +4490,7 @@ def validate_visual_registry(
 def report_visual_expectations(
     report: ReportData,
 ) -> tuple[tuple[str, ...], dict[str, tuple[str, ...]]]:
-    """Derive the registry ids and allowed sections from the report sections."""
+    """由報告章節推導登記冊 id 與允許的章節。"""
 
     ordered = tuple(
         dict.fromkeys(visual_id for section in report.sections for visual_id in section.visual_ids)
@@ -844,7 +4514,7 @@ def validate_registry_for_report(
     source_report_sha256: str | None = None,
     require_clean: bool = True,
 ) -> None:
-    """Validate a registry against the visual ids that a typed report references."""
+    """以具型別報告參照的視覺 id 驗證登記冊。"""
 
     expected_ids, expected_sections = report_visual_expectations(report)
     validate_visual_registry(
@@ -926,20 +4596,31 @@ def _validate_asset(
         raise StageError("visuals", f"visual asset {asset_id} has empty or generic alt text")
     if not _non_empty_str(asset["caption"]):
         raise StageError("visuals", f"visual asset {asset_id} has no caption")
-    if asset["synthetic"] and "illustrative" not in (alt_text + asset["caption"]).lower():
+    marker_text = alt_text + asset["caption"]
+    if asset["synthetic"] and "示意" not in marker_text:
         raise StageError("visuals", f"synthetic asset {asset_id} is not marked illustrative")
     if asset["type"] == "data_chart":
         if not isinstance(asset["n"], int) or isinstance(asset["n"], bool) or asset["n"] < 1:
             raise StageError("visuals", f"data chart {asset_id} has no positive n")
+        if not _non_empty_str(asset["count_label"]):
+            raise StageError("visuals", f"data chart {asset_id} has no count label")
         if not _non_empty_str(asset["units"]):
             raise StageError("visuals", f"data chart {asset_id} has no units")
         if not _non_empty_str(asset["takeaway"]):
             raise StageError("visuals", f"data chart {asset_id} has no text takeaway")
-    elif asset["n"] is not None or _non_empty_str(asset["units"]):
-        raise StageError(
-            "visuals",
-            f"non-data visual {asset_id} must not claim a sample size or units",
-        )
+    else:
+        if asset["n"] is not None:
+            raise StageError(
+                "visuals",
+                f"non-data visual {asset_id} must not claim a sample size",
+            )
+        if asset["count_label"] is not None:
+            raise StageError(
+                "visuals",
+                f"non-data visual {asset_id} must not claim a count label",
+            )
+        if not _non_empty_str(asset["units"]):
+            raise StageError("visuals", f"non-data visual {asset_id} has no units")
     if not _non_empty_str(asset["sha256"]):
         raise StageError("visuals", f"visual asset {asset_id} has no SHA256")
     path = repo_root / asset["path"]
@@ -982,1601 +4663,3 @@ def _validate_asset(
         raise StageError("visuals", f"visual asset {asset_id} has stale dimensions")
     if asset["sha256"] != _sha256(path):
         raise StageError("visuals", f"visual asset {asset_id} has a stale SHA256")
-
-
-def _style() -> None:
-    plt.rcParams.update(
-        {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Noto Sans CJK TC", "DejaVu Sans"],
-            "axes.unicode_minus": False,
-            "font.size": 10,
-            "axes.titlesize": 14,
-            "axes.labelsize": 11,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "axes.grid": True,
-            "grid.alpha": 0.25,
-            "grid.linewidth": 0.6,
-            "figure.facecolor": "white",
-            "savefig.facecolor": "white",
-        }
-    )
-
-
-def _new_fig(height: float = FIGURE_SIZE[1]) -> tuple[Any, Any]:
-    _style()
-    return plt.subplots(figsize=(FIGURE_SIZE[0], height), dpi=DPI)
-
-
-def _save(
-    fig: Any,
-    path: Path,
-    *,
-    tight: bool = True,
-    left: float = 0.02,
-    right: float = 0.98,
-    top: float = 0.90,
-    bottom: float = 0.04,
-) -> None:
-    if tight:
-        fig.tight_layout()
-    else:
-        fig.subplots_adjust(left=left, right=right, top=top, bottom=bottom)
-    fig.savefig(path, dpi=DPI, metadata={"Software": "gait-analysis visuals"})
-    plt.close(fig)
-
-
-def _render_mae_dot(report: ReportData, path: Path) -> None:
-    rows = sorted(report.methods, key=lambda row: row.mae_steps_min)
-    fig, ax = _new_fig()
-    y = np.arange(len(rows))
-    for index, row in enumerate(rows):
-        if row.ci_low_steps_min is not None and row.ci_high_steps_min is not None:
-            ax.hlines(
-                index,
-                row.ci_low_steps_min,
-                row.ci_high_steps_min,
-                color="#4c78a8",
-                linewidth=2,
-            )
-    ax.scatter(
-        [row.mae_steps_min for row in rows],
-        y,
-        color="#1f4e79",
-        s=48,
-        zorder=3,
-    )
-    ax.set_yticks(y, [f"{row.method} · {row.label}" for row in rows])
-    ax.set_xlabel("MAE（steps/min）")
-    ax.set_title("各方法步頻誤差與 95% CI")
-    threshold = _gate(report.gates, "G1").threshold
-    ax.axvline(threshold, color="#c44e52", linestyle="--", linewidth=1)
-    ax.text(
-        threshold,
-        len(rows) - 0.4,
-        f" 整體精度門檻 {threshold:g} steps/min（P2，完整覆蓋）",
-        color="#c44e52",
-        va="top",
-    )
-    ax.set_xlim(left=0)
-    _save(fig, path)
-
-
-def _render_model_disagreement(report: ReportData, path: Path) -> None:
-    clip = report.representative_clip
-    if clip is None:
-        raise StageError("visuals", "report has no representative clip")
-    values = list(clip.cadence_steps_min)
-    colors = plt.cm.tab10(np.linspace(0, 1, max(len(values), 1)))
-    fig, ax = _new_fig()
-    x = np.arange(len(values))
-    ax.bar(x, values, color=colors[: len(values)], width=0.6)
-    ax.axhline(
-        clip.reference_cadence_steps_min,
-        color="#c44e52",
-        linestyle="--",
-        linewidth=1.4,
-        label=f"reference {clip.reference_cadence_steps_min:.2f}",
-    )
-    for index, value in enumerate(values):
-        ax.text(index, value + 2.0, f"{value:.1f}", ha="center", fontsize=9)
-    ax.set_xticks(x, clip.models)
-    ax.set_ylabel("Cadence（steps/min）")
-    ax.set_title(f"同一 clip 的模型分歧（range {clip.cadence_range_steps_min:.2f} steps/min）")
-    ax.set_ylim(bottom=0)
-    ax.legend(frameon=False)
-    _save(fig, path)
-
-
-def _render_subject_errors(report: ReportData, path: Path) -> None:
-    row = _method(report.methods, "P2")
-    errors = sorted(row.subject_errors, key=lambda item: item.abs_error_steps_min)
-    fig, ax = _new_fig()
-    y = np.arange(len(errors))
-    ax.hlines(y, 0, [item.abs_error_steps_min for item in errors], color="#9ecae1")
-    ax.scatter([item.abs_error_steps_min for item in errors], y, color="#1f4e79", s=40)
-    ax.set_yticks(y, [item.participant_id for item in errors])
-    ax.set_xlabel("絕對誤差（steps/min）")
-    ax.set_title("P2 每位受試者的步頻誤差")
-    ax.axvline(row.mae_steps_min, color="#c44e52", linestyle="--", linewidth=1)
-    ax.text(row.mae_steps_min, len(errors) - 0.4, " MAE", color="#c44e52", va="top")
-    ax.set_xlim(left=0)
-    _save(fig, path)
-
-
-def _render_calibration_bins(report: ReportData, path: Path) -> None:
-    bins = report.reliability.bins
-    x = np.arange(len(bins))
-    medians = [item.abs_error_median_steps_min for item in bins]
-    lows = [item.abs_error_median_steps_min - item.abs_error_q1_steps_min for item in bins]
-    highs = [item.abs_error_q3_steps_min - item.abs_error_median_steps_min for item in bins]
-    fig, ax = _new_fig()
-    ax.errorbar(
-        x,
-        medians,
-        yerr=[lows, highs],
-        fmt="o",
-        color="#1f4e79",
-        ecolor="#9ecae1",
-        capsize=4,
-    )
-    ax.set_xticks(x, [f"bin {item.bin_index}\nn={item.n}" for item in bins])
-    ax.set_xlabel("Predicted sigma 分箱")
-    ax.set_ylabel("絕對誤差中位數與 IQR（steps/min）")
-    ax.set_title("Reliability calibration bins")
-    _save(fig, path)
-
-
-def _render_reliability_ranking(report: ReportData, path: Path) -> None:
-    points = report.reliability.points
-    if not points:
-        raise StageError("visuals", "reliability ranking needs per-prediction rows")
-    sigma = np.asarray([item.sigma_hat_steps_min for item in points], dtype=float)
-    errors = np.asarray([item.abs_error_steps_min for item in points], dtype=float)
-    sigma_rank = _percentile_ranks(sigma)
-    error_rank = _percentile_ranks(errors)
-    models = sorted({item.model for item in points})
-    colors = {
-        model: color
-        for model, color in zip(
-            models,
-            plt.cm.tab10(np.linspace(0, 1, max(len(models), 1))),
-            strict=False,
-        )
-    }
-    fig, ax = _new_fig()
-    for model in models:
-        mask = np.asarray([item.model == model for item in points])
-        ax.scatter(
-            sigma_rank[mask],
-            error_rank[mask],
-            s=14,
-            alpha=0.55,
-            color=colors[model],
-            label=model,
-        )
-    ax.plot([0, 1], [0, 1], color="#7f7f7f", linestyle="--", linewidth=1)
-    ax.set_xlim(-0.02, 1.02)
-    ax.set_ylim(-0.02, 1.02)
-    ax.set_xlabel("Sigma-hat 排名百分位（低→高）")
-    ax.set_ylabel("絕對誤差排名百分位（低→高）")
-    ax.set_title(
-        f"Reliability ranking（overall ρ={report.reliability.overall_spearman:.3f}、"
-        f"within ρ={report.reliability.within_subject_spearman:.3f}）"
-    )
-    ax.legend(loc="lower right", fontsize=8, frameon=False)
-    _save(fig, path)
-
-
-def _percentile_ranks(values: np.ndarray) -> np.ndarray:
-    if values.size < 2:
-        return np.zeros(values.size, dtype=float)
-    order = np.argsort(values, kind="mergesort")
-    ranks = np.empty(values.size, dtype=float)
-    sorted_values = values[order]
-    start = 0
-    while start < values.size:
-        end = start + 1
-        while end < values.size and sorted_values[end] == sorted_values[start]:
-            end += 1
-        ranks[order[start:end]] = (start + end - 1) / 2
-        start = end
-    return ranks / (values.size - 1)
-
-
-def _render_coverage_curve(report: ReportData, path: Path) -> None:
-    points = sorted(report.coverage.points, key=lambda item: item.coverage)
-    fig, ax = _new_fig()
-    ax.plot(
-        [item.coverage for item in points],
-        [item.p2_mae_steps_min for item in points],
-        color="#1f4e79",
-        marker="o",
-        linewidth=1.6,
-    )
-    for item in points:
-        label = item.kind.replace("_", " ")
-        ax.annotate(
-            f"{label}\n{item.n_clips}",
-            (item.coverage, item.p2_mae_steps_min),
-            textcoords="offset points",
-            xytext=(6, 6),
-            fontsize=7,
-        )
-    ax.axvline(report.coverage.target, color="#c44e52", linestyle="--", linewidth=1)
-    ax.text(report.coverage.target, ax.get_ylim()[1], " target", color="#c44e52", va="top")
-    ax.set_xlabel("Coverage")
-    ax.set_ylabel("P2 MAE（steps/min）")
-    ax.set_title("Coverage 與誤差的取捨")
-    ax.set_xlim(0.1, 1.05)
-    _save(fig, path)
-
-
-def _render_agreement_scatter(report: ReportData, path: Path) -> None:
-    if report.agreement is None:
-        return
-    points = report.agreement.points
-    fig, ax = _new_fig()
-    normal = [item for item in points if not item.common_mode_risk]
-    risky = [item for item in points if item.common_mode_risk]
-    ax.scatter(
-        [item.cadence_range_steps_min for item in normal],
-        [item.max_abs_error_steps_min for item in normal],
-        color="#4c78a8",
-        s=28,
-        alpha=0.7,
-        label="heuristic risk = false",
-    )
-    ax.scatter(
-        [item.cadence_range_steps_min for item in risky],
-        [item.max_abs_error_steps_min for item in risky],
-        color="#e39f3b",
-        s=34,
-        alpha=0.9,
-        label="heuristic risk = true",
-    )
-    failures = [item for item in points if item.common_mode_failure]
-    if failures:
-        ax.scatter(
-            [item.cadence_range_steps_min for item in failures],
-            [item.max_abs_error_steps_min for item in failures],
-            marker="*",
-            color="#c44e52",
-            s=180,
-            label="common-mode failure",
-        )
-    ax.set_xlabel("三個模型的 cadence range（steps/min）")
-    ax.set_ylabel("最大絕對誤差（steps/min）")
-    ax.set_title(
-        "Agreement vs error（n="
-        f"{report.agreement.n_clips}；ρ={report.agreement.overall_spearman:.2f}）"
-    )
-    ax.legend(frameon=False, fontsize=8)
-    _save(fig, path)
-
-
-def _render_transport_dumbbell(report: ReportData, path: Path) -> None:
-    participants = sorted(
-        report.transport.participants,
-        key=lambda item: item.delta_mae_steps_min,
-    )
-    fig, ax = _new_fig()
-    y = np.arange(len(participants))
-    for index, item in enumerate(participants):
-        ax.plot(
-            [item.same_camera_mae_steps_min, item.cross_camera_mae_steps_min],
-            [index, index],
-            color="#b0b0b0",
-            linewidth=2,
-            zorder=1,
-        )
-    ax.scatter(
-        [item.same_camera_mae_steps_min for item in participants],
-        y - 0.13,
-        color="#4c78a8",
-        s=36,
-        label="same camera",
-        zorder=3,
-    )
-    ax.scatter(
-        [item.cross_camera_mae_steps_min for item in participants],
-        y + 0.13,
-        color="#e39f3b",
-        s=36,
-        label="cross camera",
-        zorder=3,
-    )
-    ax.set_yticks(y, [item.participant_id for item in participants])
-    ax.set_xlabel("MAE（steps/min）")
-    ax.set_title("Transport：same-camera vs cross-camera（participant-level）")
-    ax.legend(frameon=False)
-    ax.set_xlim(left=0)
-    _save(fig, path)
-
-
-def _render_readiness_matrix(report: ReportData, path: Path) -> None:
-    headers = ("Dataset", "Pose models", "Source RGB", "Reference", "Full scheme")
-    rows = [
-        (
-            item.dataset,
-            item.models,
-            item.source_rgb,
-            item.reference,
-            item.full_scheme_testable,
-        )
-        for item in report.readiness
-    ]
-    wrapped = [tuple(_wrap(cell, 34) for cell in row) for row in rows]
-    fig, ax = _new_fig()
-    ax.axis("off")
-    table = ax.table(
-        cellText=wrapped,
-        colLabels=headers,
-        cellLoc="left",
-        colLoc="left",
-        loc="center",
-    )
-    table.auto_set_font_size(False)
-    table.set_fontsize(7.5)
-    table.scale(1.0, 2.4)
-    for (row, _column), cell in table.get_celld().items():
-        cell.set_edgecolor("#d0d0d0")
-        if row == 0:
-            cell.set_facecolor("#1f4e79")
-            cell.set_text_props(color="white", weight="bold")
-        elif row % 2 == 0:
-            cell.set_facecolor("#f4f7fa")
-    ax.set_title("Dataset readiness：能否測完整 scheme", pad=18)
-    if report.readiness:
-        source = report.readiness[0]
-        fig.text(
-            0.5,
-            0.02,
-            f"Source: {source.source} {source.source_anchor} · sha256 {source.source_sha256[:12]}…",
-            ha="center",
-            fontsize=7,
-            color="#555555",
-        )
-    _save(fig, path)
-
-
-def _render_cover_camera_view(path: Path) -> None:
-    fig, ax = _new_fig()
-    ax.set_axis_off()
-    panels = (
-        (0.05, "Sagittal view", "camera 在側面；看 stride、step length"),
-        (0.52, "Frontal view", "camera 在正面；看 step width、lateral sway"),
-    )
-    for x, title, detail in panels:
-        ax.add_patch(
-            FancyBboxPatch(
-                (x, 0.22),
-                0.43,
-                0.58,
-                boxstyle="round,pad=0.012,rounding_size=0.02",
-                linewidth=1,
-                edgecolor="#4c78a8",
-                facecolor="#eef3f8",
-                transform=ax.transAxes,
-            )
-        )
-        ax.text(
-            x + 0.02,
-            0.74,
-            title,
-            fontsize=13,
-            weight="bold",
-            color="#1f4e79",
-            transform=ax.transAxes,
-        )
-        ax.text(
-            x + 0.02,
-            0.28,
-            detail,
-            fontsize=9.5,
-            color="#333333",
-            transform=ax.transAxes,
-        )
-        ax.plot(
-            [x + 0.06, x + 0.37],
-            [0.42, 0.42],
-            color="#7f7f7f",
-            linewidth=2,
-            transform=ax.transAxes,
-        )
-        ax.add_patch(
-            FancyArrowPatch(
-                (x + 0.06, 0.47),
-                (x + 0.37, 0.47),
-                arrowstyle="-|>",
-                mutation_scale=12,
-                color="#1f4e79",
-                transform=ax.transAxes,
-            )
-        )
-        ax.text(
-            x + 0.21,
-            0.50,
-            "walking direction",
-            fontsize=8,
-            ha="center",
-            transform=ax.transAxes,
-        )
-        ax.add_patch(
-            FancyBboxPatch(
-                (x + 0.15, 0.60),
-                0.10,
-                0.07,
-                boxstyle="round,pad=0.004,rounding_size=0.01",
-                linewidth=1,
-                edgecolor="#c44e52",
-                facecolor="white",
-                transform=ax.transAxes,
-            )
-        )
-        ax.text(
-            x + 0.20,
-            0.575,
-            "camera",
-            fontsize=8,
-            ha="center",
-            color="#c44e52",
-            transform=ax.transAxes,
-        )
-    ax.set_title("相機視角示意圖（abstract，無人物）", pad=10)
-    _save(fig, path, tight=False)
-
-
-def _render_pipeline_diagram(path: Path) -> None:
-    stages = (
-        ("1 Ingest", "recording metadata、consent、view、fps"),
-        ("2 Decode", "timestamp mapping；不假設固定 frame timing"),
-        ("3 Pose", "per-frame keypoints、confidence、model version"),
-        ("4 Track", "stable person tracks；ambiguous track 要 flag"),
-        ("5 Calibrate", "pixel→metre，或宣告 normalized units"),
-        ("6 Segment", "gait events／cycles；記錄方法與參數"),
-        ("7 Measure", "spatiotemporal／kinematic 參數與單位"),
-        ("8 Quality", "confidence、occlusion、coverage、fps、calibration flags"),
-        ("9 Report", "人類可讀摘要；不得隱藏 quality flags"),
-    )
-    fig, ax = _new_fig()
-    ax.set_axis_off()
-    y = 0.855
-    height = 0.075
-    for index, (title, detail) in enumerate(stages):
-        box = FancyBboxPatch(
-            (0.08, y),
-            0.84,
-            height,
-            boxstyle="round,pad=0.006,rounding_size=0.012",
-            linewidth=1,
-            edgecolor="#4c78a8",
-            facecolor="#eef3f8" if index % 2 == 0 else "white",
-            transform=ax.transAxes,
-        )
-        ax.add_patch(box)
-        ax.text(0.11, y + height / 2, title, fontsize=10.5, weight="bold", va="center")
-        ax.text(0.31, y + height / 2, detail, fontsize=9, va="center", color="#333333")
-        if index < len(stages) - 1:
-            ax.annotate(
-                "",
-                xy=(0.5, y - 0.006),
-                xytext=(0.5, y + 0.002),
-                arrowprops={"arrowstyle": "-|>", "color": "#7f7f7f", "lw": 1},
-                xycoords=ax.transAxes,
-            )
-        y -= height + 0.021
-    ax.set_title("九階段分析管線與 typed stage boundary", pad=10)
-    _save(fig, path)
-
-
-def synthetic_skeleton_fixture(phase_index: int) -> np.ndarray:
-    """Return a deterministic 14-joint synthetic pose for one gait phase.
-
-    The coordinates are normalized image coordinates from a hand-built fixture,
-    not a real participant skeleton. They exist only to illustrate the pose
-    schema and gait phases.
-    """
-
-    if phase_index not in (0, 1, 2):
-        raise StageError("visuals", "synthetic skeleton phase must be 0, 1, or 2")
-    swing = (0.0, 1.0, -0.7)[phase_index]
-    return np.array(
-        [
-            [0.50, 0.94],
-            [0.50, 0.70],
-            [0.42, 0.66],
-            [0.38, 0.50],
-            [0.34 + 0.03 * swing, 0.36],
-            [0.58, 0.66],
-            [0.62, 0.50],
-            [0.66 - 0.03 * swing, 0.36],
-            [0.46, 0.46],
-            [0.44 + 0.04 * swing, 0.26],
-            [0.42 + 0.08 * swing, 0.06],
-            [0.54, 0.46],
-            [0.58 - 0.04 * swing, 0.26],
-            [0.62 - 0.08 * swing, 0.06],
-        ]
-    )
-
-
-def _render_synthetic_skeleton(path: Path) -> None:
-    _style()
-    fig, axes = plt.subplots(1, 3, figsize=FIGURE_SIZE, dpi=DPI)
-    phases = ("heel strike", "midstance", "toe-off")
-    bones = (
-        (0, 1),
-        (1, 2),
-        (2, 3),
-        (3, 4),
-        (1, 5),
-        (5, 6),
-        (6, 7),
-        (1, 8),
-        (8, 9),
-        (9, 10),
-        (1, 11),
-        (8, 11),
-        (11, 12),
-        (12, 13),
-    )
-    for index, (ax, phase) in enumerate(zip(axes, phases, strict=True)):
-        joints = synthetic_skeleton_fixture(index)
-        for start, end in bones:
-            ax.plot(
-                [joints[start, 0], joints[end, 0]],
-                [joints[start, 1], joints[end, 1]],
-                color="#1f4e79",
-                linewidth=3,
-                solid_capstyle="round",
-            )
-        ax.scatter(joints[:, 0], joints[:, 1], color="#c44e52", s=20, zorder=3)
-        ax.set_xlim(0.2, 0.8)
-        ax.set_ylim(0.0, 1.0)
-        ax.set_aspect("equal")
-        ax.axis("off")
-        ax.set_title(phase, fontsize=11)
-    fig.suptitle("Synthetic pose phases（illustrative，非參與者資料）", fontsize=14)
-    fig.subplots_adjust(top=0.84)
-    _save(fig, path)
-
-
-def _render_checklist(report: ReportData, path: Path) -> None:
-    colors = {"report": "#2e7d32", "caution": "#b26a00", "stop": "#b3261e"}
-    rows = [(item.item, item.action, item.grade) for item in report.checklist]
-    fig, ax = _new_fig(height=5.8)
-    ax.axis("off")
-    table = ax.table(
-        cellText=[tuple(_wrap(cell, 38) for cell in row) for row in rows],
-        colLabels=("Condition", "Action", "Grade"),
-        cellLoc="left",
-        colLoc="left",
-        loc="center",
-    )
-    table.auto_set_font_size(False)
-    table.set_fontsize(8)
-    table.scale(1.0, 2.6)
-    for (row, column), cell in table.get_celld().items():
-        cell.set_edgecolor("#d0d0d0")
-        if row == 0:
-            cell.set_facecolor("#1f4e79")
-            cell.set_text_props(color="white", weight="bold")
-        else:
-            action = rows[row - 1][1]
-            if column == 1:
-                cell.set_text_props(color=colors.get(action, "#333333"), weight="bold")
-    ax.set_title(f"Trust checklist：{len(report.checklist)} 個條件與 action", pad=18)
-    _save(fig, path)
-
-
-def _render_provenance(report: ReportData, path: Path) -> None:
-    provenance = report.provenance
-    lines = [
-        f"report run_id     {provenance.run_id}",
-        f"code commit       {provenance.code_commit}",
-        f"config sha256     {provenance.config_sha256[:24]}…",
-        f"uv.lock sha256    {provenance.uv_lock_sha256[:24]}…",
-        f"generated         {provenance.generated_at_utc}",
-        "",
-        "canonical artefacts",
-    ]
-    for ref in provenance.artifacts:
-        lines.append(f"  {ref.artifact:<18} {str(ref.sha256)[:20]}…")
-    _text_panel(
-        path,
-        title="Provenance：report run 與 canonical artefacts",
-        body="\n".join(lines),
-        footer="路徑已遮蔽；完整 hash 見彙總報告資料與 provenance 紀錄。",
-        mono=True,
-        small=True,
-    )
-
-
-def _render_three_act_map(path: Path) -> None:
-    _style()
-    fig, ax = plt.subplots(figsize=FIGURE_SIZE, dpi=DPI)
-    ax.set_xlim(0.0, 12.0)
-    ax.set_ylim(0.0, 6.0)
-    ax.axis("off")
-    acts = (
-        (0.35, "第一幕｜初步做法與發現", "三個模型與融合\n排名與不確定性\n可靠度排序"),
-        (4.30, "第二幕｜診斷", "覆蓋率不足\n共同失效\n跨相機邊界"),
-        (8.25, "第三幕｜調整後的做法與結果", "受試者層級校準\n80% 區間與寬度\n權重探索"),
-    )
-    width = 3.4
-    for x, title, body in acts:
-        ax.add_patch(
-            FancyBboxPatch(
-                (x, 2.25),
-                width,
-                2.75,
-                boxstyle="round,pad=0.04,rounding_size=0.12",
-                facecolor="#eef4fa",
-                edgecolor="#1f4e79",
-                linewidth=1.4,
-            )
-        )
-        ax.text(
-            x + width / 2,
-            4.62,
-            title,
-            ha="center",
-            va="center",
-            fontsize=11.5,
-            fontweight="bold",
-            color="#1f4e79",
-        )
-        ax.text(
-            x + width / 2,
-            3.35,
-            body,
-            ha="center",
-            va="center",
-            fontsize=10,
-            color="#222222",
-            linespacing=1.6,
-        )
-    for start in (3.82, 7.77):
-        ax.add_patch(
-            FancyArrowPatch(
-                (start, 3.62),
-                (start + 0.40, 3.62),
-                arrowstyle="-|>",
-                mutation_scale=18,
-                linewidth=1.4,
-                color="#1f4e79",
-            )
-        )
-    ax.text(
-        6.0,
-        1.22,
-        "每一幕的判定規則事先寫好；結果不如預期也照實報告。",
-        ha="center",
-        va="center",
-        fontsize=10,
-        color="#444444",
-    )
-    ax.set_title("三幕研究設計：從初步發現到可信邊界", fontsize=15, pad=6)
-    fig.text(
-        0.01,
-        0.02,
-        "Illustrative（非參與者資料）；僅描述研究流程，不含個別參與者影像或 pose dump。",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path)
-
-
-def _render_calibration_loo_diagram(path: Path, n_participants: int) -> None:
-    _style()
-    fig, ax = plt.subplots(figsize=FIGURE_SIZE, dpi=DPI)
-    ax.set_xlim(0.0, 12.0)
-    ax.set_ylim(0.0, 6.0)
-    ax.axis("off")
-    gap = 0.18
-    box_width = min(0.85, (11.0 - gap * (n_participants - 1)) / n_participants)
-    start_x = 0.5
-    held_out = min(3, n_participants - 1)
-    for index in range(n_participants):
-        x = start_x + index * (box_width + gap)
-        is_held_out = index == held_out
-        ax.add_patch(
-            FancyBboxPatch(
-                (x, 4.0),
-                box_width,
-                0.82,
-                boxstyle="round,pad=0.02,rounding_size=0.08",
-                facecolor="#ffffff" if is_held_out else "#eef4fa",
-                edgecolor="#1f4e79",
-                linewidth=2.4 if is_held_out else 1.0,
-                hatch="///" if is_held_out else None,
-            )
-        )
-        ax.text(
-            x + box_width / 2,
-            4.41,
-            str(index + 1),
-            ha="center",
-            va="center",
-            fontsize=10,
-            fontweight="bold" if is_held_out else "normal",
-            color="#1f4e79",
-        )
-    held_x = start_x + held_out * (box_width + gap) + box_width / 2
-    ax.annotate(
-        "留出（held out）",
-        xy=(held_x, 4.86),
-        xytext=(held_x, 5.35),
-        ha="center",
-        fontsize=9.5,
-        color="#c44e52",
-        arrowprops={"arrowstyle": "-", "color": "#c44e52", "linewidth": 1.0},
-    )
-    ax.text(
-        0.5,
-        5.72,
-        f"{n_participants} 位受試者輪流當考官：每個人當一次留出者。",
-        ha="left",
-        va="center",
-        fontsize=12,
-        fontweight="bold",
-        color="#1f4e79",
-    )
-    last_x = start_x + (n_participants - 1) * (box_width + gap) + box_width
-    ax.annotate(
-        "",
-        xy=(start_x, 3.55),
-        xytext=(last_x, 3.55),
-        arrowprops={"arrowstyle": "<->", "color": "#7f7f7f", "linewidth": 1.2},
-    )
-    ax.text(
-        6.0,
-        3.12,
-        "其餘受試者的留一殘差 → 決定區間寬度",
-        ha="center",
-        va="center",
-        fontsize=10.5,
-        color="#444444",
-    )
-    ax.add_patch(
-        FancyArrowPatch(
-            (6.0, 2.78),
-            (6.0, 2.18),
-            arrowstyle="-|>",
-            mutation_scale=18,
-            linewidth=1.4,
-            color="#1f4e79",
-        )
-    )
-    ax.add_patch(
-        FancyBboxPatch(
-            (1.5, 1.10),
-            9.0,
-            1.02,
-            boxstyle="round,pad=0.04,rounding_size=0.10",
-            facecolor="#ffffff",
-            edgecolor="#1f4e79",
-            linewidth=1.3,
-        )
-    )
-    ax.text(
-        6.0,
-        1.61,
-        "套用到留出者：點估計 ± 寬度 → 檢查是否覆蓋參考步頻",
-        ha="center",
-        va="center",
-        fontsize=11,
-        color="#1f4e79",
-    )
-    fig.text(
-        0.01,
-        0.02,
-        "Illustrative（非參與者資料）；示意留一受試者 split conformal 校準，不含真實個體骨架。",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path)
-
-
-def _render_calibration_intervals_80(report: ReportData, path: Path) -> None:
-    target = report.calibration.primary.target(0.8)
-    rows = sorted(target.intervals, key=lambda item: item.estimated_cadence_steps_min)
-    y = np.arange(len(rows))
-    fig, ax = _new_fig()
-    for index, row in enumerate(rows):
-        ax.hlines(
-            index,
-            row.low_steps_min,
-            row.high_steps_min,
-            color="#9ecae1" if row.covered else "#bdbdbd",
-            linewidth=4.0,
-            zorder=1,
-        )
-        ax.scatter(
-            row.estimated_cadence_steps_min,
-            index,
-            marker="o" if row.covered else "s",
-            facecolor="#1f4e79" if row.covered else "white",
-            edgecolor="#1f4e79",
-            s=52,
-            zorder=3,
-        )
-        ax.scatter(
-            row.reference_cadence_steps_min,
-            index,
-            marker="D",
-            color="#c44e52",
-            s=34,
-            zorder=4,
-        )
-        ax.text(
-            row.high_steps_min + 0.15,
-            index,
-            "命中" if row.covered else "未命中",
-            va="center",
-            fontsize=8,
-            color="#2e7d32" if row.covered else "#b26a00",
-        )
-    ax.set_yticks(y, [row.participant_id for row in rows])
-    ax.set_xlabel("步頻（steps/min）")
-    ax.set_ylabel("受試者")
-    ax.set_title(
-        "80% 區間："
-        f"{target.hits}/{target.n_participants} 命中；平均寬度 "
-        f"{target.mean_width_steps_min:.2f} steps/min"
-    )
-    lows = [row.low_steps_min for row in rows] + [row.reference_cadence_steps_min for row in rows]
-    highs = [row.high_steps_min for row in rows] + [row.reference_cadence_steps_min for row in rows]
-    ax.set_xlim(min(lows) - 0.5, max(highs) + 2.2)
-    handles = (
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            linestyle="none",
-            markerfacecolor="#1f4e79",
-            markeredgecolor="#1f4e79",
-            label="點估計（命中）",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="s",
-            linestyle="none",
-            markerfacecolor="white",
-            markeredgecolor="#1f4e79",
-            label="點估計（未命中）",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="D",
-            linestyle="none",
-            color="#c44e52",
-            label="Xsens 參考值",
-        ),
-    )
-    ax.legend(
-        handles=handles,
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.13),
-        ncol=3,
-        frameon=False,
-        fontsize=8,
-    )
-    fig.text(
-        0.5,
-        0.02,
-        (
-            f"n={target.n_participants}；橫線為 80% 區間，菱形為參考值；"
-            "命中／未命中以文字標示，不只靠顏色。"
-        ),
-        ha="center",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path, tight=False, left=0.10, right=0.97, top=0.88, bottom=0.24)
-
-
-def _render_calibration_per_participant(report: ReportData, path: Path) -> None:
-    target = report.calibration.primary.target(0.8)
-    rows = sorted(target.intervals, key=lambda item: item.abs_error_steps_min)
-    y = np.arange(len(rows))
-    _style()
-    fig, (left, right) = plt.subplots(1, 2, figsize=FIGURE_SIZE, dpi=DPI, sharey=True)
-    errors = [row.abs_error_steps_min for row in rows]
-    widths = [row.width_steps_min for row in rows]
-    left.barh(y, errors, color="#9ecae1", height=0.62)
-    right.barh(y, widths, color="#c6dbef", height=0.62)
-    for index, row in enumerate(rows):
-        left.text(
-            row.abs_error_steps_min + 0.04,
-            index,
-            f"{row.abs_error_steps_min:.2f}",
-            va="center",
-            fontsize=8,
-            color="#1f4e79",
-        )
-        right.text(
-            row.width_steps_min + 0.04,
-            index,
-            f"{row.width_steps_min:.2f}",
-            va="center",
-            fontsize=8,
-            color="#1f4e79",
-        )
-    left.set_yticks(
-        y,
-        [f"{row.participant_id}（{'命中' if row.covered else '未命中'}）" for row in rows],
-    )
-    left.set_xlabel("絕對步頻誤差（steps/min）")
-    right.set_xlabel("80% 區間寬度（steps/min）")
-    left.set_title("逐人誤差（依誤差排序）", fontsize=12)
-    right.set_title("逐人區間寬度", fontsize=12)
-    left.set_xlim(left=0.0)
-    right.set_xlim(left=0.0)
-    fig.suptitle(
-        f"80% 逐人結果：{target.hits}/{target.n_participants} 命中",
-        fontsize=14,
-        y=0.98,
-    )
-    fig.text(
-        0.5,
-        0.02,
-        (f"n={target.n_participants}；單位 steps/min；命中／未命中以文字標在受試者標籤上。"),
-        ha="center",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path, tight=False, left=0.19, right=0.97, top=0.86, bottom=0.18)
-
-
-def _render_calibration_tradeoff(report: ReportData, path: Path) -> None:
-    targets = [report.calibration.primary.target(level) for level in (0.8, 0.9)]
-    widths = [target.mean_width_steps_min for target in targets]
-    coverage = [target.coverage * 100.0 for target in targets]
-    width_low = [target.mean_width_steps_min - target.width_ci_low for target in targets]
-    width_high = [target.width_ci_high - target.mean_width_steps_min for target in targets]
-    coverage_low = [target.coverage * 100.0 - target.coverage_ci_low * 100.0 for target in targets]
-    coverage_high = [
-        target.coverage_ci_high * 100.0 - target.coverage * 100.0 for target in targets
-    ]
-    fig, ax = _new_fig()
-    ax.errorbar(
-        widths,
-        coverage,
-        xerr=[width_low, width_high],
-        yerr=[coverage_low, coverage_high],
-        fmt="none",
-        ecolor="#bdbdbd",
-        capsize=4,
-        zorder=1,
-    )
-    markers = ("o", "s")
-    colors = ("#1f4e79", "#b26a00")
-    label_anchors = ((0.03, 0.58), (0.03, 0.97))
-    for target, width, cov, marker, color, anchor in zip(
-        targets, widths, coverage, markers, colors, label_anchors, strict=True
-    ):
-        ax.scatter(width, cov, marker=marker, s=70, color=color, zorder=3)
-        ax.annotate(
-            f"{int(round(target.coverage_target * 100))}%｜"
-            f"{target.hits}/{target.n_participants} 命中\n"
-            f"平均寬度 {target.mean_width_steps_min:.2f}",
-            xy=(width, cov),
-            xytext=anchor,
-            textcoords="axes fraction",
-            fontsize=9,
-            color=color,
-            ha="left",
-            va="top",
-            arrowprops={"arrowstyle": "-", "color": color, "linewidth": 0.8},
-        )
-    for level in (80.0, 90.0):
-        ax.axhline(level, color="#7f7f7f", linestyle="--", linewidth=0.9)
-        ax.text(
-            max(widths) * 1.50,
-            level + 1.0,
-            f"目標 {int(level)}%",
-            va="bottom",
-            ha="right",
-            fontsize=8,
-            color="#666666",
-        )
-    ax.set_xlabel("平均區間寬度（steps/min）")
-    ax.set_ylabel("受試者覆蓋率（%）")
-    ax.set_xlim(left=0.0, right=max(widths) * 1.55)
-    ax.set_ylim(0.0, 105.0)
-    ax.set_title("80% 與 90% 的覆蓋率／寬度取捨")
-    fig.text(
-        0.5,
-        0.02,
-        (
-            f"n={targets[0].n_participants}；橫軸誤差線為寬度 bootstrap 95% CI；"
-            "縱軸為覆蓋率 Clopper–Pearson 95% CI；80% 與 90% 分開報告，不互相取代。"
-        ),
-        ha="center",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path, tight=False, left=0.10, right=0.97, top=0.88, bottom=0.18)
-
-
-def _render_weight_simplex_grid(report: ReportData, path: Path) -> None:
-    points = report.weights.surface
-    sqrt3 = math.sqrt(3.0)
-    x = np.asarray([point.detectron + 0.5 * point.openpose for point in points])
-    y = np.asarray([0.5 * sqrt3 * point.openpose for point in points])
-    errors = np.asarray([point.mean_abs_error_steps_min for point in points])
-    fig, ax = _new_fig()
-    ax.set_aspect("equal")
-    ax.axis("off")
-    ax.plot(
-        [0.0, 1.0, 0.5, 0.0],
-        [0.0, 0.0, 0.5 * sqrt3, 0.0],
-        color="#1f4e79",
-        linewidth=1.4,
-    )
-    scatter = ax.scatter(
-        x,
-        y,
-        c=errors,
-        cmap="viridis_r",
-        s=18,
-        edgecolors="none",
-        zorder=2,
-    )
-    selected = report.weights.full_sample_weights
-    selected_x = selected.detectron + 0.5 * selected.openpose
-    selected_y = 0.5 * sqrt3 * selected.openpose
-    ax.scatter(
-        selected_x,
-        selected_y,
-        marker="*",
-        s=260,
-        facecolor="white",
-        edgecolor="#c44e52",
-        linewidth=1.6,
-        zorder=4,
-    )
-    best = points[int(np.argmin(errors))]
-    best_x = best.detectron + 0.5 * best.openpose
-    best_y = 0.5 * sqrt3 * best.openpose
-    # Drawn after the star so the ring stays visible when best == selected.
-    ax.scatter(
-        best_x,
-        best_y,
-        marker="o",
-        s=340,
-        facecolor="none",
-        edgecolor="#222222",
-        linewidth=1.4,
-        zorder=5,
-    )
-    ax.text(-0.03, -0.05, "AlphaPose 1.0", ha="right", va="top", fontsize=9)
-    ax.text(1.03, -0.05, "Detectron 1.0", ha="left", va="top", fontsize=9)
-    ax.text(
-        0.53,
-        0.5 * sqrt3,
-        "OpenPose 1.0",
-        ha="left",
-        va="center",
-        fontsize=9,
-    )
-    ax.set_xlim(-0.12, 1.18)
-    ax.set_ylim(-0.10, 0.98)
-    ax.set_title(
-        "三模型權重單純形：格子搜尋誤差"
-        f"（{report.weights.grid_step_percent}% 格子，n={len(points)}）",
-        pad=14,
-    )
-    colorbar = fig.colorbar(scatter, ax=ax, fraction=0.04, pad=0.03)
-    colorbar.set_label("平均絕對誤差（steps/min）")
-    ax.legend(
-        handles=(
-            Line2D(
-                [0],
-                [0],
-                marker="*",
-                linestyle="none",
-                markerfacecolor="white",
-                markeredgecolor="#c44e52",
-                markersize=12,
-                label="全樣本選中權重",
-            ),
-            Line2D(
-                [0],
-                [0],
-                marker="o",
-                linestyle="none",
-                markerfacecolor="none",
-                markeredgecolor="#222222",
-                markersize=7,
-                label="表面最小點",
-            ),
-        ),
-        loc="upper right",
-        frameon=False,
-        fontsize=8,
-    )
-    fig.text(
-        0.5,
-        0.02,
-        (
-            "顏色只輔助；"
-            f"星號＝AlphaPose {selected.alphapose:.2f}／Detectron "
-            f"{selected.detectron:.2f}／OpenPose {selected.openpose:.2f}；"
-            "全樣本表面只用於描述，不作樣本外評估。"
-        ),
-        ha="center",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path, tight=False, left=0.08, right=0.84, top=0.88, bottom=0.14)
-
-
-def _render_weight_oof_comparison(report: ReportData, path: Path) -> None:
-    rows = sorted(report.weights.oof, key=lambda item: item.detectron_abs_error_steps_min)
-    y = np.arange(len(rows))
-    series = (
-        (
-            "Detectron（未配適）",
-            [row.detectron_abs_error_steps_min for row in rows],
-            "o",
-            "#1f4e79",
-        ),
-        (
-            "格子搜尋（嵌套留一）",
-            [row.grid_abs_error_steps_min for row in rows],
-            "s",
-            "#2e7d32",
-        ),
-        (
-            "基因演算法（嵌套留一）",
-            [row.genetic_abs_error_steps_min for row in rows],
-            "^",
-            "#b26a00",
-        ),
-    )
-    fig, ax = _new_fig()
-    minimum = [
-        min(
-            row.detectron_abs_error_steps_min,
-            row.grid_abs_error_steps_min,
-            row.genetic_abs_error_steps_min,
-        )
-        for row in rows
-    ]
-    maximum = [
-        max(
-            row.detectron_abs_error_steps_min,
-            row.grid_abs_error_steps_min,
-            row.genetic_abs_error_steps_min,
-        )
-        for row in rows
-    ]
-    for index, (low, high) in enumerate(zip(minimum, maximum, strict=True)):
-        ax.hlines(index, low, high, color="#e0e0e0", linewidth=3.0, zorder=1)
-    for label, values, marker, color in series:
-        ax.scatter(
-            values,
-            y,
-            marker=marker,
-            s=44,
-            color=color,
-            label=label,
-            zorder=3,
-        )
-        ax.axvline(float(np.mean(values)), color=color, linestyle=":", linewidth=1.0)
-    ax.set_yticks(y, [row.participant_id for row in rows])
-    ax.set_xlabel("樣本外絕對步頻誤差（steps/min）")
-    ax.set_ylabel("受試者（依 Detectron 誤差排序）")
-    ax.set_title("逐人樣本外誤差：Detectron、格子搜尋、基因演算法")
-    ax.legend(
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.14),
-        ncol=3,
-        frameon=False,
-        fontsize=8,
-    )
-    fig.text(
-        0.5,
-        0.02,
-        (
-            f"n={len(rows)}；點線為各方法平均；Detectron 使用全部 "
-            f"{report.dataset.n_complete_case_clips} 段，grid／GA 為嵌套留一。"
-        ),
-        ha="center",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path, tight=False, left=0.17, right=0.97, top=0.88, bottom=0.28)
-
-
-def _render_trust_boundary(path: Path) -> None:
-    _style()
-    fig, ax = plt.subplots(figsize=FIGURE_SIZE, dpi=DPI)
-    ax.set_xlim(0.0, 12.0)
-    ax.set_ylim(0.0, 6.0)
-    ax.axis("off")
-    columns = (
-        (0.35, "點估計", "單位與參考值\n校準狀態\n品質 flags"),
-        (4.30, "區間", "participant-level 校準\n80% 命中與寬度\n90% 取捨"),
-        (8.25, "可行動的報告", "條件式陳述\n限制與不確定性\n下一步"),
-    )
-    width = 3.4
-    for x, title, body in columns:
-        ax.add_patch(
-            FancyBboxPatch(
-                (x, 3.05),
-                width,
-                2.1,
-                boxstyle="round,pad=0.04,rounding_size=0.12",
-                facecolor="#eef4fa",
-                edgecolor="#1f4e79",
-                linewidth=1.3,
-            )
-        )
-        ax.text(
-            x + width / 2,
-            4.72,
-            title,
-            ha="center",
-            va="center",
-            fontsize=11.5,
-            fontweight="bold",
-            color="#1f4e79",
-        )
-        ax.text(
-            x + width / 2,
-            3.82,
-            body,
-            ha="center",
-            va="center",
-            fontsize=9.5,
-            color="#222222",
-            linespacing=1.5,
-        )
-    for start in (3.82, 7.77):
-        ax.add_patch(
-            FancyArrowPatch(
-                (start, 4.10),
-                (start + 0.40, 4.10),
-                arrowstyle="-|>",
-                mutation_scale=18,
-                linewidth=1.4,
-                color="#1f4e79",
-            )
-        )
-    ax.add_patch(
-        FancyArrowPatch(
-            (6.0, 2.95),
-            (6.0, 2.25),
-            arrowstyle="-|>",
-            mutation_scale=18,
-            linewidth=1.4,
-            color="#c44e52",
-        )
-    )
-    ax.add_patch(
-        FancyBboxPatch(
-            (2.1, 1.15),
-            7.8,
-            1.02,
-            boxstyle="round,pad=0.04,rounding_size=0.10",
-            facecolor="#fdf0f0",
-            edgecolor="#c44e52",
-            linewidth=1.5,
-        )
-    )
-    ax.text(
-        6.0,
-        1.66,
-        "停止報告（fail closed）：缺檔、無法校準、超出驗證場域、claim 超過證據",
-        ha="center",
-        va="center",
-        fontsize=9.5,
-        color="#8b1e1e",
-    )
-    ax.text(
-        6.0,
-        0.58,
-        "邊界是條件式的：先檢查資料、模型、場域與 provenance，再決定是否報告。",
-        ha="center",
-        va="center",
-        fontsize=9.5,
-        color="#444444",
-    )
-    ax.set_title("可信邊界：點估計 → 區間 → 停止報告", fontsize=15, pad=6)
-    fig.text(
-        0.01,
-        0.02,
-        "Illustrative（非參與者資料）；描述決策邊界，不是已驗證的臨床規則。",
-        fontsize=8,
-        color="#666666",
-    )
-    _save(fig, path)
-
-
-def _render_disabled_panel(path: Path, *, title: str, detail: str) -> None:
-    _text_panel(
-        path,
-        title=title,
-        body=detail,
-        footer="Panel disabled by report config；不顯示任何替代測量。",
-    )
-
-
-def _text_panel(
-    path: Path,
-    *,
-    title: str,
-    body: str,
-    footer: str,
-    mono: bool = False,
-    small: bool = False,
-) -> None:
-    fig, ax = _new_fig()
-    ax.set_axis_off()
-    ax.set_title(title, pad=14)
-    ax.add_patch(
-        FancyBboxPatch(
-            (0.03, 0.10),
-            0.94,
-            0.80,
-            boxstyle="round,pad=0.008,rounding_size=0.01",
-            linewidth=1,
-            edgecolor="#d0d0d0",
-            facecolor="#f7f9fb",
-            transform=ax.transAxes,
-        )
-    )
-    ax.text(
-        0.06,
-        0.85,
-        body,
-        transform=ax.transAxes,
-        va="top",
-        ha="left",
-        fontsize=9 if small else 13,
-        family="monospace" if mono else "sans-serif",
-        color="#1a1a1a",
-        linespacing=1.35 if small else 1.6,
-    )
-    ax.text(
-        0.06,
-        0.04,
-        footer,
-        transform=ax.transAxes,
-        va="bottom",
-        ha="left",
-        fontsize=10,
-        color="#555555",
-    )
-    _save(fig, path)
-
-
-def _wrap(value: str, width: int) -> str:
-    return "\n".join(textwrap.wrap(str(value), width=width)) or str(value)
-
-
-def _gate(gates: Sequence[GateRow], code: str) -> GateRow:
-    for gate in gates:
-        if gate.gate == code:
-            return gate
-    raise StageError("visuals", f"report has no gate {code}")
-
-
-def _method(rows: Sequence[MethodRow], method: str) -> MethodRow:
-    for row in rows:
-        if row.method == method:
-            return row
-    raise StageError("visuals", f"report has no method {method}")
-
-
-def _mae_alt(report: ReportData) -> str:
-    ordered = sorted(report.methods, key=lambda row: row.mae_steps_min)
-    best = ordered[0]
-    worst = ordered[-1]
-    p2 = _method(report.methods, "P2")
-    return (
-        f"Dot plot of subject-level MAE with 95% confidence intervals for "
-        f"{len(report.methods)} methods over {best.n_participants} participants. "
-        f"Lowest is {best.method} at {best.mae_steps_min:.2f}; P2 is "
-        f"{p2.mae_steps_min:.2f}; highest is {worst.method} at "
-        f"{worst.mae_steps_min:.2f} steps/min. Oracle is an upper-bound reference, "
-        "not a deployable model."
-    )
-
-
-def _model_disagreement_alt(report: ReportData) -> str:
-    clip = report.representative_clip
-    if clip is None:
-        return "Representative clip panel is disabled."
-    parts = ", ".join(
-        f"{model} {value:.2f}"
-        for model, value in zip(clip.models, clip.cadence_steps_min, strict=True)
-    )
-    return (
-        f"Bar chart for representative clip {clip.clip_key}: {parts}, against a "
-        f"reference of {clip.reference_cadence_steps_min:.2f} steps/min. The "
-        f"cross-model cadence range is {clip.cadence_range_steps_min:.2f} steps/min."
-    )
-
-
-def _model_disagreement_takeaway(report: ReportData) -> str:
-    clip = report.representative_clip
-    if clip is None:
-        return "Representative clip panel is disabled."
-    return (
-        f"同一 clip 的模型 range {clip.cadence_range_steps_min:.2f} steps/min；"
-        "agreement 是 warning signal，不是 correctness proof。"
-    )
-
-
-def _mae_takeaway(report: ReportData) -> str:
-    best = min(report.methods, key=lambda row: row.mae_steps_min)
-    p2 = _method(report.methods, "P2")
-    return (
-        f"{best.method} MAE {best.mae_steps_min:.2f}；P2 {p2.mae_steps_min:.2f}；"
-        "Oracle 是上限參考，不是可用模型。"
-    )
-
-
-def _subject_alt(report: ReportData) -> str:
-    row = _method(report.methods, "P2")
-    worst = max(row.subject_errors, key=lambda item: item.abs_error_steps_min)
-    return (
-        f"Per-subject absolute cadence error for P2 across {len(row.subject_errors)} "
-        f"participants; worst is {worst.participant_id} at "
-        f"{worst.abs_error_steps_min:.2f} steps/min."
-    )
-
-
-def _subject_takeaway(report: ReportData) -> str:
-    row = _method(report.methods, "P2")
-    worst = max(row.subject_errors, key=lambda item: item.abs_error_steps_min)
-    return f"最差受試者 {worst.participant_id} 誤差 {worst.abs_error_steps_min:.2f} steps/min。"
-
-
-def _calibration_alt(report: ReportData) -> str:
-    bins = list(report.reliability.bins)
-    medians = [item.abs_error_median_steps_min for item in bins]
-    worst = max(bins, key=lambda item: item.abs_error_median_steps_min)
-    return (
-        f"Calibration bins for {sum(item.n for item in bins)} predictions across "
-        f"{len(bins)} sigma bins; median absolute cadence error ranges from "
-        f"{min(medians):.2f} to {max(medians):.2f} steps/min, and the highest "
-        f"median is bin {worst.bin_index} at {worst.abs_error_median_steps_min:.2f} "
-        "steps/min."
-    )
-
-
-def _calibration_takeaway(report: ReportData) -> str:
-    bins = sorted(report.reliability.bins, key=lambda item: item.bin_index)
-    medians = [item.abs_error_median_steps_min for item in bins]
-    largest_sigma = max(bins, key=lambda item: item.sigma_median_steps_min)
-    lower_bins = [
-        item.abs_error_median_steps_min for item in bins if item is not largest_sigma
-    ] or medians
-    return (
-        f"其餘 {len(lower_bins)} 個 bin 的中位誤差介於 "
-        f"{min(lower_bins):.2f}–{max(lower_bins):.2f}；最大 sigma bin 的中位誤差為 "
-        f"{largest_sigma.abs_error_median_steps_min:.2f} steps/min。"
-        "分箱僅描述，不證明單調校準。"
-    )
-
-
-def _coverage_alt(report: ReportData) -> str:
-    points = sorted(report.coverage.points, key=lambda item: item.coverage)
-    first = points[0]
-    last = points[-1]
-    return (
-        f"Coverage curve from {first.coverage:.0%} coverage with P2 MAE "
-        f"{first.p2_mae_steps_min:.2f} to {last.coverage:.0%} coverage with "
-        f"{last.p2_mae_steps_min:.2f} steps/min; the "
-        f"{report.coverage.target:.0%} target is marked."
-    )
-
-
-def _coverage_takeaway(report: ReportData) -> str:
-    return (
-        f"實際 coverage {report.coverage.actual_coverage:.0%}，"
-        f"retained {report.coverage.retained_clips} clips；"
-        f"不要用 primary MAE 代替 {report.coverage.target:.0%} MAE。"
-    )
-
-
-def _agreement_alt(report: ReportData) -> str:
-    if report.agreement is None:
-        return "Agreement panel is disabled."
-    return (
-        f"Agreement scatter over {report.agreement.n_clips} complete-case clips; "
-        f"overall Spearman rho is {report.agreement.overall_spearman:.2f}, with "
-        f"{report.agreement.n_common_mode_cases} common-mode cases and "
-        f"{report.agreement.n_heuristic_flags_complete_case} heuristic flags among "
-        "complete cases."
-    )
-
-
-def _transport_alt(report: ReportData) -> str:
-    deltas = [item.delta_mae_steps_min for item in report.transport.participants]
-    return (
-        f"Transport dumbbell for {len(deltas)} participants comparing same-camera "
-        f"and cross-camera MAE; median delta is {float(np.median(deltas)):.2f} "
-        "steps/min."
-    )
-
-
-def _transport_takeaway(report: ReportData) -> str:
-    return (
-        f"同相機 {report.transport.t1_status}；跨相機覆蓋 "
-        f"{report.transport.t2_status}；描述性 {report.transport.t3_status}；"
-        "只描述，不做 efficacy 宣稱。"
-    )
-
-
-def _readiness_alt(report: ReportData) -> str:
-    parts = ", ".join(
-        f"{item.dataset} full scheme {item.full_scheme_testable}" for item in report.readiness
-    )
-    source = report.readiness[0].source if report.readiness else "the transport protocol"
-    return (
-        f"Dataset readiness matrix over {len(report.readiness)} datasets: {parts}. "
-        "Cells state pose-model count, RGB availability, reference standard, and "
-        f"whether the full four-layer scheme is testable; source is {source}."
-    )
-
-
-def _readiness_takeaway(report: ReportData) -> str:
-    testable = [
-        item.dataset
-        for item in report.readiness
-        if item.full_scheme_testable.lower().startswith("yes")
-        and "not yet" not in item.answers.lower()
-    ]
-    future = [
-        item.dataset
-        for item in report.readiness
-        if item.full_scheme_testable.lower().startswith("yes") and "not yet" in item.answers.lower()
-    ]
-    if testable:
-        text = f"只有 {', '.join(testable)} 目前能測完整 scheme。"
-        if future:
-            text += f"{', '.join(future)} 仍需 adapter，尚未執行。"
-        return text + "其餘資料集只能做受限 appendix。"
-    return "沒有資料集能測完整 scheme；只能做受限 appendix。"
-
-
-def _checklist_alt(report: ReportData) -> str:
-    actions = ", ".join(f"{item.action}" for item in report.checklist)
-    return (
-        f"Trust checklist with {len(report.checklist)} conditions and actions "
-        f"({actions}); each row links a condition to a reporting action and grade."
-    )
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _png_size(path: Path) -> tuple[int, int]:
-    with path.open("rb") as handle:
-        header = handle.read(24)
-    if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
-        raise StageError("visuals", f"not a PNG file: {path}")
-    width, height = struct.unpack(">II", header[16:24])
-    return int(width), int(height)
-
-
-def _display_path(path: Path, root: Path) -> str:
-    try:
-        return str(path.resolve().relative_to(root.resolve()))
-    except ValueError:
-        return str(path)

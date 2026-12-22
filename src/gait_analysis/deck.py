@@ -13,6 +13,7 @@ QA checks are plain data so tests can run without a participant dataset.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import shutil
 import struct
@@ -40,35 +41,48 @@ from .report import (
     MIN_DECK_PAGES,
     SECTION_ORDER,
     SECTION_TITLES,
+    TOC_GROUPS,
     DeckPagePlan,
     NumberRecord,
     Provenance,
     Section,
     TocEntry,
     assign_toc_pages,
+    display_unit,
     format_number,
 )
-from .speaker_script import script_claims
-from .visuals import VisualAsset, VisualRegistry, validate_visual_assets
+from .speaker_script import script_section_lines
+from .visual_theme import (
+    DECK_TYPE,
+    FONT_NAME,
+    HEADING_FONT_NAME,
+    PALETTE,
+    SPACING,
+    STANDARD_BODY_WIDTHS,
+    hex_to_rgb,
+)
+from .visuals import (
+    VisualAsset,
+    VisualRegistry,
+    validate_visual_assets,
+)
 
 DECK_SCHEMA_VERSION = 1
-FONT_NAME = "Noto Sans CJK TC"
-PAGE_WIDTH_IN = 13.333
-PAGE_HEIGHT_IN = 7.5
-INK = RGBColor(0x1B, 0x1B, 0x1B)
-NAVY = RGBColor(0x1F, 0x3A, 0x5F)
-ACCENT = RGBColor(0x0B, 0x6E, 0x5B)
-AMBER = RGBColor(0xA8, 0x5D, 0x12)
-MUTED = RGBColor(0x5A, 0x66, 0x70)
-PAPER = RGBColor(0xF7, 0xF7, 0xF4)
-WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+PAGE_WIDTH_IN = SPACING["slide_width_in"]
+PAGE_HEIGHT_IN = SPACING["slide_height_in"]
+INK = RGBColor(*hex_to_rgb(PALETTE["ink"]))
+PRIMARY = RGBColor(*hex_to_rgb(PALETTE["primary"]))
+ACCENT = RGBColor(*hex_to_rgb(PALETTE["accent"]))
+INK_MUTED = RGBColor(*hex_to_rgb(PALETTE["ink_muted"]))
+LINE = RGBColor(*hex_to_rgb(PALETTE["line"]))
+CANVAS = RGBColor(*hex_to_rgb(PALETTE["canvas"]))
 NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
 PLACEHOLDER_RE = re.compile(
     r"\{[a-z0-9_]+\}|\b(?:TODO|TBD|XXX?|lorem|placeholder)\b|待補|待填",
     re.IGNORECASE,
 )
 TRANSPORT_KEYS = ("transport_t1_rho", "transport_t2_coverage", "transport_t3_median_delta")
-SLIDE_CONTENT_PADDING_IN = 0.03
+SLIDE_CONTENT_PADDING_IN = SPACING["slide_content_padding_in"]
 
 
 @dataclass(frozen=True)
@@ -80,28 +94,40 @@ class DeckIdentity:
 
 DEFAULT_IDENTITY = DeckIdentity(
     presenter="Gait-Analysis 研究團隊",
-    presentation_date="2026-12-09",
+    presentation_date="2026-12-16",
     contact_url="https://github.com/TsukiSama9292/Gait-Analysis",
 )
 DATA_CHART_TYPE = "data_chart"
 MIN_DATA_VISUAL_AREA = 0.40
-PAIR_GAP_IN = 0.08
-CAPTION_HEIGHT_IN = 0.42
-STANDARD_TOP_IN = 1.60
-STANDARD_BOTTOM_IN = 7.06
-STANDARD_BODY_WIDTHS = (3.35, 3.45, 3.6, 3.8, 4.0)
-PAIR_BODY_TOP_IN = 5.94
-PAIR_BODY_HEIGHT_IN = 1.06
-PAIR_BODY_FONT_PT = 18
-PAIR_BODY_LINE_SPACING = 0.86
-PAIR_VISUAL_TOP_IN = 1.56
-PAIR_VISUAL_BOTTOM_IN = 5.86
-PAIR_BODY_WIDTH_IN = 12.03
-# References body size. The spec floors footnotes at 12pt; the full
-# 17-entry bibliography fits the two-column references slide only at 11pt,
-# so the exception is documented here and floored separately below.
-REFERENCES_FONT_PT = 11
-REFERENCES_MIN_FONT_PT = 11
+PAIR_GAP_IN = SPACING["pair_gap_in"]
+CAPTION_HEIGHT_IN = SPACING["caption_height_in"]
+LATIN_WIDTH_FACTOR = 0.62
+STANDARD_TOP_IN = SPACING["standard_top_in"]
+STANDARD_BOTTOM_IN = SPACING["standard_bottom_in"]
+PAIR_BODY_TOP_IN = SPACING["pair_body_top_in"]
+PAIR_BODY_HEIGHT_IN = SPACING["pair_body_height_in"]
+PAIR_BODY_FONT_PT = DECK_TYPE["pair_body_pt"]
+# 行距與段後距：在凍結的頁面文字量、18pt 下限與圖面面積下限同時成立時，
+# 以全頁模擬驗證可行的最大呼吸（舊版行距 86%、段後 2pt，折行與條目黏在一起）。
+# 條目之間另以段後距（見 DECK_TYPE["bullet_space_after_pt"]）分段。
+BULLET_LINE_SPACING = 0.92
+# 雙圖頁上方的內文帶只有 1.80in 高，行距略收至 90%，段後距與標準頁相同。
+PAIR_BODY_LINE_SPACING = 0.90
+PAIR_VISUAL_TOP_IN = SPACING["pair_visual_top_in"]
+PAIR_VISUAL_BOTTOM_IN = SPACING["pair_visual_bottom_in"]
+PAIR_BODY_WIDTH_IN = SPACING["pair_body_width_in"]
+PAIR_VISUAL_LEFT_IN = SPACING["pair_visual_left_in"]
+PAIR_VISUAL_WIDTH_IN = SPACING["pair_visual_width_in"]
+COVER_TEXT_WIDTH_IN = SPACING["cover_text_width_in"]
+COVER_VISUAL_LEFT_IN = SPACING["cover_visual_left_in"]
+COVER_VISUAL_TOP_IN = SPACING["cover_visual_top_in"]
+COVER_VISUAL_WIDTH_IN = SPACING["cover_visual_width_in"]
+COVER_VISUAL_HEIGHT_IN = SPACING["cover_visual_height_in"]
+# References body size. The spec floors footnotes at 12pt; the 12-entry core
+# IEEE bibliography fits the two-column references slide only at 11pt, so the
+# exception is documented here and floored separately below.
+REFERENCES_FONT_PT = DECK_TYPE["references_pt"]
+REFERENCES_MIN_FONT_PT = DECK_TYPE["references_pt"]
 
 
 class DeckReport(Protocol):
@@ -130,6 +156,7 @@ class SlidePlan:
     content: tuple[str, ...]
     takeaway: str | None
     visual_ids: tuple[str, ...]
+    backup: bool = False
 
 
 @dataclass(frozen=True)
@@ -156,38 +183,22 @@ class DeckBuild:
 # Presentation copy. These are one-sentence slide takeaways, not measurements;
 # every number on a slide still comes from the report payload or visual metadata.
 _TAKEAWAY_TEXT: Mapping[str, tuple[str, ...]] = {
-    "background": (
-        "步頻是行動能力的核心時序量，但影片估計會引入誤差。",
-        "從影片到步頻的每個階段，都可能改變最後的數字。",
-    ),
-    "motivation": (
-        "同一個動作，三個模型可能給出完全不同的步頻。",
-        "平均誤差會藏住個體與條件差異。",
-    ),
-    "purpose": ("先界定可信任的條件，再談模型排名。",),
-    "methods": (
-        "先固定分析單位、clip 集合與評估範圍。",
-        "三幕設計與校準協定在跑結果前就寫好。",
-    ),
-    "three_acts": (
-        "三個模型與融合的點估計要放在同一把尺上比較。",
-        "排名會隨個體與條件改變，差距要看不確定性。",
-        "可靠度能排序，但不能保證校準。",
-        "三個瓶頸：排名、覆蓋率、共同失效。",
-        "跨相機與共同失效界定場域邊界。",
-        "問題收斂：可信邊界不是單一分數。",
-        "校準設計：每個人輪流當考官，用其餘受試者決定區間寬度。",
-        "80% 區間同時看命中與寬度，判定依事先設定的門檻。",
-        "90% 與 80% 分開報告；逐人表放備份。",
-        "權重探索只作次要分析，選哪個方法依事先規則。",
-    ),
-    "final_results": (
-        "從點估計到區間：主要結果是覆蓋率與寬度。",
-        "資料與場域邊界仍然限制外推。",
-        "實務上的三個檢查，決定什麼時候停止報告。",
-    ),
-    "conclusion": ("可信度是條件式的：先檢查邊界，再決定是否報告。",),
-    "references": ("完整書目與 provenance 可回溯至 canonical artefacts。",),
+    "older_adults": ("步頻是行動能力的核心時序量；談的是測量，不是診斷。",),
+    "why_trust": ("同一個動作，不同模型可能給出不同步頻；平均會藏住個體差異。",),
+    "before_after": ("從追求模型排名，轉向界定可信邊界與停止報告的條件。",),
+    "timeline": ("兩週內從提案轉向可信度研究；失敗與未執行項目都保留。",),
+    "questions": ("四個問題分別問精度、可靠度、條件敏感度與不確定性。",),
+    "data": ("公開資料、參與者層級分析集，與不能被當成外部驗證的資料。",),
+    "methods": ("四層方法：固定分析單位、可重現管線、不確定性與邊界檢查。",),
+    "accuracy": ("前三名差距小於個體差異，排名不是穩定結論。",),
+    "reliability": ("信心分數能排序誤差，但不能保證校準或高覆蓋。",),
+    "robustness": ("換條件就換排名；跨相機外推不被支持。",),
+    "calibration": ("把不確定性變成命中數與區間寬度，兩者一起判。",),
+    "weights": ("權重探索是負面結果：沒有打敗最佳單一模型。",),
+    "positioning": ("信心分數不是新概念；本研究關注的是組合、共同失效與停止條件。",),
+    "checklist": ("任何檢查不通過就停止報告；檢查表不是診斷規則。",),
+    "limitations": ("小樣本、單一資料集、沒有外部驗證；不能越過臨床邊界。",),
+    "conclusion": ("點估計需要區間；區間需要邊界；邊界需要誠實。",),
 }
 
 
@@ -251,6 +262,7 @@ def build_slide_plan(
             )
             page += count
             continue
+        backup = name.startswith("backup_")
         groups = _section_groups(section, count, available)
         for group_index, (content_indices, visual_ids, _) in enumerate(groups):
             content = tuple(section.content[i] for i in content_indices)
@@ -263,6 +275,7 @@ def build_slide_plan(
                     content=content,
                     takeaway=takeaway,
                     visual_ids=visual_ids,
+                    backup=backup,
                 )
             )
             page += 1
@@ -280,6 +293,9 @@ def _takeaway_for(
     group_index: int,
     content: Sequence[str],
 ) -> str | None:
+    if section.startswith("backup_") or section == "references":
+        # 備用頁只靠「備用」標籤識別；參考文獻頁不額外放說明行。
+        return None
     authored = _TAKEAWAY_TEXT.get(section)
     if authored is not None and group_index < len(authored):
         return authored[group_index]
@@ -328,7 +344,7 @@ def _section_groups(
                 )
                 for index in range(count)
             )
-            if any(not visual_ids for _, visual_ids, _ in groups):
+            if section.name != "references" and any(not visual_ids for _, visual_ids, _ in groups):
                 raise StageError("deck", f"canonical layout for {section.name} has an empty visual")
             return groups
     content_groups = _even_groups(len(section.content), count)
@@ -385,6 +401,9 @@ def _validate_page_plan(report: DeckReport, page_plan: DeckPagePlan) -> None:
             )
         if section.name not in CONTENT_SECTIONS:
             continue
+        if section.name == "references":
+            # 參考文獻頁只放書目，不要求登記視覺。
+            continue
         if not section.visual_ids:
             raise StageError("deck", f"content section {section.name} has no registered visual")
 
@@ -398,6 +417,8 @@ def _validate_plan_sections(slides: Sequence[SlidePlan], page_plan: Mapping[str,
     if counts != dict(page_plan):
         raise StageError("deck", f"slide sections do not match the page plan: {counts}")
     for section in CONTENT_SECTIONS:
+        if section == "references":
+            continue
         if visuals[section] < 1:
             raise StageError("deck", f"content section {section} has no visual")
 
@@ -419,58 +440,72 @@ def build_deck(
     source_visuals_path: str,
     identity: DeckIdentity,
     basename: str,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
     allow_dirty: bool = False,
 ) -> DeckBuild:
     """Render the PPTX/PDF and fail unless the deck passes every QA gate."""
 
-    _validate_build_provenance(
-        report,
-        registry,
-        repo_root=Path(repo_root),
-        generated_at_utc=generated_at_utc,
-        deck_git_commit=deck_git_commit,
-        deck_git_dirty=deck_git_dirty,
-        uv_lock_sha256=uv_lock_sha256,
-        source_report_sha256=source_report_sha256,
-        source_report_path=source_report_path,
-        source_visuals_sha256=source_visuals_sha256,
-        source_visuals_path=source_visuals_path,
-        allow_dirty=allow_dirty,
-    )
-    _validate_registry_assets(registry, repo_root=Path(repo_root))
-    assets = {asset.id: asset for asset in registry.assets}
-    plan = build_slide_plan(report, page_plan, available_visual_ids=tuple(assets))
     out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     pptx_path = out_dir / f"{basename}.pptx"
     pdf_path = out_dir / f"{basename}.pdf"
-    with tempfile.TemporaryDirectory(prefix=".deck-", dir=out_dir) as staging_name:
-        staging = Path(staging_name)
-        staging_pptx = staging / pptx_path.name
-        _render_pptx(
+
+    def _clear_outputs() -> None:
+        for path in (pptx_path, pdf_path):
+            with contextlib.suppress(OSError):
+                # Preserve the original validation/build failure.
+                path.unlink(missing_ok=True)
+
+    try:
+        _validate_build_provenance(
             report,
             registry,
-            plan,
-            staging_pptx,
             repo_root=Path(repo_root),
-            identity=identity,
-            claims=claims,
+            generated_at_utc=generated_at_utc,
+            deck_git_commit=deck_git_commit,
+            deck_git_dirty=deck_git_dirty,
+            uv_lock_sha256=uv_lock_sha256,
+            source_report_sha256=source_report_sha256,
+            source_report_path=source_report_path,
+            source_visuals_sha256=source_visuals_sha256,
+            source_visuals_path=source_visuals_path,
+            allow_dirty=allow_dirty,
         )
-        staging_pdf = convert_to_pdf(staging_pptx, staging)
-        pdf_count = read_pdf_page_count(staging_pdf)
-        qa = audit_deck(
-            staging_pptx,
-            report=report,
-            registry=registry,
-            plan=plan,
-            pdf_path=staging_pdf,
-            pdf_page_count=pdf_count,
-            identity=identity,
-            claims=claims,
-        )
-        staging_pptx.replace(pptx_path)
-        staging_pdf.replace(pdf_path)
+        _validate_registry_assets(registry, repo_root=Path(repo_root))
+        assets = {asset.id: asset for asset in registry.assets}
+        plan = build_slide_plan(report, page_plan, available_visual_ids=tuple(assets))
+        out_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".deck-", dir=out_dir) as staging_name:
+            staging = Path(staging_name)
+            staging_pptx = staging / pptx_path.name
+            _render_pptx(
+                report,
+                registry,
+                plan,
+                staging_pptx,
+                repo_root=Path(repo_root),
+                identity=identity,
+                script_lines=script_lines,
+            )
+            staging_pdf = convert_to_pdf(staging_pptx, staging)
+            pdf_count = read_pdf_page_count(staging_pdf)
+            qa = audit_deck(
+                staging_pptx,
+                report=report,
+                registry=registry,
+                plan=plan,
+                pdf_path=staging_pdf,
+                pdf_page_count=pdf_count,
+                identity=identity,
+                script_lines=script_lines,
+            )
+            staging_pptx.replace(pptx_path)
+            staging_pdf.replace(pdf_path)
+    except StageError:
+        _clear_outputs()
+        raise
+    except OSError as exc:
+        _clear_outputs()
+        raise StageError("deck", f"failed to write deck outputs: {exc}") from exc
     return DeckBuild(
         pptx_path=pptx_path,
         pdf_path=pdf_path,
@@ -504,9 +539,18 @@ def _validate_build_provenance(
     if report.provenance.artifact_role != "canonical":
         raise StageError("deck", "deck requires a canonical report run")
     if report.provenance.git_dirty and not allow_dirty:
-        raise StageError("deck", "deck cannot use a report produced from a dirty tree")
+        raise StageError(
+            "deck",
+            "deck cannot use a report produced from a dirty tree; rebuild the report "
+            "on a clean tree or pass --allow-dirty",
+        )
     if deck_git_dirty and not allow_dirty:
-        raise StageError("deck", "a dirty deck build cannot be canonical")
+        raise StageError(
+            "deck",
+            "a dirty deck build cannot be canonical; rebuild on a clean tree "
+            "(commit or stash changes), or pass --allow-dirty for local reproduction "
+            "(manifest will record git_dirty=true)",
+        )
     if not deck_git_commit:
         raise StageError("deck", "deck_git_commit is required")
     if not generated_at_utc:
@@ -514,7 +558,11 @@ def _validate_build_provenance(
     if not uv_lock_sha256:
         raise StageError("deck", "uv_lock_sha256 is required")
     if registry.visuals_git_dirty and not allow_dirty:
-        raise StageError("deck", "visual registry was produced from a dirty tree")
+        raise StageError(
+            "deck",
+            "visual registry was produced from a dirty tree; rebuild visuals on a clean "
+            "tree or pass --allow-dirty",
+        )
     if not registry.visuals_git_commit:
         raise StageError("deck", "visual registry has no visual build commit")
     if registry.source_report_run_id != report.provenance.run_id:
@@ -566,7 +614,7 @@ def _render_pptx(
     *,
     repo_root: Path,
     identity: DeckIdentity,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> None:
     assets = {asset.id: asset for asset in registry.assets}
     prs = Presentation()
@@ -613,20 +661,16 @@ def _render_pptx(
                 figure_numbers=figure_numbers,
             )
         _render_footer(slide, slide_plan, report)
-        notes = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
+        notes = _speaker_notes(report, slide_plan, script_lines)
         slide.notes_slide.notes_text_frame.text = notes
     prs.save(path)
 
 
 def _paint_background(slide: Any) -> None:
+    # 研究手稿方向：純白底，不加頂部色條或側邊裝飾線，層級靠留白與字級。
     fill = slide.background.fill
     fill.solid()
-    fill.fore_color.rgb = PAPER
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(PAGE_WIDTH_IN), Inches(0.09))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = NAVY
-    bar.line.fill.background()
-    bar.name = "accent-bar"
+    fill.fore_color.rgb = CANVAS
 
 
 def _render_cover(
@@ -642,62 +686,63 @@ def _render_cover(
     texts = _cover_texts(report, identity)
     _add_text(
         slide,
-        x=0.65,
-        y=0.72,
-        w=6.5,
-        h=0.45,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_kicker_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_kicker_height_in"],
         text=texts["kicker"],
-        font_pt=18,
+        font_pt=DECK_TYPE["cover_kicker_pt"],
         bold=True,
-        color=ACCENT,
+        color=INK_MUTED,
         name="kicker",
     )
     _add_text(
         slide,
-        x=0.65,
-        y=1.25,
-        w=6.45,
-        h=1.65,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_title_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_title_height_in"],
         text=texts["title"],
-        font_pt=40,
+        font_pt=DECK_TYPE["cover_title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     _add_text(
         slide,
-        x=0.65,
-        y=3.0,
-        w=6.45,
-        h=0.95,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_subtitle_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_subtitle_height_in"],
         text=texts["subtitle"],
-        font_pt=22,
+        font_pt=DECK_TYPE["cover_subtitle_pt"],
         bold=False,
         color=INK,
         name="subtitle",
     )
     _add_text(
         slide,
-        x=0.65,
-        y=4.1,
-        w=6.45,
-        h=1.55,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_takeaway_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_takeaway_height_in"],
         text=texts["takeaway"],
-        font_pt=18,
+        font_pt=DECK_TYPE["cover_takeaway_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="takeaway",
     )
     _add_text(
         slide,
-        x=0.65,
-        y=6.15,
-        w=6.45,
-        h=0.35,
+        x=SPACING["cover_text_x_in"],
+        y=SPACING["cover_presenter_y_in"],
+        w=COVER_TEXT_WIDTH_IN,
+        h=SPACING["cover_presenter_height_in"],
         text=texts["presenter"],
-        font_pt=16,
+        font_pt=DECK_TYPE["cover_presenter_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="presenter",
     )
     if plan.visual_ids:
@@ -705,7 +750,12 @@ def _render_cover(
             slide,
             plan.visual_ids,
             assets,
-            area=(7.35, 1.2, 5.35, 4.75),
+            area=(
+                COVER_VISUAL_LEFT_IN,
+                COVER_VISUAL_TOP_IN,
+                COVER_VISUAL_WIDTH_IN,
+                COVER_VISUAL_HEIGHT_IN,
+            ),
             repo_root=repo_root,
             figure_numbers=figure_numbers,
             page=plan.page,
@@ -715,42 +765,76 @@ def _render_cover(
 def _render_toc(slide: Any, report: DeckReport, plan: SlidePlan) -> None:
     _add_text(
         slide,
-        x=0.65,
-        y=0.22,
-        w=11.8,
-        h=0.65,
+        x=SPACING["toc_title_x_in"],
+        y=SPACING["toc_title_y_in"],
+        w=SPACING["toc_title_width_in"],
+        h=SPACING["toc_title_height_in"],
         text=plan.title,
-        font_pt=30,
+        font_pt=DECK_TYPE["title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     if plan.takeaway:
         _add_text(
             slide,
-            x=0.72,
-            y=0.98,
-            w=11.5,
-            h=1.3,
+            x=SPACING["toc_takeaway_x_in"],
+            y=SPACING["toc_takeaway_y_in"],
+            w=SPACING["toc_takeaway_width_in"],
+            h=SPACING["toc_takeaway_height_in"],
             text=plan.takeaway,
-            font_pt=18,
+            font_pt=DECK_TYPE["takeaway_pt"],
             bold=False,
-            color=MUTED,
+            color=INK_MUTED,
             name="takeaway",
         )
-    _add_text(
-        slide,
-        x=1.2,
-        y=2.35,
-        w=10.8,
-        h=4.55,
-        text=_toc_body(report),
-        font_pt=22,
-        bold=True,
-        color=NAVY,
-        name="body",
-        line_spacing=1.3,
+    entries = list(report.toc)
+    split = (len(entries) + 1) // 2
+    columns = (
+        (SPACING["toc_left_x_in"], entries[:split]),
+        (SPACING["toc_right_x_in"], entries[split:]),
     )
+    for column_x, column_entries in columns:
+        for offset, entry in enumerate(column_entries):
+            index = entries.index(entry)
+            block_y = SPACING["toc_first_block_y_in"] + offset * SPACING["toc_block_pitch_in"]
+            _add_text(
+                slide,
+                x=column_x,
+                y=block_y,
+                w=SPACING["toc_column_width_in"],
+                h=SPACING["toc_entry_height_in"],
+                text=entry.title,
+                font_pt=DECK_TYPE["toc_entry_pt"],
+                bold=True,
+                color=INK,
+                name=f"toc-entry:{index}",
+                font_name=HEADING_FONT_NAME,
+            )
+            _add_text(
+                slide,
+                x=column_x,
+                y=block_y + SPACING["toc_page_offset_y_in"],
+                w=SPACING["toc_column_width_in"],
+                h=SPACING["toc_page_height_in"],
+                text=f"第 {entry.start_page} 頁",
+                font_pt=DECK_TYPE["toc_page_pt"],
+                bold=False,
+                color=INK_MUTED,
+                name=f"toc-page:{index}",
+            )
+            rule = slide.shapes.add_shape(
+                MSO_SHAPE.RECTANGLE,
+                Inches(column_x),
+                Inches(block_y + SPACING["toc_rule_offset_y_in"]),
+                Inches(SPACING["toc_column_width_in"]),
+                Inches(SPACING["toc_rule_height_in"]),
+            )
+            rule.fill.solid()
+            rule.fill.fore_color.rgb = LINE
+            rule.line.fill.background()
+            rule.name = f"toc-rule:{index}"
 
 
 def _render_closing(
@@ -763,90 +847,79 @@ def _render_closing(
     texts = _closing_texts(plan, identity)
     _add_text(
         slide,
-        x=1.2,
-        y=1.2,
-        w=10.9,
-        h=0.55,
+        x=SPACING["closing_x_in"],
+        y=SPACING["closing_kicker_y_in"],
+        w=SPACING["closing_width_in"],
+        h=SPACING["closing_kicker_height_in"],
         text=texts["kicker"],
-        font_pt=24,
+        font_pt=DECK_TYPE["closing_kicker_pt"],
         bold=True,
-        color=ACCENT,
+        color=INK_MUTED,
         name="kicker",
     )
     _add_text(
         slide,
-        x=1.2,
-        y=1.9,
-        w=10.9,
-        h=1.4,
+        x=SPACING["closing_x_in"],
+        y=SPACING["closing_title_y_in"],
+        w=SPACING["closing_width_in"],
+        h=SPACING["closing_title_height_in"],
         text=texts["title"],
-        font_pt=48,
+        font_pt=DECK_TYPE["closing_title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
     if "question" in texts:
         _add_text(
             slide,
-            x=1.2,
-            y=3.5,
-            w=10.9,
-            h=0.8,
+            x=SPACING["closing_x_in"],
+            y=SPACING["closing_question_y_in"],
+            w=SPACING["closing_width_in"],
+            h=SPACING["closing_question_height_in"],
             text=texts["question"],
-            font_pt=28,
+            font_pt=DECK_TYPE["closing_question_pt"],
             bold=True,
-            color=ACCENT,
+            color=PRIMARY,
             name="question",
         )
     if "takeaway" in texts:
         _add_text(
             slide,
-            x=1.2,
-            y=4.5,
-            w=10.9,
-            h=0.9,
+            x=SPACING["closing_x_in"],
+            y=SPACING["closing_takeaway_y_in"],
+            w=SPACING["closing_width_in"],
+            h=SPACING["closing_takeaway_height_in"],
             text=texts["takeaway"],
-            font_pt=22,
+            font_pt=DECK_TYPE["closing_takeaway_pt"],
             bold=False,
-            color=MUTED,
+            color=INK_MUTED,
             name="takeaway",
         )
     for name, text in texts.get("extra", {}).items():
         _add_text(
             slide,
-            x=1.2,
-            y=5.45,
-            w=10.9,
-            h=0.45,
+            x=SPACING["closing_x_in"],
+            y=SPACING["closing_extra_y_in"],
+            w=SPACING["closing_width_in"],
+            h=SPACING["closing_extra_height_in"],
             text=text,
-            font_pt=18,
+            font_pt=DECK_TYPE["closing_extra_pt"],
             bold=False,
             color=INK,
             name=name,
         )
     _add_text(
         slide,
-        x=1.2,
-        y=5.95,
-        w=10.9,
-        h=0.4,
+        x=SPACING["closing_x_in"],
+        y=SPACING["closing_contact_y_in"],
+        w=SPACING["closing_width_in"],
+        h=SPACING["closing_contact_height_in"],
         text=texts["contact"],
-        font_pt=16,
+        font_pt=DECK_TYPE["closing_contact_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="contact",
-    )
-    _add_text(
-        slide,
-        x=1.2,
-        y=6.45,
-        w=10.9,
-        h=0.35,
-        text=texts["provenance"],
-        font_pt=12,
-        bold=False,
-        color=MUTED,
-        name="provenance",
     )
 
 
@@ -862,29 +935,21 @@ def _render_references(
     texts = _references_texts(plan)
     _add_text(
         slide,
-        x=0.65,
-        y=0.22,
-        w=11.8,
-        h=0.65,
+        x=SPACING["references_title_x_in"],
+        y=SPACING["references_title_y_in"],
+        w=SPACING["references_title_width_in"],
+        h=SPACING["references_title_height_in"],
         text=texts["title"],
-        font_pt=30,
+        font_pt=DECK_TYPE["title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
-    _add_text(
-        slide,
-        x=0.72,
-        y=0.95,
-        w=11.8,
-        h=0.5,
-        text=texts["takeaway"],
-        font_pt=18,
-        bold=False,
-        color=MUTED,
-        name="takeaway",
+    x_positions = (
+        SPACING["references_body_left_x_in"],
+        SPACING["references_body_right_x_in"],
     )
-    x_positions = (0.65, 5.05)
     for index, x in enumerate(x_positions):
         name = f"body:{index}"
         if name not in texts:
@@ -892,25 +957,15 @@ def _render_references(
         _add_text(
             slide,
             x=x,
-            y=1.55,
-            w=4.2,
-            h=5.3,
+            y=SPACING["references_body_y_in"],
+            w=SPACING["references_body_width_in"],
+            h=SPACING["references_body_height_in"],
             text=texts[name],
             font_pt=REFERENCES_FONT_PT,
             bold=False,
             color=INK,
             name=name,
-            line_spacing=0.82,
-        )
-    if plan.visual_ids:
-        _place_visuals(
-            slide,
-            plan.visual_ids,
-            assets,
-            area=(9.15, 1.55, 3.85, 5.3),
-            repo_root=repo_root,
-            figure_numbers=figure_numbers,
-            page=plan.page,
+            line_spacing=1.0,
         )
 
 
@@ -925,34 +980,42 @@ def _render_standard(
 ) -> None:
     _add_text(
         slide,
-        x=0.65,
-        y=0.14,
-        w=11.8,
-        h=0.62,
+        x=SPACING["standard_x_in"],
+        y=SPACING["standard_title_y_in"],
+        w=SPACING["standard_title_width_in"],
+        h=SPACING["standard_title_height_in"],
         text=plan.title,
-        font_pt=30,
+        font_pt=DECK_TYPE["title_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="title",
+        font_name=HEADING_FONT_NAME,
     )
-    if plan.takeaway:
-        accent = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(0.65), Inches(0.82), Inches(0.08), Inches(0.62)
-        )
-        accent.fill.solid()
-        accent.fill.fore_color.rgb = ACCENT
-        accent.line.fill.background()
-        accent.name = "takeaway-rule"
+    if plan.backup:
         _add_text(
             slide,
-            x=0.85,
-            y=0.80,
-            w=11.7,
-            h=0.74,
-            text=plan.takeaway,
-            font_pt=18,
+            x=SPACING["standard_backup_x_in"],
+            y=SPACING["standard_backup_y_in"],
+            w=SPACING["standard_backup_width_in"],
+            h=SPACING["standard_backup_height_in"],
+            text="備用",
+            font_pt=DECK_TYPE["backup_tag_pt"],
             bold=True,
             color=ACCENT,
+            name="backup-tag",
+            align=PP_ALIGN.RIGHT,
+        )
+    if plan.takeaway:
+        _add_text(
+            slide,
+            x=SPACING["standard_takeaway_x_in"],
+            y=SPACING["standard_takeaway_y_in"],
+            w=SPACING["standard_takeaway_width_in"],
+            h=SPACING["standard_takeaway_height_in"],
+            text=plan.takeaway,
+            font_pt=DECK_TYPE["takeaway_pt"],
+            bold=False,
+            color=INK_MUTED,
             name="takeaway",
         )
     body = list(plan.content)
@@ -961,22 +1024,23 @@ def _render_standard(
             _add_bullets(
                 slide,
                 body,
-                x=0.65,
+                x=SPACING["standard_x_in"],
                 y=PAIR_BODY_TOP_IN,
                 w=PAIR_BODY_WIDTH_IN,
                 h=PAIR_BODY_HEIGHT_IN,
                 name="body",
                 font_pt=PAIR_BODY_FONT_PT,
                 line_spacing=PAIR_BODY_LINE_SPACING,
+                space_after_pt=DECK_TYPE["pair_bullet_space_after_pt"],
             )
         _place_visuals(
             slide,
             plan.visual_ids,
             assets,
             area=(
-                0.55,
+                PAIR_VISUAL_LEFT_IN,
                 PAIR_VISUAL_TOP_IN,
-                12.23,
+                PAIR_VISUAL_WIDTH_IN,
                 PAIR_VISUAL_BOTTOM_IN - PAIR_VISUAL_TOP_IN,
             ),
             repo_root=repo_root,
@@ -989,12 +1053,12 @@ def _render_standard(
             _add_bullets(
                 slide,
                 body,
-                x=0.65,
+                x=SPACING["standard_x_in"],
                 y=STANDARD_TOP_IN,
                 w=body_w,
                 h=STANDARD_BOTTOM_IN - STANDARD_TOP_IN,
             )
-        visual_x = 0.65 + body_w + 0.15
+        visual_x = SPACING["standard_x_in"] + body_w + SPACING["standard_body_visual_gap_in"]
         _place_visuals(
             slide,
             plan.visual_ids,
@@ -1002,7 +1066,7 @@ def _render_standard(
             area=(
                 visual_x,
                 STANDARD_TOP_IN,
-                12.683 - visual_x,
+                (PAGE_WIDTH_IN - SPACING["standard_x_in"]) - visual_x,
                 STANDARD_BOTTOM_IN - STANDARD_TOP_IN,
             ),
             repo_root=repo_root,
@@ -1017,11 +1081,18 @@ def _body_width(lines: Sequence[str], *, height_in: float) -> float:
     for width in STANDARD_BODY_WIDTHS:
         total = 0.0
         for line in lines:
-            count = _estimate_lines(f"• {line}", font_pt=18, width_in=width - 0.06)
-            total += count * 18 * 1.2 * 0.86 / 72 + 2 / 72
+            count = _estimate_lines(
+                line,
+                font_pt=DECK_TYPE["body_pt"],
+                width_in=width - SPACING["bullet_indent_in"],
+            )
+            total += (
+                count * DECK_TYPE["body_pt"] * 1.2 * BULLET_LINE_SPACING / 72
+                + DECK_TYPE["bullet_space_after_pt"] / 72
+            )
         if total <= height_in:
             return width
-    return STANDARD_BODY_WIDTHS[0]
+    return STANDARD_BODY_WIDTHS[-1]
 
 
 def _place_visuals(
@@ -1052,7 +1123,7 @@ def _place_visuals(
             )
         )
     caption_h = max(caption_heights)
-    image_h = max(0.8, height - caption_h)
+    image_h = max(SPACING["min_visual_image_height_in"], height - caption_h)
     for index, visual_id in enumerate(visual_ids):
         asset = assets.get(visual_id)
         if asset is None:
@@ -1082,13 +1153,13 @@ def _place_visuals(
         _add_text(
             slide,
             x=cell_x,
-            y=y + draw_h + 0.03,
+            y=y + draw_h + SPACING["caption_gap_in"],
             w=cell_w,
             h=caption_h,
             text=_visual_meta(asset, figure_numbers[(page, visual_id)]),
             font_pt=CAPTION_FONT_PT,
             bold=False,
-            color=MUTED,
+            color=INK_MUTED,
             name=f"visual-meta:{asset.id}",
             line_spacing=1.0,
         )
@@ -1097,26 +1168,26 @@ def _place_visuals(
 def _render_footer(slide: Any, plan: SlidePlan, report: DeckReport) -> None:
     _add_text(
         slide,
-        x=0.65,
-        y=7.12,
-        w=10.6,
-        h=0.25,
+        x=SPACING["footer_x_in"],
+        y=SPACING["footer_y_in"],
+        w=SPACING["footer_width_in"],
+        h=SPACING["footer_height_in"],
         text=_footer_text(),
-        font_pt=12,
+        font_pt=DECK_TYPE["footer_pt"],
         bold=False,
-        color=MUTED,
+        color=INK_MUTED,
         name="footer",
     )
     _add_text(
         slide,
-        x=11.5,
-        y=7.12,
-        w=1.15,
-        h=0.25,
+        x=SPACING["page_number_x_in"],
+        y=SPACING["page_number_y_in"],
+        w=SPACING["page_number_width_in"],
+        h=SPACING["page_number_height_in"],
         text=str(plan.page),
-        font_pt=12,
+        font_pt=DECK_TYPE["footer_pt"],
         bold=True,
-        color=NAVY,
+        color=PRIMARY,
         name="page-number",
         align=PP_ALIGN.RIGHT,
     )
@@ -1132,20 +1203,15 @@ def _cover_texts(report: DeckReport, identity: DeckIdentity) -> dict[str, str]:
     }
 
 
-def _toc_body(report: DeckReport) -> str:
-    return "\n".join(f"{entry.title}    {entry.start_page}" for entry in report.toc)
-
-
 def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
     content = tuple(plan.content)
     first = content[0] if content else "謝謝；問題與討論。"
     question = first.split("；", 1)[1] if "；" in first else first
     texts: dict[str, Any] = {
-        "kicker": "Q&A",
+        "kicker": "問題與討論",
         "title": "謝謝",
         "question": question,
         "contact": f"聯絡：{identity.contact_url}",
-        "provenance": "Canonical report provenance 見 deck manifest",
         "extra": {},
     }
     if len(content) > 1:
@@ -1157,40 +1223,51 @@ def _closing_texts(plan: SlidePlan, identity: DeckIdentity) -> dict[str, Any]:
 
 def _references_texts(plan: SlidePlan) -> dict[str, str]:
     texts = {"title": plan.title}
-    if plan.takeaway:
-        texts["takeaway"] = plan.takeaway
-    # Balance columns by estimated rendered lines (column width 4.14in usable),
-    # not by entry count — early entries are much longer than late ones.
-    groups: list[list[str]] = [[], []]
-    heights = [0, 0]
-    for ref in plan.content:
-        lines = _estimate_lines(ref, font_pt=REFERENCES_FONT_PT, width_in=4.14)
-        index = heights.index(min(heights))
-        groups[index].append(ref)
-        heights[index] += lines
+    # 雙欄依序填滿：左欄放連續的前段文獻、右欄接續後段文獻，先左後右讀
+    # 就是編號順序，不可為了平衡高度而左右交錯分配（會造成 [1][4]…/[2][3]…
+    # 的跳號閱讀）。斷點只選一個位置，以估計行數平衡兩欄高度——早期條目
+    # 較長，不能只按條目數對半切。
+    refs = list(plan.content)
+    if len(refs) < 2:
+        groups = [refs, []]
+    else:
+        heights = [
+            _estimate_lines(
+                ref,
+                font_pt=REFERENCES_FONT_PT,
+                width_in=SPACING["references_column_width_in"],
+            )
+            for ref in refs
+        ]
+        total = sum(heights)
+        left_height = 0
+        split = 1
+        best_gap = None
+        for index in range(1, len(refs)):
+            left_height += heights[index - 1]
+            gap = abs(total - 2 * left_height)
+            if best_gap is None or gap < best_gap:
+                best_gap = gap
+                split = index
+        groups = [refs[:split], refs[split:]]
     for index, group in enumerate(groups):
         if group:
             texts[f"body:{index}"] = "\n".join(group)
     return texts
 
 
-def _short_source(source: str) -> str:
-    path, marker, fragment = source.partition("#")
-    if Path(path).name == "deck_numbers.json":
-        return f"deck{marker}{fragment}"
-    if fragment:
-        return f"{marker}{fragment}"
-    return Path(path).name
-
-
 def _visual_meta(asset: VisualAsset, figure_number: int) -> str:
-    measure = f"n={asset.n}，{asset.units}" if asset.type == DATA_CHART_TYPE else "示意圖"
-    return (
-        f"圖 {figure_number} ｜ {asset.caption} ｜ {measure} ｜ 來源 {_short_source(asset.source)}"
-    )
+    # 圖說只放圖題；資料圖另加樣本數與量測單位。不寫「示意圖（非參與者
+    # 資料）」或「單位：…（無量測單位）」這類後設標籤——合成圖的性質寫在
+    # 圖題與圖面本身，溯源留在 registry 與 manifest。
+    lines = [f"圖 {figure_number} ｜ {asset.caption}"]
+    if asset.type == DATA_CHART_TYPE and asset.n is not None and asset.units:
+        count_label = asset.count_label or "樣本數"
+        lines.append(f"{count_label} {asset.n}；單位：{display_unit(asset.units)}")
+    return "\n".join(lines)
 
 
-CAPTION_FONT_PT = 12
+CAPTION_FONT_PT = DECK_TYPE["caption_pt"]
 
 
 def _caption_height(text: str, *, width_in: float) -> float:
@@ -1199,7 +1276,7 @@ def _caption_height(text: str, *, width_in: float) -> float:
 
 
 def _footer_text() -> str:
-    return "來源：canonical report（彙總報告資料）"
+    return "步頻量測的可信邊界"
 
 
 def _figure_numbers(plan: Sequence[SlidePlan]) -> dict[tuple[int, str], int]:
@@ -1225,7 +1302,9 @@ def _expected_shape_texts(
         texts = {"title": plan.title}
         if plan.takeaway:
             texts["takeaway"] = plan.takeaway
-        texts["body"] = _toc_body(report)
+        for index, entry in enumerate(report.toc):
+            texts[f"toc-entry:{index}"] = entry.title
+            texts[f"toc-page:{index}"] = f"第 {entry.start_page} 頁"
     elif plan.section == "closing":
         closing = _closing_texts(plan, identity)
         texts = {
@@ -1238,10 +1317,12 @@ def _expected_shape_texts(
         texts = _references_texts(plan)
     else:
         texts = {"title": plan.title}
+        if plan.backup:
+            texts["backup-tag"] = "備用"
         if plan.takeaway:
             texts["takeaway"] = plan.takeaway
         if plan.content:
-            texts["body"] = "\n".join(f"• {line}" for line in plan.content)
+            texts["body"] = "\n".join(plan.content)
     texts["footer"] = _footer_text()
     texts["page-number"] = str(plan.page)
     for visual_id in plan.visual_ids:
@@ -1268,6 +1349,7 @@ def _add_text(
     name: str,
     align: PP_ALIGN = PP_ALIGN.LEFT,
     line_spacing: float = 1.15,
+    font_name: str = FONT_NAME,
 ) -> Any:
     shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     shape.name = name
@@ -1277,8 +1359,8 @@ def _add_text(
     frame.vertical_anchor = MSO_ANCHOR.TOP
     frame.margin_left = Inches(SLIDE_CONTENT_PADDING_IN)
     frame.margin_right = Inches(SLIDE_CONTENT_PADDING_IN)
-    frame.margin_top = Inches(0.01)
-    frame.margin_bottom = Inches(0.01)
+    frame.margin_top = Inches(SPACING["text_frame_margin_vertical_in"])
+    frame.margin_bottom = Inches(SPACING["text_frame_margin_vertical_in"])
     lines = text.split("\n")
     for index, line in enumerate(lines):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
@@ -1287,7 +1369,7 @@ def _add_text(
         paragraph.space_after = Pt(0)
         run = paragraph.add_run()
         run.text = line
-        _style_run(run, font_pt=font_pt, bold=bold, color=color)
+        _style_run(run, font_pt=font_pt, bold=bold, color=color, font_name=font_name)
     return shape
 
 
@@ -1300,8 +1382,9 @@ def _add_bullets(
     w: float,
     h: float,
     name: str = "body",
-    font_pt: int = 18,
-    line_spacing: float = 0.86,
+    font_pt: int = DECK_TYPE["body_pt"],
+    line_spacing: float = BULLET_LINE_SPACING,
+    space_after_pt: int = DECK_TYPE["bullet_space_after_pt"],
 ) -> None:
     shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     shape.name = name
@@ -1311,20 +1394,43 @@ def _add_bullets(
     frame.vertical_anchor = MSO_ANCHOR.TOP
     frame.margin_left = Inches(SLIDE_CONTENT_PADDING_IN)
     frame.margin_right = Inches(SLIDE_CONTENT_PADDING_IN)
-    frame.margin_top = Inches(0.01)
-    frame.margin_bottom = Inches(0.01)
+    frame.margin_top = Inches(SPACING["text_frame_margin_vertical_in"])
+    frame.margin_bottom = Inches(SPACING["text_frame_margin_vertical_in"])
+    # 真 bullet：marL 是文字左邊界、indent 負值是圓點掛在邊界外。
+    # 圓點與文字的距離由 bullet_indent_in 精確控制（0.22in），折行
+    # 第二行起對齊文字邊界，不再對齊圓點。段距用段後距分條目，
+    # 行距只管同一條目內折行的呼吸。
+    indent_emu = int(Inches(SPACING["bullet_indent_in"]))
+    bullet_hex = PALETTE["ink_muted"].lstrip("#")
     for index, line in enumerate(lines):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         paragraph.level = 0
-        paragraph.space_after = Pt(2)
+        paragraph.space_after = Pt(space_after_pt)
         paragraph.line_spacing = line_spacing
+        p_pr = paragraph._p.get_or_add_pPr()
+        p_pr.set("marL", str(indent_emu))
+        p_pr.set("indent", str(-indent_emu))
+        bu_clr = p_pr.makeelement(qn("a:buClr"), {})
+        srgb = p_pr.makeelement(qn("a:srgbClr"), {"val": bullet_hex})
+        bu_clr.append(srgb)
+        p_pr.append(bu_clr)
+        p_pr.append(p_pr.makeelement(qn("a:buSzPct"), {"val": "60000"}))
+        p_pr.append(p_pr.makeelement(qn("a:buFont"), {"typeface": FONT_NAME}))
+        p_pr.append(p_pr.makeelement(qn("a:buChar"), {"char": "•"}))
         run = paragraph.add_run()
-        run.text = f"• {line}"
+        run.text = line
         _style_run(run, font_pt=font_pt, bold=False, color=INK)
 
 
-def _style_run(run: Any, *, font_pt: int, bold: bool, color: RGBColor) -> None:
-    run.font.name = FONT_NAME
+def _style_run(
+    run: Any,
+    *,
+    font_pt: int,
+    bold: bool,
+    color: RGBColor,
+    font_name: str = FONT_NAME,
+) -> None:
+    run.font.name = font_name
     run.font.size = Pt(font_pt)
     run.font.bold = bold
     run.font.color.rgb = color
@@ -1333,7 +1439,7 @@ def _style_run(run: Any, *, font_pt: int, bold: bool, color: RGBColor) -> None:
     if east_asian is None:
         east_asian = rpr.makeelement(qn("a:ea"), {})
         rpr.append(east_asian)
-    east_asian.set("typeface", FONT_NAME)
+    east_asian.set("typeface", font_name)
 
 
 def _split_even(items: Sequence[str], count: int) -> tuple[tuple[str, ...], ...]:
@@ -1347,87 +1453,46 @@ def _split_even(items: Sequence[str], count: int) -> tuple[tuple[str, ...], ...]
     return tuple(groups)
 
 
-def _script_claim(
+def _script_section_lines(
     report: DeckReport,
     section: str,
-    claims: Mapping[str, str] | None = None,
-) -> str | None:
-    """Return the matching spoken opening line when the report is number-aware."""
+    script_lines: Mapping[str, Sequence[str]] | None = None,
+) -> tuple[str, ...]:
+    """Return the full spoken script for a section from the generator seam."""
 
-    if claims is not None:
-        return claims.get(section)
-    return script_claims(report).get(section)
+    lines = script_lines if script_lines is not None else script_section_lines(report)
+    return tuple(lines.get(section, ()))
 
 
 def _speaker_notes(
     report: DeckReport,
     plan: SlidePlan,
-    assets: Mapping[str, VisualAsset] | None = None,
-    figure_numbers: Mapping[tuple[int, str], int] | None = None,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> str:
     lines = [f"第 {plan.page} 頁｜{SECTION_TITLES.get(plan.section, plan.section)}"]
+    if plan.backup:
+        lines.append("備用頁：只在被問到時使用。")
     if plan.takeaway:
-        lines.append(f"Takeaway: {plan.takeaway}")
-    claim = _script_claim(report, plan.section, claims)
-    if claim:
-        lines.append(f"講稿開場：{claim}")
+        lines.append(f"重點：{plan.takeaway}")
+    spoken = _script_section_lines(report, plan.section, script_lines)
+    if spoken:
+        lines.append("逐字講稿：")
+        lines.extend(spoken)
+        lines.append("回答完後，用一句話接回剛才的主線。")
     body = list(plan.content)
     if body:
-        lines.append("Body:")
+        lines.append("正文：")
         lines.extend(f"- {line}" for line in body)
-    section = next((item for item in report.sections if item.name == plan.section), None)
-    if section is not None:
-        lines.append("章節來源：")
-        for ref in section.sources:
-            lines.append(f"- {ref.artifact} run_id={ref.run_id} field={ref.field_path or '(root)'}")
-    if assets and plan.visual_ids:
-        figures = figure_numbers or _figure_numbers((plan,))
-        lines.append("視覺來源：")
-        for visual_id in plan.visual_ids:
-            asset = assets.get(visual_id)
-            if asset is None:
-                continue
-            figure_number = figures[(plan.page, visual_id)]
-            n_text = str(asset.n) if asset.n is not None else "—"
-            units = asset.units if asset.units else "—"
-            lines.append(
-                f"- 圖 {figure_number} {asset.id} n={n_text} 單位={units} "
-                f"來源={_short_source(asset.source)} sha256={asset.sha256[:12]}"
-            )
-            if asset.takeaway:
-                lines.append(f"- {asset.id} takeaway：{asset.takeaway}")
-    if plan.section in {"three_acts", "final_results", "conclusion"}:
-        keys = _number_keys_on_slide(report, plan)
-        lines.append("數字來源（彙總報告資料）：")
-        if keys:
-            for key in keys:
-                record = report.numbers[key]
-                source = record.source
-                lines.append(
-                    f"- {key} = {format_number(record)} — {source.artifact} "
-                    f"run_id={source.run_id} field={source.field_path} "
-                    f"sha256={source.sha256[:12] if source.sha256 else 'N/A'}"
-                )
-        else:
-            lines.append("- 本頁無數值；狀態文字來自 canonical report sections。")
-    transport_sections = {"three_acts", "final_results", "conclusion"}
-    if plan.section in transport_sections and "transport" in " ".join(plan.content).lower():
-        for key in (*TRANSPORT_KEYS, "transport_t2_target_retained"):
-            record = report.numbers.get(key)
-            if record is None:
-                continue
-            source = record.source
-            lines.append(
-                f"- {key} = {format_number(record)} — {source.artifact} "
-                f"run_id={source.run_id} field={source.field_path} "
-                f"sha256={source.sha256[:12] if source.sha256 else 'N/A'}"
-            )
-    lines.append(
-        "投影片與視覺皆來自 canonical report（彙總報告資料）。"
-        "所有百分比與 CI 以同一份彙總報告資料為唯一來源。"
-    )
     return "\n".join(lines)
+
+
+def _transport_keys_on_slide(report: DeckReport, plan: SlidePlan) -> tuple[str, ...]:
+    text = " ".join([plan.takeaway or "", *plan.content])
+    if "transport" not in text.lower() and "跨相機" not in text:
+        return ()
+    return tuple(
+        key for key in (*TRANSPORT_KEYS, "transport_t2_target_retained") if key in report.numbers
+    )
 
 
 def _number_keys_on_slide(report: DeckReport, plan: SlidePlan) -> tuple[str, ...]:
@@ -1446,20 +1511,6 @@ def _number_keys_on_slide(report: DeckReport, plan: SlidePlan) -> tuple[str, ...
             continue
         if any(_rendered_matches(rendered, line) for line in lines):
             keys.append(key)
-    if plan.section in {"three_acts", "final_results"}:
-        artifacts = {ref.artifact for ref in section.sources}
-        for key, record in report.numbers.items():
-            if not key.startswith("head_to_head_") or key in keys:
-                continue
-            if record.source.artifact not in artifacts:
-                continue
-            try:
-                rendered = format_number(record)
-            except StageError:
-                continue
-            rendered_tokens = set(_tokens(rendered))
-            if any(rendered_tokens and rendered_tokens <= set(_tokens(line)) for line in lines):
-                keys.append(key)
     return tuple(dict.fromkeys(keys))
 
 
@@ -1483,7 +1534,7 @@ def audit_deck(
     pdf_path: Path | None = None,
     pdf_page_count: int | None = None,
     identity: DeckIdentity = DEFAULT_IDENTITY,
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> tuple[QaCheck, ...]:
     """Open the rendered deck and enforce page, text, visual, and number gates."""
 
@@ -1512,7 +1563,9 @@ def audit_deck(
         f"pdf={actual_pdf} pptx={len(slides)}",
     )
     page_texts = read_pdf_page_texts(pdf_path)
-    pdf_sections_ok, pdf_sections_detail = audit_pdf_sections(page_texts, report, plan)
+    pdf_sections_ok, pdf_sections_detail = audit_pdf_sections(
+        page_texts, report, plan, registry=registry
+    )
     record("pdf-sections", pdf_sections_ok, pdf_sections_detail)
 
     titles_ok = True
@@ -1562,14 +1615,7 @@ def audit_deck(
     )
     record("number-audit", number_ok, number_detail)
 
-    notes_ok, notes_detail = _audit_notes(
-        slides,
-        report,
-        plan,
-        registry,
-        figure_numbers,
-        claims,
-    )
+    notes_ok, notes_detail = _audit_notes(slides, report, plan, script_lines)
     record("speaker-notes", notes_ok, notes_detail)
 
     failed = [check for check in checks if not check.ok]
@@ -1590,11 +1636,21 @@ def audit_pdf_sections(
     page_texts: Sequence[str],
     report: DeckReport,
     plan: Sequence[SlidePlan],
+    *,
+    registry: VisualRegistry | None = None,
 ) -> tuple[bool, str]:
-    """Check that each PDF page carries the title and body the plan expects."""
+    """Check that each PDF page carries the title, takeaway, and body.
+
+    A figure caption can sit in a separate column between two wrapped lines of
+    the body column. When the visual registry is available, contiguous caption
+    text is stripped from the squashed page text so that extraction order
+    cannot hide a body line that is present in the rendered PDF.
+    """
 
     if len(page_texts) != len(plan):
         return False, f"pdf text has {len(page_texts)} pages, plan has {len(plan)}"
+    assets = {asset.id: asset for asset in registry.assets} if registry is not None else {}
+    figure_numbers = _figure_numbers(plan)
     problems: list[str] = []
     for slide in plan:
         if slide.section == "cover":
@@ -1613,6 +1669,13 @@ def audit_pdf_sections(
             and _squash_text(slide.takeaway) not in squashed
         ):
             problems.append(f"p{slide.page} missing takeaway")
+        for visual_id in slide.visual_ids:
+            asset = assets.get(visual_id)
+            if asset is None:
+                continue
+            meta = _visual_meta(asset, figure_numbers[(slide.page, visual_id)])
+            text = _strip_wrapped_caption(text, meta)
+            squashed = _squash_text(text)
         if slide.content and slide.section not in {"cover", "toc", "closing", "references"}:
             for label, expected_line in (("first", slide.content[0]), ("last", slide.content[-1])):
                 squashed_line = _squash_text(expected_line)
@@ -1624,13 +1687,41 @@ def audit_pdf_sections(
         for entry in report.toc:
             if _squash_text(entry.title) not in toc_text:
                 problems.append(f"toc page missing {entry.title!r}")
-            if _squash_text(entry.title) + str(entry.start_page) not in toc_text:
+            # 雙欄目錄的頁碼標籤在標題下一行，PDF 擷取順序為逐行左至右，
+            # 因此分開比對標題與「第 N 頁」，不要求兩者在擷取文字中相鄰。
+            if _squash_text(f"第 {entry.start_page} 頁") not in toc_text:
                 problems.append(f"toc page has wrong page for {entry.title!r}")
     return not problems, "; ".join(problems) or "every PDF page matches the plan"
 
 
 def _squash_text(text: str) -> str:
     return "".join(text.split())
+
+
+def _strip_wrapped_caption(text: str, caption: str) -> str:
+    """剝除圖說文字，即使 PDF 擷取把它斷行並與正文排在同一行。"""
+
+    target = _squash_text(caption)
+    if not target:
+        return text
+    collected = ""
+    out_lines: list[str] = []
+    for line in text.splitlines(keepends=True):
+        newline = "\n" if line.endswith("\n") else ""
+        body = line[:-1] if newline else line
+        if newline and body.endswith("\r"):
+            body = body[:-1]
+        if collected != target:
+            for index, char in enumerate(body):
+                if index and not char.isspace() and not body[index - 1].isspace():
+                    continue
+                candidate = _squash_text(body[index:])
+                if candidate and target.startswith(collected + candidate):
+                    collected += candidate
+                    body = body[:index].rstrip()
+                    break
+        out_lines.append(body + newline)
+    return "".join(out_lines)
 
 
 def _audit_toc(
@@ -1640,21 +1731,21 @@ def _audit_toc(
 ) -> tuple[bool, str]:
     if len(slides) < 2:
         return False, "deck has no table-of-contents slide"
-    text = _slide_text(slides[1])
     problems: list[str] = []
     starts = {
         name: next((slide.page for slide in plan if slide.section == name), None)
         for name in CONTENT_SECTIONS
     }
-    for entry in report.toc:
+    for index, entry in enumerate(report.toc):
         actual_start = starts.get(entry.section)
         if actual_start != entry.start_page:
             problems.append(f"{entry.section}: toc={entry.start_page} actual={actual_start}")
-        pattern = re.compile(re.escape(entry.title) + r"\s+" + str(entry.start_page) + r"(?:\D|$)")
-        if not pattern.search(text):
+        if _shape_text(slides[1], f"toc-entry:{index}") != entry.title:
+            problems.append(f"toc slide missing entry {entry.title!r}")
+        if _shape_text(slides[1], f"toc-page:{index}") != f"第 {entry.start_page} 頁":
             problems.append(f"toc slide missing {entry.title} {entry.start_page}")
-    if len(report.toc) != len(CONTENT_SECTIONS):
-        problems.append(f"toc has {len(report.toc)} entries, expected {len(CONTENT_SECTIONS)}")
+    if len(report.toc) != len(TOC_GROUPS):
+        problems.append(f"toc has {len(report.toc)} entries, expected {len(TOC_GROUPS)}")
     return not problems, "; ".join(problems) or "toc entries match slide starts"
 
 
@@ -1741,7 +1832,7 @@ def _estimate_lines(text: str, *, font_pt: float, width_in: float) -> int:
             lines += 1
             width = 0.0
             continue
-        factor = 1.0 if unicodedata.east_asian_width(char) in {"W", "F"} else 0.55
+        factor = 1.0 if unicodedata.east_asian_width(char) in {"W", "F"} else LATIN_WIDTH_FACTOR
         char_width = font_pt * factor
         if width + char_width > usable_pt:
             lines += 1
@@ -1807,18 +1898,27 @@ def _audit_typography(
             if not sizes:
                 continue
             smallest = min(sizes)
-            if shape.name == "title" and smallest < 28:
-                problems.append(f"p{index} title font {smallest:g}pt is below 28pt")
+            if shape.name == "title" and smallest < DECK_TYPE["title_min_pt"]:
+                problems.append(
+                    f"p{index} title font {smallest:g}pt is below {DECK_TYPE['title_min_pt']}pt"
+                )
             elif shape.name.startswith("body"):
-                minimum = REFERENCES_MIN_FONT_PT if slide_plan.section == "references" else 18
+                minimum = (
+                    REFERENCES_MIN_FONT_PT
+                    if slide_plan.section == "references"
+                    else DECK_TYPE["body_min_pt"]
+                )
                 if smallest < minimum:
                     problems.append(
                         f"p{index} {shape.name} font {smallest:g}pt is below {minimum}pt"
                     )
             elif (
                 shape.name in {"footer", "provenance"} or shape.name.startswith("visual-meta")
-            ) and smallest < 12:
-                problems.append(f"p{index} {shape.name} font {smallest:g}pt is below 12pt")
+            ) and smallest < DECK_TYPE["footnote_min_pt"]:
+                problems.append(
+                    f"p{index} {shape.name} font {smallest:g}pt is below "
+                    f"{DECK_TYPE['footnote_min_pt']}pt"
+                )
     return not problems, "; ".join(problems) or "title, body, and footnote sizes meet the spec"
 
 
@@ -1862,6 +1962,8 @@ def _audit_visuals(
             if meta != expected_meta:
                 problems.append(f"p{index} {visual_id}: metadata does not match registry")
     for section in CONTENT_SECTIONS:
+        if section == "references":
+            continue
         if by_section.get(section, 0) < 1:
             problems.append(f"content section {section} has no visual")
     missing = sorted(set(assets) - used)
@@ -1958,6 +2060,7 @@ def _allowed_number_tokens(
                 asset.source,
                 asset.alt_text,
                 asset.units,
+                display_unit(asset.units) if asset.units else None,
                 asset.takeaway,
                 str(asset.n) if asset.n is not None else None,
                 str(figure_numbers[(slide_plan.page, visual_id)]),
@@ -1994,35 +2097,30 @@ def _audit_notes(
     slides: Sequence[Any],
     report: DeckReport,
     plan: Sequence[SlidePlan],
-    registry: VisualRegistry,
-    figure_numbers: Mapping[tuple[int, str], int],
-    claims: Mapping[str, str] | None = None,
+    script_lines: Mapping[str, Sequence[str]] | None = None,
 ) -> tuple[bool, str]:
-    assets = {asset.id: asset for asset in registry.assets}
     problems: list[str] = []
+    internal_markers = ("章節來源：", "視覺來源：", "數字來源", "run_id=", "sha256=")
     for index, (slide, slide_plan) in enumerate(zip(slides, plan, strict=False), start=1):
         notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
-        expected = _speaker_notes(report, slide_plan, assets, figure_numbers, claims)
+        expected = _speaker_notes(report, slide_plan, script_lines)
         if notes != expected:
             problems.append(f"p{index} speaker notes do not match the generated source")
-        if slide_plan.section not in {"three_acts", "final_results", "conclusion"}:
-            continue
-        if "數字來源" not in notes or "run_id=" not in notes:
-            problems.append(f"p{index} six-acts notes have no number source")
-        for key in _number_keys_on_slide(report, slide_plan):
-            if f"- {key} =" not in notes:
-                problems.append(f"p{index} notes missing number source for {key}")
-        text = " ".join([slide_plan.takeaway or "", *slide_plan.content])
-        if "transport" in text.lower():
-            for key in TRANSPORT_KEYS:
-                if key in report.numbers and key not in notes:
-                    problems.append(f"p{index} transport notes missing {key}")
-            if (
-                "transport_t2_target_retained" in report.numbers
-                and "transport_t2_target_retained" not in notes
-            ):
-                problems.append(f"p{index} transport notes missing retained target n")
-    return not problems, "; ".join(problems) or "six-acts notes cite sources"
+        if any(marker in notes for marker in internal_markers):
+            problems.append(f"p{index} speaker notes leak internal provenance codes")
+        if "逐字講稿：" not in notes:
+            problems.append(f"p{index} speaker notes have no verbatim script")
+        if "回答完後，用一句話接回剛才的主線。" not in notes:
+            problems.append(f"p{index} speaker notes have no interruption recovery line")
+        for spoken in _script_section_lines(report, slide_plan.section, script_lines):
+            if spoken not in notes:
+                problems.append(
+                    f"p{index} speaker notes are missing script line: {_short(spoken, 24)}"
+                )
+                break
+        if slide_plan.backup and ("備用" not in notes or "只在被問到時使用" not in notes):
+            problems.append(f"p{index} backup notes are not marked as backup-only")
+    return not problems, "; ".join(problems) or "speaker notes match generated presenter copy"
 
 
 def _is_textbox(shape: Any) -> bool:
@@ -2143,43 +2241,6 @@ def read_pdf_page_texts(path: Path) -> tuple[str, ...]:
     if not pages:
         raise StageError("deck", f"pdftotext returned no page text for {path}")
     return tuple(pages)
-
-
-def registry_from_payload(payload: Mapping[str, Any]) -> VisualRegistry:
-    """Decode the validated visual registry into typed assets."""
-
-    assets = tuple(
-        VisualAsset(
-            id=str(row["id"]),
-            section=str(row["section"]),
-            type=str(row["type"]),
-            source=str(row["source"]),
-            license=str(row["license"]),
-            sha256=str(row["sha256"]),
-            alt_text=str(row["alt_text"]),
-            synthetic=bool(row["synthetic"]),
-            path=str(row["path"]),
-            caption=str(row["caption"]),
-            n=row["n"] if isinstance(row.get("n"), int) else None,
-            units=str(row["units"]) if row.get("units") else None,
-            takeaway=str(row["takeaway"]) if row.get("takeaway") else None,
-            width_px=int(row["width_px"]),
-            height_px=int(row["height_px"]),
-            contains_identifiable_media=bool(row["contains_identifiable_media"]),
-        )
-        for row in payload["assets"]
-    )
-    return VisualRegistry(
-        visuals_git_commit=str(payload["visuals_git_commit"]),
-        visuals_git_dirty=bool(payload["visuals_git_dirty"]),
-        uv_lock_sha256=str(payload["uv_lock_sha256"]),
-        source_report_run_id=str(payload["source_report_run_id"]),
-        source_report_git_commit=str(payload["source_report_git_commit"]),
-        generated_at_utc=str(payload["generated_at_utc"]),
-        source_report_sha256=str(payload["source_report_sha256"]),
-        source_report_path=str(payload["source_report_path"]),
-        assets=assets,
-    )
 
 
 def deck_manifest_notes(build: DeckBuild) -> dict[str, Any]:

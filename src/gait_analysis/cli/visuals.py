@@ -16,8 +16,13 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from gait_analysis.canonical_chain import (
+    add_ignore_dirty_path_argument,
+    parse_ignore_dirty_paths,
+)
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
+    display_path,
     git_commit,
     git_dirty,
     sha256_file,
@@ -53,7 +58,14 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
+    ignored_paths = parse_ignore_dirty_paths(
+        parser,
+        args.ignore_dirty_path,
+        repo_root=args.repo_root,
+        results_dir=args.registry.resolve().parent,
+    )
 
     if not args.report.is_file():
         parser.error(f"report payload not found: {args.report}")
@@ -63,7 +75,10 @@ def main(argv: list[str] | None = None) -> int:
     except StageError as exc:
         parser.error(str(exc))
     if report.provenance.git_dirty and not args.allow_dirty:
-        parser.error("report payload was produced from a dirty tree")
+        parser.error(
+            "report payload was produced from a dirty tree; rebuild the report on a clean "
+            "tree or pass --allow-dirty"
+        )
     if payload.get("run_id") != report.provenance.run_id:
         parser.error("report envelope run_id disagrees with provenance")
 
@@ -74,9 +89,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--out-dir must be under results/visuals")
     if args.registry.resolve().parent != (args.repo_root / "results").resolve():
         parser.error("--registry must live in results/")
-    dirty = git_dirty(args.repo_root, ignore_paths=(args.out_dir, args.registry))
+    ignore_paths = (args.out_dir, args.registry, *ignored_paths)
+    dirty = git_dirty(args.repo_root, ignore_paths=ignore_paths)
     if dirty and not args.allow_dirty:
-        parser.error("visual build requires a clean tree outside its own outputs")
+        parser.error(
+            "visual build requires a clean tree outside its own outputs; commit or stash "
+            "changes, or pass --allow-dirty for local reproduction (manifest will record "
+            "git_dirty=true)"
+        )
 
     generated_at = args.generated_at_utc or datetime.now(UTC).isoformat()
     try:
@@ -91,6 +111,9 @@ def main(argv: list[str] | None = None) -> int:
             visuals_git_dirty=dirty,
             allow_dirty=args.allow_dirty,
             uv_lock_sha256=sha256_file(args.repo_root / "uv.lock"),
+            dirty_check_ignored_paths=sorted(
+                {display_path(path, args.repo_root) for path in ignore_paths}
+            ),
         )
         registry_payload = visual_registry_to_payload(registry)
         validate_registry_for_report(

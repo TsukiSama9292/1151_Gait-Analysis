@@ -1,6 +1,7 @@
 """Canonical and full-chain (``all``) orchestration over the unified ``gait`` entry points.
 
-``canonical`` runs the full chain in dependency order. The report step
+``canonical`` runs the full chain in dependency order, from upstream analyses
+through report data, visuals, speaker script, deck, and paper. The report step
 validates that every analysis artefact links to the fresh upstream run ids,
 so the auxiliary analyses (agreement, transport, camera-stratified, stress,
 window-sweep) are part of both presets; ``all`` is the explicit full-chain
@@ -18,7 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
-from gait_analysis.manifest import sha256_file
+from gait_analysis.canonical_chain import ChainOutputs
+from gait_analysis.manifest import git_dirty, sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SEED = 20261118
@@ -43,6 +45,19 @@ class _Step:
     build_argv: Callable[[], list[str]]
     allow_dirty: bool = False
     seed: bool = False
+
+
+def _chain_output_paths(opts: _Options) -> tuple[Path, ...]:
+    """Every tracked artefact a canonical run rewrites in its own worktree."""
+
+    return ChainOutputs(repo_root=opts.repo_root, results_dir=opts.results_dir).all_paths
+
+
+def _ignore_dirty_args(opts: _Options) -> list[str]:
+    argv: list[str] = []
+    for path in _chain_output_paths(opts):
+        argv.extend(("--ignore-dirty-path", str(path)))
+    return argv
 
 
 def _steps(opts: _Options) -> list[_Step]:
@@ -179,6 +194,20 @@ def _steps(opts: _Options) -> list[_Step]:
             str(repo),
         ]
 
+    def paper() -> list[str]:
+        return [
+            "--report",
+            str(results / "deck_numbers.json"),
+            "--visuals",
+            str(results / "visual_assets.json"),
+            "--out-dir",
+            str(results / "paper"),
+            "--manifest",
+            str(results / "paper_manifest.json"),
+            "--repo-root",
+            str(repo),
+        ]
+
     # (name, module, builder, allow_dirty, seed)
     spec: list[tuple[str, str, Callable[[], list[str]], bool, bool]] = [
         ("parity", "gait_analysis.cli.pipeline_parity", parity, False, True),
@@ -264,6 +293,7 @@ def _steps(opts: _Options) -> list[_Step]:
         ("visuals", "gait_analysis.cli.visuals", visuals, True, False),
         ("speaker-script", "gait_analysis.cli.speaker_script", speaker_script, True, False),
         ("deck", "gait_analysis.cli.deck", deck, True, False),
+        ("paper", "gait_analysis.cli.paper", paper, True, False),
     ]
     return [
         _Step(name=name, module=module, build_argv=builder, allow_dirty=dirty, seed=seed)
@@ -342,11 +372,18 @@ def _run(argv: list[str] | None, *, include_auxiliary: bool) -> int:
         allow_dirty=args.allow_dirty,
         rehearsal_seconds=args.rehearsal_seconds,
     )
+    if not opts.allow_dirty and git_dirty(opts.repo_root):
+        print(
+            f"[{label}] startup dirty worktree: commit or stash changes, or pass "
+            "--allow-dirty for local reproduction (manifests will record git_dirty=true)"
+        )
+        return 1
     steps = _steps(opts)
+    ignore_args = _ignore_dirty_args(opts)
     completed: list[str] = []
     for index, step in enumerate(steps, start=1):
         print(f"[{label}] {index}/{len(steps)} {step.name} ...", flush=True)
-        step_argv: list[str] = step.build_argv()
+        step_argv: list[str] = [*step.build_argv(), *ignore_args]
         if step.seed:
             step_argv += ["--seed", str(opts.seed)]
         if opts.allow_dirty and step.allow_dirty:
@@ -376,7 +413,7 @@ def _run(argv: list[str] | None, *, include_auxiliary: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the canonical main chain (parity through deck)."""
+    """Run the canonical main chain (parity through paper)."""
     return _run(argv, include_auxiliary=False)
 
 

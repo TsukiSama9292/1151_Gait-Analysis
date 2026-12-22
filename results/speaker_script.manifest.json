@@ -1,20 +1,20 @@
 {
-  "run_id": "20261210T052248736552Z-93fdf680-f0b074",
-  "created_at_utc": "2026-12-10T05:22:48.736552+00:00",
-  "finished_at_utc": "2026-12-10T05:22:48.748278+00:00",
-  "git_commit": "900f33d22ac4dd32b2b57af6d2fec69f1eb050b9",
+  "run_id": "20261217T072755299167Z-6319d17f-2a39e1",
+  "created_at_utc": "2026-12-17T07:27:55.299167+00:00",
+  "finished_at_utc": "2026-12-17T07:27:55.332367+00:00",
+  "git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
   "git_dirty": false,
-  "uv_lock_sha256": "c6f86630d31639dd66df751ea4d16921d1b02e4f4a904f00d9cf480c6ae78487",
+  "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
   "config": {
     "schema_version": "speaker-script/1",
     "report": "results/deck_numbers.json",
     "report_manifest": "results/deck_numbers.manifest.json",
-    "report_sha256": "be27b88c0b008697510ab9f0cf776dc1f507b9b6ccc77c20ac142d47811bed01",
-    "report_manifest_sha256": "479434e83dce1297ff1d62aaaa4e3f4fce43824df38e3c21edbef0aaac0dc8cb",
-    "report_run_id": "20261210T043844950873Z-ec1eadcb-b4bcc5",
+    "report_sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
+    "report_manifest_sha256": "2aa429fdd7dfd0d6ac5f876c1df85f919fe57f798412800779c8c77ee5056583",
+    "report_run_id": "20261217T072751407504Z-6c3ecd3b-70a9f9",
     "speaking_rate_cpm": 220,
-    "script_seconds": 570,
-    "buffer_seconds": 30,
+    "script_seconds": 990,
+    "buffer_seconds": 210,
     "rehearsal_status": "pending_human",
     "rehearsal_seconds": null,
     "rehearsal_detail": "not recorded; a human rehearsal is required before the presentation",
@@ -25,7 +25,7 @@
       "qa_doc": "docs/qa.md"
     }
   },
-  "config_sha256": "93fdf6801e43bca365c1584d66e732ba3ec5799eafca2ca16112383a2b0e896e",
+  "config_sha256": "6319d17f17bca89f3ff2c4b78cce4cd6d2f3253e1e34493672be06163175f58b",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -39,35 +39,36 @@
     "scipy": "1.18.1",
     "pandas": "3.1.1",
     "matplotlib": "3.11.2",
-    "python-pptx": "1.0.2"
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
   },
   "inputs": [
     {
       "path": "results/deck_numbers.json",
-      "sha256": "be27b88c0b008697510ab9f0cf776dc1f507b9b6ccc77c20ac142d47811bed01",
-      "bytes": 1186233
+      "sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
+      "bytes": 1211633
     },
     {
       "path": "results/deck_numbers.manifest.json",
-      "sha256": "479434e83dce1297ff1d62aaaa4e3f4fce43824df38e3c21edbef0aaac0dc8cb",
-      "bytes": 5178
+      "sha256": "2aa429fdd7dfd0d6ac5f876c1df85f919fe57f798412800779c8c77ee5056583",
+      "bytes": 6755
     }
   ],
   "outputs": [
     {
       "path": "results/speaker_script.json",
-      "sha256": "a887661c28a801fa3c2fbc63c7556b0a5b5c99ff0aad29186c15e93a48f93c8d",
-      "bytes": 21739
+      "sha256": "adc213d11d1fced9b6afcee314c922ed2ecd1f3326fcec355b1270d7d2884ade",
+      "bytes": 34917
     },
     {
       "path": "docs/speaker-script.md",
-      "sha256": "98d0af1fbc8d1ff15c0c2dffed7a50b5cbfa59b08984eb761f9fb1e5433a1ea3",
-      "bytes": 15913
+      "sha256": "8b69158144b753b68fb005405095054835c48cab8ce2bf27ab6f6eed720fa2e6",
+      "bytes": 26779
     },
     {
       "path": "docs/qa.md",
-      "sha256": "2cfc3faf8212b934083ff5574031398a28bcec9dac49ed5391dbef4573dc65cd",
-      "bytes": 7001
+      "sha256": "713f2d8371a420c6bab25e1d4e2021b0eade0a1370b93ec1318897ec1234a6c9",
+      "bytes": 9401
     }
   ],
   "notes": {
@@ -77,7 +78,43 @@
       "ok": null,
       "detail": "not recorded; a human rehearsal is required before the presentation",
       "status": "pending_human"
-    }
+    },
+    "dirty_check_ignored_paths": [
+      "docs/qa.md",
+      "docs/speaker-script.md",
+      "results/agreement.json",
+      "results/agreement.manifest.json",
+      "results/calibration.json",
+      "results/calibration.manifest.json",
+      "results/camera_stratified.json",
+      "results/camera_stratified.manifest.json",
+      "results/deck",
+      "results/deck_manifest.json",
+      "results/deck_numbers.json",
+      "results/deck_numbers.manifest.json",
+      "results/fusion.json",
+      "results/fusion.manifest.json",
+      "results/internal.json",
+      "results/internal.manifest.json",
+      "results/paper",
+      "results/paper_manifest.json",
+      "results/pipeline_parity.json",
+      "results/pipeline_parity.manifest.json",
+      "results/reliability.json",
+      "results/reliability.manifest.json",
+      "results/speaker_script.json",
+      "results/speaker_script.manifest.json",
+      "results/stress_pose.json",
+      "results/stress_pose.manifest.json",
+      "results/transport.json",
+      "results/transport.manifest.json",
+      "results/visual_assets.json",
+      "results/visuals",
+      "results/weight_exploration.json",
+      "results/weight_exploration.manifest.json",
+      "results/window_sweep.json",
+      "results/window_sweep.manifest.json"
+    ]
   },
   "schema_version": 2
 }

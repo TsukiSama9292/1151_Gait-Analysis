@@ -1,0 +1,270 @@
+{
+  "run_id": "20261217T072802205678Z-0f3c3b2b-0d502a",
+  "created_at_utc": "2026-12-17T07:28:02.205678+00:00",
+  "finished_at_utc": "2026-12-17T07:28:04.810904+00:00",
+  "git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
+  "git_dirty": false,
+  "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
+  "config": {
+    "schema_version": 1,
+    "title": "步頻量測的可信邊界：高齡者影片步頻分析的可重現性、不確定性與校準",
+    "report": "results/deck_numbers.json",
+    "report_sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
+    "report_run_id": "20261217T072751407504Z-6c3ecd3b-70a9f9",
+    "report_git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
+    "report_config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
+    "report_uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a",
+    "visuals": "results/visual_assets.json",
+    "visuals_sha256": "74a9fcd3658ebac332a28aadf39daf3b36840acf32d711cf0364744c77320adc",
+    "figures": [
+      "before_after_comparison",
+      "mae_dot_plot",
+      "calibration_intervals_80"
+    ],
+    "fonts": [
+      "Noto Serif CJK TC",
+      "Noto Sans CJK TC"
+    ],
+    "keywords": [
+      "高齡者步態",
+      "步頻量測",
+      "姿勢估計",
+      "共形預測",
+      "選擇性輸出",
+      "不確定性量化"
+    ],
+    "page_limit": 5,
+    "target_pages": 5,
+    "basename": "成果報告書_2026-12-16",
+    "pdf_renderer": "libreoffice",
+    "pdf_renderer_version": "LibreOffice 24.2.7.2 420(Build:2)"
+  },
+  "config_sha256": "0f3c3b2b2fc55cdaae33e93ef540188f7b3251ee8a556b98b50f1e99d5103be6",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": [
+    {
+      "path": "results/deck_numbers.json",
+      "sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
+      "bytes": 1211633
+    },
+    {
+      "path": "results/deck_numbers.manifest.json",
+      "sha256": "2aa429fdd7dfd0d6ac5f876c1df85f919fe57f798412800779c8c77ee5056583",
+      "bytes": 6755
+    },
+    {
+      "path": "results/visual_assets.json",
+      "sha256": "74a9fcd3658ebac332a28aadf39daf3b36840acf32d711cf0364744c77320adc",
+      "bytes": 28978
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/paper/成果報告書_2026-12-16.docx",
+      "sha256": "1b2cbb91a6c4a4a53560961f0d0746b1bcc5e14c48e5d4c0dba1a6b00f0d42d2",
+      "bytes": 731611
+    },
+    {
+      "path": "results/paper/成果報告書_2026-12-16.pdf",
+      "sha256": "1525e0fc33328690c7a251174cdc1b4ef9e73bd5ef2ce93bb179345892b682bc",
+      "bytes": 718970
+    }
+  ],
+  "notes": {
+    "stage": "paper",
+    "dirty_check_ignored_paths": [
+      "docs/qa.md",
+      "docs/speaker-script.md",
+      "results/agreement.json",
+      "results/agreement.manifest.json",
+      "results/calibration.json",
+      "results/calibration.manifest.json",
+      "results/camera_stratified.json",
+      "results/camera_stratified.manifest.json",
+      "results/deck",
+      "results/deck_manifest.json",
+      "results/deck_numbers.json",
+      "results/deck_numbers.manifest.json",
+      "results/fusion.json",
+      "results/fusion.manifest.json",
+      "results/internal.json",
+      "results/internal.manifest.json",
+      "results/paper",
+      "results/paper_manifest.json",
+      "results/pipeline_parity.json",
+      "results/pipeline_parity.manifest.json",
+      "results/reliability.json",
+      "results/reliability.manifest.json",
+      "results/speaker_script.json",
+      "results/speaker_script.manifest.json",
+      "results/stress_pose.json",
+      "results/stress_pose.manifest.json",
+      "results/transport.json",
+      "results/transport.manifest.json",
+      "results/visual_assets.json",
+      "results/visuals",
+      "results/weight_exploration.json",
+      "results/weight_exploration.manifest.json",
+      "results/window_sweep.json",
+      "results/window_sweep.manifest.json"
+    ],
+    "schema_version": 1,
+    "page_count": 5,
+    "target_pages": 5,
+    "figure_ids": [
+      "before_after_comparison",
+      "mae_dot_plot",
+      "calibration_intervals_80"
+    ],
+    "references": [
+      "[1] S. Mehdizadeh, H. Nabavi, A. Sabo, T. Arora, A. Iaboni, and B. Taati, \"Concurrent validity of human pose tracking in video for measuring gait parameters in older adults: a preliminary analysis with multiple trackers, viewing angles, and walking directions,\" Journal of NeuroEngineering and Rehabilitation, vol. 18, no. 1, Art. no. 139, 2021, doi: 10.1186/s12984-021-00933-0.",
+      "[2] S. Mehdizadeh, H. Nabavi, A. Sabo, T. Arora, A. Iaboni, and B. Taati, \"The Toronto Older Adults Gait Archive: video and 3D inertial motion capture data of older adults' walking,\" Scientific Data, vol. 9, no. 1, Art. no. 398, 2022, doi: 10.1038/s41597-022-01495-z.",
+      "[3] K.-D. Ng, S. Mehdizadeh, A. Iaboni, A. Mansfield, A. J. Flint, and B. Taati, \"Measuring gait variables using computer vision to assess mobility and fall risk in older adults with dementia,\" IEEE Journal of Translational Engineering in Health and Medicine, vol. 8, Art. no. 2100609, 2020, doi: 10.1109/JTEHM.2020.2998326.",
+      "[4] Z. Cao, G. Hidalgo, T. Simon, S.-E. Wei, and Y. Sheikh, \"OpenPose: realtime multi-person 2D pose estimation using part affinity fields,\" IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 43, no. 1, pp. 172–186, 2021, doi: 10.1109/TPAMI.2019.2929257.",
+      "[5] K. Iskakov, E. Burkov, V. Lempitsky, and Y. Malkov, \"Learnable triangulation of human pose,\" in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), 2019, pp. 7717–7726, doi: 10.1109/ICCV.2019.00781.",
+      "[6] D. Regev and E. B. Bamani, \"Confidence filtering in video-based gait assessment: measurement error versus selection shift,\" arXiv:2610.39704, 2026. [Online]. Available: https://arxiv.org/abs/2610.39704.",
+      "[7] S. Donahue, I. Djuraskovic, K. Shah, F. Sinz, R. Chafetz, and R. J. Cotton, \"EMBC Special Issue: Calibrated uncertainty for trustworthy clinical gait analysis using probabilistic multiview markerless motion capture,\" IEEE Transactions on Biomedical Engineering, vol. 73, no. 8, pp. 2889–2898, 2026, doi: 10.1109/TBME.2026.3691128.",
+      "[8] R. J. Cotton and F. H. Sinz, \"Biomechanical reconstruction with confidence intervals from multiview markerless motion capture,\" in Proc. Annu. Int. Conf. IEEE Eng. Med. Biol. Soc. (EMBC), 2025, pp. 1–7, doi: 10.1109/EMBC58623.2025.11253412.",
+      "[9] C. D. Pace, A. M. De Nunzio, C. De Stefano, F. Fontanella, and M. Molinara, \"Uncertainty-aware mapping from 3D keypoints to anatomical landmarks for markerless biomechanics,\" arXiv:2603.26844, 2026. [Online]. Available: https://arxiv.org/abs/2603.26844.",
+      "[10] Z. Li, Z. Li, J. Gao, and Y. Gao, \"Boundary-aware uncertainty-calibrated markerless multiview lower-limb pose-to-quality modeling for sports technique assessment,\" Image and Vision Computing, vol. 178, Art. no. 106324, 2027, doi: 10.1016/j.imavis.2026.106324.",
+      "[11] Y. Geifman and R. El-Yaniv, \"SelectiveNet: a deep neural network with an integrated reject option,\" in Proc. 36th Int. Conf. Mach. Learn. (ICML), vol. 97, 2019, pp. 2151–2159. [Online]. Available: https://proceedings.mlr.press/v97/geifman19a.html.",
+      "[12] A. N. Angelopoulos and S. Bates, \"A gentle introduction to conformal prediction and distribution-free uncertainty quantification,\" arXiv:2107.07511, 2021. [Online]. Available: https://arxiv.org/abs/2107.07511.",
+      "[13] J. Zafra-Palma, N. Marín-Jiménez, J. Castro-Piñero, M. Cuenca-García, R. Muñoz-Salinas, and M. J. Marín-Jiménez, \"Health & Gait: a dataset for gait-based analysis,\" Scientific Data, vol. 12, no. 1, Art. no. 44, 2025, doi: 10.1038/s41597-024-04327-4."
+    ],
+    "checks": [
+      {
+        "name": "format",
+        "ok": true,
+        "detail": "A4 single-column, 12pt body (17 paragraphs)"
+      },
+      {
+        "name": "pages",
+        "ok": true,
+        "detail": "PDF has 5 pages (target 5)"
+      },
+      {
+        "name": "abstract",
+        "ok": true,
+        "detail": "Chinese abstract (340 chars) and 6 keywords"
+      },
+      {
+        "name": "placeholders",
+        "ok": true,
+        "detail": "author, affiliation, course, and advisor placeholders are present; no personal data"
+      },
+      {
+        "name": "figures_tables",
+        "ok": true,
+        "detail": "3 figures with captions/description and 2 tables"
+      },
+      {
+        "name": "references",
+        "ok": true,
+        "detail": "13 IEEE references from the shared list"
+      },
+      {
+        "name": "copy",
+        "ok": true,
+        "detail": "required sections, Traditional Chinese terms, no internal codes or overclaims"
+      },
+      {
+        "name": "numbers",
+        "ok": true,
+        "detail": "53 canonical values rendered through ReportData.number_text"
+      },
+      {
+        "name": "media_privacy",
+        "ok": true,
+        "detail": "no participant media, identifiers, or emails; figures are canonical charts/schematics"
+      }
+    ],
+    "numbers_used": {
+      "n_participants": "11 位",
+      "n_clips": "100 個片段",
+      "n_complete_case_clips": "88 個片段",
+      "p2_mae": "1.31 步／分鐘",
+      "g1_threshold": "1.20 步／分鐘",
+      "reliability_overall_rho": "0.37",
+      "stress_n_conditions": "35 個條件",
+      "stress_n_ranking_changes": "12",
+      "calibration_primary_80_coverage": "81.8%",
+      "calibration_primary_80_mean_width": "5.49 步／分鐘",
+      "n_complete_case_participants": "11 位",
+      "n_models": "3 個",
+      "scope_complete_fraction": "88%",
+      "b3_mae": "1.23 步／分鐘",
+      "b5_mae": "1.32 步／分鐘",
+      "b1_mae": "1.78 步／分鐘",
+      "b2_mae": "9.93 步／分鐘",
+      "head_to_head_p2_vs_b3_mae_difference": "0.08 步／分鐘",
+      "head_to_head_p2_vs_b3_wins": "0 勝",
+      "head_to_head_p2_vs_b3_ties": "10 平",
+      "head_to_head_p2_vs_b3_losses": "1 負",
+      "p2_worst_participant_mae": "2.96 步／分鐘",
+      "g1_value": "1.31 步／分鐘",
+      "reliability_overall_ci_low": "0.26",
+      "reliability_overall_ci_high": "0.49",
+      "reliability_within_rho": "0.61",
+      "coverage_target": "80%",
+      "coverage_actual": "58%",
+      "coverage_primary": "53%",
+      "agreement_common_mode_threshold": "5.00 步／分鐘",
+      "agreement_common_mode_cases": "1 例",
+      "stress_p2_mae_min": "0.98 步／分鐘",
+      "stress_p2_mae_max": "4.99 步／分鐘",
+      "transport_t1_rho": "-0.04",
+      "transport_t2_coverage": "62.5%",
+      "transport_t2_target_coverage": "80%",
+      "window_first_complete_coverage_duration": "4.00 秒",
+      "window_first_complete_worst_model_mae": "33.06 步／分鐘",
+      "calibration_primary_n_participants": "11 位",
+      "calibration_primary_80_hits": "9 位",
+      "calibration_primary_80_max_mean_width": "5.00 步／分鐘",
+      "calibration_primary_90_hits": "10 位",
+      "calibration_primary_90_coverage": "90.9%",
+      "calibration_primary_90_mean_width": "5.91 步／分鐘",
+      "calibration_primary_90_max_mean_width": "8.00 步／分鐘",
+      "weights_grid_oof_mae": "1.29 步／分鐘",
+      "weights_ga_oof_mae": "1.39 步／分鐘",
+      "weights_weighted_vs_detectron_difference": "-0.05 步／分鐘",
+      "weights_weighted_vs_detectron_ci_low": "-0.33 步／分鐘",
+      "weights_weighted_vs_detectron_ci_high": "0.17 步／分鐘",
+      "weights_full_sample_weight_detectron": "0.80",
+      "weights_full_sample_weight_alphapose": "0.20",
+      "weights_full_sample_weight_openpose": "0.00"
+    },
+    "source_report": {
+      "path": "results/deck_numbers.json",
+      "sha256": "29f90dd653567e7a9f9f1a076d51659dace8b0d7ac14a3e8c967b7831a62131d",
+      "manifest_path": "results/deck_numbers.manifest.json",
+      "manifest_sha256": "2aa429fdd7dfd0d6ac5f876c1df85f919fe57f798412800779c8c77ee5056583",
+      "run_id": "20261217T072751407504Z-6c3ecd3b-70a9f9",
+      "git_commit": "9507960a850516665158291c5e81c15be03b5eb9",
+      "git_dirty": false,
+      "artifact_role": "canonical",
+      "config_sha256": "6c3ecd3b8e8c8c2d9bbc2394575cbe87e04d10c680006b8bd3e48e55ac1947bf",
+      "uv_lock_sha256": "2bb3789a732ef857f17f838e0a9d334be69b6584f9ff6748f2d1b3a756e50a5a"
+    },
+    "source_visuals": {
+      "path": "results/visual_assets.json",
+      "sha256": "74a9fcd3658ebac332a28aadf39daf3b36840acf32d711cf0364744c77320adc",
+      "visuals_git_commit": "9507960a850516665158291c5e81c15be03b5eb9"
+    }
+  },
+  "schema_version": 2
+}

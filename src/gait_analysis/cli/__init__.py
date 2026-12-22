@@ -86,7 +86,7 @@ COMMANDS: dict[str, CommandInfo] = {
     ),
     "report": CommandInfo(
         "gait_analysis.cli.report_data",
-        "彙整權威結果產物為型別化報告數字",
+        "彙整研究結果產物為型別化報告數字",
     ),
     "visuals": CommandInfo(
         "gait_analysis.cli.visuals",
@@ -98,11 +98,15 @@ COMMANDS: dict[str, CommandInfo] = {
     ),
     "deck": CommandInfo(
         "gait_analysis.cli.deck",
-        "組裝權威簡報並產出品質稽核工作清單",
+        "組裝 22 頁、20 分鐘期末簡報並產出品質稽核工作清單",
+    ),
+    "paper": CommandInfo(
+        "gait_analysis.cli.paper",
+        "由 canonical 報告與視覺資料生成五頁中文論文",
     ),
     "canonical": CommandInfo(
         "gait_analysis.cli.orchestrate",
-        "依依賴順序執行完整 canonical 主鏈",
+        "依依賴順序執行完整 canonical 主鏈（含簡報與論文）",
     ),
     "all": CommandInfo(
         "gait_analysis.cli.orchestrate",

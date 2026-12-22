@@ -49,6 +49,14 @@ node_modules/
 # Generated documents (rebuild from source; keep binaries out of git)
 *.pdf
 *.pptx
+*.docx
+
+# Third-party agent skills (local reference only; not part of this project's
+# licence and never redistributed through this repository)
+.agents/skills/frontend-design/
+.agents/skills/pptx/
+.agents/skills/frontend-slides/
+.agents/skills/huashu-design/
 
 # Reviewed pipeline artefacts are tracked so their run manifests travel with
 # them; transient writes and failed debug runs are ignored.

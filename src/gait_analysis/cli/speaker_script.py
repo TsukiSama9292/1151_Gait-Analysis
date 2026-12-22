@@ -1,4 +1,4 @@
-"""Build the 570-second speaker script, Q&A, and timing record.
+"""Build the 990-second speaker script, Q&A, and timing record.
 
 The runner reads only ``results/deck_numbers.json`` and its manifest. It
 validates the report against that manifest, refuses a non-canonical or dirty
@@ -8,12 +8,12 @@ human-facing Markdown.
 
 A measured human rehearsal is optional at build time but is recorded explicitly:
 the artefact is a ``draft`` while the rehearsal is ``pending_human`` and only
-becomes ``canonical`` when a measured 570–600 second rehearsal is recorded. An
+becomes ``canonical`` when a measured 990–1200 second rehearsal is recorded. An
 out-of-range measurement fails closed.
 
 Usage:
     uv run gait speaker-script
-    uv run gait speaker-script --rehearsal-seconds 585
+    uv run gait speaker-script --rehearsal-seconds 1000
 """
 
 from __future__ import annotations
@@ -28,6 +28,10 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from gait_analysis.canonical_chain import (
+    add_ignore_dirty_path_argument,
+    parse_ignore_dirty_paths,
+)
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
     display_path,
@@ -133,7 +137,8 @@ def load_validated_report(
     if report.provenance.git_dirty and not allow_dirty:
         raise StageError(
             "speaker-script",
-            "speaker script cannot use a report produced from a dirty tree",
+            "speaker script cannot use a report produced from a dirty tree; rebuild the "
+            "report on a clean tree or pass --allow-dirty",
         )
     return ValidatedReport(payload=report_payload, report=report)
 
@@ -163,7 +168,14 @@ def main(argv: list[str] | None = None) -> int:
         help="allow dirty-tree source artefacts for local reproduction; "
         "manifests still record git_dirty",
     )
+    add_ignore_dirty_path_argument(parser)
     args = parser.parse_args(argv)
+    ignored_paths = parse_ignore_dirty_paths(
+        parser,
+        args.ignore_dirty_path,
+        repo_root=args.repo_root,
+        results_dir=Path(args.out).resolve().parent,
+    )
     report_manifest_path = args.report_manifest or _report_manifest(args.report)
     repo_root = args.repo_root.resolve()
 
@@ -228,14 +240,17 @@ def main(argv: list[str] | None = None) -> int:
         input_paths=[args.report, report_manifest_path],
         seed=0,
         repo_root=repo_root,
-        ignore_paths=ignored_outputs,
+        ignore_paths=[*ignored_outputs, *ignored_paths],
         notes={
             "stage": "speaker_script",
             "rehearsal": {**asdict(rehearsal), "status": rehearsal.status},
         },
     )
     if manifest.git_dirty and not args.allow_dirty:
-        parser.error("a speaker script artefact requires a clean tree")
+        parser.error(
+            "a speaker script artefact requires a clean tree; commit or stash changes, or "
+            "pass --allow-dirty for local reproduction (manifest will record git_dirty=true)"
+        )
 
     payload: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,

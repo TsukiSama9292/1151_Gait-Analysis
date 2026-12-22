@@ -93,7 +93,7 @@ diagnose, predict falls, or prescribe treatment.
   rule is pre-registered, the score itself is model output. Not a validated
   decision rule.
 - **Deck numbers** — `results/deck_numbers.json` is the single number source
-  for the deck and the speaker script; every spoken/printed measurement is
+  for the deck, speaker script, and paper; every spoken/printed measurement is
   rendered through the report's `number_text`, never hand-typed.
 
 Operational definitions and gates live in `docs/external-transport-protocol.md`.
