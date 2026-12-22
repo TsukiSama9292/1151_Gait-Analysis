@@ -287,6 +287,22 @@ def test_paper_copy_has_consistent_number_spacing_and_hit_proportion_wording(
 
 
 @requires_pdf_tools
+def test_paper_copy_states_interval_source_and_difference_direction(
+    paper_build: PaperBuild,
+) -> None:
+    doc = Document(str(paper_build.docx_path))
+    paragraphs = "\n".join(paragraph.text for paragraph in doc.paragraphs)
+    table_text = "\n".join(
+        cell.text for table in doc.tables for row in table.rows for cell in row.cells
+    )
+
+    assert "共形區間以 Detectron 的步頻估計建立" in paragraphs
+    assert "Detectron 的誤差減去加權方法為 -0.05 步／分鐘（負值代表加權方法誤差較大）" in paragraphs
+    assert "加權方法誤差較大" in table_text
+    assert "與 Detectron 差異" not in table_text
+
+
+@requires_pdf_tools
 def test_paper_numbers_are_interpolated_from_the_canonical_report(
     paper_build: PaperBuild,
     committed_inputs: tuple[ReportData, VisualRegistry],

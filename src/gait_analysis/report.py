@@ -5671,14 +5671,13 @@ def _sections(
     )
     if representative is not None:
         why_trust_lead = (
-            f"同一個走路片段，不同姿勢模型可能給出不同步頻；代表片段的模型間差距是 "
+            f"同一個走路片段，不同姿勢模型可能給出不同步頻；模型分歧最大的片段差距達 "
             f"{text('representative_cadence_range')}，慣性量測參考值是 "
             f"{text('representative_reference_cadence')}。"
         )
     else:
         why_trust_lead = (
-            "同一個走路片段，不同姿勢模型可能給出不同步頻；"
-            "但代表片段與跨模型差距因一致面板停用而無法估計。"
+            "同一個走路片段，不同姿勢模型可能給出不同步頻；但跨模型差距因一致面板停用而無法估計。"
         )
     why_trust_content = (
         why_trust_lead,
@@ -5780,10 +5779,14 @@ def _sections(
             "共同失效訊號因一致面板停用而無法估計；這是邊界提醒，不是方法有效的證明。"
         )
     if window is not None:
+        if window.first_satisfying_duration_s is None:
+            window_verdict = f"{text('window_n_conditions')}皆未達門檻，沒有安全短視窗。"
+        else:
+            window_verdict = f"最短達標視窗是 {text('window_first_satisfying_duration')}。"
         window_clause = (
-            f"最短可用視窗是 {text('window_first_complete_coverage_duration')}，"
+            f"具完整覆蓋的最短視窗是 {text('window_first_complete_coverage_duration')}，"
             f"但最差模型誤差達 {text('window_first_complete_worst_model_mae')}；"
-            "視窗越短，邊界越窄，能說的越少。"
+            f"{window_verdict}"
         )
     else:
         window_clause = "最短可用視窗因視窗長度面板停用而無法確認；視窗越短，邊界越窄，能說的越少。"
@@ -5817,7 +5820,7 @@ def _sections(
             f"{text('calibration_primary_80_max_mean_width')}）；判定為「{status_80}」。"
         )
     calibration_content = (
-        f"八成區間：{text('calibration_primary_80_hits')}命中、共 "
+        f"八成區間（Detectron 的步頻估計）：{text('calibration_primary_80_hits')}命中、共 "
         f"{text('calibration_primary_n_participants')}，區間覆蓋率（命中比例）"
         f"{text('calibration_primary_80_coverage')}，{width_80_clause}",
         f"九成區間：{text('calibration_primary_90_hits')}命中、覆蓋率 "
@@ -5829,7 +5832,8 @@ def _sections(
     weights_content = (
         f"固定權重、格子搜尋與基因演算法皆樣本外評估；格子 "
         f"{text('weights_grid_oof_mae')}、基因 {text('weights_ga_oof_mae')}。",
-        f"加權方法與 Detectron 的差異是 {text('weights_weighted_vs_detectron_difference')}，"
+        f"Detectron 的誤差減去加權方法是 {text('weights_weighted_vs_detectron_difference')}"
+        "（負值代表加權方法誤差較大），"
         f"信賴區間 {text('weights_weighted_vs_detectron_ci_low')}–"
         f"{text('weights_weighted_vs_detectron_ci_high')}，包含零。",
         f"全樣本最佳權重：Detectron {text('weights_full_sample_weight_detectron')}、"

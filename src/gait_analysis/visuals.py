@@ -368,7 +368,7 @@ def build_visual_assets(
             path=out_dir / "model_disagreement.png",
             source="results/deck_numbers.json#representative_clip",
             alt_text=_model_disagreement_alt(report),
-            caption="同一段步態影片：三個姿勢估計模型的步頻比較（步／分鐘）",
+            caption="模型分歧最大的片段：三個姿勢估計模型的步頻比較（步／分鐘）",
             n=len(report.representative_clip.models),
             count_label="模型數",
             units="steps/min",
@@ -377,7 +377,7 @@ def build_visual_assets(
     else:
         _render_disabled_panel(
             out_dir / "model_disagreement.png",
-            title="代表片段：面板停用",
+            title="模型分歧最大的片段：面板停用",
             detail="模型一致度面板不可用，因此沒有模型分歧圖。",
         )
         builder.add(
@@ -386,8 +386,8 @@ def build_visual_assets(
             asset_type="data_structure",
             path=out_dir / "model_disagreement.png",
             source="report panel config",
-            alt_text="模型一致度面板不可用，因此不顯示代表片段的模型步頻比較圖。",
-            caption="代表片段面板停用（沒有模型分歧資料）",
+            alt_text="模型一致度面板不可用，因此不顯示模型分歧最大片段的步頻比較圖。",
+            caption="模型分歧最大的片段：面板停用（沒有模型分歧資料）",
             units="模型比較",
             takeaway="沒有模型一致度面板時，不展示模型分歧。",
         )
@@ -591,14 +591,14 @@ def build_visual_assets(
         ),
         alt_text=_intervals_80_alt(report),
         caption=(
-            f"80% 校準區間：{primary_80.hits}/{primary_80.n_participants} 命中"
-            f"（平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘）"
+            f"Detectron 80% 區間：{primary_80.hits}/{primary_80.n_participants} 命中、"
+            f"平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘"
         ),
         n=primary_80.n_participants,
         count_label="參與者數",
         units="steps/min",
         takeaway=(
-            f"80% 區間 {primary_80.hits}/{primary_80.n_participants} 命中，"
+            f"Detectron 估計的 80% 區間 {primary_80.hits}/{primary_80.n_participants} 命中，"
             f"平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘；"
             f"判定為「{CALIBRATION_STATUS_LABELS[primary_80.decision.status]}」。"
         ),
@@ -613,7 +613,7 @@ def build_visual_assets(
             "results/deck_numbers.json#calibration.primary.targets[coverage_target=0.8].intervals"
         ),
         alt_text=_per_participant_calibration_alt(report),
-        caption="80% 逐位參與者誤差與區間寬度（依誤差排序）",
+        caption="Detectron 估計：80% 逐位參與者誤差與區間寬度（依誤差排序）",
         n=primary_80.n_participants,
         count_label="參與者數",
         units="steps/min",
@@ -628,13 +628,13 @@ def build_visual_assets(
         path=out_dir / "calibration_tradeoff_80_90.png",
         source="results/deck_numbers.json#calibration.primary.targets",
         alt_text=_calibration_tradeoff_alt(report),
-        caption="80% 與 90% 覆蓋率與區間寬度取捨",
+        caption="Detectron 估計：80% 與 90% 覆蓋率與區間寬度取捨",
         n=primary_80.n_participants,
         count_label="參與者數",
         units="steps/min、%",
         takeaway=(
-            f"80% 目標 {primary_80.hits}/{primary_80.n_participants} 命中、平均寬度 "
-            f"{primary_80.mean_width_steps_min:.2f} 步／分鐘；90% 目標 {primary_90.hits}/"
+            f"Detectron 估計的 80% 目標 {primary_80.hits}/{primary_80.n_participants} 命中、"
+            f"平均寬度 {primary_80.mean_width_steps_min:.2f} 步／分鐘；90% 目標 {primary_90.hits}/"
             f"{primary_90.n_participants} 命中、平均寬度 "
             f"{primary_90.mean_width_steps_min:.2f} 步／分鐘；兩者一起看。"
         ),
@@ -1102,7 +1102,7 @@ def _render_model_disagreement(report: ReportData, path: Path) -> None:
     ax.set_xticks([0, 50, 100, 150, 200, 250])
     ax.set_xlabel("步頻（步／分鐘）")
     ax.set_title(
-        "同一段步態影片：三個姿勢估計模型的步頻比較",
+        "模型分歧最大的片段：三個姿勢估計模型的步頻比較",
         loc="left",
         pad=14,
     )
@@ -1191,7 +1191,7 @@ def _render_calibration_bins(report: ReportData, path: Path) -> None:
             color=PALETTE["accent"] if is_tail else PALETTE["ink"],
         )
     ax.set_xticks(x, [f"第 {item.bin_index + 1} 箱\n樣本 {item.n}" for item in bins])
-    ax.set_xlabel("信心分數分箱（由低到高）")
+    ax.set_xlabel("信心分數分箱（由高到低）")
     ax.set_ylabel("步頻絕對誤差（步／分鐘）")
     ax.set_title("依信心分數分箱的步頻誤差中位數與四分位距", loc="left", pad=14)
     ax.set_ylim(0.0, upper)
@@ -1200,7 +1200,7 @@ def _render_calibration_bins(report: ReportData, path: Path) -> None:
     ax.text(
         0.02,
         0.96,
-        f"最高信心箱誤差中位數 {tail.abs_error_median_steps_min:.2f} 步／分鐘",
+        f"最低信心箱誤差中位數 {tail.abs_error_median_steps_min:.2f} 步／分鐘",
         transform=ax.transAxes,
         ha="left",
         va="top",
@@ -1284,7 +1284,7 @@ def _render_reliability_ranking(report: ReportData, path: Path) -> None:
     ax.set_ylim(-2.0, 102.0)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_xlabel("信心分數的排名百分位（0–100）")
+    ax.set_xlabel("信心分數的排名百分位（0 最有信心，100 最沒信心）")
     ax.set_ylabel("實際誤差的排名百分位（0–100）")
     _fig_title(fig, "信心分數與步頻誤差的排名百分位對照", type_map=ct)
     ax.legend(
@@ -1516,7 +1516,7 @@ def _readiness_cells(row: Any) -> tuple[str, str, str, str, str]:
         )
     if dataset == "Health&Gait":
         return (
-            "Health & Gait\n高齡者步態公開資料集",
+            "Health & Gait\n公開步態資料集\n（年齡分布偏年輕）",
             "1 個模型：\nAlphaPose",
             "沒有，\n只有輪廓影像",
             "OptoGait",
@@ -1675,11 +1675,11 @@ def _render_before_after_comparison(report: ReportData, path: Path) -> None:
         (
             "結果",
             "待三週驗證",
-            f"融合未勝最佳單模型（{p2.mae_steps_min:.2f} 對\n"
-            f"{best_model.mae_steps_min:.2f} 步／分鐘）；"
-            "跨相機外推不被支持；\n"
-            f"80% 區間 {target_80.hits}/{target_80.n_participants} 命中、平均寬度\n"
-            f"{target_80.mean_width_steps_min:.2f} 步／分鐘",
+            f"融合未勝最佳單模型（{p2.mae_steps_min:.2f} 對 "
+            f"{best_model.mae_steps_min:.2f} 步／分鐘）；\n"
+            "跨相機外推不被支持；"
+            f"Detectron 的 80% 區間 {target_80.hits}/{target_80.n_participants} 命中、\n"
+            f"平均寬度 {target_80.mean_width_steps_min:.2f} 步／分鐘",
         ),
     )
     centers = (4.72, 3.52, 2.32, 1.12)
@@ -2222,10 +2222,7 @@ def _render_calibration_intervals_80(report: ReportData, path: Path) -> None:
         columnspacing=1.4,
         borderaxespad=0.0,
     )
-    title = (
-        f"80% 校準：{target.hits}/{target.n_participants} 命中、"
-        f"平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘"
-    )
+    title = f"Detectron 的 80% 區間：{target.hits}/{target.n_participants} 命中"
     _fig_title(fig, title, type_map=ct)
     _save(fig, path, type_map=ct, left=0.145, right=0.985, top=0.815, bottom=0.20)
 
@@ -2291,7 +2288,8 @@ def _render_calibration_per_participant(report: ReportData, path: Path) -> None:
     )
     _fig_title(
         fig,
-        f"80% 逐位參與者誤差與區間寬度（命中 {target.hits}／{target.n_participants}）",
+        "Detectron 估計：80% 逐位參與者誤差與區間寬度"
+        f"（命中 {target.hits}／{target.n_participants}）",
     )
     _save(fig, path, left=0.225, right=0.985, top=0.845, bottom=0.145)
 
@@ -2428,7 +2426,7 @@ def _render_calibration_tradeoff(report: ReportData, path: Path) -> None:
     ax.set_yticks([0, 2, 4, 6, 8])
     ax.set_xlabel("實際覆蓋率（誤差線為 95% 信賴區間）")
     ax.set_ylabel("平均區間寬度（步／分鐘）")
-    ax.set_title("80% 與 90% 的覆蓋率與區間寬度取捨", loc="left", pad=14)
+    ax.set_title("Detectron 估計：80% 與 90% 的覆蓋率與區間寬度取捨", loc="left", pad=14)
     _save(fig, path, type_map=ct, left=0.14, right=0.965, top=0.865, bottom=0.21)
 
 
@@ -3856,13 +3854,13 @@ def _mae_takeaway(report: ReportData) -> str:
 def _model_disagreement_alt(report: ReportData) -> str:
     clip = report.representative_clip
     if clip is None:
-        return "代表片段面板停用，因此沒有模型步頻比較圖。"
+        return "模型一致度面板停用，因此沒有模型步頻比較圖。"
     parts = "、".join(
         f"{_model_display(model)}（姿勢估計模型）{value:.2f}"
         for model, value in zip(clip.models, clip.cadence_steps_min, strict=True)
     )
     return (
-        f"長條圖顯示同一段步態影片在三個姿勢估計模型的步頻：{parts} 步／分鐘；"
+        f"長條圖顯示模型分歧最大的片段在三個姿勢估計模型的步頻：{parts} 步／分鐘；"
         f"Xsens（動作捕捉參考系統）參考值 "
         f"{clip.reference_cadence_steps_min:.2f} 步／分鐘，模型間差距 "
         f"{clip.cadence_range_steps_min:.2f} 步／分鐘。"
@@ -3872,9 +3870,9 @@ def _model_disagreement_alt(report: ReportData) -> str:
 def _model_disagreement_takeaway(report: ReportData) -> str:
     clip = report.representative_clip
     if clip is None:
-        return "代表片段面板停用，無法比較模型分歧。"
+        return "模型一致度面板停用，無法比較模型分歧。"
     return (
-        f"同一段步態影片的模型間差距為 {clip.cadence_range_steps_min:.2f} 步／分鐘；"
+        f"模型分歧最大的片段，模型間差距為 {clip.cadence_range_steps_min:.2f} 步／分鐘；"
         "模型間一致只是警訊，不證明答案正確。"
     )
 
@@ -3909,8 +3907,8 @@ def _calibration_alt(report: ReportData) -> str:
     medians = [item.abs_error_median_steps_min for item in bins]
     worst = max(bins, key=lambda item: item.abs_error_median_steps_min)
     return (
-        f"折線圖顯示 {sum(item.n for item in bins)} 筆預測在 {len(bins)} 個信心分箱的"
-        f"步頻誤差中位數與四分位距（步／分鐘）；中位誤差介於 "
+        f"折線圖顯示 {sum(item.n for item in bins)} 筆預測在 {len(bins)} 個信心分箱"
+        f"（信心由高到低）的步頻誤差中位數與四分位距（步／分鐘）；中位誤差介於 "
         f"{min(medians):.2f}–{max(medians):.2f}，最高為第 "
         f"{worst.bin_index + 1} 箱的 {worst.abs_error_median_steps_min:.2f} 步／分鐘。"
     )
@@ -3924,7 +3922,7 @@ def _calibration_takeaway(report: ReportData) -> str:
     ]
     return (
         f"其餘 {len(lower)} 箱的中位誤差介於 {min(lower):.2f}–{max(lower):.2f}，"
-        f"第 {largest_sigma.bin_index + 1} 箱為 "
+        f"信心最低的第 {largest_sigma.bin_index + 1} 箱為 "
         f"{largest_sigma.abs_error_median_steps_min:.2f} 步／分鐘；分箱只用來描述，"
         "不證明單調校準。"
     )
@@ -3933,8 +3931,9 @@ def _calibration_takeaway(report: ReportData) -> str:
 def _reliability_alt(report: ReportData) -> str:
     reliability = report.reliability
     return (
-        f"散點圖顯示 {reliability.n_predictions} 筆樣本外預測的信心分數排名百分位與"
-        f"實際誤差排名百分位，涵蓋 {reliability.n_participants} 位參與者。"
+        f"散點圖顯示 {reliability.n_predictions} 筆樣本外預測的信心分數排名百分位"
+        "（0 最有信心，100 最沒信心）與實際誤差排名百分位，"
+        f"涵蓋 {reliability.n_participants} 位參與者。"
         f"整體排序相關係數 {reliability.overall_spearman:.2f}（95% 信賴區間 "
         f"{reliability.overall_ci_low:.2f}–{reliability.overall_ci_high:.2f}），"
         f"參與者內排序相關係數 {reliability.within_subject_spearman:.2f}（95% 信賴區間 "
@@ -4193,7 +4192,8 @@ def _intervals_80_alt(report: ReportData) -> str:
     max_width = max(item.width_steps_min for item in rows)
     miss_text = "、".join(_participant_label(item.participant_id) for item in misses) or "無"
     return (
-        f"水平區間圖顯示 {target.n_participants} 位參與者的 80% 校準區間與 Xsens"
+        f"水平區間圖顯示 {target.n_participants} 位參與者以 Detectron 步頻估計建立的 "
+        "80% 校準區間與 Xsens"
         f"（動作捕捉參考系統）參考步頻（步／分鐘）；命中 {target.hits} 位、"
         f"未命中為{miss_text}，平均寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
         f"各人區間寬度介於 {min_width:.2f}–{max_width:.2f}；未命中者的絕對誤差為 "
@@ -4206,7 +4206,7 @@ def _per_participant_calibration_alt(report: ReportData) -> str:
     rows = sorted(target.intervals, key=lambda item: item.abs_error_steps_min)
     worst = rows[-1]
     return (
-        f"雙面板長條圖顯示 {target.n_participants} 位參與者在 80% 校準下的絕對誤差與"
+        f"雙面板長條圖顯示 {target.n_participants} 位參與者在 80% 校準下的 Detectron 絕對誤差與"
         f"區間寬度（步／分鐘），依誤差由小到大排序。最大誤差為"
         f"{_participant_label(worst.participant_id)} 的 {worst.abs_error_steps_min:.2f}，"
         f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘。"
@@ -4224,7 +4224,8 @@ def _per_participant_calibration_takeaway(report: ReportData) -> str:
     else:
         miss_text = "無"
     return (
-        f"80% 目標命中 {target.hits}/{target.n_participants}；未命中為{miss_text}；"
+        f"Detectron 估計的 80% 目標命中 {target.hits}/{target.n_participants}；"
+        f"未命中為{miss_text}；"
         f"平均區間寬度 {target.mean_width_steps_min:.2f} 步／分鐘，"
         "寬度是部署時的主要限制。"
     )
@@ -4235,7 +4236,7 @@ def _calibration_tradeoff_alt(report: ReportData) -> str:
     target_80 = primary.target(0.8)
     target_90 = primary.target(0.9)
     return (
-        f"散點圖比較 80% 與 90% 校準目標：80% 目標命中 "
+        f"散點圖比較以 Detectron 步頻估計建立的 80% 與 90% 校準目標：80% 目標命中 "
         f"{target_80.hits}/{target_80.n_participants}、覆蓋率 "
         f"{target_80.coverage:.1%}（95% 信賴區間 {target_80.coverage_ci_low:.1%}–"
         f"{target_80.coverage_ci_high:.1%}）、平均寬度 "

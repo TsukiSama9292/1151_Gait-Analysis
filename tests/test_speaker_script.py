@@ -502,6 +502,26 @@ def test_rendered_script_has_no_duplicated_units_or_awkward_spacing() -> None:
     assert "目前只觀察到 1 例" in rendered
 
 
+def test_spoken_copy_states_directions_sources_and_selection() -> None:
+    script = _script()
+    sections = {section.key: section.text for section in script.sections}
+    answers = {item.topic: item.answer for item in script.qa}
+
+    assert "模型分歧最大的片段" in sections["why_trust"]
+    assert "具完整覆蓋的最短視窗是 4.00 秒" in sections["robustness"]
+    assert "12 個條件都沒達標" in sections["robustness"]
+    assert "這裡用的是 Detectron 的估計，不是本研究方法" in sections["calibration"]
+    direction = "Detectron 的誤差減去加權方法是 -0.05 步／分鐘，負值代表加權方法誤差較大"
+    assert direction in sections["weights"]
+    assert direction in answers["weights_negative"]
+    for topic in ("calibration_sensitivity", "calibration_risk", "interval_value"):
+        assert "以 Detectron 的估計建立" in answers[topic], topic
+
+    spoken = "\n".join([*sections.values(), *answers.values()])
+    for phrase in ("代表片段", "最短可用視窗", "加權方法與 Detectron 的差異"):
+        assert phrase not in spoken, phrase
+
+
 def test_timeline_spoken_copy_matches_locked_dates_and_final_stage() -> None:
     script = _script()
     section = next(section for section in script.sections if section.key == "timeline")

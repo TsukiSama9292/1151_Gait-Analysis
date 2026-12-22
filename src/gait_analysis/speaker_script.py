@@ -274,7 +274,7 @@ _SECTION_SPECS: tuple[tuple[str, str, int | None, str, tuple[str, ...], bool], .
         "誤差、個體差異與可信邊界的問題。",
         (
             "為什麼只看步頻數字還不夠？因為同一個走路片段，不同姿勢模型可能給出不同答案。",
-            "代表片段的模型之間差距是 {representative_cadence_range}，慣性量測參考值是 "
+            "我們挑模型分歧最大的片段，差距是 {representative_cadence_range}，慣性量測參考值是 "
             "{representative_reference_cadence}。",
             "平均誤差也會藏住個體差異：本研究方法最差參與者的誤差是 {p2_worst_participant_mae}，"
             "比排名之間的差距還大。",
@@ -430,8 +430,8 @@ _SECTION_SPECS: tuple[tuple[str, str, int | None, str, tuple[str, ...], bool], .
             "{transport_t2_coverage}，低於目標 {transport_t2_target_coverage}。",
             "共同失效是多個模型在同一個片段一起出錯，目前只觀察到 "
             "{agreement_common_mode_cases}；這只是警告，不是我們解決了問題。",
-            "最短可用視窗是 {window_first_complete_coverage_duration}，但最差模型誤差達 "
-            "{window_first_complete_worst_model_mae}；視窗越短，能說的就越少。",
+            "具完整覆蓋的最短視窗是 {window_first_complete_coverage_duration}，但最差模型誤差達 "
+            "{window_first_complete_worst_model_mae}；{window_n_conditions}都沒達標。",
             "跨相機只換視角，不是換場域，也不是外部驗證。",
             "所以換了條件或相機，原本的排序與誤差都可能改變。",
         ),
@@ -443,18 +443,18 @@ _SECTION_SPECS: tuple[tuple[str, str, int | None, str, tuple[str, ...], bool], .
         57,
         "低目標與高目標共形區間的命中、寬度與判定。",
         (
-            "再來看把不確定性變成區間。低目標區間在 {calibration_primary_n_participants}"
+            "再來看把不確定性變成區間。這裡用的是 Detectron 的估計，不是本研究方法。"
+            "低目標區間在 {calibration_primary_n_participants}"
             "中命中 {calibration_primary_80_hits}，區間覆蓋率（命中比例）"
             "{calibration_primary_80_coverage}，平均寬度 {calibration_primary_80_mean_width}。",
             "門檻要求至少 {calibration_primary_80_min_hits}命中、平均寬度不超過 "
             "{calibration_primary_80_max_mean_width}；命中達標，但區間太寬，"
-            "所以判定是校準有效但太寬，不是成功，也不是失敗。",
+            "判定是校準有效但太寬，不是成功，也不是失敗。",
             "高目標區間命中 {calibration_primary_90_hits}、覆蓋率 "
             "{calibration_primary_90_coverage}、平均寬度 {calibration_primary_90_mean_width}，"
             "判定為達標。",
-            "共形預測的意思是用過去誤差的分佈決定區間寬度，讓新個體有事先指定的命中率；"
-            "代價就是寬度。",
-            "這頁的價值是把能不能用變成命中與寬度可分別檢查的承諾，讓大家知道什麼時候該停下來。",
+            "共形預測用過去誤差的分佈決定區間寬度，讓新個體有事先指定的命中率；代價是寬度。",
+            "這頁把能不能用變成命中與寬度可檢查的承諾，讓大家知道何時該停。",
         ),
         False,
     ),
@@ -467,13 +467,14 @@ _SECTION_SPECS: tuple[tuple[str, str, int | None, str, tuple[str, ...], bool], .
             "再來是調整權重有沒有用。我們比較固定權重、格子搜尋與基因演算法，全部做樣本外評估"
             "（未參與訓練）；"
             "格子搜尋誤差是 {weights_grid_oof_mae}，基因演算法是 {weights_ga_oof_mae}。",
-            "加權方法與 Detectron 的差異是 {weights_weighted_vs_detectron_difference}，信賴區間從 "
+            "Detectron 的誤差減去加權方法是 {weights_weighted_vs_detectron_difference}，"
+            "負值代表加權方法誤差較大；信賴區間從 "
             "{weights_weighted_vs_detectron_ci_low} 到 {weights_weighted_vs_detectron_ci_high}，"
             "涵蓋正負方向。",
-            "全樣本最佳權重（僅供描述）：Detectron {weights_full_sample_weight_detectron}、"
+            "全樣本最佳權重：Detectron {weights_full_sample_weight_detectron}、"
             "AlphaPose {weights_full_sample_weight_alphapose}、"
             "OpenPose {weights_full_sample_weight_openpose}；這只是描述，不是對外推的承諾。",
-            "所以沒有證據說加權更好；這是負面結果，只作探索性次要分析，不升為主要結論，也不作為對外建議。",
+            "所以沒有證據說加權更好；這是負面結果，只作探索性次要分析，不作為對外建議。",
         ),
         False,
     ),
@@ -726,8 +727,9 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "weights_negative",
         "權重探索沒有改善，為什麼還要做？",
-        "格子搜尋是 {weights_grid_oof_mae}，基因演算法是 {weights_ga_oof_mae}，加權方法與 "
-        "Detectron 的差異是 {weights_weighted_vs_detectron_difference}，信賴區間從 "
+        "格子搜尋是 {weights_grid_oof_mae}，基因演算法是 {weights_ga_oof_mae}；"
+        "Detectron 的誤差減去加權方法是 {weights_weighted_vs_detectron_difference}，"
+        "負值代表加權方法誤差較大，信賴區間從 "
         "{weights_weighted_vs_detectron_ci_low} 到 {weights_weighted_vs_detectron_ci_high} "
         "涵蓋正負方向，所以沒有證據說加權更好。全樣本誤差曲面有 {weights_grid_surface_points}，"
         "但那只是描述。負面結果也照報，權重探索只作探索性次要分析，不升為主要結果。",
@@ -744,6 +746,7 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "calibration_sensitivity",
         "敏感度分析的命中和主要分析相同嗎？",
+        "這些區間都以 Detectron 的估計建立。"
         "主要分析使用 {calibration_primary_n_clips}，命中 {calibration_primary_80_hits}；"
         "敏感度分析使用 {calibration_sensitivity_n_clips}，命中 "
         "{calibration_sensitivity_80_hits}。它們分開報告，不混合。",
@@ -752,7 +755,8 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "calibration_risk",
         "依風險分組的結果，能當決策規則嗎？",
-        "低風險組區間覆蓋率是 {calibration_risk_low_80_coverage}，高風險組是 "
+        "區間以 Detectron 的估計建立，低風險組區間覆蓋率是 "
+        "{calibration_risk_low_80_coverage}，高風險組是 "
         "{calibration_risk_high_80_coverage}。這是描述性的分組結果，不是驗證過的規則。"
         "不能把它當成臨床決策規則。",
         "這不是診斷工具，不能把風險分組當成臨床規則。",
@@ -770,7 +774,7 @@ _QA_SPECS: tuple[tuple[str, str, str, str], ...] = (
     (
         "interval_value",
         "區間太寬仍算有價值的結果嗎？",
-        "低目標區間命中 {calibration_primary_80_hits}，區間覆蓋率 "
+        "以 Detectron 的估計建立的低目標區間命中 {calibration_primary_80_hits}，區間覆蓋率 "
         "{calibration_primary_80_coverage}，"
         "但平均寬度 {calibration_primary_80_mean_width}超過門檻 "
         "{calibration_primary_80_max_mean_width}。這不是成功也不是失敗，"

@@ -455,7 +455,8 @@ def _abstract_text(n: _Numbers) -> str:
         f"參考值差距的平均）為 {n('p2_mae')}，未達預設門檻 {n('g1_threshold')}；信心分數可"
         f"排序誤差，但整體相關僅 {n('reliability_overall_rho')}；"
         f"壓力測試的 {n('stress_n_conditions')}"
-        f"中有 {n('stress_n_ranking_changes')} 個排名改變，跨相機外推不被支持；八成共形區間"
+        f"中有 {n('stress_n_ranking_changes')} 個排名改變，跨相機外推不被支持；"
+        "姿勢估計模型 Detectron 的八成共形區間"
         f"命中比例 {n('calibration_primary_80_coverage')}，"
         f"平均寬度 {n('calibration_primary_80_mean_width')}，"
         "判定為校準有效但區間太寬。本研究不主張信心分數、跨模型比較或不確定性量化的首創，"
@@ -638,7 +639,8 @@ def _write_document(
     )
     _add_paragraph(
         doc,
-        f"不確定性方面，八成共形區間在 {n('calibration_primary_n_participants')}中命中 "
+        "不確定性方面，共形區間以 Detectron 的步頻估計建立，不是本研究方法；"
+        f"八成共形區間在 {n('calibration_primary_n_participants')}中命中 "
         f"{n('calibration_primary_80_hits')}，命中比例 {n('calibration_primary_80_coverage')}，"
         f"平均寬度 {n('calibration_primary_80_mean_width')}，超過實用上限 "
         f"{n('calibration_primary_80_max_mean_width')}，判定為「校準有效但區間太寬」。"
@@ -652,8 +654,8 @@ def _write_document(
     _add_paragraph(
         doc,
         f"權重探索方面，格子搜尋的樣本外平均絕對誤差為 {n('weights_grid_oof_mae')}，"
-        f"基因演算法為 {n('weights_ga_oof_mae')}；加權方法與 Detectron 的差異為 "
-        f"{n('weights_weighted_vs_detectron_difference')}，信賴區間 "
+        f"基因演算法為 {n('weights_ga_oof_mae')}；Detectron 的誤差減去加權方法為 "
+        f"{n('weights_weighted_vs_detectron_difference')}（負值代表加權方法誤差較大），信賴區間 "
         f"{n('weights_weighted_vs_detectron_ci_low')}–{n('weights_weighted_vs_detectron_ci_high')}，"
         f"包含零。全樣本選出的權重為 Detectron {n('weights_full_sample_weight_detectron')}、"
         f"AlphaPose {n('weights_full_sample_weight_alphapose')}、"
@@ -706,8 +708,8 @@ def _write_document(
             (
                 "權重探索",
                 f"格子搜尋 {n('weights_grid_oof_mae')}；基因演算法 {n('weights_ga_oof_mae')}",
-                f"與 Detectron 差異 {n('weights_weighted_vs_detectron_difference')}，"
-                "信賴區間包含零",
+                f"Detectron 減加權方法為 {n('weights_weighted_vs_detectron_difference')}"
+                "（負值代表加權方法誤差較大），信賴區間包含零",
             ),
         ),
         column_widths_cm=(2.5, 7.1, 5.4),

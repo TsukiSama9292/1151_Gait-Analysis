@@ -7,13 +7,18 @@ import json
 import re
 from dataclasses import replace
 from pathlib import Path
+from typing import Any, NamedTuple
 
 import pytest
 from canonical_report import canonical_report_payload
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.text import Text
 
+from gait_analysis import visuals as visuals_module
 from gait_analysis.errors import StageError
 from gait_analysis.report import report_from_payload
 from gait_analysis.visuals import (
+    VisualAsset,
     _png_size,
     _render_trust_boundary,
     _sha256,
@@ -572,6 +577,142 @@ def test_build_visual_assets_renders_every_report_visual(tmp_path: Path) -> None
         assert asset.units is not None and asset.units.strip()
         assert "示意" in f"{asset.alt_text} {asset.caption}"
         assert "Illustrative" not in f"{asset.alt_text} {asset.caption}"
+
+
+class RenderedVisual(NamedTuple):
+    """一張圖的圖內文字、圖題右緣佔畫布寬度的比例，以及登記資料。"""
+
+    text: str
+    title_right_edge: float
+    asset: VisualAsset
+
+
+@pytest.fixture(scope="module")
+def rendered_visuals(tmp_path_factory: pytest.TempPathFactory) -> dict[str, RenderedVisual]:
+    """依圖的識別名稱列出實際畫出的圖；文字與圖題位置都從圖物件讀出。"""
+
+    root = tmp_path_factory.mktemp("rendered-visuals")
+    report_path = root / "deck_numbers.json"
+    report = report_from_payload(_write_report(report_path))
+    measured: dict[str, tuple[str, float]] = {}
+    save = visuals_module._save
+
+    def capture(fig: Any, path: Path, **kwargs: Any) -> None:
+        save(fig, path, **kwargs)
+        renderer = FigureCanvasAgg(fig).get_renderer()
+        items = fig.findobj(Text)
+        titles = {fig.get_suptitle()} | {
+            ax.get_title(loc=loc) for ax in fig.axes for loc in ("left", "center", "right")
+        }
+        right_edge = max(
+            (
+                item.get_window_extent(renderer).x1
+                for item in items
+                if item.get_text() and item.get_text() in titles
+            ),
+            default=0.0,
+        )
+        measured[path.name] = (
+            "\n".join(item.get_text() for item in items),
+            right_edge / fig.bbox.x1,
+        )
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(visuals_module, "_save", capture)
+        registry = build_visual_assets(
+            report,
+            out_dir=root / "visuals",
+            repo_root=root,
+            generated_at_utc="2026-12-04T00:00:00+00:00",
+            source_report_sha256=_sha256(report_path),
+            source_report_path=report_path,
+            visuals_git_commit="a" * 40,
+            visuals_git_dirty=False,
+            uv_lock_sha256="c" * 64,
+        )
+    return {
+        asset.id: RenderedVisual(*measured[Path(asset.path).name], asset)
+        for asset in registry.assets
+    }
+
+
+def test_figure_titles_stay_inside_the_canvas(
+    rendered_visuals: dict[str, RenderedVisual],
+) -> None:
+    clipped = {
+        visual_id: round(visual.title_right_edge, 2)
+        for visual_id, visual in rendered_visuals.items()
+        if visual.title_right_edge > 1
+    }
+    assert clipped == {}
+
+
+def test_confidence_charts_run_from_most_to_least_confident(
+    rendered_visuals: dict[str, RenderedVisual],
+) -> None:
+    bins = report_from_payload(_report_payload()).reliability.bins
+    predicted_errors = [item.sigma_median_steps_min for item in bins]
+    # 預測誤差越大代表越沒信心；分箱依預測誤差遞增，所以信心由高到低。
+    assert predicted_errors == sorted(predicted_errors)
+
+    figure, _, asset = rendered_visuals["calibration_bins"]
+    assert "信心分數分箱（由高到低）" in figure
+    assert "最低信心箱誤差中位數 15.05 步／分鐘" in figure
+    assert "最高信心" not in figure
+    assert "信心由高到低" in asset.alt_text
+    assert "信心最低的第 5 箱為 15.05 步／分鐘" in asset.takeaway
+
+    figure, _, asset = rendered_visuals["reliability_ranking"]
+    assert "0 最有信心，100 最沒信心" in figure
+    assert "0 最有信心，100 最沒信心" in asset.alt_text
+
+
+def test_model_disagreement_chart_discloses_how_the_clip_was_chosen(
+    rendered_visuals: dict[str, RenderedVisual],
+) -> None:
+    figure, _, asset = rendered_visuals["model_disagreement"]
+    for text in (figure, asset.alt_text, asset.caption, asset.takeaway):
+        assert "模型分歧最大的片段" in text
+
+
+def test_calibration_charts_name_the_estimate_behind_the_intervals(
+    rendered_visuals: dict[str, RenderedVisual],
+) -> None:
+    report = report_from_payload(_report_payload())
+    detectron = next(row for row in report.methods if row.method == "B3")
+    detectron_errors = {
+        row.participant_id: row.abs_error_steps_min for row in detectron.subject_errors
+    }
+    intervals = report.calibration.primary.target(0.8).intervals
+    assert {item.participant_id: item.abs_error_steps_min for item in intervals} == pytest.approx(
+        detectron_errors
+    )
+
+    for visual_id in (
+        "calibration_intervals_80",
+        "calibration_per_participant",
+        "calibration_tradeoff_80_90",
+    ):
+        figure, _, asset = rendered_visuals[visual_id]
+        for text in (figure, asset.alt_text, asset.caption, asset.takeaway):
+            assert "Detectron" in text, visual_id
+    assert "平均寬度" in rendered_visuals["calibration_intervals_80"].asset.caption
+    assert "Detectron 的 80% 區間" in rendered_visuals["before_after_comparison"].text
+
+
+def test_readiness_matrix_labels_health_and_gait_by_its_age_profile(
+    rendered_visuals: dict[str, RenderedVisual],
+) -> None:
+    appendix = json.loads(
+        (REPO_ROOT / "results" / "health_gait_appendix.json").read_text(encoding="utf-8")
+    )
+    age = appendix["confounds"]["age"]
+    assert age["under_40_units"] / age["n_usable_units"] > 0.9
+
+    figure, _, asset = rendered_visuals["dataset_readiness_matrix"]
+    assert "Health & Gait\n公開步態資料集\n（年齡分布偏年輕）" in figure
+    assert "Health & Gait 公開步態資料集（年齡分布偏年輕）" in asset.alt_text
+    assert "TOAGA 高齡者步態公開資料集" in asset.alt_text
 
 
 def test_build_visual_assets_rejects_dirty_report(tmp_path: Path) -> None:

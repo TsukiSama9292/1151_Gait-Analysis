@@ -1296,6 +1296,13 @@ def test_representative_clip_uses_largest_cross_model_range() -> None:
     assert report.representative_clip.cadence_range_steps_min == 12.0
 
 
+def test_why_trust_copy_discloses_how_the_clip_was_chosen() -> None:
+    lead = _build().section("why_trust").content[0]
+
+    assert "模型分歧最大的片段差距達 12.00 步／分鐘" in lead
+    assert "代表片段" not in lead
+
+
 def test_measurement_scope_records_camera_and_missing_data() -> None:
     report = _build()
 
@@ -1330,6 +1337,28 @@ def test_window_summary_separates_coverage_from_tolerance() -> None:
     assert report.window.first_satisfying_duration_s is None
     assert report.window.selected_duration_s is None
     assert any("視窗長度掃描沒有安全長度" in row for row in report.limitations)
+
+
+def test_robustness_copy_does_not_call_a_failing_window_usable() -> None:
+    text = "\n".join(_build().section("robustness").content)
+
+    assert "具完整覆蓋的最短視窗是 4.00 秒" in text
+    assert "皆未達門檻，沒有安全短視窗" in text
+    assert "最短可用視窗" not in text
+
+
+def test_robustness_copy_names_the_shortest_window_within_tolerance() -> None:
+    artifacts = _artifacts()
+    window = artifacts["window_sweep"]
+    minimum_duration = copy.deepcopy(window.payload["minimum_duration"])
+    minimum_duration["primary"]["all_models"]["centered"]["checks"][1]["satisfies"] = True
+    report = _build(
+        {**artifacts, "window_sweep": _with_payload(window, minimum_duration=minimum_duration)}
+    )
+    text = "\n".join(report.section("robustness").content)
+
+    assert "最短達標視窗是 4.00 秒" in text
+    assert "皆未達門檻" not in text
 
 
 def test_agreement_summary_exposes_points_and_common_mode() -> None:
@@ -1724,6 +1753,21 @@ def test_80_percent_copy_follows_the_decision_status() -> None:
     assert supported.calibration.primary.target(0.8).decision.status == "supported"
     assert not any("不是把門檻放寬" in line for line in supported.section("calibration").content)
     assert any("未超過實用門檻" in line for line in supported.section("calibration").content)
+
+
+def test_calibration_copy_names_the_estimate_behind_the_intervals() -> None:
+    lead = _build().section("calibration").content[0]
+
+    assert "Detectron" in lead
+
+
+def test_weights_copy_states_which_method_has_the_larger_error() -> None:
+    report = _build()
+    text = "\n".join(report.section("weights").content)
+
+    assert report.weights.weighted_vs_detectron.mean_difference_steps_min < 0
+    assert "Detectron 的誤差減去加權方法是 -0.05 步／分鐘（負值代表加權方法誤差較大）" in text
+    assert "加權方法與 Detectron 的差異" not in text
 
 
 def test_serialized_report_rejects_swapped_calibration_splits() -> None:

@@ -438,7 +438,9 @@ def test_readme_uses_canonical_numbers_in_unambiguous_contexts() -> None:
         "calibration_primary_90_mean_width": "平均寬度 5.91 步／分鐘",
         "weights_grid_oof_mae": "格子搜尋的樣本外誤差是 1.29 步／分鐘",
         "weights_ga_oof_mae": "基因演算法是 1.39 步／分鐘",
-        "weights_weighted_vs_detectron_difference": "加權方法與 Detectron 的差異是 -0.05 步／分鐘",
+        "weights_weighted_vs_detectron_difference": (
+            "Detectron 的誤差減去加權方法是 -0.05 步／分鐘（負值代表加權方法誤差較大）"
+        ),
         "weights_weighted_vs_detectron_ci_low": "信賴區間 -0.33 步／分鐘至 0.17 步／分鐘",
         "weights_weighted_vs_detectron_ci_high": "信賴區間 -0.33 步／分鐘至 0.17 步／分鐘",
     }
@@ -489,6 +491,10 @@ def test_readme_qualifies_camera_results_weak_evidence_and_window_limits() -> No
         assert phrase in readme, phrase
 
 
+def test_readme_names_the_estimate_behind_the_intervals() -> None:
+    assert "區間以 Detectron 的步頻估計建立，不是本研究方法" in _read(README_PATH)
+
+
 def test_readme_claim_numbers_are_internally_consistent() -> None:
     report = report_from_payload(json.loads(REPORT_PATH.read_text(encoding="utf-8")))
     raw = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
@@ -529,6 +535,10 @@ def test_readme_claim_numbers_are_internally_consistent() -> None:
         values["weights_weighted_vs_detectron_ci_low"]
         < 0
         < values["weights_weighted_vs_detectron_ci_high"]
+    )
+    # 差值的方向是 Detectron 減去加權方法，文字必須照這個方向寫。
+    assert values["weights_weighted_vs_detectron_difference"] == pytest.approx(
+        values["b3_mae"] - values["weights_grid_oof_mae"]
     )
     assert values["transport_t1_rho"] < values["transport_t1_threshold"]
     assert values["transport_t1_ci_high"] < values["transport_t1_threshold"]
