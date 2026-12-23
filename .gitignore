@@ -18,16 +18,38 @@ outputs/
 runs/
 wandb/
 mlruns/
-*.mp4
-*.mov
-*.avi
-*.mkv
-*.webm
 *.onnx
 *.pt
 *.pth
 *.ckpt
 *.safetensors
+
+# Voice recordings & videos (personal voice and participant media; never commit)
+DEMO_VOICE/
+*.wav
+*.WAV
+*.mp3
+*.MP3
+*.m4a
+*.M4A
+*.aac
+*.flac
+*.ogg
+*.opus
+*.wma
+*.aiff
+*.amr
+*.mp4
+*.MP4
+*.m4v
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.webm
+*.wmv
+*.flv
+*.3gp
 
 # Local state & secrets
 .env
