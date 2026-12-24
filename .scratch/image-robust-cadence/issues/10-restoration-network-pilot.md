@@ -2,7 +2,7 @@
 
 **What to build:** 研究者在本機用少量公開影片確認自有網路能訓練、能修復影片，並能和拿掉動作目標的版本公平比較。
 
-**Blocked by:** 02（讀最接近的 IEEE 論文）、03（影片劣化）
+**Blocked by:** 02（讀最接近的 IEEE 論文並整理到 Zotero）、03（影片劣化）
 
 **Status:** ready-for-agent
 
