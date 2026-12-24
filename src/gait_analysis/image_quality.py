@@ -54,11 +54,19 @@ class QualitySummary:
         self._psnr_db.append(psnr_db(reference, image))
         self._ssim.append(ssim(reference, image))
 
-    def as_dict(self) -> dict[str, Any]:
+    @property
+    def psnr_db(self) -> float | None:
         finite = [value for value in self._psnr_db if math.isfinite(value)]
+        return float(np.mean(finite)) if finite else None
+
+    @property
+    def ssim(self) -> float | None:
+        return float(np.mean(self._ssim)) if self._ssim else None
+
+    def as_dict(self) -> dict[str, Any]:
         return {
-            "psnr_db": float(np.mean(finite)) if finite else None,
-            "ssim": float(np.mean(self._ssim)) if self._ssim else None,
+            "psnr_db": self.psnr_db,
+            "ssim": self.ssim,
             "n_frames": len(self._psnr_db),
-            "n_unchanged_frames": len(self._psnr_db) - len(finite),
+            "n_unchanged_frames": sum(math.isinf(value) for value in self._psnr_db),
         }

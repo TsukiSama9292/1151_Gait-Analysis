@@ -1,0 +1,132 @@
+"""自有網路：由連續五格修復中間一格（規格 D6）。
+
+小型編碼解碼結構，沒有正規化層，因為影片明暗差異大，固定的統計值會造成偏色。瓶頸處加入整張
+影格的平均特徵，讓網路知道整體亮度。輸出是對中間那格的修正量。
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from collections.abc import Iterable, Iterator
+from dataclasses import asdict, dataclass
+from itertools import chain
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+from torch import nn
+
+from .config_checks import require_positive
+from .errors import StageError
+
+WINDOW_FRAMES = 5
+_CENTRE = WINDOW_FRAMES // 2
+
+
+@dataclass(frozen=True)
+class NetworkConfig:
+    """``width`` 是最外層的特徵數；32 約有 110 萬個參數。"""
+
+    width: int = 32
+
+    def __post_init__(self) -> None:
+        require_positive(self, "width")
+
+
+class RestorationNet(nn.Module):
+    """輸入（批次, 5, 3, 高, 寬），數值 0 到 1；輸出（批次, 3, 高, 寬）。高寬須為 4 的倍數。"""
+
+    def __init__(self, config: NetworkConfig) -> None:
+        super().__init__()
+        w = config.width
+        self.enter = nn.Sequential(_conv(3 * WINDOW_FRAMES, w), _conv(w, w))
+        self.down1 = nn.Sequential(_conv(w, 2 * w, stride=2), _Residual(2 * w))
+        self.down2 = nn.Sequential(_conv(2 * w, 4 * w, stride=2), _Residual(4 * w))
+        self.context = nn.Sequential(
+            nn.Linear(4 * w, 4 * w), nn.ReLU(True), nn.Linear(4 * w, 4 * w)
+        )
+        self.middle = _Residual(4 * w)
+        self.up1 = _upsample(4 * w, 2 * w)
+        self.merge1 = _Residual(2 * w)
+        self.up2 = _upsample(2 * w, w)
+        self.leave = nn.Sequential(_conv(w, w), nn.Conv2d(w, 3, 3, padding=1))
+        # 一開始就等於「原樣輸出」，訓練較穩定。
+        nn.init.zeros_(self.leave[-1].weight)
+        nn.init.zeros_(self.leave[-1].bias)
+
+    def forward(self, frames: torch.Tensor) -> torch.Tensor:
+        full = self.enter(frames.flatten(1, 2))
+        half = self.down1(full)
+        quarter = self.down2(half)
+        scale = torch.sigmoid(self.context(quarter.mean(dim=(2, 3))))
+        quarter = self.middle(quarter * 2.0 * scale[..., None, None])
+        half = self.merge1(half + self.up1(quarter))
+        return frames[:, _CENTRE] + self.leave(full + self.up2(half))
+
+
+class _Residual(nn.Module):
+    def __init__(self, width: int) -> None:
+        super().__init__()
+        self.body = nn.Sequential(_conv(width, width), nn.Conv2d(width, width, 3, padding=1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x + self.body(x)
+
+
+def _conv(inputs: int, outputs: int, *, stride: int = 1) -> nn.Sequential:
+    return nn.Sequential(nn.Conv2d(inputs, outputs, 3, stride, 1), nn.ReLU(True))
+
+
+def _upsample(inputs: int, outputs: int) -> nn.Sequential:
+    return nn.Sequential(nn.Conv2d(inputs, 4 * outputs, 3, padding=1), nn.PixelShuffle(2))
+
+
+def save_network(path: Path, network: RestorationNet, config: NetworkConfig) -> None:
+    torch.save({"network": asdict(config), "weights": network.state_dict()}, path)
+
+
+def load_network(path: Path, *, device: str) -> RestorationNet:
+    try:
+        saved: dict[str, Any] = torch.load(path, map_location="cpu", weights_only=True)
+        network = RestorationNet(NetworkConfig(**saved["network"]))
+        network.load_state_dict(saved["weights"])
+    except (OSError, KeyError, TypeError, RuntimeError) as exc:
+        raise StageError("restoration", f"unreadable network {path.name}: {exc}") from exc
+    return network.eval().to(device)
+
+
+def restore_with_network(
+    frames: Iterable[np.ndarray], network: RestorationNet
+) -> Iterator[np.ndarray]:
+    """依序輸出修復後的 8 位元 BGR 影格，數量與尺寸不變；頭尾以最近的影格補齊視窗。"""
+
+    window: deque[torch.Tensor] = deque(maxlen=WINDOW_FRAMES)
+    device = next(network.parameters()).device
+    source = iter(frames)
+    first = next(source, None)
+    if first is None:
+        return
+    height, width = first.shape[:2]
+    padding = (0, -width % 4, 0, -height % 4)
+
+    def prepare(frame: np.ndarray) -> torch.Tensor:
+        image = torch.from_numpy(np.ascontiguousarray(frame)).to(device)
+        image = image.permute(2, 0, 1)[None].float() / 255.0
+        return nn.functional.pad(image, padding, mode="replicate")
+
+    start = prepare(first)
+    window.extend([start] * (_CENTRE + 1))
+    pending = 1
+    for tensor in chain((prepare(frame) for frame in source), [None] * _CENTRE):
+        window.append(window[-1] if tensor is None else tensor)
+        pending += tensor is not None
+        if len(window) < WINDOW_FRAMES:
+            continue
+        if pending == 0:
+            break
+        with torch.inference_mode(), torch.autocast(device.type, enabled=device.type == "cuda"):
+            output = network(torch.stack(list(window), dim=1))
+        pending -= 1
+        image = output[0, :, :height, :width].float().clamp(0.0, 1.0) * 255.0
+        yield image.round().byte().permute(1, 2, 0).cpu().numpy()

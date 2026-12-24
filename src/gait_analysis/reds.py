@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 
 from .errors import StageError
+from .manifest import config_hash
 
 
 class RedsVideos:
@@ -19,15 +20,22 @@ class RedsVideos:
         self._path = path
         self._bundle: zipfile.ZipFile | None = None
         found: dict[str, list[str]] = {}
+        checksums = {}
         with zipfile.ZipFile(path) as bundle:
-            for name in sorted(bundle.namelist()):
-                if name.endswith(".png"):
-                    found.setdefault(name.split("/")[-2], []).append(name)
+            for entry in sorted(bundle.infolist(), key=lambda entry: entry.filename):
+                if entry.filename.endswith(".png"):
+                    found.setdefault(entry.filename.split("/")[-2], []).append(entry.filename)
+                    checksums[entry.filename] = entry.CRC
         wanted = sorted(found) if videos is None else list(videos)
         missing = [name for name in wanted if name not in found]
         if missing or not wanted:
             raise StageError("ingest", f"videos not found in {path.name}: {missing or 'none'}")
         self._frames = {name: found[name] for name in wanted}
+        # 每支影片內容的指紋，和壓縮檔名稱、影片編號無關；REDS 的訓練與驗證影片編號會重複。
+        self.fingerprints = {
+            name: config_hash([checksums[frame] for frame in own])[:16]
+            for name, own in self._frames.items()
+        }
 
     @property
     def names(self) -> tuple[str, ...]:

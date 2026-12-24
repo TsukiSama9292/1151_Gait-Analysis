@@ -1,13 +1,17 @@
-"""用公開影片挑選每種劣化的傳統修復方法（規格 D7）；不看長者影片，也不看步頻。
+"""用公開影片挑選修復方法與設定；不看長者影片，也不看步頻。
 
-規則：每個候選在中、重兩種程度下，先各自對影格取平均，再對兩種程度取平均，得到 PSNR 與 SSIM。
+傳統修復（規格 D7）的規則：每個候選在中、重兩種程度下，先各自對影片取平均，再對兩種程度取平均，
+得到 PSNR 與 SSIM。
 兩個指標各排名次，名次相加最小的當選；同分取 PSNR 較高的。只用 PSNR 會偏向把整體亮度調對的
 方法，只用 SSIM 會偏向保留對比的方法，所以兩個都看。
+
+動作目標權重（規格 D6）的規則：和沒有動作目標的網路相比，PSNR 最多下降 0.2 dB 的權重中，動作誤差
+最小的當選；全部都下降更多時，取最小的權重。
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 
@@ -31,3 +35,26 @@ def choose_by_rank(scores: Mapping[str, QualityScore]) -> str:
         scores,
         key=lambda name: (rank(name, "psnr_db") + rank(name, "ssim"), -scores[name].psnr_db),
     )
+
+
+MAX_PSNR_LOSS_DB = 0.2
+
+
+@dataclass(frozen=True)
+class WeightTrial:
+    """一個權重和沒有動作目標的網路相比的變化；動作誤差負值表示變好。"""
+
+    motion_weight: float
+    motion_error_change_px: float
+    psnr_change_db: float
+
+
+def choose_motion_weight(trials: Sequence[WeightTrial]) -> float:
+    if not trials:
+        raise ValueError("no trials to choose from")
+    allowed = [trial for trial in trials if trial.psnr_change_db >= -MAX_PSNR_LOSS_DB]
+    if not allowed:
+        return min(trial.motion_weight for trial in trials)
+    # 動作誤差相同時取較小的權重。
+    best = min(allowed, key=lambda trial: (trial.motion_error_change_px, trial.motion_weight))
+    return best.motion_weight

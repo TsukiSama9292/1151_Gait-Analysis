@@ -116,6 +116,18 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.choose_restoration",
         "用公開影片替每種劣化選一種傳統修復方法",
     ),
+    "train-restoration": CommandInfo(
+        "gait_analysis.cli.train_restoration",
+        "用公開影片訓練自有的影片修復網路",
+    ),
+    "evaluate-restoration": CommandInfo(
+        "gait_analysis.cli.evaluate_restoration",
+        "在沒訓練過的公開影片上比較修復網路",
+    ),
+    "choose-motion-weight": CommandInfo(
+        "gait_analysis.cli.choose_motion_weight",
+        "由小規模試跑的評估結果選定動作目標的權重",
+    ),
     "treated-clips": CommandInfo(
         "gait_analysis.cli.treated_clips",
         "對走路影片套用一種劣化，交給所有姿態模型與選定的光流",
