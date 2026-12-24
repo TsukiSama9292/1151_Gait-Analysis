@@ -22,6 +22,8 @@ from .errors import StageError
 PixelFormat = Literal["bgr24", "gray"]
 
 _TIME_TOLERANCE_S = 1e-6
+# 片段的結束時間加上它，才會包含正好在結束時間的那一格；所有流程都要用同一個值。
+SPAN_END_MARGIN_S = 10 * _TIME_TOLERANCE_S
 _WRITE_TIME_BASE = Fraction(1, 90_000)
 
 
@@ -211,7 +213,7 @@ def decode_video(
     """
 
     source = Path(path)
-    stop_s = None if end_s is None else end_s + 10 * _TIME_TOLERANCE_S
+    stop_s = None if end_s is None else end_s + SPAN_END_MARGIN_S
     whole = start_s == 0.0 and end_s is None
     expected = (
         declared_frame_count(source) if whole else expected_frames_in_range(source, start_s, stop_s)

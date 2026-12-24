@@ -28,6 +28,7 @@ from .image_quality import QualitySummary
 from .pose_cadence import PRIMARY_SIGNAL, PoseCadence, PoseCadenceConfig, measure_clip, rejected
 from .pose_models import PoseRunner
 from .video import (
+    SPAN_END_MARGIN_S,
     TimedFrame,
     VideoDecodeConfig,
     VideoDecodeError,
@@ -42,7 +43,6 @@ from .walker import ClipSpan, WalkerConfig, select_walker
 Restorer = Callable[[Iterable[np.ndarray]], Iterator[np.ndarray]]
 
 _LEG_JOINTS = ("LHip", "RHip", "LKnee", "RKnee", "LAnkle", "RAnkle")
-_SPAN_MARGIN_S = 1e-3
 # SSIM 的視窗是 11 像素，更小的範圍沒有意義。
 _MIN_BOX_PX = 11
 
@@ -112,7 +112,7 @@ def treated_frames(
         video,
         height_px=config.height_px,
         start_s=span.start_s,
-        end_s=span.end_s + _SPAN_MARGIN_S,
+        end_s=span.end_s + SPAN_END_MARGIN_S,
     )
     kept, inputs = tee(source)
     images = (frame.image for frame in inputs)
@@ -152,7 +152,7 @@ def measure_treated_video(
         meter = _QualityMeter(clean_poses, span, treatment)
         frames: list[TimedFrame] = []
         failure, n_restored = None, 0
-        expected = expected_frames_in_range(video, span.start_s, span.end_s + _SPAN_MARGIN_S)
+        expected = expected_frames_in_range(video, span.start_s, span.end_s + SPAN_END_MARGIN_S)
         try:
             for index, (before, after, restored) in enumerate(
                 treated_frames(video, span, treatment, restore)

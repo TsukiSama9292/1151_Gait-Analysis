@@ -106,7 +106,7 @@ def walking_poses(path: Path, n_frames: int) -> None:
     )
 
 
-def run(tmp_path: Path, condition: str, *extra: str) -> dict:
+def run(tmp_path: Path, condition: str, *extra: str, end_s: float = 7.0) -> dict:
     if not (tmp_path / "videos").exists():
         (tmp_path / "videos").mkdir()
         write_walking_video(tmp_path / "videos" / "walk.mp4", 100.0, duration_s=8.0)
@@ -117,7 +117,7 @@ def run(tmp_path: Path, condition: str, *extra: str) -> dict:
             "aligned": True,
             "in_report_analysis": True,
             "start_s": 1.0,
-            "end_s": 7.0,
+            "end_s": end_s,
             "clock": {"video_s": [0.0, 1.0], "real_s": [0.0, 1.0]},
         }
         unused = clip | {"clip_key": "OAW01|top|back|1", "in_report_analysis": False}
@@ -163,6 +163,14 @@ def test_clean_condition_measures_only_the_walk_and_keeps_video_time(tmp_path: P
     assert clip["quality"]["legs"]["ssim"] == pytest.approx(1.0)
     # 181 格每 10 格取 1 格：第 0、10、…、180 格。
     assert clip["quality"]["legs"]["n_frames"] == 19
+
+
+def test_frame_just_after_the_walk_is_not_measured(tmp_path: Path) -> None:
+    # 對時結果的時間只留到毫秒；7.0 秒那格在結束之後 0.4 毫秒，其他流程都不讀它。
+    (clip,) = run(tmp_path, "clean", end_s=6.9996)["clips"]
+
+    assert (clip["n_frames"], clip["flow"]["n_expected_frames"]) == (180, 180)
+    assert clip["quality"]["legs"]["n_frames"] == 18
 
 
 def test_every_model_sees_the_same_noise_which_never_changes(tmp_path: Path) -> None:
