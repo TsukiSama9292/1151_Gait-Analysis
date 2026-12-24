@@ -13,6 +13,7 @@ EXPECTED_COMMANDS = {
     "degrade",
     "fetch",
     "flow-cadence",
+    "compare-models",
     "pose-cadence",
     "preprocess",
     "parity",

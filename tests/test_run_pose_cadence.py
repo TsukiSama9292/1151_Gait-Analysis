@@ -93,7 +93,7 @@ def measure(
     }
     skipped = {**clip, "clip_key": "OAW01|top|front|2", "aligned": False, "start_s": None}
     alignment = tmp_path / "alignment.json"
-    alignment.write_text(json.dumps({"clips": [clip, skipped]}))
+    alignment.write_text(json.dumps({"run_id": "one", "clips": [clip, skipped]}))
     out = tmp_path / "cadence.json"
     argv = ["pose-cadence", "--poses-dir", str(tmp_path / "poses")]
     assert cli.main([*argv, "--alignment", str(alignment), "--out", str(out)]) == 0

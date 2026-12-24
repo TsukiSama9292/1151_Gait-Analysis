@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from .errors import StageError
 from .events import ClipCadence, EventConfig, detect_gait_events, summarize_clip
 from .health_gait import FROZEN_EVENTS, FROZEN_PREPROCESS
+from .pose import PoseSequence
 from .preprocessing import PreprocessConfig, preprocess
 from .video_poses import VideoPoses
 from .walker import ClipIdentity, Walker, WalkerConfig, select_walker
@@ -18,6 +19,7 @@ SIGNAL_JOINTS = {
     "heel": ("LHeel", "RHeel"),
     "toe": ("LBigToe", "RBigToe"),
 }
+REASON_NOT_ALIGNED = "clip_not_aligned_to_video"
 FLAG_LOW_CONFIDENCE = "low_confidence_joints"
 
 
@@ -87,16 +89,24 @@ def rejected(signal: str, error: StageError, flags: tuple[str, ...] = ()) -> Pos
 def _measure(
     walker: Walker, clip: ClipIdentity, signal: str, config: PoseCadenceConfig
 ) -> PoseCadence:
+    sequence = walker.sequence(clip, SIGNAL_JOINTS[signal])
+    return measure_sequence(sequence, signal, config, flags=walker.flags)
+
+
+def measure_sequence(
+    sequence: PoseSequence, signal: str, config: PoseCadenceConfig, flags: tuple[str, ...] = ()
+) -> PoseCadence:
+    """一段姿態序列的步頻；新舊模型都經過這裡，前處理、事件偵測與示警規則才會相同。"""
+
     try:
-        prepared = preprocess(walker.sequence(clip, SIGNAL_JOINTS[signal]), config.preprocess)
+        prepared = preprocess(sequence, config.preprocess)
         result = summarize_clip(prepared, detect_gait_events(prepared, config.events))
     except StageError as exc:
-        return rejected(signal, exc, walker.flags)
+        return rejected(signal, exc, flags)
     low = (
         result.features.left_low_conf_source_frac,
         result.features.right_low_conf_source_frac,
     )
-    flags = walker.flags
     if any(frac is not None and frac > config.max_low_confidence_frac for frac in low):
         flags += (FLAG_LOW_CONFIDENCE,)
     accepted = result.status == "ok"

@@ -21,6 +21,7 @@ from gait_analysis.errors import StageError
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.pose_cadence import (
     PRIMARY_SIGNAL,
+    REASON_NOT_ALIGNED,
     ClipSpan,
     PoseCadence,
     PoseCadenceConfig,
@@ -31,7 +32,6 @@ from gait_analysis.video_poses import VideoPoses, load_video_poses
 from gait_analysis.walker import ClipIdentity
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-REASON_NOT_ALIGNED = "clip_not_aligned_to_video"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -42,7 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
 
-    clips = json.loads(args.alignment.read_text(encoding="utf-8"))["clips"]
+    alignment = json.loads(args.alignment.read_text(encoding="utf-8"))
+    clips = alignment["clips"]
     if not clips:
         parser.error("對時結果中沒有任何走路")
     paths = {clip["video"]: args.poses_dir / f"{clip['video']}.npz" for clip in clips}
@@ -71,14 +72,21 @@ def main(argv: list[str] | None = None) -> int:
         for clip in clips:
             if clip["video"] == name:
                 rows += [_row(clip, result) for result in _results(clip, poses, config)]
+    if len(models) != 1:
+        parser.error(
+            f"一個資料夾只能放一個模型的姿態檔，找到：{sorted(models) or '沒有可讀的檔案'}"
+        )
+    model = models.pop()
+    rows = [{"model": model, **row} for row in rows]
     primary = [row for row in rows if row["signal"] == PRIMARY_SIGNAL]
-    manifest.notes["pose_models"] = sorted(models)
+    manifest.notes["pose_model"] = model
     payload = {
         "run_id": manifest.run_id,
         "git_commit": manifest.git_commit,
         "git_dirty": manifest.git_dirty,
         "config_sha256": manifest.config_sha256,
-        "pose_models": sorted(models),
+        "pose_model": model,
+        "alignment_run_id": alignment["run_id"],
         "primary_signal": PRIMARY_SIGNAL,
         "all_trials": _summary(primary),
         "report_analysis": _summary([row for row in primary if row["in_report_analysis"]]),
