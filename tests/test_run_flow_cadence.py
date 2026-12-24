@@ -12,11 +12,14 @@ pytest.importorskip("cv2", reason="需要影像套件：uv run --group vision py
 pytest.importorskip("av", reason="需要影像套件：uv run --group vision pytest")
 
 from walking_video_fixtures import (  # noqa: E402
+    HEIGHT_PX,
+    WIDTH_PX,
     write_bouncing_video,
     write_empty_scene_video,
     write_gliding_video,
     write_partly_visible_video,
     write_resolution_change_video,
+    write_sideways_walking_video,
     write_standing_video,
     write_two_walkers_video,
     write_walking_video,
@@ -203,3 +206,14 @@ def test_repeated_runs_give_the_same_result(tmp_path: Path) -> None:
     _, second = run(video, tmp_path / "b.json")
 
     assert first["result"] == second["result"]
+
+
+def test_phone_video_with_a_rotation_tag_is_read_upright(tmp_path: Path) -> None:
+    video = write_sideways_walking_video(tmp_path / "phone.mp4", 108.0)
+
+    code, payload = run(video, tmp_path / "result.json")
+
+    result = payload["result"]
+    assert code == 0
+    assert result["cadence_steps_min"] == pytest.approx(108.0, abs=2.0)
+    assert (result["source_width_px"], result["source_height_px"]) == (WIDTH_PX, HEIGHT_PX)

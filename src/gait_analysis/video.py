@@ -1,9 +1,14 @@
-"""影片解碼階段：來源影片進，灰階影格與實際時間戳記出。"""
+"""影片讀寫：來源影片進，影格與實際時間戳記出；不假設影格間隔固定。"""
 
 from __future__ import annotations
 
+import itertools
+import math
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
+from typing import Literal
 
 import av
 import cv2
@@ -11,6 +16,11 @@ import numpy as np
 
 from .config_checks import require_positive
 from .errors import StageError
+
+PixelFormat = Literal["bgr24", "gray"]
+
+_TIME_TOLERANCE_S = 1e-6
+_WRITE_TIME_BASE = Fraction(1, 90_000)
 
 
 @dataclass(frozen=True)
@@ -36,9 +46,8 @@ class VideoDecodeError(StageError):
         self,
         code: str,
         detail: str,
-        *,
-        n_expected_frames: int | None = None,
         n_decoded_frames: int = 0,
+        n_expected_frames: int | None = None,
     ) -> None:
         super().__init__("decode", f"{code}: {detail}")
         self.code = code
@@ -79,74 +88,159 @@ class DecodedVideo:
         return float(np.max(np.diff(self.time_s)))
 
 
-def decode_video(path: str | Path, config: VideoDecodeConfig) -> DecodedVideo:
-    """讀取整段影片；無法使用時丟出 ``VideoDecodeError``。"""
+@dataclass(frozen=True, eq=False)
+class TimedFrame:
+    """一格影像與它的時間。
+
+    ``time_s`` 從讀取範圍的第一格起算；``source_time_s`` 從影片第一格起算。
+    ``source_size_px`` 是轉正後、縮小前的（寬, 高）。
+    """
+
+    time_s: float
+    source_time_s: float
+    image: np.ndarray
+    source_size_px: tuple[int, int]
+
+
+def read_frames(
+    path: str | Path,
+    *,
+    pixel_format: PixelFormat = "bgr24",
+    height_px: int | None = None,
+    start_s: float = 0.0,
+    end_s: float | None = None,
+) -> Iterator[TimedFrame]:
+    """依序讀出 [start_s, end_s) 的影格；時間範圍以影片第一格為 0 秒。
+
+    超過 ``height_px`` 的影格會等比例縮小，較小的維持原尺寸。無法讀取時丟出
+    ``VideoDecodeError``。
+    """
 
     source = Path(path)
     if not source.is_file():
         raise VideoDecodeError("video_not_found", source.name)
-    frames: list[np.ndarray] = []
-    times: list[float] = []
-    source_size: tuple[int, int] | None = None
-    expected: int | None = None
-
-    def rejected(code: str, detail: str) -> VideoDecodeError:
-        return VideoDecodeError(
-            code, detail, n_expected_frames=expected, n_decoded_frames=len(frames)
-        )
-
+    if start_s < 0.0 or (end_s is not None and end_s <= start_s):
+        raise ValueError("time range must satisfy 0 <= start_s < end_s")
+    stop_s = math.inf if end_s is None else end_s
+    size: tuple[int, int] | None = None
+    origin_s: float | None = None
+    offset_s: float | None = None
+    previous_s = -math.inf
+    count = 0
     try:
         with av.open(str(source)) as container:
             if not container.streams.video:
-                raise rejected("no_video_stream", source.name)
+                raise VideoDecodeError("no_video_stream", source.name)
             stream = container.streams.video[0]
-            expected = int(stream.frames) or None
+            stream.codec_context.thread_type = "AUTO"
             for frame in container.decode(stream):
                 if frame.time is None:
-                    raise rejected("missing_timestamp", source.name)
-                gray = _upright_gray(frame)
-                size = (gray.shape[1], gray.shape[0])
-                if source_size is None:
-                    source_size = size
-                elif size != source_size:
-                    raise rejected("frame_size_changed", f"{source_size} -> {size}")
-                frames.append(_fit_height(gray, config.analysis_height_px))
-                times.append(float(frame.time))
+                    raise VideoDecodeError("missing_timestamp", source.name, count)
+                # 先查尺寸：接起來的片段常同時重設時間，尺寸改變才是根本原因。
+                if size is None:
+                    size = (frame.height, frame.width)
+                elif (frame.height, frame.width) != size:
+                    raise VideoDecodeError(
+                        "frame_size_changed", f"{size} -> {(frame.height, frame.width)}", count
+                    )
+                origin_s = float(frame.time) if origin_s is None else origin_s
+                time_s = float(frame.time) - origin_s
+                if time_s <= previous_s:
+                    raise VideoDecodeError("timestamps_not_increasing", source.name, count)
+                previous_s = time_s
+                if time_s < start_s - _TIME_TOLERANCE_S:
+                    continue
+                if time_s >= stop_s - _TIME_TOLERANCE_S:
+                    break
+                image = _upright(frame, pixel_format)
+                offset_s = time_s if offset_s is None else offset_s
+                count += 1
+                yield TimedFrame(
+                    time_s=time_s - offset_s,
+                    source_time_s=time_s,
+                    image=_fit_height(image, height_px),
+                    source_size_px=(image.shape[1], image.shape[0]),
+                )
     except av.FFmpegError as exc:
-        raise rejected("unreadable_video", f"{source.name}: {exc.strerror}") from exc
+        raise VideoDecodeError("unreadable_video", f"{source.name}: {exc.strerror}", count) from exc
+    if count == 0:
+        raise VideoDecodeError("no_frames_in_range", source.name)
 
-    if source_size is None or len(frames) < 2:
-        raise rejected("too_few_frames", source.name)
-    time_s = np.asarray(times, dtype=float)
-    time_s -= time_s[0]
-    if np.any(np.diff(time_s) <= 0.0):
-        raise rejected("timestamps_not_increasing", source.name)
-    video = DecodedVideo(
-        source_path=source,
-        frames=np.stack(frames),
-        time_s=time_s,
-        source_width_px=source_size[0],
-        source_height_px=source_size[1],
-        n_expected_frames=expected,
-    )
-    if video.duration_s < config.min_duration_s:
-        raise rejected("too_short", f"{video.duration_s:.2f} s < {config.min_duration_s:.2f} s")
-    if video.fps_effective < config.min_fps:
-        raise rejected(
-            "frame_rate_too_low", f"{video.fps_effective:.2f} fps < {config.min_fps:.2f} fps"
+
+def write_lossless_video(path: str | Path, frames: Iterable[tuple[float, np.ndarray]]) -> None:
+    """依（時間, BGR 影格）寫出無損影片，保留每格時間；不改變像素值。"""
+
+    source = iter(frames)
+    first = next(source, None)
+    if first is None:
+        raise ValueError("cannot write a video without frames")
+    with av.open(str(path), "w") as container:
+        stream = container.add_stream("libx264rgb", rate=30, options={"qp": "0"})
+        codec = stream.codec_context
+        stream.time_base = codec.time_base = _WRITE_TIME_BASE
+        codec.height, codec.width, codec.pix_fmt = *first[1].shape[:2], "bgr24"
+        for time_s, image in itertools.chain([first], source):
+            frame = av.VideoFrame.from_ndarray(image, format="bgr24")
+            frame.pts = round(time_s / _WRITE_TIME_BASE)
+            frame.time_base = _WRITE_TIME_BASE
+            container.mux(stream.encode(frame))
+        container.mux(stream.encode())
+
+
+def decode_video(path: str | Path, config: VideoDecodeConfig) -> DecodedVideo:
+    """讀取整段影片的灰階影格；無法使用時丟出 ``VideoDecodeError``。"""
+
+    source = Path(path)
+    expected = declared_frame_count(source)
+    try:
+        frames = list(read_frames(source, pixel_format="gray", height_px=config.analysis_height_px))
+        if len(frames) < 2:
+            raise VideoDecodeError("too_few_frames", source.name, len(frames))
+        video = DecodedVideo(
+            source_path=source,
+            frames=np.stack([frame.image for frame in frames]),
+            time_s=np.array([frame.time_s for frame in frames]),
+            source_width_px=frames[0].source_size_px[0],
+            source_height_px=frames[0].source_size_px[1],
+            n_expected_frames=expected,
         )
+        if video.duration_s < config.min_duration_s:
+            raise VideoDecodeError(
+                "too_short",
+                f"{video.duration_s:.2f} s < {config.min_duration_s:.2f} s",
+                video.n_frames,
+            )
+        if video.fps_effective < config.min_fps:
+            raise VideoDecodeError(
+                "frame_rate_too_low",
+                f"{video.fps_effective:.2f} fps < {config.min_fps:.2f} fps",
+                video.n_frames,
+            )
+    except VideoDecodeError as exc:
+        exc.n_expected_frames = expected
+        raise
     return video
 
 
-def _upright_gray(frame: av.VideoFrame) -> np.ndarray:
-    gray = frame.to_ndarray(format="gray")
+def declared_frame_count(path: str | Path) -> int | None:
+    """容器宣告的影格數；沒有宣告或讀不到時為 None，原因由 ``read_frames`` 回報。"""
+
+    try:
+        with av.open(str(path)) as container:
+            return int(container.streams.video[0].frames) or None
+    except (av.FFmpegError, IndexError, OSError):
+        return None
+
+
+def _upright(frame: av.VideoFrame, pixel_format: PixelFormat) -> np.ndarray:
+    image = frame.to_ndarray(format=pixel_format)
     quarter_turns = round(frame.rotation / 90) % 4
-    return np.ascontiguousarray(np.rot90(gray, quarter_turns)) if quarter_turns else gray
+    return np.ascontiguousarray(np.rot90(image, quarter_turns)) if quarter_turns else image
 
 
-def _fit_height(gray: np.ndarray, height_px: int) -> np.ndarray:
-    height, width = gray.shape
-    if height <= height_px:
-        return gray
+def _fit_height(image: np.ndarray, height_px: int | None) -> np.ndarray:
+    height, width = image.shape[:2]
+    if height_px is None or height <= height_px:
+        return image
     size = (max(1, round(width * height_px / height)), height_px)
-    return cv2.resize(gray, size, interpolation=cv2.INTER_AREA)
+    return cv2.resize(image, size, interpolation=cv2.INTER_AREA)

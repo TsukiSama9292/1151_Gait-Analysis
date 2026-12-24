@@ -9,6 +9,7 @@ import pytest
 from gait_analysis import cli
 
 EXPECTED_COMMANDS = {
+    "degrade",
     "fetch",
     "flow-cadence",
     "preprocess",

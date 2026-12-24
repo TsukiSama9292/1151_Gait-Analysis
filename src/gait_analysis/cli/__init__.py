@@ -84,6 +84,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.health_gait_appendix",
         "Health&Gait 單模型可攜帶性檢查附錄",
     ),
+    "degrade": CommandInfo(
+        "gait_analysis.cli.degrade",
+        "把來源影片變成有雜訊、太暗或動態模糊的版本（參數固定）",
+    ),
     "flow-cadence": CommandInfo(
         "gait_analysis.cli.flow_cadence",
         "由來源影片的腿部光流量測步頻（不使用關節點）",

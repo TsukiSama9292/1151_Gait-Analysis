@@ -19,7 +19,13 @@ def frame_times(duration_s: float, fps: float) -> list[float]:
     return [index / fps for index in range(int(round(duration_s * fps)))]
 
 
-def write_video(path: Path, times_s: Sequence[float], frames: Sequence[np.ndarray]) -> Path:
+def write_video(
+    path: Path,
+    times_s: Sequence[float],
+    frames: Sequence[np.ndarray],
+    *,
+    rotation_tag_deg: int = 0,
+) -> Path:
     """寫出保留每格實際時間的影片，允許影格間隔不固定。"""
 
     height_px, width_px = frames[0].shape[:2]
@@ -27,6 +33,8 @@ def write_video(path: Path, times_s: Sequence[float], frames: Sequence[np.ndarra
         stream = container.add_stream("libx264", rate=30, options={"crf": "12"})
         codec = stream.codec_context
         codec.width, codec.height, codec.pix_fmt = width_px, height_px, "yuv420p"
+        if rotation_tag_deg:
+            stream.set_display_rotation(rotation_tag_deg)
         stream.time_base = TIME_BASE
         codec.time_base = TIME_BASE
         for time_s, image in zip(times_s, frames, strict=True):
@@ -189,3 +197,14 @@ def write_resolution_change_video(path: Path) -> Path:
     second = write_video(path.with_name("second.ts"), times, small)
     path.write_bytes(first.read_bytes() + second.read_bytes())
     return path
+
+
+def write_sideways_walking_video(path: Path, cadence_steps_min: float) -> Path:
+    """躺著存、用旋轉標記轉正的走路影片，和手機直拍相同。"""
+
+    times = frame_times(8.0, 30.0)
+    frames = [
+        np.ascontiguousarray(np.rot90(walker_frame(t, cadence_steps_min, duration_s=8.0), -1))
+        for t in times
+    ]
+    return write_video(path, times, frames, rotation_tag_deg=90)
