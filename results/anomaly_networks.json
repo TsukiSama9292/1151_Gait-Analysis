@@ -1,0 +1,130 @@
+{
+  "run_id": "20261224T193111510362Z-a704167c-6b9966",
+  "git_commit": "8099a2b01bbe0b56fb7533acd7b8fd85d84cd120",
+  "git_dirty": false,
+  "config_sha256": "a704167c9967fed41c7725440c1991c981768d3ef3a659aa5193d05c8a6a07e6",
+  "people": "test",
+  "plan_run_id": "20261224T170158660630Z-2ebbb4ad-a11cd8",
+  "flow_run_id": "20261224T170200007127Z-bd9eb407-7f056f",
+  "split_sha256": "f7be7b309bbb5b09c032d2d70f715e1bca4d060b960ab322bec30219e03a0f85",
+  "view": "sagittal",
+  "frame_rate_hz": 30.0,
+  "calibration_status": "not_applicable",
+  "label_note": "標籤來自不同次走路的參考步頻，每人每種速度只有一個，因此帶有雜訊",
+  "groups": {
+    "train": {
+      "n_participants": 195,
+      "n_clips": 905,
+      "n_anomalous": 207
+    },
+    "test": {
+      "n_participants": 135,
+      "n_clips": 593,
+      "n_anomalous": 164
+    }
+  },
+  "training_run_id": "20261224T190608508681Z-b6d8dad0-2e269c",
+  "methods": {
+    "threshold": {
+      "auc": [
+        0.8727969185286258
+      ],
+      "caught_rate": [
+        0.6524390243902439
+      ],
+      "false_alarm_rate": [
+        0.053613053613053616
+      ]
+    },
+    "skeleton_cadence_only": {
+      "auc": [
+        0.7676104383421457
+      ],
+      "caught_rate": [
+        0.27439024390243905
+      ],
+      "false_alarm_rate": [
+        0.039627039627039624
+      ]
+    },
+    "ordinary_network": {
+      "auc": [
+        0.7927824258804321,
+        0.8407385349273682,
+        0.8118141889572144,
+        0.7994484901428223,
+        0.7708084583282471
+      ],
+      "caught_rate": [
+        0.3902439024390244,
+        0.5548780487804879,
+        0.47560975609756095,
+        0.3231707317073171,
+        0.3719512195121951
+      ],
+      "false_alarm_rate": [
+        0.002331002331002331,
+        0.06060606060606061,
+        0.011655011655011656,
+        0.002331002331002331,
+        0.006993006993006993
+      ]
+    },
+    "spiking_network": {
+      "auc": [
+        0.8027886748313904,
+        0.8239098191261292,
+        0.8222752809524536,
+        0.8133918642997742,
+        0.8196742534637451
+      ],
+      "caught_rate": [
+        0.25609756097560976,
+        0.4268292682926829,
+        0.4573170731707317,
+        0.3902439024390244,
+        0.2865853658536585
+      ],
+      "false_alarm_rate": [
+        0.0,
+        0.002331002331002331,
+        0.018648018648018648,
+        0.002331002331002331,
+        0.0
+      ]
+    }
+  },
+  "spiking_minus": {
+    "threshold": {
+      "difference": -0.056388939993927356,
+      "interval": [
+        -0.1106539720754105,
+        -0.002972874724253828
+      ]
+    },
+    "skeleton_cadence_only": {
+      "difference": 0.04879754019255278,
+      "interval": [
+        0.02732810490286744,
+        0.07184323624652218
+      ]
+    },
+    "ordinary_network": {
+      "difference": 0.013289558887481734,
+      "interval": [
+        -0.022963902652263682,
+        0.04682341665029519
+      ]
+    }
+  },
+  "n_parameters": {
+    "ordinary_network": 4737,
+    "spiking_network": 4737
+  },
+  "worth_further_study": false,
+  "clip_scores": {
+    "withheld_rows": 593,
+    "sha256": "bb456ef79bbfa89758a72d95168306bea3f45621fd97cb431e8f9db27c519b13"
+  },
+  "full_result_sha256": "47d974dacd1af70087ed856bb8daf4c2959073b00cbfc3640780b11013c8eda1"
+}

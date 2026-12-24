@@ -1,0 +1,110 @@
+{
+  "run_id": "20261224T193111510362Z-a704167c-6b9966",
+  "created_at_utc": "2026-12-24T19:31:11.510362+00:00",
+  "finished_at_utc": "2026-12-24T19:55:56.185952+00:00",
+  "git_commit": "8099a2b01bbe0b56fb7533acd7b8fd85d84cd120",
+  "git_dirty": false,
+  "uv_lock_sha256": "1d73452573acf44dd4591bd1c716a64bb6d347357d2a8668bb88b2ffcd6f8659",
+  "config": {
+    "people": "test",
+    "comparison": {
+      "epochs": [
+        10,
+        20,
+        40,
+        80,
+        160
+      ],
+      "n_folds": 5,
+      "n_seeds": 5,
+      "max_false_alarm_rate": 0.05,
+      "n_neurons": 64,
+      "decay": 0.9,
+      "learning_rate": 0.001,
+      "gradient_limit": 1.0,
+      "batch_size": 64,
+      "surrogate_slope": 5.0
+    },
+    "bootstrap": {
+      "n_resamples": 2000,
+      "confidence": 0.95,
+      "seed": 0
+    },
+    "side_flow": {
+      "frame_rate_hz": 30.0,
+      "min_moving_brightness": 40,
+      "closing_px": 9,
+      "min_person_height_px": 70,
+      "max_person_height_px": 230,
+      "edge_margin_px": 2,
+      "torso_top_frac": 0.15,
+      "torso_bottom_frac": 0.45,
+      "leg_top_frac": 0.6,
+      "min_torso_px": 30,
+      "min_leg_px": 20,
+      "min_person_frames": 30,
+      "trend_degree": 2,
+      "clip_tail_frac": 0.02,
+      "min_cadence_steps_min": 48.0,
+      "max_cadence_steps_min": 240.0,
+      "cadence_resolution_steps_min": 0.25,
+      "min_periodicity": 0.15
+    },
+    "severe_error_steps_min": 20.0,
+    "split_sha256": "f7be7b309bbb5b09c032d2d70f715e1bca4d060b960ab322bec30219e03a0f85",
+    "n_threads": 1
+  },
+  "config_sha256": "a704167c9967fed41c7725440c1991c981768d3ef3a659aa5193d05c8a6a07e6",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0",
+    "torch": "2.16.0",
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "inputs": [
+    {
+      "path": "external/health_gait_flow_plan.json",
+      "sha256": "0e44e4305fcb62754b95f4038fe3f0818f54d9bfaff310a5be40e7fe71b6481b",
+      "bytes": 154602
+    },
+    {
+      "path": "external/health_gait_flow.json",
+      "sha256": "ca1a5cba6e71b33bce1e75ec7365191b3f9e260c021c270f4996b37e4def44c6",
+      "bytes": 2055649
+    },
+    {
+      "path": "external/anomaly_networks_training.json",
+      "sha256": "cd69647da50b9816e60034dd3ff0882d30dc89189cd64af1be1e6a4c27aad646",
+      "bytes": 2087
+    }
+  ],
+  "outputs": [
+    {
+      "path": "external/anomaly_networks.json",
+      "sha256": "47d974dacd1af70087ed856bb8daf4c2959073b00cbfc3640780b11013c8eda1",
+      "bytes": 326069
+    }
+  ],
+  "notes": {
+    "stage": "compare_anomaly_networks",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "external/anomaly_networks.json",
+      "external/anomaly_networks.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "395401229066b916063785f0dd59fb9cf7394c341ae1c21e71e2da1cc520906d"
+}
