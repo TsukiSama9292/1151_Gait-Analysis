@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from itertools import product
 
 import numpy as np
 from scipy import stats
@@ -58,3 +59,19 @@ def resample_participants[Person](
     tail = (1.0 - config.confidence) / 2.0
     limits = np.quantile(np.array(values), [tail, 1.0 - tail], axis=0)
     return tuple([float(low), float(high)] for low, high in limits.T)
+
+
+def sign_flip_p(differences: Sequence[float]) -> float:
+    """每位參與者一個成對差距，精確列舉所有正負號組合的雙尾 p 值。
+
+    虛無假設是兩邊沒有差別，此時每個差距的正負號可以任意互換。差距為 0 的人不提供資訊，但仍保留。
+    """
+
+    data = np.asarray(differences, dtype=float)
+    if data.size == 0 or not np.isfinite(data).all():
+        raise ValueError("differences must be finite and not empty")
+    if data.size > 20:
+        raise ValueError("exact enumeration supports at most 20 participants")
+    signs = np.array(list(product((-1.0, 1.0), repeat=data.size)))
+    totals = np.abs(signs @ data)
+    return float(np.mean(totals >= abs(data.sum()) - 1e-9))

@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import fmean
 from typing import Any
 
-from .conditions import NEW_POSE_MODELS, NO_RESTORATION
+from .conditions import CONDITIONS, NEW_POSE_MODELS, NO_RESTORATION
 from .model_comparison import ClipEstimate
 from .pose_cadence import REASON_NOT_ALIGNED
 
@@ -84,6 +84,23 @@ def why_incomparable(runs: Sequence[TreatedRun]) -> str | None:
         if sources.setdefault(run.restoration, run.restoration_source) != run.restoration_source:
             return f"{run.restoration} 的結果用了不同的修復設定"
     return None
+
+
+def load_untreated_runs(
+    paths: Sequence[Path], references: Mapping[str, float]
+) -> dict[str, TreatedRun]:
+    """沒有修復的七種條件各一份；不齊全或不能互相比較時丟出 ``ValueError``。"""
+
+    loaded = [load_treated_run(path, references) for path in paths]
+    runs = {run.condition: run for run in loaded}
+    if len(loaded) != len(CONDITIONS) or runs.keys() != set(CONDITIONS):
+        raise ValueError("需要原始影片和六種劣化各一份結果")
+    if any(run.restoration != NO_RESTORATION for run in loaded):
+        raise ValueError("只能使用沒有修復的結果")
+    problem = why_incomparable(loaded)
+    if problem:
+        raise ValueError(problem)
+    return runs
 
 
 def _mean_quality(rows: Sequence[Mapping[str, Any]]) -> dict[str, float | int | None]:

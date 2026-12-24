@@ -20,6 +20,7 @@ EXPECTED_COMMANDS = {
     "evaluate-restoration",
     "choose-motion-weight",
     "treated-clips",
+    "cross-check",
     "compare-restorations",
     "degradation-gate",
     "compare-models",

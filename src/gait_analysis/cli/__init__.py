@@ -132,6 +132,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.treated_clips",
         "對走路影片套用一種劣化，交給所有姿態模型與選定的光流",
     ),
+    "cross-check": CommandInfo(
+        "gait_analysis.cli.cross_check",
+        "比較光流與第二個骨架能不能抓到嚴重算錯的步頻",
+    ),
     "compare-restorations": CommandInfo(
         "gait_analysis.cli.compare_restorations",
         "比較修復前後的步頻誤差與影像品質",

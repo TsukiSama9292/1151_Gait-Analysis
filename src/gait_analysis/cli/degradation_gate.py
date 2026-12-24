@@ -18,7 +18,6 @@ from gait_analysis.conditions import (
     CONDITIONS,
     DEGRADED_CONDITIONS,
     NEW_POSE_MODELS,
-    NO_RESTORATION,
 )
 from gait_analysis.degradation_gate import (
     ModelEstimates,
@@ -36,10 +35,7 @@ from gait_analysis.model_comparison import (
     load_references,
     summarize_errors,
 )
-from gait_analysis.treated_results import (
-    load_treated_run,
-    why_incomparable,
-)
+from gait_analysis.treated_results import load_untreated_runs
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -54,17 +50,9 @@ def main(argv: list[str] | None = None) -> int:
 
     references = load_references(args.references)
     try:
-        loaded = [load_treated_run(path, references) for path in args.runs]
+        runs = load_untreated_runs(args.runs, references)
     except ValueError as exc:
         parser.error(str(exc))
-    runs = {run.condition: run for run in loaded}
-    if len(loaded) != len(CONDITIONS) or runs.keys() != set(CONDITIONS):
-        parser.error("需要原始影片和六種劣化各一份結果")
-    if any(run.restoration != NO_RESTORATION for run in loaded):
-        parser.error("關卡只看沒有修復的結果")
-    problem = why_incomparable(loaded)
-    if problem:
-        parser.error(problem)
     manifest_path = args.out.with_suffix(".manifest.json")
     manifest = new_run_manifest(
         config={
@@ -90,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
         "git_commit": manifest.git_commit,
         "git_dirty": manifest.git_dirty,
         "config_sha256": manifest.config_sha256,
-        "alignment_run_id": loaded[0].alignment_run_id,
+        "alignment_run_id": runs[CLEAN].alignment_run_id,
         "treated_run_ids": {name: run.run_id for name, run in runs.items()},
         "units": "steps/min",
         "view": "frontal",
