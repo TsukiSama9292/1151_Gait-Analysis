@@ -18,9 +18,17 @@ import json
 import sys
 import time
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 
-from gait_analysis.conditions import CONDITIONS, NEW_POSE_MODELS
+from gait_analysis.conditions import (
+    CLASSICAL,
+    CLEAN,
+    CONDITIONS,
+    DEGRADATION_KINDS,
+    NEW_POSE_MODELS,
+    NO_RESTORATION,
+)
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
     config_hash,
@@ -33,6 +41,7 @@ from gait_analysis.manifest import (
 from gait_analysis.walker import ClipSpan
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+RESTORATION_WORKERS = 6
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -45,6 +54,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--flow-choice", type=Path, required=True, help="flow-validate 的結果")
     parser.add_argument("--out-dir", type=Path, required=True, help="輸出資料夾")
+    parser.add_argument(
+        "--restoration-choice", type=Path, help="choose-restoration 的結果；提供時套用傳統修復"
+    )
+    parser.add_argument(
+        "--restore-as",
+        choices=DEGRADATION_KINDS,
+        help="套用針對哪種劣化的方法；只有原始影片需要指定",
+    )
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
@@ -53,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
         from gait_analysis.flow_cadence import settings_grid
         from gait_analysis.flow_methods import make_flow_method
         from gait_analysis.pose_models import PoseRunner, pose_model
+        from gait_analysis.restoration import RestorationConfig, restore_frames
         from gait_analysis.treatment import (
             MeasurementConfig,
             TreatmentConfig,
@@ -79,6 +97,28 @@ def main(argv: list[str] | None = None) -> int:
     if choice["alignment_run_id"] != alignment["run_id"]:
         parser.error("光流設定來自不同的對時結果")
     frozen = choice["frozen_choice"]
+    kind = None if args.condition == CLEAN else args.condition.split("-")[0]
+    if args.restoration_choice is None:
+        if args.restore_as is not None:
+            parser.error("--restore-as 需要搭配 --restoration-choice")
+        restore, restoration = None, {"restoration": NO_RESTORATION}
+    else:
+        restored_as = args.restore_as or kind
+        if restored_as is None:
+            parser.error("修復原始影片時必須指定 --restore-as")
+        if kind is not None and restored_as != kind:
+            parser.error("修復方法必須針對這種劣化")
+        chosen = json.loads(args.restoration_choice.read_text(encoding="utf-8"))
+        if chosen["git_dirty"]:
+            parser.error("修復方法的選擇結果來自尚未提交的程式碼")
+        method = RestorationConfig(**chosen["chosen"][restored_as]["config"])
+        restore = partial(restore_frames, config=method, workers=RESTORATION_WORKERS)
+        restoration = {
+            "restoration": CLASSICAL,
+            "restored_as": restored_as,
+            "restoration_config": asdict(method),
+            "restoration_source": chosen["run_id"],
+        }
     treatment = TreatmentConfig(args.condition)
     measurement = MeasurementConfig(settings_grid()[frozen["setting"]])
     if _as_json(asdict(measurement.flow)) != frozen["config"]:
@@ -102,8 +142,18 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
         manifest = new_run_manifest(
-            config={"treatment": asdict(treatment), "measurement": measured_with},
-            input_paths=[args.alignment, args.flow_choice, *videos.values(), *clean_poses.values()],
+            config={
+                "treatment": asdict(treatment),
+                **restoration,
+                "measurement": measured_with,
+            },
+            input_paths=[
+                args.alignment,
+                args.flow_choice,
+                *([args.restoration_choice] if args.restoration_choice else []),
+                *videos.values(),
+                *clean_poses.values(),
+            ],
             seed=treatment.seed,
             repo_root=args.repo_root,
             ignore_paths=[args.out_dir],
@@ -140,6 +190,7 @@ def main(argv: list[str] | None = None) -> int:
                 measurement,
                 runners,
                 flow,
+                restore,
             )
             for name, path in paths.items():
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -152,6 +203,7 @@ def main(argv: list[str] | None = None) -> int:
                     "clip_key": clip["clip_key"],
                     "video": video_name,
                     "n_frames": result.n_frames,
+                    "n_frames_not_restored": result.n_frames_not_restored,
                     "quality": asdict(result.quality),
                     "flow": asdict(result.flow),
                     "pose": {name: asdict(cadence) for name, cadence in result.pose.items()},
@@ -180,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         "config_sha256": manifest.config_sha256,
         "alignment_run_id": alignment["run_id"],
         "condition": args.condition,
+        **restoration,
         "measurement": measured_with,
         "calibration_status": "not_applicable",
         "not_aligned": sorted(clip["clip_key"] for clip in wanted if not clip["aligned"]),

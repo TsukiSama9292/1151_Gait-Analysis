@@ -1,0 +1,1640 @@
+{
+  "run_id": "20261224T152431190478Z-18a6e1d1-d5c27a",
+  "git_commit": "e9ff494754ccdf5f7355eacf55a5fc49691d871f",
+  "git_dirty": false,
+  "config_sha256": "18a6e1d1c0e7ed478bc6953c2f0f20a1e393539596eae81a9d49218b6ca72c4a",
+  "alignment_run_id": "20261224T144514700632Z-f3f5b6ed-7352ae",
+  "flow_run_ids": {
+    "dis": "20261224T144928686143Z-1a3f267d-623b64",
+    "raft": "20261224T145253917844Z-712dcd12-00e918"
+  },
+  "units": "steps/min",
+  "calibration_status": "not_applicable",
+  "view": "frontal",
+  "s1": {
+    "verdict": "depends_on_rejected_walks",
+    "mae_steps_min": 2.083552956140241,
+    "severe_frac_of_measured": 0.011494252873563218,
+    "severe_or_rejected_frac_of_all": 0.14,
+    "n_rejected": 13,
+    "participant_bootstrap": {
+      "mae_steps_min": [
+        1.4565994456903584,
+        3.1485387590699725
+      ],
+      "severe_frac_of_measured": [
+        0.0,
+        0.039473684210526314
+      ]
+    }
+  },
+  "held_out": {
+    "n_clips": 100,
+    "n_measured": 87,
+    "n_severe": 1,
+    "n_severe_or_rejected": 14,
+    "n_participants": 11,
+    "mae_steps_min": 2.083552956140241,
+    "participant_mae_steps_min": 2.395834140242668,
+    "participant_mae_interval": {
+      "mean": 2.395834140242668,
+      "low": 1.1215595075282105,
+      "high": 3.6701087729571253,
+      "n_participants": 11,
+      "confidence": 0.95
+    },
+    "median_signed_error_steps_min": 0.6418918918919019,
+    "rejected": {
+      "clip_not_aligned_to_video": 1,
+      "no_periodicity": 12
+    },
+    "flags": {
+      "multiple_moving_regions": 29,
+      "person_partly_missing": 20
+    }
+  },
+  "held_out_by_group": {
+    "front": {
+      "n_clips": 56,
+      "n_measured": 49,
+      "n_severe": 1,
+      "n_severe_or_rejected": 8,
+      "n_participants": 11,
+      "mae_steps_min": 2.705168127700327,
+      "participant_mae_steps_min": 3.124266887354271,
+      "participant_mae_interval": {
+        "mean": 3.124266887354271,
+        "low": 0.7620112610193241,
+        "high": 5.486522513689218,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.3918918918919019,
+      "rejected": {
+        "no_periodicity": 7
+      },
+      "flags": {
+        "multiple_moving_regions": 19,
+        "person_partly_missing": 7
+      }
+    },
+    "back": {
+      "n_clips": 44,
+      "n_measured": 38,
+      "n_severe": 0,
+      "n_severe_or_rejected": 6,
+      "n_participants": 10,
+      "mae_steps_min": 1.281996550707498,
+      "participant_mae_steps_min": 1.3068858417117417,
+      "participant_mae_interval": {
+        "mean": 1.3068858417117417,
+        "low": 1.0089200574381392,
+        "high": 1.6048516259853443,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.8591628959276036,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 5
+      },
+      "flags": {
+        "multiple_moving_regions": 10,
+        "person_partly_missing": 13
+      }
+    },
+    "top": {
+      "n_clips": 50,
+      "n_measured": 46,
+      "n_severe": 1,
+      "n_severe_or_rejected": 5,
+      "n_participants": 11,
+      "mae_steps_min": 2.5462398302361953,
+      "participant_mae_steps_min": 2.7398008506291505,
+      "participant_mae_interval": {
+        "mean": 2.7398008506291505,
+        "low": 0.980978399447811,
+        "high": 4.49862330181049,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.7560160427807574,
+      "rejected": {
+        "no_periodicity": 4
+      },
+      "flags": {
+        "multiple_moving_regions": 17,
+        "person_partly_missing": 5
+      }
+    },
+    "bottom": {
+      "n_clips": 50,
+      "n_measured": 41,
+      "n_severe": 0,
+      "n_severe_or_rejected": 9,
+      "n_participants": 10,
+      "mae_steps_min": 1.5644408534959988,
+      "participant_mae_steps_min": 1.553122005645161,
+      "participant_mae_interval": {
+        "mean": 1.553122005645161,
+        "low": 1.1535136228325025,
+        "high": 1.9527303884578193,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.5,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 8
+      },
+      "flags": {
+        "multiple_moving_regions": 12,
+        "person_partly_missing": 15
+      }
+    }
+  },
+  "half_or_double": {
+    "half": 0,
+    "double": 0
+  },
+  "constant_guess": {
+    "all_clips": {
+      "n_clips": 100,
+      "n_measured": 100,
+      "n_severe": 4,
+      "n_severe_or_rejected": 4,
+      "n_participants": 11,
+      "mae_steps_min": 6.877448485489864,
+      "participant_mae_steps_min": 8.053205312324975,
+      "participant_mae_interval": {
+        "mean": 8.053205312324975,
+        "low": 3.235024134141608,
+        "high": 12.871386490508343,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.0,
+      "rejected": {},
+      "flags": {}
+    },
+    "clips_measured_by_flow": {
+      "n_clips": 87,
+      "n_measured": 87,
+      "n_severe": 1,
+      "n_severe_or_rejected": 1,
+      "n_participants": 11,
+      "mae_steps_min": 6.324292444512161,
+      "participant_mae_steps_min": 8.053205312324975,
+      "participant_mae_interval": {
+        "mean": 8.053205312324975,
+        "low": 3.235024134141608,
+        "high": 12.871386490508343,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.9828009828009812,
+      "rejected": {},
+      "flags": {}
+    }
+  },
+  "chosen_for_participant": {
+    "OAW01": "raft:leg0.65-per0.15",
+    "OAW02": "raft:leg0.65-per0.15",
+    "OAW03": "raft:leg0.65-per0.15",
+    "OAW05": "raft:leg0.65-per0.15",
+    "OAW06": "raft:leg0.65-per0.15",
+    "OAW09": "raft:leg0.65-per0.15",
+    "OAW10": "raft:leg0.65-per0.15",
+    "OAW11": "raft:leg0.65-per0.15",
+    "OAW12": "raft:leg0.65-per0.15",
+    "OAW13": "raft:leg0.65-per0.15",
+    "OAW14": "raft:leg0.65-per0.15"
+  },
+  "n_participants_scored_with_frozen_choice": 11,
+  "frozen_choice": {
+    "name": "raft:leg0.65-per0.15",
+    "method": "raft",
+    "setting": "leg0.65-per0.15",
+    "method_settings": {
+      "weights": "raft_large_C_T_SKHT_V2-ff5fadd5.pth",
+      "weights_sha256": "ff5fadd56d26b40647388883af1547351ea17868b765c05b27231e72dd16a322",
+      "device": "cuda",
+      "updates": 12,
+      "min_side_px": 128
+    },
+    "config": {
+      "person": {
+        "background_samples": 31,
+        "noise_sd_multiplier": 4.0,
+        "min_difference_levels": 10.0,
+        "min_area_frac": 0.004,
+        "min_moving_frac": 0.02,
+        "motion_reach_frames": 3,
+        "rival_moving_frac": 0.4,
+        "blur_px": 5,
+        "closing_px": 9,
+        "smoothing_frames": 9
+      },
+      "window_margin_frac": 0.15,
+      "leg_top_frac": 0.65,
+      "trend_degree": 2,
+      "min_person_frac": 0.6,
+      "max_rival_frac": 0.2,
+      "max_gap_s": 0.25,
+      "min_cadence_steps_min": 48.0,
+      "max_cadence_steps_min": 240.0,
+      "cadence_resolution_steps_min": 0.25,
+      "min_periodicity": 0.15,
+      "min_signal_periodicity": 0.06
+    }
+  },
+  "candidate_loss_steps_min": {
+    "dis:leg0.55-per0.25": 8.015083425114762,
+    "dis:leg0.55-per0.15": 6.667024882807234,
+    "dis:leg0.55-per0.35": 12.606726771306603,
+    "dis:leg0.45-per0.25": 9.571857397609845,
+    "dis:leg0.45-per0.15": 6.81989522047918,
+    "dis:leg0.45-per0.35": 14.289637401973419,
+    "dis:leg0.65-per0.25": 8.05088582162794,
+    "dis:leg0.65-per0.15": 5.951718811166871,
+    "dis:leg0.65-per0.35": 14.19841221311064,
+    "raft:leg0.55-per0.25": 10.043388304173279,
+    "raft:leg0.55-per0.15": 5.834771623406912,
+    "raft:leg0.55-per0.35": 17.416529785706633,
+    "raft:leg0.45-per0.25": 11.242239496065226,
+    "raft:leg0.45-per0.15": 6.268024957668098,
+    "raft:leg0.45-per0.35": 16.92007480149946,
+    "raft:leg0.65-per0.25": 10.994653403219958,
+    "raft:leg0.65-per0.15": 5.177523098511613,
+    "raft:leg0.65-per0.35": 17.95689972905882
+  },
+  "candidates": {
+    "dis:leg0.55-per0.25": {
+      "n_clips": 100,
+      "n_measured": 71,
+      "n_severe": 0,
+      "n_severe_or_rejected": 29,
+      "n_participants": 10,
+      "mae_steps_min": 1.9451309911364412,
+      "participant_mae_steps_min": 1.97198371049031,
+      "participant_mae_interval": {
+        "mean": 1.97198371049031,
+        "low": 1.4026792801403736,
+        "high": 2.5412881408402463,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -0.1346153846153868,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 28
+      },
+      "flags": {
+        "multiple_moving_regions": 20,
+        "person_partly_missing": 13
+      }
+    },
+    "dis:leg0.55-per0.15": {
+      "n_clips": 100,
+      "n_measured": 85,
+      "n_severe": 3,
+      "n_severe_or_rejected": 18,
+      "n_participants": 10,
+      "mae_steps_min": 2.8171327143893703,
+      "participant_mae_steps_min": 3.020404068150023,
+      "participant_mae_interval": {
+        "mean": 3.020404068150023,
+        "low": 1.1920228952719258,
+        "high": 4.8487852410281205,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -0.1346153846153868,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 14
+      },
+      "flags": {
+        "multiple_moving_regions": 31,
+        "person_partly_missing": 17
+      }
+    },
+    "dis:leg0.55-per0.35": {
+      "n_clips": 100,
+      "n_measured": 44,
+      "n_severe": 0,
+      "n_severe_or_rejected": 56,
+      "n_participants": 10,
+      "mae_steps_min": 2.23421588994199,
+      "participant_mae_steps_min": 2.378785942124224,
+      "participant_mae_interval": {
+        "mean": 2.378785942124224,
+        "low": 1.4653836457711145,
+        "high": 3.2921882384773338,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -1.0158309135581831,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 55
+      },
+      "flags": {
+        "multiple_moving_regions": 9,
+        "person_partly_missing": 7
+      }
+    },
+    "dis:leg0.45-per0.25": {
+      "n_clips": 100,
+      "n_measured": 62,
+      "n_severe": 0,
+      "n_severe_or_rejected": 38,
+      "n_participants": 10,
+      "mae_steps_min": 1.981660996743881,
+      "participant_mae_steps_min": 1.9689417968802772,
+      "participant_mae_interval": {
+        "mean": 1.9689417968802772,
+        "low": 1.3992476557072249,
+        "high": 2.5386359380533294,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -0.15408455181182745,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 37
+      },
+      "flags": {
+        "multiple_moving_regions": 14,
+        "person_partly_missing": 11
+      }
+    },
+    "dis:leg0.45-per0.15": {
+      "n_clips": 100,
+      "n_measured": 84,
+      "n_severe": 3,
+      "n_severe_or_rejected": 19,
+      "n_participants": 10,
+      "mae_steps_min": 2.821938704766,
+      "participant_mae_steps_min": 2.949524192614903,
+      "participant_mae_interval": {
+        "mean": 2.949524192614903,
+        "low": 1.134083831475675,
+        "high": 4.764964553754131,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -0.11276223776223304,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 15
+      },
+      "flags": {
+        "multiple_moving_regions": 30,
+        "person_partly_missing": 17
+      }
+    },
+    "dis:leg0.45-per0.35": {
+      "n_clips": 100,
+      "n_measured": 34,
+      "n_severe": 0,
+      "n_severe_or_rejected": 66,
+      "n_participants": 10,
+      "mae_steps_min": 2.148262637495126,
+      "participant_mae_steps_min": 2.20267635726464,
+      "participant_mae_interval": {
+        "mean": 2.20267635726464,
+        "low": 1.2284621836945653,
+        "high": 3.1768905308347146,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -1.1189839572192426,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 65
+      },
+      "flags": {
+        "multiple_moving_regions": 7,
+        "person_partly_missing": 6
+      }
+    },
+    "dis:leg0.65-per0.25": {
+      "n_clips": 100,
+      "n_measured": 71,
+      "n_severe": 0,
+      "n_severe_or_rejected": 29,
+      "n_participants": 10,
+      "mae_steps_min": 2.0439725629053767,
+      "participant_mae_steps_min": 2.0446264235267777,
+      "participant_mae_interval": {
+        "mean": 2.0446264235267777,
+        "low": 1.4839112497573057,
+        "high": 2.60534159729625,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.1071428571428612,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 28
+      },
+      "flags": {
+        "multiple_moving_regions": 22,
+        "person_partly_missing": 14
+      }
+    },
+    "dis:leg0.65-per0.15": {
+      "n_clips": 100,
+      "n_measured": 86,
+      "n_severe": 2,
+      "n_severe_or_rejected": 16,
+      "n_participants": 11,
+      "mae_steps_min": 2.715450782296791,
+      "participant_mae_steps_min": 2.838253920301932,
+      "participant_mae_interval": {
+        "mean": 2.838253920301932,
+        "low": 1.4089920375171954,
+        "high": 4.267515803086669,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.21679456906729655,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 13
+      },
+      "flags": {
+        "multiple_moving_regions": 32,
+        "person_partly_missing": 17
+      }
+    },
+    "dis:leg0.65-per0.35": {
+      "n_clips": 100,
+      "n_measured": 34,
+      "n_severe": 0,
+      "n_severe_or_rejected": 66,
+      "n_participants": 10,
+      "mae_steps_min": 2.176822614384107,
+      "participant_mae_steps_min": 2.302590701553985,
+      "participant_mae_interval": {
+        "mean": 2.302590701553985,
+        "low": 1.301799034294975,
+        "high": 3.3033823688129953,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -1.6449579831932724,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 65
+      },
+      "flags": {
+        "multiple_moving_regions": 8,
+        "person_partly_missing": 5
+      }
+    },
+    "raft:leg0.55-per0.25": {
+      "n_clips": 100,
+      "n_measured": 57,
+      "n_severe": 0,
+      "n_severe_or_rejected": 43,
+      "n_participants": 10,
+      "mae_steps_min": 1.4023012677133675,
+      "participant_mae_steps_min": 1.4612563663997151,
+      "participant_mae_interval": {
+        "mean": 1.4612563663997151,
+        "low": 1.115576926765564,
+        "high": 1.8069358060338663,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.25,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 42
+      },
+      "flags": {
+        "multiple_moving_regions": 13,
+        "person_partly_missing": 12
+      }
+    },
+    "raft:leg0.55-per0.15": {
+      "n_clips": 100,
+      "n_measured": 84,
+      "n_severe": 1,
+      "n_severe_or_rejected": 17,
+      "n_participants": 10,
+      "mae_steps_min": 1.9015794096526446,
+      "participant_mae_steps_min": 2.090585505201795,
+      "participant_mae_interval": {
+        "mean": 2.090585505201795,
+        "low": 0.7930658624198799,
+        "high": 3.38810514798371,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.35504201680672764,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 15
+      },
+      "flags": {
+        "multiple_moving_regions": 26,
+        "person_partly_missing": 19
+      }
+    },
+    "raft:leg0.55-per0.35": {
+      "n_clips": 100,
+      "n_measured": 15,
+      "n_severe": 0,
+      "n_severe_or_rejected": 85,
+      "n_participants": 8,
+      "mae_steps_min": 1.2009513544359143,
+      "participant_mae_steps_min": 1.1634367199702709,
+      "participant_mae_interval": {
+        "mean": 1.1634367199702709,
+        "low": 0.030704830719895382,
+        "high": 2.296168609220646,
+        "n_participants": 8,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.3529411764705941,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 84
+      },
+      "flags": {
+        "multiple_moving_regions": 1,
+        "person_partly_missing": 2
+      }
+    },
+    "raft:leg0.45-per0.25": {
+      "n_clips": 100,
+      "n_measured": 51,
+      "n_severe": 0,
+      "n_severe_or_rejected": 49,
+      "n_participants": 10,
+      "mae_steps_min": 1.4551712856980306,
+      "participant_mae_steps_min": 1.5270656137375491,
+      "participant_mae_interval": {
+        "mean": 1.5270656137375491,
+        "low": 1.1403366789552518,
+        "high": 1.9137945485198464,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.0,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 48
+      },
+      "flags": {
+        "multiple_moving_regions": 9,
+        "person_partly_missing": 10
+      }
+    },
+    "raft:leg0.45-per0.15": {
+      "n_clips": 100,
+      "n_measured": 80,
+      "n_severe": 0,
+      "n_severe_or_rejected": 20,
+      "n_participants": 10,
+      "mae_steps_min": 1.6179849999859068,
+      "participant_mae_steps_min": 1.7197995645427653,
+      "participant_mae_interval": {
+        "mean": 1.7197995645427653,
+        "low": 1.2567776407965598,
+        "high": 2.1828214882889707,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.10916289592760364,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 19
+      },
+      "flags": {
+        "multiple_moving_regions": 23,
+        "person_partly_missing": 18
+      }
+    },
+    "raft:leg0.45-per0.35": {
+      "n_clips": 100,
+      "n_measured": 18,
+      "n_severe": 0,
+      "n_severe_or_rejected": 82,
+      "n_participants": 8,
+      "mae_steps_min": 1.3903276514756568,
+      "participant_mae_steps_min": 1.270779569300084,
+      "participant_mae_interval": {
+        "mean": 1.270779569300084,
+        "low": 0.24432713650829863,
+        "high": 2.2972320020918695,
+        "n_participants": 8,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": -0.04545454545453964,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 81
+      },
+      "flags": {
+        "multiple_moving_regions": 1,
+        "person_partly_missing": 2
+      }
+    },
+    "raft:leg0.65-per0.25": {
+      "n_clips": 100,
+      "n_measured": 51,
+      "n_severe": 0,
+      "n_severe_or_rejected": 49,
+      "n_participants": 10,
+      "mae_steps_min": 1.3826731630582494,
+      "participant_mae_steps_min": 1.2617140954572323,
+      "participant_mae_interval": {
+        "mean": 1.2617140954572323,
+        "low": 0.7969162227074142,
+        "high": 1.7265119682070504,
+        "n_participants": 10,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.3529411764705941,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 48
+      },
+      "flags": {
+        "multiple_moving_regions": 11,
+        "person_partly_missing": 12
+      }
+    },
+    "raft:leg0.65-per0.15": {
+      "n_clips": 100,
+      "n_measured": 87,
+      "n_severe": 1,
+      "n_severe_or_rejected": 14,
+      "n_participants": 11,
+      "mae_steps_min": 2.083552956140241,
+      "participant_mae_steps_min": 2.395834140242668,
+      "participant_mae_interval": {
+        "mean": 2.395834140242668,
+        "low": 1.1215595075282105,
+        "high": 3.6701087729571253,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.6418918918919019,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 12
+      },
+      "flags": {
+        "multiple_moving_regions": 29,
+        "person_partly_missing": 20
+      }
+    },
+    "raft:leg0.65-per0.35": {
+      "n_clips": 100,
+      "n_measured": 12,
+      "n_severe": 0,
+      "n_severe_or_rejected": 88,
+      "n_participants": 5,
+      "mae_steps_min": 1.2225690975690948,
+      "participant_mae_steps_min": 1.2674492174492142,
+      "participant_mae_interval": {
+        "mean": 1.2674492174492142,
+        "low": 0.31507896682766023,
+        "high": 2.219819468070768,
+        "n_participants": 5,
+        "confidence": 0.95
+      },
+      "median_signed_error_steps_min": 0.20454545454546036,
+      "rejected": {
+        "clip_not_aligned_to_video": 1,
+        "no_periodicity": 87
+      },
+      "flags": {
+        "multiple_moving_regions": 2,
+        "person_partly_missing": 2
+      }
+    }
+  },
+  "clips": [
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|bottom|back|1",
+      "cadence_steps_min": 109.25,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|bottom|back|2",
+      "cadence_steps_min": 107.25,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|bottom|front|1",
+      "cadence_steps_min": 111.25,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|bottom|front|2",
+      "cadence_steps_min": 108.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|bottom|front|3",
+      "cadence_steps_min": 115.25,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|top|back|1",
+      "cadence_steps_min": 108.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|top|back|2",
+      "cadence_steps_min": 108.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|top|front|1",
+      "cadence_steps_min": 111.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|top|front|2",
+      "cadence_steps_min": 108.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW01|top|front|3",
+      "cadence_steps_min": 112.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 108.1081081081081
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|bottom|back|1",
+      "cadence_steps_min": 109.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|bottom|back|2",
+      "cadence_steps_min": 106.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|bottom|front|1",
+      "cadence_steps_min": 111.0,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|bottom|front|2",
+      "cadence_steps_min": 105.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|bottom|front|3",
+      "cadence_steps_min": 106.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|top|back|1",
+      "cadence_steps_min": 108.25,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|top|back|2",
+      "cadence_steps_min": 107.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|top|front|1",
+      "cadence_steps_min": 116.25,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|top|front|2",
+      "cadence_steps_min": 104.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW02|top|front|3",
+      "cadence_steps_min": 106.25,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 107.14285714285714
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|bottom|back|1",
+      "cadence_steps_min": 119.0,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|bottom|back|2",
+      "cadence_steps_min": null,
+      "reason": "clip_not_aligned_to_video",
+      "flags": [],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|bottom|front|1",
+      "cadence_steps_min": 119.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|bottom|front|2",
+      "cadence_steps_min": 118.0,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|bottom|front|3",
+      "cadence_steps_min": 118.25,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|top|back|1",
+      "cadence_steps_min": 119.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|top|back|2",
+      "cadence_steps_min": 118.5,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|top|front|1",
+      "cadence_steps_min": 118.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|top|front|2",
+      "cadence_steps_min": 118.5,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW03|top|front|3",
+      "cadence_steps_min": 118.0,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 117.6470588235294
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|bottom|back|1",
+      "cadence_steps_min": 100.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|bottom|back|2",
+      "cadence_steps_min": 103.75,
+      "reason": null,
+      "flags": [
+        "person_partly_missing",
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|bottom|front|1",
+      "cadence_steps_min": 98.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|bottom|front|2",
+      "cadence_steps_min": 101.5,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|bottom|front|3",
+      "cadence_steps_min": 100.75,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|top|back|1",
+      "cadence_steps_min": 99.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|top|back|2",
+      "cadence_steps_min": 101.0,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|top|front|1",
+      "cadence_steps_min": 100.25,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|top|front|2",
+      "cadence_steps_min": 103.25,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW05|top|front|3",
+      "cadence_steps_min": 101.0,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 100.0
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|bottom|back|1",
+      "cadence_steps_min": 114.5,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|bottom|back|2",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|bottom|front|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|bottom|front|2",
+      "cadence_steps_min": 114.25,
+      "reason": null,
+      "flags": [
+        "person_partly_missing",
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|top|back|1",
+      "cadence_steps_min": 114.75,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|top|back|2",
+      "cadence_steps_min": 110.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|top|front|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW06|top|front|2",
+      "cadence_steps_min": 113.25,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|bottom|back|1",
+      "cadence_steps_min": 109.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|bottom|back|2",
+      "cadence_steps_min": 109.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|bottom|front|1",
+      "cadence_steps_min": 105.75,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|bottom|front|2",
+      "cadence_steps_min": 108.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|bottom|front|3",
+      "cadence_steps_min": 109.25,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|top|back|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|top|back|2",
+      "cadence_steps_min": 110.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|top|front|1",
+      "cadence_steps_min": 106.0,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|top|front|2",
+      "cadence_steps_min": 109.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW09|top|front|3",
+      "cadence_steps_min": 109.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 109.09090909090908
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|bottom|back|1",
+      "cadence_steps_min": 115.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|bottom|back|2",
+      "cadence_steps_min": 116.25,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|bottom|back|3",
+      "cadence_steps_min": 116.75,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|bottom|front|1",
+      "cadence_steps_min": 117.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|bottom|front|2",
+      "cadence_steps_min": 116.75,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|bottom|front|3",
+      "cadence_steps_min": 118.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|top|back|1",
+      "cadence_steps_min": 117.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|top|back|2",
+      "cadence_steps_min": 116.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|top|back|3",
+      "cadence_steps_min": 116.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|top|front|1",
+      "cadence_steps_min": 120.25,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|top|front|2",
+      "cadence_steps_min": 118.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW10|top|front|3",
+      "cadence_steps_min": 117.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 115.38461538461539
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|bottom|back|1",
+      "cadence_steps_min": 96.75,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|bottom|back|2",
+      "cadence_steps_min": 93.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|bottom|front|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|bottom|front|2",
+      "cadence_steps_min": 94.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|top|back|1",
+      "cadence_steps_min": 96.25,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|top|back|2",
+      "cadence_steps_min": 93.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|top|front|1",
+      "cadence_steps_min": 94.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing",
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW11|top|front|2",
+      "cadence_steps_min": 93.0,
+      "reason": null,
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 96.7741935483871
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|bottom|back|1",
+      "cadence_steps_min": 99.25,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|bottom|back|2",
+      "cadence_steps_min": 100.5,
+      "reason": null,
+      "flags": [
+        "person_partly_missing",
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|bottom|front|1",
+      "cadence_steps_min": 98.25,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|bottom|front|2",
+      "cadence_steps_min": 100.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|top|back|1",
+      "cadence_steps_min": 101.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|top|back|2",
+      "cadence_steps_min": 100.75,
+      "reason": null,
+      "flags": [
+        "person_partly_missing",
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|top|front|1",
+      "cadence_steps_min": 102.25,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW12|top|front|2",
+      "cadence_steps_min": 99.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 99.17355371900827
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW13|bottom|back|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "person_partly_missing"
+      ],
+      "reference_cadence_steps_min": 82.75862068965517
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW13|bottom|front|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 82.75862068965517
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW13|top|back|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 82.75862068965517
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW13|top|front|1",
+      "cadence_steps_min": 87.0,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 82.75862068965517
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|bottom|back|1",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|bottom|back|2",
+      "cadence_steps_min": 113.5,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|bottom|front|1",
+      "cadence_steps_min": 109.5,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|bottom|front|2",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|bottom|front|3",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|top|back|1",
+      "cadence_steps_min": 116.25,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|top|back|2",
+      "cadence_steps_min": 111.5,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|top|front|1",
+      "cadence_steps_min": 110.0,
+      "reason": null,
+      "flags": [],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|top|front|2",
+      "cadence_steps_min": null,
+      "reason": "no_periodicity",
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    },
+    {
+      "model": "raft:leg0.65-per0.15",
+      "clip_key": "OAW14|top|front|3",
+      "cadence_steps_min": 80.75,
+      "reason": null,
+      "flags": [
+        "multiple_moving_regions"
+      ],
+      "reference_cadence_steps_min": 113.20754716981132
+    }
+  ]
+}

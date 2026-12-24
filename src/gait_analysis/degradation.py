@@ -29,13 +29,15 @@ DegradationKind = Literal["noise", "dark", "blur"]
 
 # 所有姿態、光流與修復比較共用的影格高度（規格 D3）。
 WORKING_HEIGHT_PX = 960
+# 顯示值與線性光之間的次方；劣化與修復使用同一個數值。
+DISPLAY_GAMMA = 2.2
 
 
 @dataclass(frozen=True)
 class DegradationConfig:
     kind: DegradationKind
     amount: float
-    gamma: float = 2.2
+    gamma: float = DISPLAY_GAMMA
     shot_noise: float = 0.0005
     read_noise: float = 0.001
     blur_reference_height_px: int = WORKING_HEIGHT_PX
@@ -93,18 +95,18 @@ def _add_noise(
 
 def _darken(frame: np.ndarray, config: DegradationConfig, rng: np.random.Generator) -> np.ndarray:
     exposure = (1.0 - config.amount) ** config.gamma
-    light = exposure * _to_linear(frame, config.gamma)
+    light = exposure * to_linear(frame, config.gamma)
     noise_sd = np.sqrt(config.shot_noise * light + config.read_noise**2)
     light += noise_sd * rng.standard_normal(frame.shape, dtype=np.float32)
-    return _to_display(light, config.gamma)
+    return to_display(light, config.gamma)
 
 
-def _to_linear(frame: np.ndarray, gamma: float) -> np.ndarray:
+def to_linear(frame: np.ndarray, gamma: float) -> np.ndarray:
     table = (np.arange(256, dtype=np.float32) / 255.0) ** gamma
     return table[frame]
 
 
-def _to_display(light: np.ndarray, gamma: float) -> np.ndarray:
+def to_display(light: np.ndarray, gamma: float) -> np.ndarray:
     return _to_uint8(255.0 * np.clip(light, 0.0, 1.0) ** (1.0 / gamma))
 
 
@@ -113,9 +115,9 @@ def _shake_camera(
 ) -> np.ndarray:
     length_px = config.amount * frame.shape[0] / config.blur_reference_height_px
     kernel = line_kernel(length_px, angle_rad=rng.uniform(0.0, math.pi))
-    light = _to_linear(frame, config.gamma)
+    light = to_linear(frame, config.gamma)
     blurred = cv2.filter2D(light, -1, kernel, borderType=cv2.BORDER_REPLICATE)
-    return _to_display(blurred, config.gamma)
+    return to_display(blurred, config.gamma)
 
 
 def line_kernel(length_px: float, angle_rad: float) -> np.ndarray:

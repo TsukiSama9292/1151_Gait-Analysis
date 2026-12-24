@@ -17,7 +17,10 @@ import numpy as np  # noqa: E402
 from walking_video_fixtures import HEIGHT_PX, WIDTH_PX, write_walking_video  # noqa: E402
 
 from gait_analysis import cli, pose_models  # noqa: E402
+from gait_analysis.conditions import DEGRADATION_KINDS, DEGRADED_CONDITIONS  # noqa: E402
+from gait_analysis.degradation import FROZEN_CONDITIONS  # noqa: E402
 from gait_analysis.flow_cadence import settings_grid  # noqa: E402
+from gait_analysis.restoration import CANDIDATES  # noqa: E402
 from gait_analysis.video_poses import (  # noqa: E402
     COCO_KEYPOINTS,
     VideoPoses,
@@ -103,7 +106,7 @@ def walking_poses(path: Path, n_frames: int) -> None:
     )
 
 
-def run(tmp_path: Path, condition: str) -> dict:
+def run(tmp_path: Path, condition: str, *extra: str) -> dict:
     if not (tmp_path / "videos").exists():
         (tmp_path / "videos").mkdir()
         write_walking_video(tmp_path / "videos" / "walk.mp4", 100.0, duration_s=8.0)
@@ -138,7 +141,7 @@ def run(tmp_path: Path, condition: str) -> dict:
     argv += ["--videos-dir", str(tmp_path / "videos")]
     argv += ["--clean-poses-dir", str(tmp_path / "poses")]
     argv += ["--flow-choice", str(tmp_path / "flow.json")]
-    assert cli.main(argv) == 0
+    assert cli.main([*argv, *extra]) == 0
     return json.loads((out / "treated.json").read_text(encoding="utf-8"))
 
 
@@ -202,3 +205,55 @@ def test_unreadable_video_rejects_its_walks_instead_of_stopping(tmp_path: Path) 
     assert clip["flow"]["status"] == "rejected"
     assert clip["pose"]["rtmpose"]["cadence_steps_min"] is None
     assert "unreadable_video" in clip["pose"]["rtmpose"]["reason"]
+
+
+def choice(tmp_path: Path) -> str:
+    configs = {
+        "noise": {"method": "median", "strength": 5},
+        "blur": {"method": "wiener", "strength": 0.01},
+    }
+    chosen = {"run_id": "choice", "git_dirty": False}
+    chosen["chosen"] = {k: {"config": c} for k, c in configs.items()}
+    path = tmp_path / "restoration.json"
+    path.write_text(json.dumps(chosen))
+    return str(path)
+
+
+def test_restoration_starts_from_the_same_degraded_frames(tmp_path: Path) -> None:
+    noisy = run(tmp_path, "noise-moderate")["clips"][0]
+    shutil.move(tmp_path / "noise-moderate", tmp_path / "noisy")
+
+    result = run(tmp_path, "noise-moderate", "--restoration-choice", choice(tmp_path))
+
+    (restored,) = result["clips"]
+    assert (result["restoration"], result["restored_as"]) == ("classical", "noise")
+    assert restored["n_frames"] == noisy["n_frames"]
+    assert restored["flow"]["duration_s"] == noisy["flow"]["duration_s"]
+    gain = [c["quality"]["full_frame"]["psnr_db"] for c in (noisy, restored)]
+    assert gain[1] > gain[0] + 3.0
+    assert result["restoration_source"] == "choice"
+    assert (noisy["n_frames_not_restored"], restored["n_frames_not_restored"]) == (None, 0)
+
+
+def test_restoring_clean_video_needs_a_named_method(tmp_path: Path) -> None:
+    run(tmp_path, "clean")
+    with pytest.raises(SystemExit):
+        run(tmp_path, "clean", "--restoration-choice", choice(tmp_path))
+    with pytest.raises(SystemExit):
+        run(
+            tmp_path,
+            "dark-severe",
+            *("--restoration-choice", choice(tmp_path), "--restore-as", "blur"),
+        )
+
+    result = run(
+        tmp_path, "clean", "--restoration-choice", choice(tmp_path), "--restore-as", "noise"
+    )
+
+    # 中值濾波會改變乾淨影格，所以 PSNR 有限。
+    assert result["clips"][0]["quality"]["full_frame"]["psnr_db"] < 60.0
+
+
+def test_condition_names_match_the_frozen_settings() -> None:
+    assert tuple(FROZEN_CONDITIONS) == DEGRADED_CONDITIONS
+    assert tuple(CANDIDATES) == DEGRADATION_KINDS

@@ -112,9 +112,17 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.flow_validate",
         "依事先寫下的規則選光流方法，並判定成功標準 S1",
     ),
+    "choose-restoration": CommandInfo(
+        "gait_analysis.cli.choose_restoration",
+        "用公開影片替每種劣化選一種傳統修復方法",
+    ),
     "treated-clips": CommandInfo(
         "gait_analysis.cli.treated_clips",
         "對走路影片套用一種劣化，交給所有姿態模型與選定的光流",
+    ),
+    "compare-restorations": CommandInfo(
+        "gait_analysis.cli.compare_restorations",
+        "比較修復前後的步頻誤差與影像品質",
     ),
     "degradation-gate": CommandInfo(
         "gait_analysis.cli.degradation_gate",

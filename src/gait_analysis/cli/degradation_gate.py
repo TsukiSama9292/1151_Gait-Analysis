@@ -13,9 +13,16 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from gait_analysis.conditions import CLEAN, CONDITIONS, DEGRADED_CONDITIONS, NEW_POSE_MODELS
+from gait_analysis.conditions import (
+    CLEAN,
+    CONDITIONS,
+    DEGRADED_CONDITIONS,
+    NEW_POSE_MODELS,
+    NO_RESTORATION,
+)
 from gait_analysis.degradation_gate import (
-    cadence_shift,
+    ModelEstimates,
+    describe_arm,
     loss_change,
     meets_every_threshold,
     shared_severe_clips,
@@ -26,11 +33,13 @@ from gait_analysis.model_comparison import (
     REJECTED_LOSS_STEPS_MIN,
     SEVERE_ERROR_STEPS_MIN,
     SEVERE_LOSS_STEPS_MIN,
-    ClipEstimate,
     load_references,
     summarize_errors,
 )
-from gait_analysis.pose_cadence import REASON_NOT_ALIGNED
+from gait_analysis.treated_results import (
+    load_treated_run,
+    why_incomparable,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -44,8 +53,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     references = load_references(args.references)
-    runs = [json.loads(path.read_text(encoding="utf-8")) for path in args.runs]
-    problem = _incomparable(runs, references)
+    try:
+        loaded = [load_treated_run(path, references) for path in args.runs]
+    except ValueError as exc:
+        parser.error(str(exc))
+    runs = {run.condition: run for run in loaded}
+    if len(loaded) != len(CONDITIONS) or runs.keys() != set(CONDITIONS):
+        parser.error("需要原始影片和六種劣化各一份結果")
+    if any(run.restoration != NO_RESTORATION for run in loaded):
+        parser.error("關卡只看沒有修復的結果")
+    problem = why_incomparable(loaded)
     if problem:
         parser.error(problem)
     manifest_path = args.out.with_suffix(".manifest.json")
@@ -65,16 +82,16 @@ def main(argv: list[str] | None = None) -> int:
         ignore_paths=[args.out, manifest_path],
         notes={"stage": "degradation_gate", "calibration_status": "not_applicable"},
     )
-    pose = {run["condition"]: _pose_estimates(run, references) for run in runs}
-    flow = {run["condition"]: _flow_estimates(run, references) for run in runs}
+    pose = {name: run.pose for name, run in runs.items()}
+    flow = {name: run.flow for name, run in runs.items()}
     clean = pose[CLEAN]
     payload = {
         "run_id": manifest.run_id,
         "git_commit": manifest.git_commit,
         "git_dirty": manifest.git_dirty,
         "config_sha256": manifest.config_sha256,
-        "alignment_run_id": runs[0]["alignment_run_id"],
-        "treated_run_ids": {run["condition"]: run["run_id"] for run in runs},
+        "alignment_run_id": loaded[0].alignment_run_id,
+        "treated_run_ids": {name: run.run_id for name, run in runs.items()},
         "units": "steps/min",
         "view": "frontal",
         "calibration_status": "not_applicable",
@@ -88,19 +105,19 @@ def main(argv: list[str] | None = None) -> int:
             },
         },
         "primary_loss_change": asdict(
-            loss_change(clean, [pose[name] for name in DEGRADED_CONDITIONS], references)
+            loss_change([(clean, pose[name]) for name in DEGRADED_CONDITIONS], references)
         ),
         "conditions": {
             name: {
                 "loss_change_over_pose_models": asdict(
-                    loss_change(clean, [pose[name]], references)
+                    loss_change([(clean, pose[name])], references)
                 ),
                 "arms": {
                     **{
-                        model: _arm(clean[model], rows, references)
+                        model: describe_arm(clean[model], rows, references)
                         for model, rows in pose[name].items()
                     },
-                    "flow": _arm(flow[CLEAN], flow[name], references),
+                    "flow": describe_arm(flow[CLEAN], flow[name], references),
                 },
                 "severe_in_two_or_more_pose_models": _shared(clean, pose[name], references),
             }
@@ -115,74 +132,14 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _incomparable(runs: list[dict], references: dict[str, float]) -> str | None:
-    """七份結果必須以相同方式量相同的走路；回傳不符合的原因。"""
-
-    if sorted(run["condition"] for run in runs) != sorted(CONDITIONS):
-        return "需要原始影片和六種劣化各一份結果"
-    if any(run["git_dirty"] for run in runs):
-        return "有結果來自尚未提交的程式碼"
-    for name in ("alignment_run_id", "measurement", "not_aligned"):
-        if any(run[name] != runs[0][name] for run in runs):
-            return f"各條件的 {name} 不同，不能比較"
-    for run in runs:
-        if {row["clip_key"] for row in run["clips"]} | set(run["not_aligned"]) != set(references):
-            return f"{run['condition']} 的走路和參考步頻不一致"
-        if any(row["pose"].keys() != set(NEW_POSE_MODELS) for row in run["clips"]):
-            return f"{run['condition']} 缺少姿態模型"
-    return None
-
-
-def _arm(
-    clean: list[ClipEstimate], rows: list[ClipEstimate], references: dict[str, float]
-) -> dict[str, object]:
-    summary = summarize_errors(rows, references)
-    return {
-        **asdict(summary),
-        "s1_thresholds": judge_s1(summary),
-        "loss_change": asdict(loss_change({"": clean}, [{"": rows}], references)),
-        "cadence_shift": asdict(cadence_shift(clean, rows)),
-    }
-
-
 def _shared(
-    clean: dict[str, list[ClipEstimate]],
-    models: dict[str, list[ClipEstimate]],
+    clean: ModelEstimates,
+    models: ModelEstimates,
     references: dict[str, float],
 ) -> dict[str, list[str]]:
     shared = shared_severe_clips(models, references)
     before = shared_severe_clips(clean, references)
     return {"clips": shared, "new_since_clean": sorted(set(shared) - set(before))}
-
-
-def _pose_estimates(run: dict, references: dict[str, float]) -> dict[str, list[ClipEstimate]]:
-    rows = {row["clip_key"]: row["pose"] for row in run["clips"]}
-    return {
-        model: _estimates(model, {key: row[model] for key, row in rows.items()}, references)
-        for model in NEW_POSE_MODELS
-    }
-
-
-def _flow_estimates(run: dict, references: dict[str, float]) -> list[ClipEstimate]:
-    return _estimates("flow", {row["clip_key"]: row["flow"] for row in run["clips"]}, references)
-
-
-def _estimates(
-    arm: str, results: dict[str, dict], references: dict[str, float]
-) -> list[ClipEstimate]:
-    """報告分析的每趟走路各一筆；沒對上影片的算被拒絕。"""
-
-    missing = {"cadence_steps_min": None, "reason": REASON_NOT_ALIGNED, "flags": []}
-    return [
-        ClipEstimate(
-            arm,
-            key,
-            results.get(key, missing)["cadence_steps_min"],
-            results.get(key, missing)["reason"],
-            tuple(results.get(key, missing)["flags"]),
-        )
-        for key in sorted(references)
-    ]
 
 
 if __name__ == "__main__":

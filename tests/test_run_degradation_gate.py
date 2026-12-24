@@ -50,6 +50,8 @@ def gate(
             {
                 "clip_key": key,
                 "flow": cadence("flow", key),
+                "n_frames": 100,
+                "quality": {"full_frame": None, "legs": None, "reason": "nobody_walking"},
                 "pose": {arm: cadence(arm, key) for arm in MODELS},
             }
             for key in KEYS

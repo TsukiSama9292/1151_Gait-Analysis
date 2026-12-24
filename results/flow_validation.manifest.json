@@ -1,0 +1,71 @@
+{
+  "run_id": "20261224T152431190478Z-18a6e1d1-d5c27a",
+  "created_at_utc": "2026-12-24T15:24:31.190478+00:00",
+  "finished_at_utc": "2026-12-24T15:24:31.627895+00:00",
+  "git_commit": "e9ff494754ccdf5f7355eacf55a5fc49691d871f",
+  "git_dirty": false,
+  "uv_lock_sha256": "1daf62c90e7516f3408de2770054f1deeb46e398be0a8935166058a7e3468d6d",
+  "config": {
+    "s1_max_mae_steps_min": 5.0,
+    "s1_max_severe_frac": 0.05,
+    "severe_error_steps_min": 20.0,
+    "rejected_loss_steps_min": 20.0,
+    "severe_loss_steps_min": 40.0,
+    "bootstrap": {
+      "n_resamples": 2000,
+      "confidence": 0.95,
+      "seed": 0
+    },
+    "split": "leave one participant out"
+  },
+  "config_sha256": "18a6e1d1c0e7ed478bc6953c2f0f20a1e393539596eae81a9d49218b6ca72c4a",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": [
+    {
+      "path": "external/flow_clips_dis.json",
+      "sha256": "da2a48799d994c2901825dbfbacb6d8b09acc7e99358cf64276f5dba023b8c09",
+      "bytes": 921672
+    },
+    {
+      "path": "external/flow_clips_raft.json",
+      "sha256": "62bb65ace212445dc66ae398a2e854f1225d74b567689ad76639df94911fae96",
+      "bytes": 925005
+    },
+    {
+      "path": "results/reliability.json",
+      "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+      "bytes": 262213
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/flow_validation.json",
+      "sha256": "a98c84ce5c5369ff4c5a950bf0534a4f264cb794ba0bc1face2de7c04a4034af",
+      "bytes": 45812
+    }
+  ],
+  "notes": {
+    "stage": "flow_validate",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "results/flow_validation.json",
+      "results/flow_validation.manifest.json"
+    ]
+  },
+  "schema_version": 2
+}

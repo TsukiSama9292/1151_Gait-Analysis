@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import tee
 from pathlib import Path
@@ -37,6 +37,9 @@ from .video import (
 )
 from .video_poses import VideoPoses
 from .walker import ClipSpan, WalkerConfig, select_walker
+
+# 依序讀入劣化影格，輸出相同數量與尺寸的修復影格。
+Restorer = Callable[[Iterable[np.ndarray]], Iterator[np.ndarray]]
 
 _LEG_JOINTS = ("LHip", "RHip", "LKnee", "RKnee", "LAnkle", "RAnkle")
 _SPAN_MARGIN_S = 1e-3
@@ -84,19 +87,26 @@ class ClipQuality:
 
 @dataclass(frozen=True)
 class TreatedClip:
-    """``pose`` 是各姿態模型的腳踝步頻。"""
+    """``pose`` 是各姿態模型的腳踝步頻。
+
+    ``n_frames_not_restored`` 是修復方法原樣輸出的格數，例如看不出模糊；沒有修復時為 None。
+    """
 
     span: ClipSpan
     n_frames: int
+    n_frames_not_restored: int | None
     quality: ClipQuality
     flow: FlowCadence
     pose: Mapping[str, PoseCadence]
 
 
 def treated_frames(
-    video: Path, span: ClipSpan, config: TreatmentConfig
-) -> Iterator[tuple[TimedFrame, TimedFrame]]:
-    """逐格輸出（原始影格, 劣化影格）；時間與尺寸相同，兩端的影格都包含。"""
+    video: Path, span: ClipSpan, config: TreatmentConfig, restore: Restorer | None = None
+) -> Iterator[tuple[TimedFrame, TimedFrame, bool]]:
+    """逐格輸出（原始影格, 劣化並修復後的影格, 修復是否改變了影格）。
+
+    時間與尺寸相同，兩端的影格都包含；沒有修復時第三項為 False。
+    """
 
     source = read_frames(
         video,
@@ -104,17 +114,21 @@ def treated_frames(
         start_s=span.start_s,
         end_s=span.end_s + _SPAN_MARGIN_S,
     )
-    if config.condition == CLEAN:
-        yield from ((frame, frame) for frame in source)
-        return
     kept, inputs = tee(source)
-    images = degrade_frames(
-        (frame.image for frame in inputs),
-        FROZEN_CONDITIONS[config.condition],
-        seed=clip_seed(config.seed, config.condition, video.name, span.start_s),
-    )
-    for frame, image in zip(kept, images, strict=True):
-        yield frame, replace(frame, image=image)
+    images = (frame.image for frame in inputs)
+    if config.condition != CLEAN:
+        images = degrade_frames(
+            images,
+            FROZEN_CONDITIONS[config.condition],
+            seed=clip_seed(config.seed, config.condition, video.name, span.start_s),
+        )
+    if restore is None:
+        for frame, image in zip(kept, images, strict=True):
+            yield frame, replace(frame, image=image), False
+        return
+    unrestored, images = tee(images)
+    for frame, before, image in zip(kept, unrestored, restore(images), strict=True):
+        yield frame, replace(frame, image=image), not np.array_equal(before, image)
 
 
 def measure_treated_video(
@@ -125,6 +139,7 @@ def measure_treated_video(
     measurement: MeasurementConfig,
     runners: Mapping[str, PoseRunner],
     flow: FlowMethod,
+    restore: Restorer | None = None,
 ) -> tuple[list[TreatedClip], dict[str, VideoPoses]]:
     """量一支影片的每趟走路；回傳結果與各模型的姿態檔。
 
@@ -136,14 +151,17 @@ def measure_treated_video(
     for span in spans:
         meter = _QualityMeter(clean_poses, span, treatment)
         frames: list[TimedFrame] = []
-        failure = None
+        failure, n_restored = None, 0
         expected = expected_frames_in_range(video, span.start_s, span.end_s + _SPAN_MARGIN_S)
         try:
-            for index, (before, after) in enumerate(treated_frames(video, span, treatment)):
+            for index, (before, after, restored) in enumerate(
+                treated_frames(video, span, treatment, restore)
+            ):
                 meter.add(index, before.image, after.image)
                 for collector in collectors.values():
                     collector.add(after)
                 frames.append(after)
+                n_restored += restored
             decoded = assemble_video(
                 video, frames, measurement.decode, clock=span.clock, n_expected_frames=expected
             )
@@ -151,13 +169,15 @@ def measure_treated_video(
         except VideoDecodeError as exc:
             exc.n_expected_frames, failure = expected, exc
             result = rejected_decode(exc, "frontal")
-        partial.append((span, len(frames), meter.summary(), result, failure))
+        n_kept = None if restore is None else len(frames) - n_restored
+        partial.append((span, len(frames), n_kept, meter.summary(), result, failure))
     any_frames = any(n_frames for _, n_frames, *_ in partial)
     poses = {name: c.finish() for name, c in collectors.items()} if any_frames else {}
     clips = [
         TreatedClip(
             span,
             n_frames,
+            n_kept,
             quality,
             result,
             {
@@ -168,7 +188,7 @@ def measure_treated_video(
                 for name in runners
             },
         )
-        for span, n_frames, quality, result, failure in partial
+        for span, n_frames, n_kept, quality, result, failure in partial
     ]
     return clips, poses
 

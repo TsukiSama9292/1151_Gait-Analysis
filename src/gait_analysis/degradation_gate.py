@@ -9,7 +9,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from typing import Any
 
 import numpy as np
 
@@ -47,17 +48,15 @@ def meets_every_threshold(
 
 
 def loss_change(
-    before: ModelEstimates,
-    after: Sequence[ModelEstimates],
-    references: Mapping[str, float],
+    pairs: Sequence[tuple[ModelEstimates, ModelEstimates]], references: Mapping[str, float]
 ) -> MeanInterval:
-    """損失的變化（步/分，正值表示變差），以參與者為單位；``after`` 每個元素是一種條件。"""
+    """損失的變化（步/分，正值表示變差），以參與者為單位；每個元素是一種條件的（前, 後）。"""
 
     by_person: dict[str, list[float]] = {}
-    for condition in after:
-        if condition.keys() != before.keys():
-            raise ValueError("every condition needs the same models")
-        for model, rows in condition.items():
+    for before, after in pairs:
+        if before.keys() != after.keys():
+            raise ValueError("both sides need the same models")
+        for model, rows in after.items():
             original = {e.clip_key: e for e in before[model]}
             for e in rows:
                 reference = references[e.clip_key]
@@ -94,3 +93,17 @@ def shared_severe_clips(
             ):
                 counts[e.clip_key] = counts.get(e.clip_key, 0) + 1
     return sorted(key for key, count in counts.items() if count >= min_models)
+
+
+def describe_arm(
+    before: Sequence[ClipEstimate], after: Sequence[ClipEstimate], references: Mapping[str, float]
+) -> dict[str, Any]:
+    """一個模型的誤差、S1 門檻，以及相對於 ``before`` 的變化。"""
+
+    summary = summarize_errors(after, references)
+    return {
+        **asdict(summary),
+        "s1_thresholds": judge_s1(summary),
+        "loss_change": asdict(loss_change([({"": before}, {"": after})], references)),
+        "cadence_shift": asdict(cadence_shift(before, after)),
+    }
