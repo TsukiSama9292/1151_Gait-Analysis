@@ -28,11 +28,23 @@ vision = [
     "opencv-python-headless>=5.1.0.95",
 ]
 
+# 姿態模型專用（需要 NVIDIA 顯示卡）；搭配 vision 使用。
+pose = [
+    "onnxruntime-gpu[cuda,cudnn]>=1.32.0",
+    "rtmlib>=0.0.16",
+]
+
 [project.scripts]
 gait = "gait_analysis.cli:main"
 
 [tool.uv]
 package = true
+# rtmlib 宣告的這三個套件會和無視窗版 OpenCV、GPU 版 onnxruntime 互相覆蓋。
+override-dependencies = [
+    "onnxruntime ; sys_platform == 'never'",
+    "opencv-contrib-python ; sys_platform == 'never'",
+    "opencv-python ; sys_platform == 'never'",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gait_analysis"]

@@ -9,6 +9,7 @@ import pytest
 from gait_analysis import cli
 
 EXPECTED_COMMANDS = {
+    "align-clips",
     "degrade",
     "fetch",
     "flow-cadence",
@@ -23,6 +24,7 @@ EXPECTED_COMMANDS = {
     "transport",
     "camera-stratified",
     "stress",
+    "video-poses",
     "window-sweep",
     "external-transport",
     "health-gait",
