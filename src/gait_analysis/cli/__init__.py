@@ -104,6 +104,14 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.degrade",
         "把來源影片變成有雜訊、太暗或動態模糊的版本（參數固定）",
     ),
+    "flow-clips": CommandInfo(
+        "gait_analysis.cli.flow_clips",
+        "對已對上影片的每趟走路算光流步頻，每種參數組合各一筆",
+    ),
+    "flow-validate": CommandInfo(
+        "gait_analysis.cli.flow_validate",
+        "依事先寫下的規則選光流方法，並判定成功標準 S1",
+    ),
     "flow-cadence": CommandInfo(
         "gait_analysis.cli.flow_cadence",
         "由來源影片的腿部光流量測步頻（不使用關節點）",

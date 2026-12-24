@@ -20,6 +20,7 @@ dependencies = [
 [dependency-groups]
 dev = [
   "pytest>=8.3",
+  "pytest-xdist>=3.8",
   "ruff>=0.8",
 ]
 # 影像階段專用；只做數值分析時不需要安裝。
@@ -32,6 +33,12 @@ vision = [
 pose = [
     "onnxruntime-gpu[cuda,cudnn]>=1.32.0",
     "rtmlib>=0.0.16",
+]
+
+# 深度學習光流；只有 RAFT 需要。
+flow = [
+    "torch>=2.16",
+    "torchvision>=0.29",
 ]
 
 [project.scripts]

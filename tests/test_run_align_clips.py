@@ -184,11 +184,11 @@ def test_person_who_does_not_move_cannot_reveal_the_capture_rate(tmp_path: Path)
     assert clip["clock"] is None
 
 
-@pytest.mark.parametrize("slow_s", [(0.0, 9.5), (13.0, 40.0), (9.0, 14.0)])
+@pytest.mark.parametrize("slow_s", [(0.0, 9.5), (13.0, 40.0)])
 def test_capture_rate_that_changes_during_the_walk_is_followed(
     tmp_path: Path, slow_s: tuple[float, float]
 ) -> None:
-    # 片段是第 7 到 16.5 秒；錄影速率在走路途中改變一次或兩次。
+    # 片段是第 7 到 16.5 秒；錄影速率在走路途中改變一次。
     write_video_poses(tmp_path / "poses", slow_s=slow_s)
     write_clip(tmp_path / "csv", "OpenPose", from_video(7.0))
     captured = capture_times(slow_s=slow_s)
@@ -206,6 +206,35 @@ def test_capture_rate_that_changes_during_the_walk_is_followed(
         for index in range(first, last + 1)
     ]
     assert max(map(abs, errors)) < 0.1
+
+
+@pytest.mark.parametrize(("duration_s", "slow_until_s"), [(18.0, 17.0), (20.0, 16.5)])
+def test_long_walk_whose_rate_changes_midway_is_followed(
+    tmp_path: Path, duration_s: float, slow_until_s: float
+) -> None:
+    # 走路愈長，固定速率找到的起點偏得愈多，搜尋範圍要跟著放大。
+    slow_s = (0.0, slow_until_s)
+    write_video_poses(tmp_path / "poses", slow_s=slow_s)
+    write_clip(tmp_path / "csv", "OpenPose", from_video(10.0), duration_s=duration_s)
+    captured = capture_times(slow_s=slow_s)
+
+    clip = align(tmp_path)
+
+    assert clip["aligned"] is True
+    assert captured[round(clip["start_s"] * LABEL_HZ)] == pytest.approx(10.0, abs=0.1)
+    end_s = captured[round(clip["end_s"] * LABEL_HZ)]
+    assert end_s == pytest.approx(10.0 + duration_s, abs=0.1)
+
+
+def test_rate_that_changes_more_than_once_is_rejected(tmp_path: Path) -> None:
+    # 多次切換可以拼湊出任何中間速率；真實影片沒有這種情形，所以不接受。
+    write_video_poses(tmp_path / "poses", slow_s=(9.0, 14.0))
+    write_clip(tmp_path / "csv", "OpenPose", from_video(7.0))
+
+    clip = align(tmp_path)
+
+    assert clip["aligned"] is False
+    assert clip["reason"] == "capture_rate_unclear"
 
 
 def test_models_with_their_own_clocks_share_the_span_they_all_saw(tmp_path: Path) -> None:

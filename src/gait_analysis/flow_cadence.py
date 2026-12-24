@@ -11,20 +11,20 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
-import cv2
 import numpy as np
 from scipy.signal import lombscargle
 
 from .config_checks import require_open_fraction, require_positive
 from .errors import StageName
+from .flow_methods import FlowMethod
 from .person_region import PersonRegionConfig, PersonRegions, find_moving_person
 from .video import DecodedVideo, VideoDecodeError
 
 FlowStatus = Literal["ok", "rejected"]
-DisPreset = Literal["ultrafast", "fast", "medium"]
 
 REASON_NO_MOVING_PERSON = "no_moving_person"
 REASON_NO_PERIODICITY = "no_periodicity"
@@ -38,12 +38,6 @@ FLAG_MULTIPLE_REGIONS = "multiple_moving_regions"
 FLAG_VIEW_UNKNOWN = "view_unknown"
 FLAG_VIEW_OUT_OF_SCOPE = "view_outside_validated_scope"
 
-_DIS_PRESETS = {
-    "ultrafast": cv2.DISOPTICAL_FLOW_PRESET_ULTRAFAST,
-    "fast": cv2.DISOPTICAL_FLOW_PRESET_FAST,
-    "medium": cv2.DISOPTICAL_FLOW_PRESET_MEDIUM,
-}
-
 
 @dataclass(frozen=True)
 class FlowCadenceConfig:
@@ -54,7 +48,6 @@ class FlowCadenceConfig:
     """
 
     person: PersonRegionConfig = field(default_factory=PersonRegionConfig)
-    dis_preset: DisPreset = "medium"
     window_margin_frac: float = 0.15
     leg_top_frac: float = 0.55
     trend_degree: int = 2
@@ -68,8 +61,6 @@ class FlowCadenceConfig:
     min_signal_periodicity: float = 0.10
 
     def __post_init__(self) -> None:
-        if self.dis_preset not in _DIS_PRESETS:
-            raise ValueError(f"unknown dis_preset: {self.dis_preset}")
         require_open_fraction(
             self,
             "window_margin_frac",
@@ -110,6 +101,7 @@ class FlowCadence:
     n_expected_frames: int | None = None
     n_decoded_frames: int = 0
     n_person_frames: int | None = None
+    person_height_px: float | None = None
     n_flow_pairs: int | None = None
     duration_s: float | None = None
     fps_effective: float | None = None
@@ -141,6 +133,26 @@ class _CadenceFit:
         return (self.stride_periodicity + self.step_periodicity) / 2.0
 
 
+LEG_TOP_FRACS = (0.55, 0.45, 0.65)
+MIN_PERIODICITIES = (0.25, 0.15, 0.35)
+# 每個訊號各自的下限不另外調整，固定為平均下限的四成。
+_SIGNAL_SHARE = 0.4
+
+
+def settings_grid() -> dict[str, FlowCadenceConfig]:
+    """選參數時的候選；第一組是預設值，同分時優先。"""
+
+    return {
+        f"leg{leg:.2f}-per{periodicity:.2f}": FlowCadenceConfig(
+            leg_top_frac=leg,
+            min_periodicity=periodicity,
+            min_signal_periodicity=round(_SIGNAL_SHARE * periodicity, 3),
+        )
+        for leg in LEG_TOP_FRACS
+        for periodicity in MIN_PERIODICITIES
+    }
+
+
 def rejected_decode(error: VideoDecodeError, view: str) -> FlowCadence:
     """把解碼階段的拒絕轉成同一種結果格式。"""
 
@@ -155,18 +167,48 @@ def rejected_decode(error: VideoDecodeError, view: str) -> FlowCadence:
     )
 
 
-def measure_flow_cadence(
-    video: DecodedVideo, config: FlowCadenceConfig, *, view: str = "unknown"
+def measure_flow_cadences(
+    video: DecodedVideo,
+    configs: Sequence[FlowCadenceConfig],
+    method: FlowMethod,
+    *,
+    view: str = "unknown",
+) -> tuple[FlowCadence, ...]:
+    """同一段影片的多組參數，各得一筆結果；光流最花時間，只計算一次。
+
+    各組參數的找人方式與光流範圍必須相同。
+    """
+
+    shared = {(one.person, one.window_margin_frac) for one in configs}
+    if len(shared) != 1:
+        raise ValueError("configs must share the person and window settings")
+    regions = find_moving_person(video.frames, configs[0].person)
+    usable = [
+        regions is not None and regions.n_found >= one.min_person_frac * video.n_frames
+        for one in configs
+    ]
+    motions = (
+        _leg_motions(video, regions, configs, method)
+        if regions is not None and any(usable)
+        else (None,) * len(configs)
+    )
+    return tuple(
+        _measure(video, regions, motion if ok else None, one, view)
+        for one, motion, ok in zip(configs, motions, usable, strict=True)
+    )
+
+
+def _measure(
+    video: DecodedVideo,
+    regions: PersonRegions | None,
+    motion: _LegMotion | None,
+    config: FlowCadenceConfig,
+    view: str,
 ) -> FlowCadence:
-    regions = find_moving_person(video.frames, config.person)
-    motion = None
     fit = None
-    if regions is None or regions.n_found < config.min_person_frac * video.n_frames:
-        reason = REASON_NO_MOVING_PERSON
-    else:
-        motion = _leg_motion(video, regions, config)
-        fit = _best_cadence(motion, config) if motion.time_s.size > config.trend_degree else None
-        reason = _rejection_reason(fit, config)
+    if motion is not None and motion.time_s.size > config.trend_degree:
+        fit = _best_cadence(motion, config)
+    reason = _rejection_reason(fit, config)
     return FlowCadence(
         status="ok" if reason is None else "rejected",
         cadence_steps_min=fit.cadence_steps_min if fit and reason is None else None,
@@ -177,6 +219,9 @@ def measure_flow_cadence(
         n_expected_frames=video.n_expected_frames,
         n_decoded_frames=video.n_frames,
         n_person_frames=0 if regions is None else regions.n_found,
+        person_height_px=(
+            None if regions is None else float(np.median(regions.height_px[regions.found]))
+        ),
         n_flow_pairs=0 if motion is None else int(motion.time_s.size),
         duration_s=video.duration_s,
         fps_effective=video.fps_effective,
@@ -198,41 +243,41 @@ def _rejection_reason(fit: _CadenceFit | None, config: FlowCadenceConfig) -> str
     return None
 
 
-def _leg_motion(
-    video: DecodedVideo, regions: PersonRegions, config: FlowCadenceConfig
-) -> _LegMotion:
-    flow_method = cv2.DISOpticalFlow_create(_DIS_PRESETS[config.dis_preset])
+def _leg_motions(
+    video: DecodedVideo,
+    regions: PersonRegions,
+    configs: Sequence[FlowCadenceConfig],
+    method: FlowMethod,
+) -> tuple[_LegMotion, ...]:
     columns = np.arange(video.frames.shape[2])
-    samples: list[tuple[float, float, float]] = []
+    samples: list[list[tuple[float, float, float]]] = [[] for _ in configs]
     for index in range(video.n_frames - 1):
         if not (regions.found[index] and regions.found[index + 1]):
             continue
         height = regions.height_px[index]
         window = _person_window(
-            regions.masks[index], margin_px=int(config.window_margin_frac * height)
+            regions.masks[index], margin_px=int(configs[0].window_margin_frac * height)
         )
-        first, second = (np.ascontiguousarray(video.frames[i][window]) for i in (index, index + 1))
-        flow = flow_method.calc(first, second, None)
-        legs = regions.masks[index][window].copy()
-        leg_top = regions.top_px[index] + config.leg_top_frac * height
-        legs[: max(0, int(leg_top) - window[0].start)] = False
-        on_left = columns[window[1]] < regions.centre_x_px[index]
-        left, right = legs & on_left, legs & ~on_left
-        if not left.any() or not right.any():
-            continue
         dt = video.time_s[index + 1] - video.time_s[index]
-        speed = flow / (height * dt)
-        vertical = speed[..., 1]
-        relative = speed[legs] - speed[legs].mean(axis=0)
-        samples.append(
-            (
-                float(video.time_s[index] + dt / 2.0),
-                float(vertical[left].mean() - vertical[right].mean()),
-                float(np.linalg.norm(relative, axis=1).mean()),
+        speed = method.between(video, index, window) / (height * dt)
+        on_left = columns[window[1]] < regions.centre_x_px[index]
+        for config, own in zip(configs, samples, strict=True):
+            legs = regions.masks[index][window].copy()
+            leg_top = regions.top_px[index] + config.leg_top_frac * height
+            legs[: max(0, int(leg_top) - window[0].start)] = False
+            left, right = legs & on_left, legs & ~on_left
+            if not left.any() or not right.any():
+                continue
+            vertical = speed[..., 1]
+            relative = speed[legs] - speed[legs].mean(axis=0)
+            own.append(
+                (
+                    float(video.time_s[index] + dt / 2.0),
+                    float(vertical[left].mean() - vertical[right].mean()),
+                    float(np.linalg.norm(relative, axis=1).mean()),
+                )
             )
-        )
-    time_s, alternating, activity = np.asarray(samples, dtype=float).reshape(-1, 3).T
-    return _LegMotion(time_s=time_s, alternating=alternating, activity=activity)
+    return tuple(_LegMotion(*np.asarray(own, dtype=float).reshape(-1, 3).T) for own in samples)
 
 
 def _person_window(mask: np.ndarray, *, margin_px: int) -> tuple[slice, slice]:

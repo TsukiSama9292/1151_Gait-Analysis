@@ -7,12 +7,8 @@ RTMPose 與 ViTPose 共用同一個人物偵測器，差別只在姿態模型；
 
 from __future__ import annotations
 
-import http.client
 import json
-import os
 import subprocess
-import urllib.request
-import zipfile
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
@@ -25,6 +21,7 @@ from .errors import StageError
 from .manifest import package_versions, sha256_file
 from .video import read_frames
 from .video_poses import COCO_KEYPOINTS, HALPE26_KEYPOINTS, VideoPoses
+from .weights_files import WeightsFile, fetch_weights
 
 _MMPOSE = "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk"
 _VITPOSE = (
@@ -315,36 +312,8 @@ class PoseRunner:
 
 
 def verified_weights(weights: ModelWeights, directory: Path) -> Path:
-    suffix = ".pt" if _SOURCES[weights.name].endswith(".pt") else ".onnx"
-    path = directory / f"{weights.name}{suffix}"
-    if not path.is_file():
-        directory.mkdir(parents=True, exist_ok=True)
-        _download(weights, path)
-    elif sha256_file(path) != weights.sha256:
-        raise StageError("pose", f"{path.name} does not match the recorded sha256; delete it")
-    return path
-
-
-def _download(weights: ModelWeights, target: Path) -> None:
-    """下載並核對；不符合時不留下檔案，下次可以重新下載。"""
-
-    source = _SOURCES[weights.name]
-    fetched = target.with_name(f"{target.name}.download")
-    partial = target.with_name(f"{target.name}.partial")
-    try:
-        with urllib.request.urlopen(source, timeout=60) as response:
-            fetched.write_bytes(response.read())
-        if source.endswith(".zip"):
-            with zipfile.ZipFile(fetched) as bundle:
-                member = next(m for m in bundle.namelist() if m.endswith(".onnx"))
-                partial.write_bytes(bundle.read(member))
-        else:
-            os.replace(fetched, partial)
-        if sha256_file(partial) != weights.sha256:
-            raise StageError("pose", f"downloaded {target.name} does not match its sha256")
-        os.replace(partial, target)
-    except (OSError, http.client.HTTPException, StopIteration, zipfile.BadZipFile) as exc:
-        raise StageError("pose", f"cannot download {weights.name}: {exc}") from exc
-    finally:
-        fetched.unlink(missing_ok=True)
-        partial.unlink(missing_ok=True)
+    url = _SOURCES[weights.name]
+    suffix = ".pt" if url.endswith(".pt") else ".onnx"
+    return fetch_weights(
+        WeightsFile(f"{weights.name}{suffix}", url, weights.sha256), directory, stage="pose"
+    )

@@ -6,15 +6,19 @@
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
+from .participant_stats import MeanInterval, mean_interval
 from .walker import ClipIdentity
 
 SEVERE_ERROR_STEPS_MIN = 20.0
+CLIP_GROUPS = ("front", "back", "top", "bottom")
 
 
 @dataclass(frozen=True)
@@ -53,9 +57,28 @@ class ErrorSummary:
     n_participants: int
     mae_steps_min: float | None
     participant_mae_steps_min: float | None
+    participant_mae_interval: MeanInterval | None
     median_signed_error_steps_min: float | None
     rejected: dict[str, int]
     flags: dict[str, int]
+
+
+def load_references(path: str | Path) -> dict[str, float]:
+    """期末報告所用走路的參考步頻（步/分）。"""
+
+    references: dict[str, float] = {}
+    for row in json.loads(Path(path).read_text(encoding="utf-8"))["predictions"]:
+        value = references.setdefault(row["clip_key"], row["reference_cadence_steps_min"])
+        if value != row["reference_cadence_steps_min"]:
+            raise ValueError(f"conflicting reference cadence for {row['clip_key']}")
+    return references
+
+
+def clip_groups(clip_key: str) -> tuple[str, str]:
+    """（相機位置, 走路方向），分組報告用。"""
+
+    clip = ClipIdentity.from_key(clip_key)
+    return clip.camera_position, clip.walking_direction
 
 
 def summarize_errors(
@@ -68,6 +91,7 @@ def summarize_errors(
     by_person: dict[str, list[float]] = {}
     for estimate, error in zip(measured, signed, strict=True):
         by_person.setdefault(estimate.participant_id, []).append(abs(float(error)))
+    person_mae = [float(np.mean(errors)) for errors in by_person.values()]
     n_severe = int((np.abs(signed) > SEVERE_ERROR_STEPS_MIN).sum())
     return ErrorSummary(
         n_clips=len(estimates),
@@ -76,9 +100,8 @@ def summarize_errors(
         n_severe_or_rejected=n_severe + len(estimates) - len(measured),
         n_participants=len(by_person),
         mae_steps_min=float(np.abs(signed).mean()) if measured else None,
-        participant_mae_steps_min=(
-            float(np.mean([np.mean(errors) for errors in by_person.values()])) if measured else None
-        ),
+        participant_mae_steps_min=float(np.mean(person_mae)) if measured else None,
+        participant_mae_interval=mean_interval(person_mae) if measured else None,
         median_signed_error_steps_min=float(np.median(signed)) if measured else None,
         rejected=dict(sorted(Counter(e.reason for e in estimates if e.reason).items())),
         flags=dict(sorted(Counter(flag for e in measured for flag in e.flags).items())),

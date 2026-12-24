@@ -17,7 +17,6 @@ from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
-from gait_analysis.capture_clock import RealTimeMap
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.pose_cadence import (
@@ -30,7 +29,6 @@ from gait_analysis.pose_cadence import (
     rejected,
 )
 from gait_analysis.video_poses import VideoPoses, load_video_poses
-from gait_analysis.walker import ClipIdentity
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -108,13 +106,7 @@ def _results(
         return (rejected(PRIMARY_SIGNAL, StageError("track", REASON_NOT_ALIGNED)),)
     if isinstance(poses, StageError):
         return (rejected(PRIMARY_SIGNAL, poses),)
-    span = ClipSpan(
-        ClipIdentity.from_key(clip["clip_key"]),
-        clip["start_s"],
-        clip["end_s"],
-        RealTimeMap(**clip["clock"]),
-    )
-    return measure_clip(poses, span, config)
+    return measure_clip(poses, ClipSpan.from_alignment(clip), config)
 
 
 def _row(clip: dict, result: PoseCadence) -> dict[str, object]:

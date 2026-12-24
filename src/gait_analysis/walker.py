@@ -6,8 +6,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -80,6 +82,27 @@ class ClipIdentity:
     def key(self) -> str:
         return clip_key(
             self.participant_id, self.camera_position, self.walking_direction, self.trial_index
+        )
+
+
+@dataclass(frozen=True)
+class ClipSpan:
+    """影片中的一趟走路；起訖是影片時間，用 ``clock`` 換成真實秒數。"""
+
+    clip: ClipIdentity
+    start_s: float
+    end_s: float
+    clock: RealTimeMap
+
+    @classmethod
+    def from_alignment(cls, row: Mapping[str, Any]) -> ClipSpan:
+        """``row`` 是對時結果中已對上的一趟。"""
+
+        return cls(
+            ClipIdentity.from_key(row["clip_key"]),
+            row["start_s"],
+            row["end_s"],
+            RealTimeMap(**row["clock"]),
         )
 
 

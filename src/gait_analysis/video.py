@@ -14,7 +14,9 @@ import av
 import cv2
 import numpy as np
 
+from .capture_clock import RealTimeMap
 from .config_checks import require_positive
+from .degradation import WORKING_HEIGHT_PX
 from .errors import StageError
 
 PixelFormat = Literal["bgr24", "gray"]
@@ -27,16 +29,21 @@ _WRITE_TIME_BASE = Fraction(1, 90_000)
 class VideoDecodeConfig:
     """解碼設定。
 
-    ``analysis_height_px`` 是分析用的影格高度；較大的影格會等比例縮小，較小的
-    影格維持原尺寸，不放大。
+    影格先縮到 ``working_height_px``（所有模型、劣化與修復共用的尺寸），再縮到
+    ``analysis_height_px``，這樣原始影片和劣化影片經過相同的縮放。較小的影格維持原尺寸，
+    不放大。``keep_colour`` 會另外保留彩色影格（BGR）。
     """
 
+    working_height_px: int = WORKING_HEIGHT_PX
     analysis_height_px: int = 640
     min_fps: float = 10.0
     min_duration_s: float = 3.0
+    keep_colour: bool = False
 
     def __post_init__(self) -> None:
-        require_positive(self, "analysis_height_px", "min_fps", "min_duration_s")
+        require_positive(
+            self, "working_height_px", "analysis_height_px", "min_fps", "min_duration_s"
+        )
 
 
 class VideoDecodeError(StageError):
@@ -61,7 +68,8 @@ class DecodedVideo:
     """依顯示方向轉正的灰階影格。
 
     ``time_s`` 從第一格起算，來自影片的顯示時間戳記，不假設間隔固定。
-    ``n_expected_frames`` 是容器宣告的影格數；容器沒有宣告時為 None。
+    ``n_expected_frames`` 是容器宣告的影格數；只讀一段時，是該段的封包數；
+    沒有宣告時為 None。
     """
 
     source_path: Path
@@ -70,6 +78,7 @@ class DecodedVideo:
     source_width_px: int
     source_height_px: int
     n_expected_frames: int | None
+    colour: np.ndarray | None = None
 
     @property
     def n_frames(self) -> int:
@@ -187,19 +196,48 @@ def write_lossless_video(path: str | Path, frames: Iterable[tuple[float, np.ndar
         container.mux(stream.encode())
 
 
-def decode_video(path: str | Path, config: VideoDecodeConfig) -> DecodedVideo:
-    """讀取整段影片的灰階影格；無法使用時丟出 ``VideoDecodeError``。"""
+def decode_video(
+    path: str | Path,
+    config: VideoDecodeConfig,
+    *,
+    start_s: float = 0.0,
+    end_s: float | None = None,
+    clock: RealTimeMap | None = None,
+) -> DecodedVideo:
+    """讀取影片的灰階影格；無法使用時丟出 ``VideoDecodeError``。
+
+    ``start_s``、``end_s`` 是影片時間，兩端的影格都包含。有 ``clock`` 時，影格時間換成
+    真實秒數，長度與影格率的檢查也以真實秒數為準。
+    """
 
     source = Path(path)
-    expected = declared_frame_count(source)
+    stop_s = None if end_s is None else end_s + 10 * _TIME_TOLERANCE_S
+    whole = start_s == 0.0 and end_s is None
+    expected = declared_frame_count(source) if whole else _packets_in_range(source, start_s, stop_s)
     try:
-        frames = list(read_frames(source, pixel_format="gray", height_px=config.analysis_height_px))
+        frames = list(
+            read_frames(
+                source,
+                pixel_format="bgr24" if config.keep_colour else "gray",
+                height_px=config.working_height_px,
+                start_s=start_s,
+                end_s=stop_s,
+            )
+        )
         if len(frames) < 2:
             raise VideoDecodeError("too_few_frames", source.name, len(frames))
+        images = np.stack([_fit_height(f.image, config.analysis_height_px) for f in frames])
+        time_s = np.array([frame.source_time_s for frame in frames])
+        time_s = time_s if clock is None else clock.to_real(time_s)
         video = DecodedVideo(
             source_path=source,
-            frames=np.stack([frame.image for frame in frames]),
-            time_s=np.array([frame.time_s for frame in frames]),
+            frames=(
+                np.stack([cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) for image in images])
+                if config.keep_colour
+                else images
+            ),
+            colour=images if config.keep_colour else None,
+            time_s=time_s - time_s[0],
             source_width_px=frames[0].source_size_px[0],
             source_height_px=frames[0].source_size_px[1],
             n_expected_frames=expected,
@@ -230,6 +268,24 @@ def declared_frame_count(path: str | Path) -> int | None:
             return int(container.streams.video[0].frames) or None
     except (av.FFmpegError, IndexError, OSError):
         return None
+
+
+def _packets_in_range(path: Path, start_s: float, stop_s: float | None) -> int | None:
+    """時間範圍內的影格封包數，不解碼；讀不到時為 None。"""
+
+    try:
+        with av.open(str(path)) as container:
+            stream = container.streams.video[0]
+            times = [
+                float(p.pts * p.time_base) for p in container.demux(stream) if p.pts is not None
+            ]
+    except (av.FFmpegError, IndexError, OSError):
+        return None
+    if not times:
+        return None
+    first = min(times)
+    stop_s = math.inf if stop_s is None else stop_s
+    return sum(start_s - _TIME_TOLERANCE_S <= t - first < stop_s - _TIME_TOLERANCE_S for t in times)
 
 
 def _upright(frame: av.VideoFrame, pixel_format: PixelFormat) -> np.ndarray:

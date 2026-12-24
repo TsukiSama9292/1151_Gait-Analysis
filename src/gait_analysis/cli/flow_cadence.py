@@ -37,21 +37,26 @@ def main(argv: list[str] | None = None) -> int:
     try:
         from gait_analysis.flow_cadence import (
             FlowCadenceConfig,
-            measure_flow_cadence,
+            measure_flow_cadences,
             rejected_decode,
         )
+        from gait_analysis.flow_methods import DisFlow
         from gait_analysis.video import VideoDecodeConfig, VideoDecodeError, decode_video
     except ModuleNotFoundError as exc:
         parser.error(f"缺少影像套件 {exc.name}；請先執行 uv sync --group vision")
 
     if not args.video.is_file():
         parser.error(f"找不到影片：{args.video}")
-    decode_config, flow_config = VideoDecodeConfig(), FlowCadenceConfig()
+    decode_config, flow_config, method = VideoDecodeConfig(), FlowCadenceConfig(), DisFlow()
     manifest_path = args.out.with_suffix(".manifest.json")
     if args.video.resolve() in (args.out.resolve(), manifest_path.resolve()):
         parser.error("輸出位置和來源影片相同；原始影片不得覆寫")
     manifest = new_run_manifest(
-        config={"decode": asdict(decode_config), "flow": asdict(flow_config)},
+        config={
+            "decode": asdict(decode_config),
+            "flow": asdict(flow_config),
+            "method": {"name": method.name, **method.settings},
+        },
         input_paths=[args.video],
         seed=0,
         repo_root=args.repo_root,
@@ -62,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         video = decode_video(args.video, decode_config)
-        result = measure_flow_cadence(video, flow_config, view=args.view)
+        (result,) = measure_flow_cadences(video, (flow_config,), method, view=args.view)
     except VideoDecodeError as exc:
         result = rejected_decode(exc, args.view)
 

@@ -88,17 +88,27 @@ def fit_frame_intervals(
     不會跟著雜訊切換。先以固定速率求出平均差距，再允許切換。片段放不進影片時為 None。
     """
 
-    constant = [
-        _best_path(mismatch, grid_s, first_frames, (rate_hz, rate_hz), np.inf)
-        for rate_hz in rates_hz
-    ]
-    costs = [cost for cost, _ in constant if np.isfinite(cost)]
-    if not costs:
+    lowest = min(_constant_cost(mismatch, grid_s, first_frames, rate) for rate in rates_hz)
+    if not np.isfinite(lowest):
         return None
     duration_s = (mismatch.shape[1] - 1) * grid_s
-    penalty = change_penalty_s * min(costs) / duration_s
-    _, intervals = _best_path(mismatch, grid_s, first_frames, rates_hz, penalty)
-    return intervals
+    penalty = change_penalty_s * lowest / duration_s
+    return _best_path(mismatch, grid_s, first_frames, rates_hz, penalty)
+
+
+def _constant_cost(
+    mismatch: np.ndarray, grid_s: float, first_frames: Sequence[int], rate_hz: float
+) -> float:
+    """整段都用同一種速率時的最小代價；放不進影片時為無限大。"""
+
+    n_frames, n_grid = mismatch.shape
+    time_s = np.arange(0.0, (n_grid - 1) * grid_s + 1e-9, 1.0 / rate_hz)
+    columns = np.round(time_s / grid_s).astype(int)
+    starts = np.array([first for first in first_frames if first + time_s.size <= n_frames])
+    if starts.size == 0:
+        return np.inf
+    frames = starts[:, None] + np.arange(time_s.size)
+    return float(mismatch[frames, columns].sum(axis=1).min() / rate_hz)
 
 
 def _best_path(
@@ -107,7 +117,7 @@ def _best_path(
     first_frames: Sequence[int],
     rates_hz: tuple[float, float],
     penalty: float,
-) -> tuple[float, FrameIntervals | None]:
+) -> FrameIntervals | None:
     """動態規劃。狀態是（起點, 已走過幾個第一種間隔, 目前的速率）。"""
 
     n_frames, n_grid = mismatch.shape
@@ -146,7 +156,7 @@ def _best_path(
         if finished[candidate] < best_cost:
             best_cost, best = float(finished[candidate]), (step, *map(int, candidate))
     if best is None:
-        return np.inf, None
+        return None
     step, start, count, rate = best
     rates = []
     for index in range(step, 0, -1):
@@ -154,6 +164,4 @@ def _best_path(
         switched_here = changed[index, start, count, rate]
         count -= rate == 0
         rate = 1 - rate if switched_here else rate
-    return best_cost, FrameIntervals(
-        int(start_frame[start]), float(start_s[start]), np.array(rates[::-1])
-    )
+    return FrameIntervals(int(start_frame[start]), float(start_s[start]), np.array(rates[::-1]))

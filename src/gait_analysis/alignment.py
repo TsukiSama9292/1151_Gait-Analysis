@@ -60,7 +60,8 @@ class AlignmentConfig:
     ``capture_rates_hz`` 是錄影時可能的影格率：不設限地擬合前三支影片，結果都落在
     24.25 或 30 附近。至少要有一種固定速率，誤差是最後結果的 ``min_capture_rate_margin``
     倍以上，否則表示這趟走路分辨不出速率。``rate_change_penalty_s`` 是切換一次速率的
-    代價，用來避免雜訊造成的假切換。
+    代價，用來避免雜訊造成的假切換。切換超過 ``max_rate_changes`` 次就拒絕，因為來回切換
+    可以拼湊出任何中間速率。
     """
 
     max_error_heights: float = 0.044
@@ -74,6 +75,7 @@ class AlignmentConfig:
     min_joints_per_frame: int = 4
     capture_rates_hz: tuple[float, float] = (24.25, 30.0)
     min_capture_rate_margin: float = 1.2
+    max_rate_changes: int = 1
     rate_change_penalty_s: float = 0.6
     clock_grid_s: float = 1.0 / 120.0
 
@@ -202,7 +204,10 @@ def _align_trial(
         if fitted is not None:
             clock, models = fitted, place(fitted)
             error = _mean_error(models)
-    margin = float(max(one[0] for one in constant) / error) if error > 0.0 else np.inf
+    # 有一種速率放不進影片時無從比較，視為分辨不出速率。
+    worst = max(one[0] for one in constant)
+    margin = float(worst / error) if np.isfinite(worst) and error > 0.0 else 0.0
+    n_rate_changes = len(clock.video_s) - 2
     spans = [
         (m.start_s, m.end_s)
         for m in models.values()
@@ -210,13 +215,13 @@ def _align_trial(
     ]
     checks = (
         (FLAG_MODELS_EXCLUDED, 0 < len(spans) < len(models)),
-        (FLAG_CAPTURE_RATE_CHANGED, len(clock.video_s) > 2),
+        (FLAG_CAPTURE_RATE_CHANGED, n_rate_changes > 0),
     )
     flags = tuple(name for name, raised in checks if raised)
     if not spans:
         reasons = sorted({m.reason for m in models.values() if m.reason})
         return ClipAlignment(False, reason="+".join(reasons), models=models)
-    if margin < config.min_capture_rate_margin:
+    if margin < config.min_capture_rate_margin or n_rate_changes > config.max_rate_changes:
         return ClipAlignment(False, reason=REASON_CAPTURE_RATE, flags=flags, models=models)
     start_s, end_s = max(start for start, _ in spans), min(end for _, end in spans)
     if end_s - start_s < config.min_shared_frac * min(end - start for start, end in spans):
@@ -226,7 +231,7 @@ def _align_trial(
         start_s=float(clock.to_video(start_s)),
         end_s=float(clock.to_video(end_s)),
         clock=clock,
-        capture_rate_margin=margin if np.isfinite(margin) else None,
+        capture_rate_margin=margin,
         flags=flags,
         models=models,
     )
@@ -247,8 +252,9 @@ def _fit_clock(
     clip = clips[anchor]
     skeletons = _visible_skeletons(clip)
     clip_s = skeletons.time_s - skeletons.time_s[0]
-    # 固定速率找到的起點最多可能差約一秒，前後都要留餘地。
-    reach = round(max(config.capture_rates_hz))
+    # 固定速率找到的起點可能偏掉；偏多少和走路長度成正比，最多是兩種速率的差距。
+    slow_hz, fast_hz = sorted(config.capture_rates_hz)
+    reach = round(fast_hz * (1.0 + (1.0 - slow_hz / fast_hz) * clip_s[-1]))
     start = int(np.searchsorted(clock.to_real(frame_time_s), placed[anchor].start_s))
     first = max(0, start - reach)
     last = min(len(people), start + int(clip_s[-1] * max(config.capture_rates_hz)) + 2 * reach)

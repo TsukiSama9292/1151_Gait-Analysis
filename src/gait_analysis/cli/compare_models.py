@@ -23,11 +23,14 @@ from gait_analysis.capture_clock import RealTimeMap
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.model_comparison import (
+    CLIP_GROUPS,
     SEVERE_ERROR_STEPS_MIN,
     ClipEstimate,
+    clip_groups,
     commonly_measured,
     compare_models,
     constant_guess,
+    load_references,
 )
 from gait_analysis.pose import load_pose_csv, slice_pose_sequence
 from gait_analysis.pose_cadence import (
@@ -54,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
 
-    references = _references(args.references)
+    references = load_references(args.references)
     alignment = _read(args.alignment)
     clips = {
         clip["clip_key"]: clip for clip in alignment["clips"] if clip["clip_key"] in references
@@ -138,15 +141,6 @@ def _read(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _references(path: Path) -> dict[str, float]:
-    references: dict[str, float] = {}
-    for row in _read(path)["predictions"]:
-        value = references.setdefault(row["clip_key"], row["reference_cadence_steps_min"])
-        if value != row["reference_cadence_steps_min"]:
-            raise ValueError(f"conflicting reference cadence for {row['clip_key']}")
-    return references
-
-
 def _csv_path(directory: Path, key: str, model: str) -> Path | None:
     clip = ClipIdentity.from_key(key)
     name = (
@@ -154,11 +148,6 @@ def _csv_path(directory: Path, key: str, model: str) -> Path | None:
         f"{clip.walking_direction}-{clip.trial_index}.csv"
     )
     return next(iter(sorted(directory.rglob(name))), None)
-
-
-def _groups(key: str) -> tuple[str, str]:
-    clip = ClipIdentity.from_key(key)
-    return clip.camera_position, clip.walking_direction
 
 
 def _legacy_estimate(
@@ -219,8 +208,8 @@ def _by_group(
     estimates: Sequence[ClipEstimate], references: dict[str, float], keys: set[str]
 ) -> dict[str, dict[str, dict]]:
     return {
-        group: _table(estimates, references, {key for key in keys if group in _groups(key)})
-        for group in ("front", "back", "top", "bottom")
+        group: _table(estimates, references, {key for key in keys if group in clip_groups(key)})
+        for group in CLIP_GROUPS
     }
 
 

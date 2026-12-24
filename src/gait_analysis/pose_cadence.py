@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .capture_clock import RealTimeMap
 from .errors import StageError
 from .events import ClipCadence, EventConfig, detect_gait_events, summarize_clip
 from .health_gait import FROZEN_EVENTS, FROZEN_PREPROCESS
 from .pose import PoseSequence
 from .preprocessing import PreprocessConfig, preprocess
 from .video_poses import VideoPoses
-from .walker import ClipIdentity, Walker, WalkerConfig, select_walker
+from .walker import ClipIdentity, ClipSpan, Walker, WalkerConfig, select_walker
 
 PRIMARY_SIGNAL = "ankle"
 # 主要結果只用腳踝；其餘足部關節點只在姿態模型有提供時另外列出。
@@ -35,16 +34,6 @@ class PoseCadenceConfig:
     preprocess: PreprocessConfig = FROZEN_PREPROCESS
     events: EventConfig = FROZEN_EVENTS
     max_low_confidence_frac: float = 0.2
-
-
-@dataclass(frozen=True)
-class ClipSpan:
-    """影片中的一趟走路；起訖是影片時間，用 ``clock`` 換成真實秒數。"""
-
-    clip: ClipIdentity
-    start_s: float
-    end_s: float
-    clock: RealTimeMap
 
 
 @dataclass(frozen=True)
