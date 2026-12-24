@@ -136,15 +136,7 @@ def measure_side_flow(
 ) -> SideFlowCadence:
     """``paths`` 是一段走路的光流圖，每格一張，依時間排列。"""
 
-    samples = []
-    for index, path in enumerate(paths):
-        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
-        if image is None:
-            raise StageError("health_gait", "flow_image_unreadable")
-        motion = _leg_motion(image, config)
-        if motion is not None:
-            samples.append((index / config.frame_rate_hz, *motion))
-    signals = np.array(samples).reshape(-1, 4)
+    signals = leg_signals(paths, config)
     cadence, reason, periodicity = _measure(signals, config)
     motion_only, _, _ = _measure(signals[:, _MOTION_COLUMNS], config)
     return SideFlowCadence(
@@ -154,9 +146,23 @@ def measure_side_flow(
         periodicity=periodicity,
         motion_only_steps_min=motion_only,
         n_images=len(paths),
-        n_person_frames=len(samples),
+        n_person_frames=len(signals),
         flags=_flags(signals[:, 0], config),
     )
+
+
+def leg_signals(paths: Sequence[Path], config: SideFlowConfig = SideFlowConfig()) -> np.ndarray:
+    """每列是（秒, 前後速度的分散, 腿部寬度, 上下移動）；找不到完整的人的影格不列出。"""
+
+    samples = []
+    for index, path in enumerate(paths):
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        if image is None:
+            raise StageError("health_gait", "flow_image_unreadable")
+        motion = _leg_motion(image, config)
+        if motion is not None:
+            samples.append((index / config.frame_rate_hz, *motion))
+    return np.array(samples).reshape(-1, 4)
 
 
 def _flags(time_s: np.ndarray, config: SideFlowConfig) -> tuple[str, ...]:

@@ -15,7 +15,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from collections import Counter
@@ -44,6 +43,7 @@ from gait_analysis.health_gait_flow import (
 from gait_analysis.manifest import (
     display_path,
     git_dirty,
+    joint_sha256,
     new_run_manifest,
     package_versions,
     sha256_file,
@@ -222,7 +222,7 @@ def _measure_flow(folder: Path, config: SideFlowConfig) -> dict:
     )
     try:
         paths = flow_image_paths(folder)
-        row["flow_images_sha256"] = _joint_sha256(paths)
+        row["flow_images_sha256"] = joint_sha256(paths)
         flow = measure_side_flow(paths, config)
     except StageError as exc:
         return row | {"flow_reason": exc.reason}
@@ -263,16 +263,6 @@ def _measure_skeleton(path: Path, config: SideFlowConfig) -> dict:
     if frozen.status == "ok" and frozen.cadence_steps_min is not None:
         return row | {"frozen_skeleton_steps_min": frozen.cadence_steps_min}
     return row | {"frozen_skeleton_reason": frozen.detail or frozen.status}
-
-
-def _joint_sha256(paths: Sequence[Path]) -> str:
-    """一段影片有上百張圖，合成一個雜湊記錄輸入。"""
-
-    digest = hashlib.sha256()
-    for path in paths:
-        digest.update(path.name.encode())
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
 
 
 def _reference_sets(rows: Sequence[Mapping]) -> dict[str, dict[Unit, float]]:

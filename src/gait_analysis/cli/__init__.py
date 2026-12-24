@@ -104,6 +104,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.repair_labels",
         "用光流修正骨架的左右腳標反，比較修正前後的步頻誤差",
     ),
+    "compare-anomaly-networks": CommandInfo(
+        "gait_analysis.cli.compare_anomaly_networks",
+        "比較脈衝網路、一般網路與簡單門檻抓骨架步頻異常的能力",
+    ),
     "align-clips": CommandInfo(
         "gait_analysis.cli.align_clips",
         "找出資料集每趟走路在原始影片中的起點",

@@ -67,18 +67,21 @@ def write_walk(folder: Path, cadence_steps_min: float | None, *, seconds: float 
         cv2.imwrite(str(folder / f"{index:03d}.png"), cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR))
 
 
-def write_pose(path: Path, cadence_steps_min: float, *, seconds: float = 3.0) -> None:
+def write_pose(
+    path: Path, cadence_steps_min: float, *, seconds: float = 3.0, lift_px: float = 0.0
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     frames = []
     for index in range(int(seconds * FPS)):
         half = 18 * math.sin(math.pi * cadence_steps_min / 60 * index / FPS)
+        lift = lift_px * math.cos(math.pi * cadence_steps_min / 60 * index / FPS)
         x = 60 + index * 3
         frames.append(
             {
                 "frame": index,
                 "joints": {
-                    "l_ankle": {"x": x - half, "y": 195.0},
-                    "r_ankle": {"x": x + half, "y": 195.0},
+                    "l_ankle": {"x": x - half, "y": 195.0 - lift},
+                    "r_ankle": {"x": x + half, "y": 195.0 + lift},
                 },
             }
         )
