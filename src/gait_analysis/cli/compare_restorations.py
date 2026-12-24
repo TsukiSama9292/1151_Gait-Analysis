@@ -5,7 +5,7 @@
 
 Usage:
     uv run gait compare-restorations --runs data/derived/treated*/*/treated.json \
-        --references results/reliability.json --out results/restoration_comparison.json
+        --references results/reliability.json --out data/derived/runs/restoration_comparison.json
 """
 
 from __future__ import annotations

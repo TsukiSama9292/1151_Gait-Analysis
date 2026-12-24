@@ -2,7 +2,7 @@
 
 Usage:
     uv run gait degradation-gate --runs data/derived/treated/*/treated.json \
-        --references results/reliability.json --out results/degradation_gate.json
+        --references results/reliability.json --out data/derived/runs/degradation_gate.json
 """
 
 from __future__ import annotations

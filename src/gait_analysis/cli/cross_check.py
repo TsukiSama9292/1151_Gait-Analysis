@@ -7,7 +7,7 @@
 
 Usage:
     uv run gait cross-check --runs data/derived/treated/*/treated.json \
-        --references results/reliability.json --out results/cross_check.json
+        --references results/reliability.json --out data/derived/runs/cross_check.json
 """
 
 from __future__ import annotations

@@ -1,0 +1,82 @@
+{
+  "run_id": "20261224T164135151493Z-cfdff90a-0e5035",
+  "created_at_utc": "2026-12-24T16:41:35.151493+00:00",
+  "finished_at_utc": "2026-12-24T16:41:36.918449+00:00",
+  "git_commit": "e9ff494754ccdf5f7355eacf55a5fc49691d871f",
+  "git_dirty": false,
+  "uv_lock_sha256": "1daf62c90e7516f3408de2770054f1deeb46e398be0a8935166058a7e3468d6d",
+  "config": {
+    "cadence": {
+      "walker": {
+        "step_slack_torsos": 0.4,
+        "max_speed_torsos_s": 1.5,
+        "max_gap_s": 2.0,
+        "min_present_frac": 0.6,
+        "min_travel_torsos": 0.6,
+        "ambiguous_ratio": 0.5,
+        "close_torsos": 0.8
+      },
+      "preprocess": {
+        "target_hz": 30.0,
+        "band_low_hz": 0.5,
+        "band_high_hz": 4.0,
+        "filter_order": 2,
+        "low_confidence_threshold": 0.3,
+        "min_source_hz": 10.0,
+        "edge_fill_policy": "nearest",
+        "resample_to_target": true
+      },
+      "events": {
+        "peak_min_separation_s": 0.5,
+        "peak_prominence_sd": 0.3,
+        "min_events_per_side": 3,
+        "min_stride_intervals": 4,
+        "stride_min_s": 0.5,
+        "stride_max_s": 2.5,
+        "acf_min_lag_s": 0.4,
+        "acf_max_lag_s": 2.0,
+        "acf_min_peak": 0.2
+      },
+      "max_low_confidence_frac": 0.2
+    },
+    "severe_error_steps_min": 20.0
+  },
+  "config_sha256": "cfdff90ac768aebe4344f658b657f7864d42045b06f6744f46a7ab41c168bf43",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": {
+    "withheld_rows": 300,
+    "sha256": "ad3a84204b8cd816b55e48ae6e964bb507c666a59b5d922e199f76b0d58abf42"
+  },
+  "outputs": [
+    {
+      "path": "results/model_comparison.json",
+      "sha256": "9a7aa09b226fe690d941d87a06f75a3e4634942207677a897af97d0e9fec7d83",
+      "bytes": 269502
+    }
+  ],
+  "notes": {
+    "stage": "compare_models",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "results/model_comparison.json",
+      "results/model_comparison.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "45304faa213d523c4951da75d9940d33fbdf4eb8613bf722a98f24d7ac5a5ec7"
+}

@@ -6,8 +6,9 @@
 
 Usage:
     uv run gait treated-clips --condition noise-severe \
-        --alignment results/clip_alignment.json --videos-dir data/derived/toaga_videos \
-        --clean-poses-dir data/derived/poses/rtmpose --flow-choice results/flow_validation.json \
+        --alignment data/derived/runs/clip_alignment.json --videos-dir data/derived/toaga_videos \
+        --clean-poses-dir data/derived/poses/rtmpose \
+        --flow-choice data/derived/runs/flow_validation.json \
         --out-dir data/derived/treated/noise-severe
 """
 

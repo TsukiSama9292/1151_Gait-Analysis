@@ -298,10 +298,10 @@ def _best_cadence(motion: _LegMotion, config: FlowCadenceConfig) -> _CadenceFit:
         config.cadence_resolution_steps_min,
     )
     step_rad_s = 2.0 * np.pi * cadences / 60.0
-    stride = _explained_fraction(
+    stride = explained_fraction(
         motion.time_s, motion.alternating, step_rad_s / 2.0, config.trend_degree
     )
-    step = _explained_fraction(motion.time_s, motion.activity, step_rad_s, config.trend_degree)
+    step = explained_fraction(motion.time_s, motion.activity, step_rad_s, config.trend_degree)
     best = int(np.argmax(stride + step))
     return _CadenceFit(
         cadence_steps_min=float(cadences[best]),
@@ -311,7 +311,7 @@ def _best_cadence(motion: _LegMotion, config: FlowCadenceConfig) -> _CadenceFit:
     )
 
 
-def _explained_fraction(
+def explained_fraction(
     time_s: np.ndarray, values: np.ndarray, angular_rad_s: np.ndarray, trend_degree: int
 ) -> np.ndarray:
     """各頻率可解釋的變異比例；直接用實際時間，不需要重新取樣。"""

@@ -4,8 +4,9 @@
 參與者選一次，凍結給後續使用。
 
 Usage:
-    uv run gait flow-validate --flow results/flow_clips_dis.json results/flow_clips_raft.json \
-        --references results/reliability.json --out results/flow_validation.json
+    uv run gait flow-validate \
+        --flow data/derived/runs/flow_clips_dis.json data/derived/runs/flow_clips_raft.json \
+        --references results/reliability.json --out data/derived/runs/flow_validation.json
 """
 
 from __future__ import annotations

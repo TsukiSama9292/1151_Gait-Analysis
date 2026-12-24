@@ -4,10 +4,10 @@
 期末報告的那些走路。正面、背面與上下相機分開列出，並附完全不看影片的對照。
 
 Usage:
-    uv run gait compare-models --alignment results/clip_alignment.json \
+    uv run gait compare-models --alignment data/derived/runs/clip_alignment.json \
         --pose-csv-dir data/external/toaga --references results/reliability.json \
-        --cadence results/pose_cadence_rtmpose.json results/pose_cadence_vitpose.json \
-        --out results/pose_model_comparison.json
+        --cadence data/derived/runs/cadence_rtmpose.json data/derived/runs/cadence_vitpose.json \
+        --out data/derived/runs/model_comparison.json
 """
 
 from __future__ import annotations

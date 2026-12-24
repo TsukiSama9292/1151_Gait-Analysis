@@ -84,6 +84,18 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.health_gait_appendix",
         "Health&Gait 單模型可攜帶性檢查附錄",
     ),
+    "health-gait-plan": CommandInfo(
+        "gait_analysis.cli.health_gait_plan",
+        "看到光流結果之前，固定 Health&Gait 的排除名單與分組",
+    ),
+    "health-gait-flow": CommandInfo(
+        "gait_analysis.cli.health_gait_flow",
+        "用 Health&Gait 的光流圖量步頻；沒看過的人只測一次",
+    ),
+    "publish-results": CommandInfo(
+        "gait_analysis.cli.publish_results",
+        "移除參與者與逐段資料，產生可以公開的彙總結果",
+    ),
     "align-clips": CommandInfo(
         "gait_analysis.cli.align_clips",
         "找出資料集每趟走路在原始影片中的起點",

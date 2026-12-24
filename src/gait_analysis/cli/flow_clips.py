@@ -4,8 +4,8 @@
 計算一次，各組合共用。
 
 Usage:
-    uv run gait flow-clips --method dis --alignment results/clip_alignment.json \
-        --videos-dir data/derived/toaga_videos --out results/flow_clips_dis.json
+    uv run gait flow-clips --method dis --alignment data/derived/runs/clip_alignment.json \
+        --videos-dir data/derived/toaga_videos --out data/derived/runs/flow_clips_dis.json
 """
 
 from __future__ import annotations

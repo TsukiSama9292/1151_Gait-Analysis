@@ -6,7 +6,7 @@
 Usage:
     uv run gait align-clips --poses-dir data/derived/video_poses \
         --pose-csv-dir data/external/toaga --analysis-clips results/reliability.json \
-        --out results/clip_alignment.json
+        --out data/derived/runs/clip_alignment.json
 """
 
 from __future__ import annotations

@@ -5,7 +5,8 @@
 
 Usage:
     uv run gait pose-cadence --poses-dir data/derived/video_poses \
-        --alignment results/clip_alignment.json --out results/pose_cadence_rtmpose.json
+        --alignment data/derived/runs/clip_alignment.json \
+        --out data/derived/runs/pose_cadence_rtmpose.json
 """
 
 from __future__ import annotations

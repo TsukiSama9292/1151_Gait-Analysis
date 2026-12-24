@@ -67,5 +67,6 @@
       "results/flow_validation.manifest.json"
     ]
   },
-  "schema_version": 2
+  "schema_version": 2,
+  "full_result_sha256": "f791224a0de19984d0ac2b8048250f900c91ced909aae3cbfd6ec92d9300b066"
 }
