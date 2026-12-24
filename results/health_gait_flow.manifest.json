@@ -1,0 +1,114 @@
+{
+  "run_id": "20261224T170200007127Z-bd9eb407-7f056f",
+  "created_at_utc": "2026-12-24T17:02:00.007127+00:00",
+  "finished_at_utc": "2026-12-24T17:07:20.955535+00:00",
+  "git_commit": "02e3099ee7d80e7d9f96a5458d5e090a7dfe0721",
+  "git_dirty": false,
+  "uv_lock_sha256": "1daf62c90e7516f3408de2770054f1deeb46e398be0a8935166058a7e3468d6d",
+  "config": {
+    "people": "unseen",
+    "flow_method": "TVL1",
+    "side_flow": {
+      "frame_rate_hz": 30.0,
+      "min_moving_brightness": 40,
+      "closing_px": 9,
+      "min_person_height_px": 70,
+      "max_person_height_px": 230,
+      "edge_margin_px": 2,
+      "torso_top_frac": 0.15,
+      "torso_bottom_frac": 0.45,
+      "leg_top_frac": 0.6,
+      "min_torso_px": 30,
+      "min_leg_px": 20,
+      "min_person_frames": 30,
+      "trend_degree": 2,
+      "clip_tail_frac": 0.02,
+      "min_cadence_steps_min": 48.0,
+      "max_cadence_steps_min": 240.0,
+      "cadence_resolution_steps_min": 0.25,
+      "min_periodicity": 0.15
+    },
+    "frozen_skeleton": {
+      "preprocess": {
+        "target_hz": 30.0,
+        "band_low_hz": 0.5,
+        "band_high_hz": 4.0,
+        "filter_order": 2,
+        "low_confidence_threshold": 0.3,
+        "min_source_hz": 10.0,
+        "edge_fill_policy": "nearest",
+        "resample_to_target": true
+      },
+      "events": {
+        "peak_min_separation_s": 0.5,
+        "peak_prominence_sd": 0.3,
+        "min_events_per_side": 3,
+        "min_stride_intervals": 4,
+        "stride_min_s": 0.5,
+        "stride_max_s": 2.5,
+        "acf_min_lag_s": 0.4,
+        "acf_max_lag_s": 2.0,
+        "acf_min_peak": 0.2
+      },
+      "trim_missing_edges": true,
+      "clip_aggregation": "median",
+      "bootstrap_samples": 1000,
+      "bootstrap_seed": 20261201,
+      "source_hz": 30.0
+    },
+    "severe_error_steps_min": 20.0,
+    "sensitivity_mismatch_fracs": [
+      0.05,
+      0.15
+    ],
+    "short_walk_s": 2.0,
+    "plan_run_id": "20261224T170158660630Z-2ebbb4ad-a11cd8"
+  },
+  "config_sha256": "bd9eb4075deb13d06f9af7a1d0042363e9d4e8d9f2c54ac45969a1982833a8ca",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0",
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "inputs": [
+    {
+      "path": "external/health_gait_flow_plan.json",
+      "sha256": "0e44e4305fcb62754b95f4038fe3f0818f54d9bfaff310a5be40e7fe71b6481b",
+      "bytes": 154602
+    },
+    {
+      "path": "external/gait_parameters.csv",
+      "sha256": "ec2c70dc9db52a2e3af1a9a2b562612253f63d774e926743d799aff970c58e51",
+      "bytes": 28819
+    }
+  ],
+  "outputs": [
+    {
+      "path": "external/health_gait_flow.json",
+      "sha256": "ca1a5cba6e71b33bce1e75ec7365191b3f9e260c021c270f4996b37e4def44c6",
+      "bytes": 2055649
+    }
+  ],
+  "notes": {
+    "stage": "health_gait_flow",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "external/health_gait_flow.json",
+      "external/health_gait_flow.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "4b9c6c41c26287d94963dc8b3c1d5dc3fb930f6073cd333bc67b28e769fa59e1"
+}

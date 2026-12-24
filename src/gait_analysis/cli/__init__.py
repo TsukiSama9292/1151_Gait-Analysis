@@ -96,6 +96,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.publish_results",
         "移除參與者與逐段資料，產生可以公開的彙總結果",
     ),
+    "clinical-trends": CommandInfo(
+        "gait_analysis.cli.clinical_trends",
+        "看步頻特徵和臨床量表有沒有同方向的趨勢（探索）",
+    ),
     "align-clips": CommandInfo(
         "gait_analysis.cli.align_clips",
         "找出資料集每趟走路在原始影片中的起點",
