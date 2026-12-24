@@ -135,6 +135,7 @@
 38. 作為學生，我希望所有新交付物都另存新檔，以便保留已繳交的版本。
 39. 作為學生，我希望拿到分段編號的 Demo 旁白稿，以便自己配音。
 40. 作為讀者，我希望方法比較以 IEEE 發表過的研究為主，以便引用來源可信。
+41. 作為研究者，我希望所有參考文獻都收在 Zotero 的「Gait-Analysis」資料夾，以便在同一個地方查閱、閱讀與引用。
 
 ---
 
@@ -315,6 +316,12 @@ qm start 102   # 若顯示裝置忙碌，等幾秒再試
 - 以 IEEE 發表過的研究為主，包含 IEEE/CVF 共同出版的 CVPR、ICCV、WACV。arXiv 只在同一篇已由 IEEE 刊登時使用。
 - 資料集與工具引用原始出處，不受此限。
 - 優先閱讀並比較：DarkIR（CVPR 2025）、JFFRA（ICCV 2025 Workshop）、DenoisingGait（CVPR 2025）、Gait Recognition from Highly Compressed Videos（IEEE）、Connecting Image Denoising and High-Level Vision Tasks via Deep Learning（IEEE TIP 2020）。目前只看過搜尋摘要。
+- 所有參考文獻都放進使用者 Zotero 的「Gait-Analysis」資料夾，包含期末報告已引用的文獻，以及本研究新增的論文、資料集與工具。
+- 優先用 DOI 等識別碼加入，由 Zotero 帶入書目資料，再與出版社頁面核對；沒有識別碼的軟體或網頁才手動建立。
+- 同一篇只留一筆。已由 IEEE 刊登的論文使用 IEEE 版本，不另外加入 arXiv 版本。文獻庫已有的項目直接歸入資料夾，不重複建立。
+- 有合法公開全文時附上 PDF，並從 Zotero 讀取內文。拿不到全文的列成清單，由使用者決定是否自行補上。
+- 後續工單要引用新文獻時，先加入資料夾再引用。論文的參考文獻以資料夾內的書目資料為準。
+- 只新增或歸類「Gait-Analysis」的項目，不修改、不刪除 Zotero 其他資料夾的內容。PDF 不提交到 repo。
 
 ---
 
@@ -376,3 +383,4 @@ qm start 102   # 若顯示裝置忙碌，等幾秒再試
 | 日期 | 修改 | 原因 |
 |---|---|---|
 | 2026-12-24 | 建立規格 | 完成需求訪談 |
+| 2026-12-24 | D12 加入 Zotero 規則，新增使用者故事 41，並更新工單 02、20、23 | 使用者要求將所有參考文獻放進 Zotero 的「Gait-Analysis」資料夾 |
