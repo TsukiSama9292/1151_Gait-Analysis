@@ -88,6 +88,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.align_clips",
         "找出資料集每趟走路在原始影片中的起點",
     ),
+    "pose-cadence": CommandInfo(
+        "gait_analysis.cli.pose_cadence",
+        "用影片姿態檔算步頻，演算法與期末報告相同",
+    ),
     "video-poses": CommandInfo(
         "gait_analysis.cli.video_poses",
         "用 RTMPose 找出影片每格所有人的關節點",

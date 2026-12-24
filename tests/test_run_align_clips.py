@@ -12,6 +12,8 @@ import pytest
 from gait_analysis import cli
 from gait_analysis.video_poses import COCO_KEYPOINTS, VideoPoses, save_video_poses
 
+# 影片檔標示的速率、實際的錄影速率（每趟可能不同）、資料集骨架的速率。
+LABEL_HZ = 28.0
 FPS = 30.0
 VIDEO_S = 40.0
 
@@ -41,12 +43,20 @@ def video_walker(time_s: float) -> np.ndarray:
     return skeleton(time_s) if time_s < 20.0 else skeleton(time_s - 20.0, cadence_hz=0.75)
 
 
-def write_video_poses(directory: Path, *, hidden_s: tuple[float, float] = (0.0, 0.0)) -> Path:
-    """走路的人，加上一位一直站著的旁人；``hidden_s`` 期間找不到走路的人。"""
+def write_video_poses(
+    directory: Path,
+    *,
+    hidden_s: tuple[float, float] = (0.0, 0.0),
+    capture_hz: float = 30.0,
+) -> Path:
+    """走路的人，加上一位一直站著的旁人；``hidden_s`` 期間找不到走路的人。
+
+    影格依 ``capture_hz`` 錄下，檔案卻標示成 ``LABEL_HZ``，和資料集的影片一樣。
+    """
 
     directory.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(4)
-    times = np.arange(int(VIDEO_S * FPS)) / FPS
+    times = np.arange(int(VIDEO_S * capture_hz)) / capture_hz
     people, owner = [], []
     for index, t in enumerate(times):
         found = [BYSTANDER]
@@ -60,7 +70,7 @@ def write_video_poses(directory: Path, *, hidden_s: tuple[float, float] = (0.0, 
         VideoPoses(
             model="RTMPose",
             keypoint_names=COCO_KEYPOINTS,
-            frame_time_s=times,
+            frame_time_s=np.arange(times.size) / LABEL_HZ,
             frame_width_px=540,
             frame_height_px=960,
             source_height_px=1920,
@@ -122,9 +132,36 @@ def test_known_start_is_found_beside_a_standing_person(tmp_path: Path) -> None:
 
     assert clip["aligned"] is True
     assert clip["clip_key"] == "OAW01|top|front|1"
-    assert clip["start_s"] == pytest.approx(7.0, abs=1.5 / FPS)
-    assert clip["end_s"] == pytest.approx(16.5, abs=2.5 / FPS)
+    scale = clip["real_s_per_video_s"]
+    assert clip["start_s"] * scale == pytest.approx(7.0, abs=1.5 / FPS)
+    assert clip["end_s"] * scale == pytest.approx(16.5, abs=2.5 / FPS)
     assert clip["models"]["OpenPose"]["clock_error_frac"] < 0.02
+
+
+@pytest.mark.parametrize("capture_hz", [24.25, 30.0])
+def test_real_seconds_are_recovered_from_a_mislabelled_video(
+    tmp_path: Path, capture_hz: float
+) -> None:
+    write_video_poses(tmp_path / "poses", capture_hz=capture_hz)
+    write_clip(tmp_path / "csv", "OpenPose", from_video(7.0))
+
+    clip = align(tmp_path)
+
+    assert clip["aligned"] is True
+    assert clip["capture_rate_hz"] == capture_hz
+    assert clip["real_s_per_video_s"] == pytest.approx(LABEL_HZ / capture_hz)
+    # 影片檔中的起點：第 7 秒錄下的那一格，除以標示的速率。
+    assert clip["start_s"] == pytest.approx(7.0 * capture_hz / LABEL_HZ, abs=1.5 / FPS)
+
+
+def test_person_who_does_not_move_cannot_reveal_the_capture_rate(tmp_path: Path) -> None:
+    write_video_poses(tmp_path / "poses")
+    write_clip(tmp_path / "csv", "OpenPose", lambda t: BYSTANDER)
+
+    clip = align(tmp_path)
+
+    assert clip["aligned"] is False
+    assert clip["real_s_per_video_s"] is None
 
 
 def test_models_with_their_own_clocks_share_the_span_they_all_saw(tmp_path: Path) -> None:
@@ -137,8 +174,9 @@ def test_models_with_their_own_clocks_share_the_span_they_all_saw(tmp_path: Path
 
     assert clip["aligned"] is True
     assert clip["flags"] == []
-    assert clip["start_s"] == pytest.approx(6.5, abs=1.5 / FPS)
-    assert clip["end_s"] == pytest.approx(12.5, abs=2.5 / FPS)
+    scale = clip["real_s_per_video_s"]
+    assert clip["start_s"] * scale == pytest.approx(6.5, abs=1.5 / FPS)
+    assert clip["end_s"] * scale == pytest.approx(12.5, abs=2.5 / FPS)
     assert clip["models"]["Alphapose"]["start_s"] == pytest.approx(5.0, abs=1.5 / FPS)
 
 

@@ -18,21 +18,7 @@ from .config_checks import require_open_fraction, require_positive
 from .errors import StageError
 from .manifest import sha256_file
 from .video import read_frames
-from .video_poses import COCO_KEYPOINTS, VideoPoses
-
-# Halpe26 的前 17 點和 COCO 相同，後 9 點包含足部。
-HALPE26_KEYPOINTS = (
-    *COCO_KEYPOINTS,
-    "Head",
-    "Neck",
-    "Hip",
-    "LBigToe",
-    "RBigToe",
-    "LSmallToe",
-    "RSmallToe",
-    "LHeel",
-    "RHeel",
-)
+from .video_poses import HALPE26_KEYPOINTS, VideoPoses
 
 _BASE_URL = "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk"
 
@@ -60,13 +46,12 @@ class RtmPoseConfig:
     )
     frame_height_px: int = 960
     min_fps: float = 10.0
-    min_person_score: float = 0.7
-    max_box_overlap: float = 0.45
+    min_person_score: float = 0.3
     device: str = "cuda"
 
     def __post_init__(self) -> None:
         require_positive(self, "frame_height_px", "min_fps")
-        require_open_fraction(self, "min_person_score", "max_box_overlap")
+        require_open_fraction(self, "min_person_score")
 
 
 class OnnxModels:
@@ -82,8 +67,6 @@ class OnnxModels:
         self._detector = YOLOX(
             str(verified_weights(config.detector, weights_dir)),
             model_input_size=config.detector.input_size_px,
-            nms_thr=config.max_box_overlap,
-            score_thr=config.min_person_score,
             backend="onnxruntime",
             device=config.device,
         )
@@ -93,15 +76,21 @@ class OnnxModels:
             backend="onnxruntime",
             device=config.device,
         )
+        self._min_person_score = config.min_person_score
         for tool in (self._detector, self._pose):
             used = tool.session.get_providers()[0]
             if config.device == "cuda" and used != "CUDAExecutionProvider":
                 raise StageError("pose", f"GPU requested but the model runs on {used}")
 
     def detect(self, image: np.ndarray) -> np.ndarray:
-        """每個人的外框（左, 上, 右, 下）。"""
+        """每個人的外框（左, 上, 右, 下）。
 
-        return self._detector(image)
+        這份權重內建去除重疊外框，輸出已含分數；rtmlib 的分數門檻寫死，所以自己篩選。
+        """
+
+        tensor, ratio = self._detector.preprocess(image)
+        found = self._detector.inference(tensor)[0][0]
+        return found[found[:, 4] >= self._min_person_score, :4] / ratio
 
     def estimate(self, image: np.ndarray, boxes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         return self._pose(image, boxes)

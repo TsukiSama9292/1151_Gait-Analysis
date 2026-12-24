@@ -5,6 +5,10 @@
 
 每個舊模型的時間各自從它開始追蹤時起算，所以分開對時。它們拍的是同一趟走路，在影片
 中的區間必須大幅重疊；所有對上的模型都看得到的共同區間，就是新舊方法比較的同一段。
+
+影片檔的時鐘不可靠：錄影時的影格率會在 24.25 與 30 之間切換，重新編碼後卻套用固定的
+整數影格率，差距可達兩成。資料集骨架保留了真實時間，所以對時的同時也判斷每趟的錄影
+速率。
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ REASON_NOT_COVERED = "clip_not_covered_by_video"
 REASON_POOR_MATCH = "no_matching_position"
 REASON_AMBIGUOUS = "several_matching_positions"
 REASON_CLOCK = "clip_clock_differs_from_video"
+REASON_CAPTURE_RATE = "capture_rate_unclear"
 REASON_MODELS_DISAGREE = "models_disagree"
 REASON_SPAN_SHARED = "span_claimed_by_another_trial"
 
@@ -49,6 +54,9 @@ class AlignmentConfig:
 
     ``min_matched_frac`` 是貼合的影格比例下限；一格的距離不超過
     ``max_frame_error_heights`` 才算貼合，找不到人的影格不算。
+
+    ``capture_rates_hz`` 是錄影時可能的影格率：不設限地擬合前三支影片，結果都落在
+    24.25 或 30 附近。第二好的速率，誤差至少要是最好的 ``min_capture_rate_margin`` 倍。
     """
 
     max_error_heights: float = 0.044
@@ -60,6 +68,8 @@ class AlignmentConfig:
     min_shared_frac: float = 0.5
     frame_tolerance: float = 0.75
     min_joints_per_frame: int = 4
+    capture_rates_hz: tuple[float, ...] = (24.25, 30.0)
+    min_capture_rate_margin: float = 1.2
 
     def __post_init__(self) -> None:
         require_open_fraction(
@@ -72,13 +82,15 @@ class AlignmentConfig:
             "frame_tolerance",
         )
         require_positive(self, "separate_s", "min_joints_per_frame")
-        if self.min_runner_up_ratio <= 1.0:
-            raise ValueError("min_runner_up_ratio must be above 1")
+        if min(self.min_runner_up_ratio, self.min_capture_rate_margin) <= 1.0:
+            raise ValueError("min_runner_up_ratio and min_capture_rate_margin must be above 1")
+        if not self.capture_rates_hz or min(self.capture_rates_hz) <= 0.0:
+            raise ValueError("capture_rates_hz must list positive rates")
 
 
 @dataclass(frozen=True)
 class ModelAlignment:
-    """一個舊模型的最佳位置。片段時間加上 ``offset_s`` 就是影片時間。
+    """一個舊模型的最佳位置；時間都是真實秒數，從影片第一格起算。
 
     ``clock_error_frac`` 是片段時間和影片時間的快慢差距；0.01 表示差 1%。
     ``error_source_px`` 的單位是原始影片的像素，沒有換算成公尺。
@@ -99,12 +111,18 @@ class ModelAlignment:
 class ClipAlignment:
     """一趟走路的對時結果；沒對上時起訖為 None，並附原因。
 
-    起訖是所有對上的舊模型都看得到的共同區間，單位為影片時間（秒）。
+    起訖是所有對上的舊模型都看得到的共同區間，單位為影片檔的時間（秒）。影片重新編碼
+    時套用了固定影格率，和真實時間不同；影片時間乘上 ``real_s_per_video_s`` 才是真實
+    秒數，步頻必須用真實秒數計算。``capture_rate_margin`` 是第二好的錄影速率誤差除以
+    選定速率的誤差。
     """
 
     aligned: bool
     start_s: float | None = None
     end_s: float | None = None
+    capture_rate_hz: float | None = None
+    real_s_per_video_s: float | None = None
+    capture_rate_margin: float | None = None
     reason: str | None = None
     flags: tuple[str, ...] = ()
     models: Mapping[str, ModelAlignment] | None = None
@@ -149,10 +167,26 @@ def _align_trial(
     frame_time_s: np.ndarray,
     config: AlignmentConfig,
 ) -> ClipAlignment:
-    models = {
-        name: _align_model(clip, people, frame_time_s, config)
-        for name, clip in sorted(clips.items())
+    """依骨架位置選出錄影速率，再找出共同區間。
+
+    同一趟走路只有一種錄影速率，所以由所有舊模型的平均誤差決定。
+    """
+
+    video_rate_hz = (frame_time_s.size - 1) / (frame_time_s[-1] - frame_time_s[0])
+    by_rate = {
+        rate_hz: {
+            name: _align_model(clip, people, frame_time_s * video_rate_hz / rate_hz, config)
+            for name, clip in sorted(clips.items())
+        }
+        for rate_hz in config.capture_rates_hz
     }
+    errors = {rate_hz: _mean_error(models) for rate_hz, models in by_rate.items()}
+    ranked = sorted(errors, key=lambda rate_hz: errors[rate_hz])
+    capture_rate_hz, models = ranked[0], by_rate[ranked[0]]
+    real_s_per_video_s = float(video_rate_hz / capture_rate_hz)
+    margin = None
+    if len(ranked) > 1 and np.isfinite(errors[ranked[1]]) and errors[ranked[0]] > 0.0:
+        margin = errors[ranked[1]] / errors[ranked[0]]
     spans = [
         (m.start_s, m.end_s)
         for m in models.values()
@@ -162,10 +196,32 @@ def _align_trial(
     if not spans:
         reasons = sorted({m.reason for m in models.values() if m.reason})
         return ClipAlignment(False, reason="+".join(reasons), models=models)
+    if margin is not None and margin < config.min_capture_rate_margin:
+        return ClipAlignment(
+            False,
+            reason=REASON_CAPTURE_RATE,
+            capture_rate_margin=margin,
+            flags=flags,
+            models=models,
+        )
     start_s, end_s = max(start for start, _ in spans), min(end for _, end in spans)
     if end_s - start_s < config.min_shared_frac * min(end - start for start, end in spans):
         return ClipAlignment(False, reason=REASON_MODELS_DISAGREE, flags=flags, models=models)
-    return ClipAlignment(True, start_s, end_s, flags=flags, models=models)
+    return ClipAlignment(
+        True,
+        start_s / real_s_per_video_s,
+        end_s / real_s_per_video_s,
+        capture_rate_hz=capture_rate_hz,
+        real_s_per_video_s=real_s_per_video_s,
+        capture_rate_margin=margin,
+        flags=flags,
+        models=models,
+    )
+
+
+def _mean_error(models: Mapping[str, ModelAlignment]) -> float:
+    errors = [m.error_heights for m in models.values() if m.error_heights is not None]
+    return float(np.mean(errors)) if errors else np.inf
 
 
 @dataclass(frozen=True, eq=False)

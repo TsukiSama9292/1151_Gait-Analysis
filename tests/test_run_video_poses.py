@@ -15,7 +15,7 @@ from walking_video_fixtures import HEIGHT_PX, write_walking_video  # noqa: E402
 
 from gait_analysis import cli, rtmpose  # noqa: E402
 from gait_analysis.errors import StageError  # noqa: E402
-from gait_analysis.video_poses import load_video_poses  # noqa: E402
+from gait_analysis.video_poses import HALPE26_KEYPOINTS, load_video_poses  # noqa: E402
 
 
 class StandInModels:
@@ -30,7 +30,7 @@ class StandInModels:
         return np.array([[10.0, 10.0, 50.0, 100.0]])
 
     def estimate(self, image, boxes):
-        n = len(rtmpose.HALPE26_KEYPOINTS)
+        n = len(HALPE26_KEYPOINTS)
         return np.tile(np.arange(n)[:, None], (1, 1, 2)).astype(float), np.full((1, n), 0.9)
 
 

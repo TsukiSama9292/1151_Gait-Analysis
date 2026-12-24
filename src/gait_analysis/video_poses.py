@@ -38,6 +38,21 @@ COCO_KEYPOINTS = (
 )
 
 
+# Halpe26 的前 17 點和 COCO 相同，後 9 點包含足部。
+HALPE26_KEYPOINTS = (
+    *COCO_KEYPOINTS,
+    "Head",
+    "Neck",
+    "Hip",
+    "LBigToe",
+    "RBigToe",
+    "LSmallToe",
+    "RSmallToe",
+    "LHeel",
+    "RHeel",
+)
+
+
 @dataclass(frozen=True, eq=False)
 class VideoPoses:
     """每列是一格中的一個人；``person_frame`` 指出它屬於第幾格。
