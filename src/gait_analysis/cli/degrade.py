@@ -18,16 +18,15 @@ from dataclasses import asdict
 from itertools import tee
 from pathlib import Path
 
+from gait_analysis.conditions import DEGRADATION_SEED
 from gait_analysis.manifest import (
     display_path,
     new_run_manifest,
     package_versions,
     write_json_atomic,
 )
-from gait_analysis.stress import derive_seed
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_SEED = 20261224
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,12 +37,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--height", type=int, default=None, help="影格高度上限（預設 960）")
     parser.add_argument("--start-s", type=float, default=0.0, help="起點（秒）")
     parser.add_argument("--end-s", type=float, default=math.inf, help="終點（秒），不含")
-    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--seed", type=int, default=DEGRADATION_SEED)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
 
     try:
-        from gait_analysis.degradation import FROZEN_CONDITIONS, WORKING_HEIGHT_PX, degrade_frames
+        from gait_analysis.degradation import (
+            FROZEN_CONDITIONS,
+            WORKING_HEIGHT_PX,
+            clip_seed,
+            degrade_frames,
+        )
         from gait_analysis.image_quality import QualitySummary
         from gait_analysis.video import (
             VideoDecodeError,
@@ -73,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
 
     config = FROZEN_CONDITIONS[args.condition]
     end_s = None if math.isinf(args.end_s) else args.end_s
-    clip_seed = derive_seed(args.seed, args.condition, args.video.name, f"{args.start_s:.3f}")
+    seed = clip_seed(args.seed, args.condition, args.video.name, args.start_s)
     manifest = new_run_manifest(
         config={
             "condition": args.condition,
@@ -86,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         seed=args.seed,
         repo_root=args.repo_root,
         ignore_paths=list(outputs),
-        notes={"stage": "degrade", "clip_seed": clip_seed},
+        notes={"stage": "degrade", "clip_seed": seed},
     )
     manifest.packages.update(package_versions(("av", "opencv-python-headless")))
 
@@ -97,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     def degraded_frames():
         source = read_frames(args.video, height_px=height_px, start_s=args.start_s, end_s=end_s)
         frames, inputs = tee(source)
-        images = degrade_frames((frame.image for frame in inputs), config, seed=clip_seed)
+        images = degrade_frames((frame.image for frame in inputs), config, seed=seed)
         for frame, image in zip(frames, images, strict=True):
             source_times_s.append(frame.source_time_s)
             summary.add(frame.image, image)

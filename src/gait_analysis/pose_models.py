@@ -19,7 +19,7 @@ import numpy as np
 from .config_checks import require_open_fraction, require_positive
 from .errors import StageError
 from .manifest import package_versions, sha256_file
-from .video import read_frames
+from .video import TimedFrame, read_frames
 from .video_poses import COCO_KEYPOINTS, HALPE26_KEYPOINTS, VideoPoses
 from .weights_files import WeightsFile, fetch_weights
 
@@ -278,36 +278,60 @@ class PoseRunner:
         self._estimator.close()
 
     def run(self, video: str | Path) -> VideoPoses:
-        times_s: list[float] = []
-        person_frame: list[int] = []
-        keypoints: list[np.ndarray] = []
-        confidence: list[np.ndarray] = []
-        size, source_height_px = (0, 0), 0
-        for index, frame in enumerate(
-            read_frames(video, height_px=self._model.config.frame_height_px)
-        ):
-            times_s.append(frame.time_s)
-            size = (frame.image.shape[1], frame.image.shape[0])
-            source_height_px = frame.source_size_px[1]
-            points, scores = self._estimator.people(frame.image)
-            if len(points) == 0:
-                continue
-            person_frame += [index] * len(points)
-            keypoints.append(points)
-            confidence.append(scores)
-        if len(times_s) < 2 or (len(times_s) - 1) / times_s[-1] < self._model.config.min_fps:
-            raise StageError("pose", f"frame rate below {self._model.config.min_fps} fps")
+        """整支影片的每一格。"""
+
+        collector = self.collector()
+        for frame in read_frames(video, height_px=self._model.config.frame_height_px):
+            collector.add(frame)
+        poses = collector.finish()
+        min_fps = self._model.config.min_fps
+        if poses.n_frames < 2 or (poses.n_frames - 1) / poses.frame_time_s[-1] < min_fps:
+            raise StageError("pose", f"frame rate below {min_fps} fps")
+        return poses
+
+    def collector(self) -> PoseCollector:
+        """影格由呼叫端逐格提供；用於劣化或修復後的影格。"""
+
+        return PoseCollector(self._model, self._estimator)
+
+
+class PoseCollector:
+    """逐格找出所有人，最後合成一份姿態檔。影格時間從影片第一格起算，可以有空檔，
+    影格率由呼叫端檢查。"""
+
+    def __init__(self, model: PoseModel, estimator: PeopleEstimator) -> None:
+        self._model, self._estimator = model, estimator
+        self._times_s: list[float] = []
+        self._person_frame: list[int] = []
+        self._keypoints: list[np.ndarray] = []
+        self._confidence: list[np.ndarray] = []
+        self._last: TimedFrame | None = None
+
+    def add(self, frame: TimedFrame) -> None:
+        index = len(self._times_s)
+        self._times_s.append(frame.source_time_s)
+        self._last = frame
+        points, scores = self._estimator.people(frame.image)
+        if len(points):
+            self._person_frame += [index] * len(points)
+            self._keypoints.append(points)
+            self._confidence.append(scores)
+
+    def finish(self) -> VideoPoses:
+        if self._last is None:
+            raise StageError("pose", "no frames were provided")
         n_joints = len(self._model.keypoint_names)
+        height, width = self._last.image.shape[:2]
         return VideoPoses(
             model=self._model.name,
             keypoint_names=self._model.keypoint_names,
-            frame_time_s=np.array(times_s),
-            frame_width_px=size[0],
-            frame_height_px=size[1],
-            source_height_px=source_height_px,
-            person_frame=np.array(person_frame, dtype=int),
-            keypoints_px=np.concatenate([np.empty((0, n_joints, 2)), *keypoints]),
-            confidence=np.concatenate([np.empty((0, n_joints)), *confidence]),
+            frame_time_s=np.array(self._times_s),
+            frame_width_px=width,
+            frame_height_px=height,
+            source_height_px=self._last.source_size_px[1],
+            person_frame=np.array(self._person_frame, dtype=int),
+            keypoints_px=np.concatenate([np.empty((0, n_joints, 2)), *self._keypoints]),
+            confidence=np.concatenate([np.empty((0, n_joints)), *self._confidence]),
         )
 
 

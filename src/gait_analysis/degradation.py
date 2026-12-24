@@ -23,6 +23,7 @@ import cv2
 import numpy as np
 
 from .config_checks import require_positive
+from .stress import derive_seed
 
 DegradationKind = Literal["noise", "dark", "blur"]
 
@@ -58,6 +59,12 @@ FROZEN_CONDITIONS: dict[str, DegradationConfig] = {
     "blur-moderate": DegradationConfig("blur", 9.0),
     "blur-severe": DegradationConfig("blur", 21.0),
 }
+
+
+def clip_seed(seed: int, condition: str, video_name: str, start_s: float) -> int:
+    """每段影片、每種條件各有一組固定的雜訊；所有指令共用這個推法。"""
+
+    return derive_seed(seed, condition, video_name, f"{start_s:.3f}")
 
 
 def degrade_frames(
@@ -105,13 +112,13 @@ def _shake_camera(
     frame: np.ndarray, config: DegradationConfig, rng: np.random.Generator
 ) -> np.ndarray:
     length_px = config.amount * frame.shape[0] / config.blur_reference_height_px
-    kernel = _line_kernel(length_px, angle_rad=rng.uniform(0.0, math.pi))
+    kernel = line_kernel(length_px, angle_rad=rng.uniform(0.0, math.pi))
     light = _to_linear(frame, config.gamma)
     blurred = cv2.filter2D(light, -1, kernel, borderType=cv2.BORDER_REPLICATE)
     return _to_display(blurred, config.gamma)
 
 
-def _line_kernel(length_px: float, angle_rad: float) -> np.ndarray:
+def line_kernel(length_px: float, angle_rad: float) -> np.ndarray:
     """中心對稱、總和為 1 的線段；端點間距離為 ``length_px`` - 1。"""
 
     half = max(0.0, (length_px - 1.0) / 2.0)

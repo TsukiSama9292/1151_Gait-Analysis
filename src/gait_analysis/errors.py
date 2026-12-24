@@ -8,6 +8,7 @@ StageName = Literal[
     "flow",
     "pose",
     "track",
+    "quality",
     "preprocess",
     "events",
     "reliability",

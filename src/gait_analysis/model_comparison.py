@@ -18,6 +18,9 @@ from .participant_stats import MeanInterval, mean_interval
 from .walker import ClipIdentity
 
 SEVERE_ERROR_STEPS_MIN = 20.0
+# 被拒絕與嚴重算錯的損失（規格 D5）：算錯又沒發現，比量不出來更糟。
+REJECTED_LOSS_STEPS_MIN = 20.0
+SEVERE_LOSS_STEPS_MIN = 40.0
 CLIP_GROUPS = ("front", "back", "top", "bottom")
 
 
@@ -79,6 +82,15 @@ def clip_groups(clip_key: str) -> tuple[str, str]:
 
     clip = ClipIdentity.from_key(clip_key)
     return clip.camera_position, clip.walking_direction
+
+
+def clip_loss(estimate: ClipEstimate, reference_steps_min: float) -> float:
+    """誤差絕對值；被拒絕算 20，超過 20 算 40（步/分）。"""
+
+    if estimate.cadence_steps_min is None:
+        return REJECTED_LOSS_STEPS_MIN
+    error = abs(estimate.cadence_steps_min - reference_steps_min)
+    return SEVERE_LOSS_STEPS_MIN if error > SEVERE_ERROR_STEPS_MIN else error
 
 
 def summarize_errors(

@@ -13,13 +13,11 @@ from typing import Literal
 
 import numpy as np
 
-from .model_comparison import SEVERE_ERROR_STEPS_MIN, ClipEstimate, ErrorSummary
+from .model_comparison import ClipEstimate, ErrorSummary, clip_loss
 
 # S1（凍結於 2026-12-24）：平均絕對誤差 5 步/分以內，且誤差超過 20 步/分的不到 5%。
 S1_MAX_MAE_STEPS_MIN = 5.0
 S1_MAX_SEVERE_FRAC = 0.05
-REJECTED_LOSS_STEPS_MIN = 20.0
-SEVERE_LOSS_STEPS_MIN = 40.0
 
 S1Verdict = Literal["passed", "failed", "depends_on_rejected_walks"]
 
@@ -52,7 +50,7 @@ def evaluate_held_out(
             float(
                 np.mean(
                     [
-                        _loss(table[key], references[key])
+                        clip_loss(table[key], references[key])
                         for key in keys
                         if table[key].participant_id == person
                     ]
@@ -75,13 +73,6 @@ def evaluate_held_out(
         final=best(None),
         loss_steps_min={name: float(np.mean(values)) for name, values in losses.items()},
     )
-
-
-def _loss(estimate: ClipEstimate, reference: float) -> float:
-    if estimate.cadence_steps_min is None:
-        return REJECTED_LOSS_STEPS_MIN
-    error = abs(estimate.cadence_steps_min - reference)
-    return SEVERE_LOSS_STEPS_MIN if error > SEVERE_ERROR_STEPS_MIN else error
 
 
 def judge_s1(summary: ErrorSummary) -> S1Verdict:

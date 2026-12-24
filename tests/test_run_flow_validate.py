@@ -53,6 +53,7 @@ def validate(
                     "alignment_run_id": "one",
                     "decode": {},
                     "git_commit": "abc",
+                    "git_dirty": False,
                     "not_aligned": [key for key in keys if key not in cadences],
                     "clips": rows,
                 }
@@ -229,6 +230,7 @@ def test_flow_results_without_any_referenced_walk_are_refused(tmp_path: Path) ->
         {"settings": {"other": {}}},
         {"alignment_run_id": "two"},
         {"git_commit": "def"},
+        {"git_dirty": True},
         {"clips": []},
         {"method": "dis"},
     ],

@@ -18,10 +18,8 @@ from dataclasses import asdict
 from pathlib import Path
 
 from gait_analysis.flow_validation import (
-    REJECTED_LOSS_STEPS_MIN,
     S1_MAX_MAE_STEPS_MIN,
     S1_MAX_SEVERE_FRAC,
-    SEVERE_LOSS_STEPS_MIN,
     evaluate_held_out,
     half_or_double,
     judge_s1,
@@ -29,7 +27,9 @@ from gait_analysis.flow_validation import (
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.model_comparison import (
     CLIP_GROUPS,
+    REJECTED_LOSS_STEPS_MIN,
     SEVERE_ERROR_STEPS_MIN,
+    SEVERE_LOSS_STEPS_MIN,
     ClipEstimate,
     clip_groups,
     constant_guess,
@@ -135,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         "frozen_choice": {
             "name": held_out.final,
             "method": final_method,
+            "setting": final_setting,
             "method_settings": final_run["method_settings"],
             "config": final_run["settings"][final_setting],
         },
@@ -160,6 +161,8 @@ def _incomparable(runs: list[dict], references: dict[str, float]) -> str | None:
 
     if [run["method"] for run in runs] != ["dis", "raft"]:
         return "需要 DIS 與 RAFT 各一份結果"
+    if any(run["git_dirty"] for run in runs):
+        return "光流結果來自尚未提交的程式碼"
     for name in ("alignment_run_id", "decode", "settings", "git_commit"):
         if runs[0][name] != runs[1][name]:
             return f"兩種光流的 {name} 不同，不能比較"

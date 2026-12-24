@@ -112,6 +112,14 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.flow_validate",
         "依事先寫下的規則選光流方法，並判定成功標準 S1",
     ),
+    "treated-clips": CommandInfo(
+        "gait_analysis.cli.treated_clips",
+        "對走路影片套用一種劣化，交給所有姿態模型與選定的光流",
+    ),
+    "degradation-gate": CommandInfo(
+        "gait_analysis.cli.degradation_gate",
+        "判定劣化是否影響步頻（規格 D3）",
+    ),
     "flow-cadence": CommandInfo(
         "gait_analysis.cli.flow_cadence",
         "由來源影片的腿部光流量測步頻（不使用關節點）",

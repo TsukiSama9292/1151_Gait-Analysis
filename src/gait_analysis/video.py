@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -213,7 +213,9 @@ def decode_video(
     source = Path(path)
     stop_s = None if end_s is None else end_s + 10 * _TIME_TOLERANCE_S
     whole = start_s == 0.0 and end_s is None
-    expected = declared_frame_count(source) if whole else _packets_in_range(source, start_s, stop_s)
+    expected = (
+        declared_frame_count(source) if whole else expected_frames_in_range(source, start_s, stop_s)
+    )
     try:
         frames = list(
             read_frames(
@@ -224,39 +226,53 @@ def decode_video(
                 end_s=stop_s,
             )
         )
-        if len(frames) < 2:
-            raise VideoDecodeError("too_few_frames", source.name, len(frames))
-        images = np.stack([_fit_height(f.image, config.analysis_height_px) for f in frames])
-        time_s = np.array([frame.source_time_s for frame in frames])
-        time_s = time_s if clock is None else clock.to_real(time_s)
-        video = DecodedVideo(
-            source_path=source,
-            frames=(
-                np.stack([cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) for image in images])
-                if config.keep_colour
-                else images
-            ),
-            colour=images if config.keep_colour else None,
-            time_s=time_s - time_s[0],
-            source_width_px=frames[0].source_size_px[0],
-            source_height_px=frames[0].source_size_px[1],
-            n_expected_frames=expected,
-        )
-        if video.duration_s < config.min_duration_s:
-            raise VideoDecodeError(
-                "too_short",
-                f"{video.duration_s:.2f} s < {config.min_duration_s:.2f} s",
-                video.n_frames,
-            )
-        if video.fps_effective < config.min_fps:
-            raise VideoDecodeError(
-                "frame_rate_too_low",
-                f"{video.fps_effective:.2f} fps < {config.min_fps:.2f} fps",
-                video.n_frames,
-            )
+        video = assemble_video(source, frames, config, clock=clock, n_expected_frames=expected)
     except VideoDecodeError as exc:
         exc.n_expected_frames = expected
         raise
+    return video
+
+
+def assemble_video(
+    source: Path,
+    frames: Sequence[TimedFrame],
+    config: VideoDecodeConfig,
+    *,
+    clock: RealTimeMap | None = None,
+    n_expected_frames: int | None = None,
+) -> DecodedVideo:
+    """由影格組成分析用的影片；影格可以先經過劣化或修復。太短或太慢時丟出錯誤。"""
+
+    if len(frames) < 2:
+        raise VideoDecodeError("too_few_frames", source.name, len(frames))
+    images = np.stack([_fit_height(frame.image, config.analysis_height_px) for frame in frames])
+    time_s = np.array([frame.source_time_s for frame in frames])
+    time_s = time_s if clock is None else clock.to_real(time_s)
+    video = DecodedVideo(
+        source_path=source,
+        frames=(
+            np.stack([cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) for image in images])
+            if images.ndim == 4
+            else images
+        ),
+        colour=images if config.keep_colour else None,
+        time_s=time_s - time_s[0],
+        source_width_px=frames[0].source_size_px[0],
+        source_height_px=frames[0].source_size_px[1],
+        n_expected_frames=n_expected_frames,
+    )
+    if video.duration_s < config.min_duration_s:
+        raise VideoDecodeError(
+            "too_short",
+            f"{video.duration_s:.2f} s < {config.min_duration_s:.2f} s",
+            video.n_frames,
+        )
+    if video.fps_effective < config.min_fps:
+        raise VideoDecodeError(
+            "frame_rate_too_low",
+            f"{video.fps_effective:.2f} fps < {config.min_fps:.2f} fps",
+            video.n_frames,
+        )
     return video
 
 
@@ -270,8 +286,8 @@ def declared_frame_count(path: str | Path) -> int | None:
         return None
 
 
-def _packets_in_range(path: Path, start_s: float, stop_s: float | None) -> int | None:
-    """時間範圍內的影格封包數，不解碼；讀不到時為 None。"""
+def expected_frames_in_range(path: Path, start_s: float, stop_s: float | None) -> int | None:
+    """時間範圍 [start_s, stop_s) 內應有的影格數（封包數，不解碼）；讀不到時為 None。"""
 
     try:
         with av.open(str(path)) as container:

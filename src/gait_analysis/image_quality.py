@@ -59,5 +59,6 @@ class QualitySummary:
         return {
             "psnr_db": float(np.mean(finite)) if finite else None,
             "ssim": float(np.mean(self._ssim)) if self._ssim else None,
+            "n_frames": len(self._psnr_db),
             "n_unchanged_frames": len(self._psnr_db) - len(finite),
         }

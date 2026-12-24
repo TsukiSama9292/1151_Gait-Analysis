@@ -15,6 +15,8 @@ EXPECTED_COMMANDS = {
     "flow-cadence",
     "flow-clips",
     "flow-validate",
+    "treated-clips",
+    "degradation-gate",
     "compare-models",
     "pose-cadence",
     "preprocess",
