@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .capture_clock import RealTimeMap
 from .errors import StageError
 from .events import ClipCadence, EventConfig, detect_gait_events, summarize_clip
 from .health_gait import FROZEN_EVENTS, FROZEN_PREPROCESS
@@ -38,12 +39,12 @@ class PoseCadenceConfig:
 
 @dataclass(frozen=True)
 class ClipSpan:
-    """影片中的一趟走路；起訖是影片時間，乘上 ``real_s_per_video_s`` 為真實秒數。"""
+    """影片中的一趟走路；起訖是影片時間，用 ``clock`` 換成真實秒數。"""
 
     clip: ClipIdentity
     start_s: float
     end_s: float
-    real_s_per_video_s: float
+    clock: RealTimeMap
 
 
 @dataclass(frozen=True)
@@ -75,7 +76,7 @@ def measure_clip(
             config.walker,
             start_s=span.start_s,
             end_s=span.end_s,
-            real_s_per_video_s=span.real_s_per_video_s,
+            clock=span.clock,
         )
     except StageError as exc:
         return tuple(rejected(signal, exc) for signal in signals)

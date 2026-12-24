@@ -72,7 +72,7 @@ def compare(
                 "aligned": True,
                 "start_s": (5.0 + OFFSET_S) / REAL_S_PER_VIDEO_S,
                 "end_s": (15.0 + OFFSET_S) / REAL_S_PER_VIDEO_S,
-                "real_s_per_video_s": REAL_S_PER_VIDEO_S,
+                "clock": {"video_s": [0.0, 1.0], "real_s": [0.0, REAL_S_PER_VIDEO_S]},
                 "models": placed,
             }
         )

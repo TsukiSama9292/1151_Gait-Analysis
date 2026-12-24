@@ -19,6 +19,7 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
+from gait_analysis.capture_clock import RealTimeMap
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.model_comparison import (
@@ -174,12 +175,12 @@ def _legacy_estimate(
     if placed["reason"]:
         return ClipEstimate(model, key, None, placed["reason"])
     # 區間是影片時間；換成真實秒數，再換到這份骨架自己的時間。
-    scale, offset_s = clip["real_s_per_video_s"], placed["offset_s"]
+    start_s, end_s = RealTimeMap(**clip["clock"]).to_real([clip["start_s"], clip["end_s"]])
     try:
         sequence = slice_pose_sequence(
             load_pose_csv(path),
-            clip["start_s"] * scale - offset_s - 1e-6,
-            clip["end_s"] * scale - offset_s + 1e-6,
+            float(start_s) - placed["offset_s"] - 1e-6,
+            float(end_s) - placed["offset_s"] + 1e-6,
         )
     except StageError as exc:
         return ClipEstimate(model, key, None, exc.reason)

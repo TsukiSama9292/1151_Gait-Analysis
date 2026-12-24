@@ -17,6 +17,7 @@ from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
+from gait_analysis.capture_clock import RealTimeMap
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.pose_cadence import (
@@ -111,7 +112,7 @@ def _results(
         ClipIdentity.from_key(clip["clip_key"]),
         clip["start_s"],
         clip["end_s"],
-        clip["real_s_per_video_s"],
+        RealTimeMap(**clip["clock"]),
     )
     return measure_clip(poses, span, config)
 

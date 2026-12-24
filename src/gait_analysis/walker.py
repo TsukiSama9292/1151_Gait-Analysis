@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .capture_clock import RealTimeMap
 from .config_checks import require_open_fraction, require_positive
 from .errors import StageError
 from .events import clip_key
@@ -134,7 +135,7 @@ def select_walker(
     *,
     start_s: float,
     end_s: float,
-    real_s_per_video_s: float,
+    clock: RealTimeMap,
 ) -> Walker:
     """選出影片時間 [start_s, end_s] 內走路的人；沒有人符合時丟出 ``StageError``。"""
 
@@ -148,7 +149,7 @@ def select_walker(
     in_span = np.flatnonzero(np.isin(poses.person_frame, frames))
     if in_span.size == 0:
         raise StageError("track", REASON_NO_PERSON)
-    time_s = poses.frame_time_s * real_s_per_video_s
+    time_s = clock.to_real(poses.frame_time_s)
     tracks = [
         track
         for track in _link(poses, time_s, in_span, config)

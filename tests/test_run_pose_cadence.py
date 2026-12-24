@@ -60,7 +60,7 @@ def measure(
     *,
     names: tuple[str, ...] = COCO_KEYPOINTS,
     confidence: float = 0.9,
-    real_s_per_video_s: float = 1.0,
+    clock: tuple[list[float], list[float]] = ([0.0, 1.0], [0.0, 1.0]),
 ) -> list[dict]:
     """``people_at`` 用影片時間；回傳對上的那趟走路的結果。"""
 
@@ -89,7 +89,7 @@ def measure(
         "aligned": True,
         "start_s": CLIP_S[0],
         "end_s": CLIP_S[1],
-        "real_s_per_video_s": real_s_per_video_s,
+        "clock": {"video_s": clock[0], "real_s": clock[1]},
     }
     skipped = {**clip, "clip_key": "OAW01|top|front|2", "aligned": False, "start_s": None}
     alignment = tmp_path / "alignment.json"
@@ -185,10 +185,24 @@ def test_foot_joints_are_listed_separately_after_the_ankle(tmp_path: Path) -> No
 
 def test_cadence_uses_real_seconds_not_the_video_clock(tmp_path: Path) -> None:
     # 影片播 10 秒，真實是 12 秒：影片上看似 108，實際是 90。
-    row = measure(tmp_path, lambda t: [person(t, 108.0)], real_s_per_video_s=1.2)[0]
+    row = measure(tmp_path, lambda t: [person(t, 108.0)], clock=([0, 1], [0, 1.2]))[0]
 
     assert row["cadence_steps_min"] == pytest.approx(90.0, abs=1.5)
     assert row["diagnostics"]["features"]["duration_s"] == pytest.approx(12.0, abs=0.06)
+
+
+def test_cadence_follows_a_clock_that_changes_midway(tmp_path: Path) -> None:
+    # 前 7 秒影片時間和真實相同；之後影片 1 秒是真實 1.25 秒。人始終走 100 步/分。
+    clock = ([0.0, 7.0, 14.0], [0.0, 7.0, 15.75])
+
+    def people(t: float) -> list[np.ndarray]:
+        real = t if t < 7.0 else 7.0 + 1.25 * (t - 7.0)
+        return [person(real, 100.0)]
+
+    row = measure(tmp_path, people, clock=clock)[0]
+
+    assert row["cadence_steps_min"] == pytest.approx(100.0, abs=1.5)
+    assert row["diagnostics"]["features"]["duration_s"] == pytest.approx(11.25, abs=0.06)
 
 
 def test_low_confidence_joints_are_flagged(tmp_path: Path) -> None:

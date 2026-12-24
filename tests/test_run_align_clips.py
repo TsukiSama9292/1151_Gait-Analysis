@@ -43,20 +43,40 @@ def video_walker(time_s: float) -> np.ndarray:
     return skeleton(time_s) if time_s < 20.0 else skeleton(time_s - 20.0, cadence_hz=0.75)
 
 
+def capture_times(capture_hz: float = 30.0, slow_s: tuple[float, float] = (0.0, 0.0)) -> np.ndarray:
+    """每格真正的錄影時間（秒）。"""
+
+    times = [0.0]
+    while times[-1] < VIDEO_S:
+        slow = slow_s[0] <= times[-1] < slow_s[1]
+        times.append(times[-1] + 1 / (24.25 if slow else capture_hz))
+    return np.array(times[:-1])
+
+
+def real_seconds(clip: dict, video_s: float) -> float:
+    """依輸出的對照點換算；測試自己的內插，不用程式的換算函式。"""
+
+    x, y = clip["clock"]["video_s"], clip["clock"]["real_s"]
+    part = max(0, min(len(x) - 2, sum(video_s >= knot for knot in x) - 1))
+    return y[part] + (video_s - x[part]) * (y[part + 1] - y[part]) / (x[part + 1] - x[part])
+
+
 def write_video_poses(
     directory: Path,
     *,
     hidden_s: tuple[float, float] = (0.0, 0.0),
     capture_hz: float = 30.0,
+    slow_s: tuple[float, float] = (0.0, 0.0),
 ) -> Path:
     """走路的人，加上一位一直站著的旁人；``hidden_s`` 期間找不到走路的人。
 
-    影格依 ``capture_hz`` 錄下，檔案卻標示成 ``LABEL_HZ``，和資料集的影片一樣。
+    影格依 ``capture_hz`` 錄下（``slow_s`` 期間改為 24.25），檔案卻標示成 ``LABEL_HZ``，
+    和資料集的影片一樣。
     """
 
     directory.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(4)
-    times = np.arange(int(VIDEO_S * capture_hz)) / capture_hz
+    times = capture_times(capture_hz, slow_s)
     people, owner = [], []
     for index, t in enumerate(times):
         found = [BYSTANDER]
@@ -132,9 +152,8 @@ def test_known_start_is_found_beside_a_standing_person(tmp_path: Path) -> None:
 
     assert clip["aligned"] is True
     assert clip["clip_key"] == "OAW01|top|front|1"
-    scale = clip["real_s_per_video_s"]
-    assert clip["start_s"] * scale == pytest.approx(7.0, abs=1.5 / FPS)
-    assert clip["end_s"] * scale == pytest.approx(16.5, abs=2.5 / FPS)
+    assert clip["start_s"] * LABEL_HZ / FPS == pytest.approx(7.0, abs=1.5 / FPS)
+    assert clip["end_s"] * LABEL_HZ / FPS == pytest.approx(16.5, abs=2.5 / FPS)
     assert clip["models"]["OpenPose"]["clock_error_frac"] < 0.02
 
 
@@ -148,8 +167,9 @@ def test_real_seconds_are_recovered_from_a_mislabelled_video(
     clip = align(tmp_path)
 
     assert clip["aligned"] is True
-    assert clip["capture_rate_hz"] == capture_hz
-    assert clip["real_s_per_video_s"] == pytest.approx(LABEL_HZ / capture_hz)
+    assert clip["flags"] == []
+    (x0, x1), (y0, y1) = clip["clock"]["video_s"], clip["clock"]["real_s"]
+    assert (y1 - y0) / (x1 - x0) == pytest.approx(LABEL_HZ / capture_hz)
     # 影片檔中的起點：第 7 秒錄下的那一格，除以標示的速率。
     assert clip["start_s"] == pytest.approx(7.0 * capture_hz / LABEL_HZ, abs=1.5 / FPS)
 
@@ -161,7 +181,31 @@ def test_person_who_does_not_move_cannot_reveal_the_capture_rate(tmp_path: Path)
     clip = align(tmp_path)
 
     assert clip["aligned"] is False
-    assert clip["real_s_per_video_s"] is None
+    assert clip["clock"] is None
+
+
+@pytest.mark.parametrize("slow_s", [(0.0, 9.5), (13.0, 40.0), (9.0, 14.0)])
+def test_capture_rate_that_changes_during_the_walk_is_followed(
+    tmp_path: Path, slow_s: tuple[float, float]
+) -> None:
+    # 片段是第 7 到 16.5 秒；錄影速率在走路途中改變一次或兩次。
+    write_video_poses(tmp_path / "poses", slow_s=slow_s)
+    write_clip(tmp_path / "csv", "OpenPose", from_video(7.0))
+    captured = capture_times(slow_s=slow_s)
+
+    clip = align(tmp_path)
+
+    assert clip["aligned"] is True
+    assert clip["flags"] == ["capture_rate_changed"]
+    first, last = (round(clip[name] * LABEL_HZ) for name in ("start_s", "end_s"))
+    assert captured[first] == pytest.approx(7.0, abs=0.1)
+    # 走路途中每一格經過的真實時間都要對，不只頭尾。
+    errors = [
+        (real_seconds(clip, index / LABEL_HZ) - real_seconds(clip, first / LABEL_HZ))
+        - (captured[index] - captured[first])
+        for index in range(first, last + 1)
+    ]
+    assert max(map(abs, errors)) < 0.1
 
 
 def test_models_with_their_own_clocks_share_the_span_they_all_saw(tmp_path: Path) -> None:
@@ -174,9 +218,8 @@ def test_models_with_their_own_clocks_share_the_span_they_all_saw(tmp_path: Path
 
     assert clip["aligned"] is True
     assert clip["flags"] == []
-    scale = clip["real_s_per_video_s"]
-    assert clip["start_s"] * scale == pytest.approx(6.5, abs=1.5 / FPS)
-    assert clip["end_s"] * scale == pytest.approx(12.5, abs=2.5 / FPS)
+    assert clip["start_s"] * LABEL_HZ / FPS == pytest.approx(6.5, abs=1.5 / FPS)
+    assert clip["end_s"] * LABEL_HZ / FPS == pytest.approx(12.5, abs=2.5 / FPS)
     assert clip["models"]["Alphapose"]["start_s"] == pytest.approx(5.0, abs=1.5 / FPS)
 
 
@@ -213,10 +256,10 @@ def test_clip_running_past_the_end_of_the_video_is_not_invented(tmp_path: Path) 
     assert align(tmp_path)["aligned"] is False
 
 
-def test_clip_with_a_stretched_clock_is_rejected(tmp_path: Path) -> None:
-    # 時鐘慢 5%，步頻也會差 5%。
+def test_clip_with_a_compressed_clock_is_rejected(tmp_path: Path) -> None:
+    # 時鐘快 5%：錄影速率最高只有 30，不可能是錄影造成的。
     write_video_poses(tmp_path / "poses")
-    write_clip(tmp_path / "csv", "OpenPose", from_video(5.0), clock=1.05)
+    write_clip(tmp_path / "csv", "OpenPose", from_video(5.0), clock=0.95)
 
     assert align(tmp_path)["reason"] == "clip_clock_differs_from_video"
 
