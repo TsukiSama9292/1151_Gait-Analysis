@@ -1,0 +1,107 @@
+{
+  "run_id": "20261224T181907400076Z-2c870420-4ea205",
+  "created_at_utc": "2026-12-24T18:19:07.400076+00:00",
+  "finished_at_utc": "2026-12-24T18:20:47.059886+00:00",
+  "git_commit": "653c85b5df83e374d238fd983f35e93ea76696f3",
+  "git_dirty": false,
+  "uv_lock_sha256": "1d73452573acf44dd4591bd1c716a64bb6d347357d2a8668bb88b2ffcd6f8659",
+  "config": {
+    "switch_costs_heights": [
+      0.01,
+      0.03,
+      0.06
+    ],
+    "repair": {
+      "patch_heights": 0.02,
+      "window_margin_heights": 0.25,
+      "max_gap_s": 0.25
+    },
+    "pose_cadence": {
+      "walker": {
+        "step_slack_torsos": 0.4,
+        "max_speed_torsos_s": 1.5,
+        "max_gap_s": 2.0,
+        "min_present_frac": 0.6,
+        "min_travel_torsos": 0.6,
+        "ambiguous_ratio": 0.5,
+        "close_torsos": 0.8
+      },
+      "preprocess": {
+        "target_hz": 30.0,
+        "band_low_hz": 0.5,
+        "band_high_hz": 4.0,
+        "filter_order": 2,
+        "low_confidence_threshold": 0.3,
+        "min_source_hz": 10.0,
+        "edge_fill_policy": "nearest",
+        "resample_to_target": true
+      },
+      "events": {
+        "peak_min_separation_s": 0.5,
+        "peak_prominence_sd": 0.3,
+        "min_events_per_side": 3,
+        "min_stride_intervals": 4,
+        "stride_min_s": 0.5,
+        "stride_max_s": 2.5,
+        "acf_min_lag_s": 0.4,
+        "acf_max_lag_s": 2.0,
+        "acf_min_peak": 0.2
+      },
+      "max_low_confidence_frac": 0.2
+    },
+    "decode": {
+      "working_height_px": 960,
+      "analysis_height_px": 640,
+      "min_fps": 10.0,
+      "min_duration_s": 3.0,
+      "keep_colour": false
+    },
+    "flow_method": "dis",
+    "flow_settings": {
+      "preset": "medium"
+    },
+    "good_error_steps_min": 5.0,
+    "severe_error_steps_min": 20.0,
+    "rejected_loss_steps_min": 20.0,
+    "severe_loss_steps_min": 40.0
+  },
+  "config_sha256": "2c87042063e166cfc499336b14586fd9ef73fbe61437f54926f809b822cd6c40",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0",
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "inputs": {
+    "withheld_rows": 112,
+    "sha256": "3fab339e4934d6168723486b6c708dbbe7f11f7fccccabbc6410b4a8c26a0ad1"
+  },
+  "outputs": [
+    {
+      "path": "external/label_repair.json",
+      "sha256": "508ab0b6bee2329fc0322cb32047b20a11bdde983c67c241ed0dee2225f3d55e",
+      "bytes": 191122
+    }
+  ],
+  "notes": {
+    "stage": "repair_labels",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "external/label_repair.json",
+      "external/label_repair.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "0d563970fb3d6778424ec136970ffaa47ffa606e8c85ae967b2024bda725e52c"
+}
