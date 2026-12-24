@@ -58,7 +58,7 @@ deviate; if a rule blocks you, stop and ask rather than breaking it.
 
 ## Verification
 
-- Run `uv run ruff check .`, `uv run ruff format --check .`, and `uv run pytest`
+- Run `uv run ruff check .`, `uv run ruff format --check .`, and `uv run --group vision pytest`
   for code changes.
 - For pipeline/metric changes, run at least one smoke test on a small clip or
   synthetic fixture.

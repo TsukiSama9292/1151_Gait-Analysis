@@ -12,7 +12,7 @@
    fragments。hook 暫存新內容時本次提交會被擋下（`files were modified`），
    直接再 `commit` 一次即含新版。
 2. **Python gates**：改 `src/`、`tests/` 或 `pyproject.toml` 時跑
-   `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest`。
+   `uv run ruff check .`、`uv run ruff format --check .`、`uv run --group vision pytest`。
 3. **secrets**：無 `files:` 過濾，每次提交必跑。
 
 新 clone 安裝一次：`uvx pre-commit install`（或 `pre-commit install`）。
@@ -32,6 +32,6 @@
 ```bash
 node scripts/build-agents-md.cjs   # 重建根 AGENTS.md（冪等）
 node scripts/check-tracked-secrets.cjs
-uv run pytest
+uv run --group vision pytest
 git status --short
 ```

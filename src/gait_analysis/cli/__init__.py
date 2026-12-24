@@ -84,6 +84,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.health_gait_appendix",
         "Health&Gait 單模型可攜帶性檢查附錄",
     ),
+    "flow-cadence": CommandInfo(
+        "gait_analysis.cli.flow_cadence",
+        "由來源影片的腿部光流量測步頻（不使用關節點）",
+    ),
     "report": CommandInfo(
         "gait_analysis.cli.report_data",
         "彙整研究結果產物為型別化報告數字",

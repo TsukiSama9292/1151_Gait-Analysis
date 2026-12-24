@@ -17,7 +17,7 @@ Never use `pip install`, `poetry`, or a second lockfile. Add dependencies with
 ```bash
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run --group vision pytest
 ```
 
 ## Data & analysis runs

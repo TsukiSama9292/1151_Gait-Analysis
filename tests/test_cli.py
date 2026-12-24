@@ -10,6 +10,7 @@ from gait_analysis import cli
 
 EXPECTED_COMMANDS = {
     "fetch",
+    "flow-cadence",
     "preprocess",
     "parity",
     "reliability",

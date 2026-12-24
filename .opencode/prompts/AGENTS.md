@@ -36,7 +36,7 @@ or treatment advice.
 uv sync
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run --group vision pytest
 node scripts/build-agents-md.cjs       # rebuild this file
 node scripts/check-tracked-secrets.cjs # secrets scan
 ```
@@ -51,7 +51,7 @@ cp scripts/git-hooks/post-commit.sh .git/hooks/post-commit
 ## Quality gates
 
 - **Python**: `uv run ruff check .` and `uv run ruff format --check .` must be
-  clean; `uv run pytest` must be green.
+  clean; `uv run --group vision pytest` must be green.
 - **Reproducibility**: every result must name the code commit, config, model
   version, and input recording hash that produced it.
 - **Data**: raw recordings are immutable; derived artefacts are regenerable.

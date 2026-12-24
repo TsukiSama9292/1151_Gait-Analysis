@@ -75,7 +75,8 @@
 uv sync
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run pytest                  # 沒有影像套件時，影像測試會略過
+uv run --group vision pytest   # 完整測試，含影像階段（提交檢查使用）
 node scripts/check-tracked-secrets.cjs
 ```
 

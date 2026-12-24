@@ -22,6 +22,11 @@ dev = [
   "pytest>=8.3",
   "ruff>=0.8",
 ]
+# 影像階段專用；只做數值分析時不需要安裝。
+vision = [
+    "av>=19.1.0",
+    "opencv-python-headless>=5.1.0.95",
+]
 
 [project.scripts]
 gait = "gait_analysis.cli:main"

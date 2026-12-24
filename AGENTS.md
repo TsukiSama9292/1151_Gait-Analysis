@@ -42,7 +42,7 @@ or treatment advice.
 uv sync
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run --group vision pytest
 node scripts/build-agents-md.cjs       # rebuild this file
 node scripts/check-tracked-secrets.cjs # secrets scan
 ```
@@ -57,7 +57,7 @@ cp scripts/git-hooks/post-commit.sh .git/hooks/post-commit
 ## Quality gates
 
 - **Python**: `uv run ruff check .` and `uv run ruff format --check .` must be
-  clean; `uv run pytest` must be green.
+  clean; `uv run --group vision pytest` must be green.
 - **Reproducibility**: every result must name the code commit, config, model
   version, and input recording hash that produced it.
 - **Data**: raw recordings are immutable; derived artefacts are regenerable.
@@ -262,7 +262,7 @@ Never use `pip install`, `poetry`, or a second lockfile. Add dependencies with
 ```bash
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run --group vision pytest
 ```
 
 ## Data & analysis runs
@@ -506,7 +506,7 @@ Pipeline is a loop: stage-5 findings can bounce back to grilling/spec/tickets.
    fragments。hook 暫存新內容時本次提交會被擋下（`files were modified`），
    直接再 `commit` 一次即含新版。
 2. **Python gates**：改 `src/`、`tests/` 或 `pyproject.toml` 時跑
-   `uv run ruff check .`、`uv run ruff format --check .`、`uv run pytest`。
+   `uv run ruff check .`、`uv run ruff format --check .`、`uv run --group vision pytest`。
 3. **secrets**：無 `files:` 過濾，每次提交必跑。
 
 新 clone 安裝一次：`uvx pre-commit install`（或 `pre-commit install`）。
@@ -526,7 +526,7 @@ Pipeline is a loop: stage-5 findings can bounce back to grilling/spec/tickets.
 ```bash
 node scripts/build-agents-md.cjs   # 重建根 AGENTS.md（冪等）
 node scripts/check-tracked-secrets.cjs
-uv run pytest
+uv run --group vision pytest
 git status --short
 ```
 
@@ -722,7 +722,7 @@ deviate; if a rule blocks you, stop and ask rather than breaking it.
 
 ## Verification
 
-- Run `uv run ruff check .`, `uv run ruff format --check .`, and `uv run pytest`
+- Run `uv run ruff check .`, `uv run ruff format --check .`, and `uv run --group vision pytest`
   for code changes.
 - For pipeline/metric changes, run at least one smoke test on a small clip or
   synthetic fixture.

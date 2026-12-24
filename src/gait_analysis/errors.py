@@ -4,6 +4,8 @@ from typing import Literal
 
 StageName = Literal[
     "ingest",
+    "decode",
+    "flow",
     "preprocess",
     "events",
     "reliability",
