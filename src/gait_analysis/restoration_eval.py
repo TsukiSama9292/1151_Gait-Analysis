@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import fmean
@@ -15,7 +16,7 @@ import numpy as np
 
 from .conditions import CLEAN, DEGRADATION_SEED, DEGRADED_CONDITIONS, NO_RESTORATION
 from .degradation import FROZEN_CONDITIONS, clip_seed, degrade_frames
-from .image_quality import QualitySummary
+from .image_quality import QualitySummary, psnr_db
 from .motion_error import FlowEstimator, flow_between, motion_error, warping_error
 from .participant_stats import MeanInterval, mean_interval
 from .reds import RedsVideos
@@ -110,6 +111,12 @@ def _measure(
     restored: tuple[np.ndarray, np.ndarray],
     clean_flow: np.ndarray,
 ) -> dict[str, float | None]:
+    """``brightness_aligned_psnr_db`` 先把整張平均亮度調成和乾淨影格相同，只看細節。
+
+    ``brightness_error`` 是整張平均亮度和乾淨影格差多少倍（自然對數）。
+    ``brightness_step`` 是相鄰兩格的亮度倍率差多少（自然對數），也就是修復造成的閃爍。
+    """
+
     row: dict[str, float | None] = {}
     for estimator in get_args(FlowEstimator):
         error = motion_error(clean, restored, estimator)
@@ -120,6 +127,21 @@ def _measure(
         quality.add(original, image)
     row["psnr_db"], row["ssim"] = quality.psnr_db, quality.ssim
     row["warping_error"] = warping_error(clean_flow, restored)
+    # 全黑的影格沒有亮度可以對齊。
+    levels = [[float(image.mean()) for image in own] for own in (clean, restored)]
+    if min(map(min, levels)) <= 0.0:
+        return row | dict.fromkeys(
+            ("brightness_aligned_psnr_db", "brightness_error", "brightness_step")
+        )
+    gains = [original / own for original, own in zip(*levels, strict=True)]
+    aligned = [
+        psnr_db(original, image * gain)
+        for original, image, gain in zip(clean, restored, gains, strict=True)
+    ]
+    finite = [value for value in aligned if math.isfinite(value)]
+    row["brightness_aligned_psnr_db"] = fmean(finite) if finite else None
+    row["brightness_error"] = fmean(abs(math.log(gain)) for gain in gains)
+    row["brightness_step"] = abs(math.log(gains[1] / gains[0]))
     return row
 
 

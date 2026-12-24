@@ -40,6 +40,7 @@ EXPECTED_COMMANDS = {
     "window-sweep",
     "external-transport",
     "health-gait",
+    "repair-labels",
     "clinical-trends",
     "publish-results",
     "health-gait-plan",

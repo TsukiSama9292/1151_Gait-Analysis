@@ -100,6 +100,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.clinical_trends",
         "看步頻特徵和臨床量表有沒有同方向的趨勢（探索）",
     ),
+    "repair-labels": CommandInfo(
+        "gait_analysis.cli.repair_labels",
+        "用光流修正骨架的左右腳標反，比較修正前後的步頻誤差",
+    ),
     "align-clips": CommandInfo(
         "gait_analysis.cli.align_clips",
         "找出資料集每趟走路在原始影片中的起點",

@@ -18,7 +18,7 @@ from torch import nn
 from .config_checks import require_positive
 from .errors import StageError
 from .restoration_data import SAMPLE_KINDS, SampleConfig
-from .restoration_net import WINDOW_FRAMES, NetworkConfig, RestorationNet
+from .restoration_net import LOG_GAIN_LIMITS, WINDOW_FRAMES, NetworkConfig, RestorationNet
 from .weights_files import WeightsFile, fetch_weights
 
 RAFT_SMALL = WeightsFile(
@@ -72,8 +72,9 @@ class TrainingConfig:
 
 @dataclass(frozen=True)
 class StepLoss:
-    """``image_by_kind`` 只含這一步出現過的劣化種類；``gradient_norm`` 是限制之前的長度。
+    """``image_by_kind`` 只含這一步出現過的劣化種類；``gradient_norm`` 是細節分支限制之前的長度。
 
+    ``image`` 使用正確的亮度倍率計算；``log_gain`` 是網路自己估的倍率和它的差距（自然對數）。
     ``updated`` 為 False 時，誤差或梯度不是有限值，這一步沒有更新權重。
     """
 
@@ -81,6 +82,7 @@ class StepLoss:
     image: float
     image_by_kind: dict[str, float]
     motion_px: float | None
+    log_gain: float
     gradient_norm: float
     updated: bool
 
@@ -99,6 +101,14 @@ def load_motion_estimator(weights_dir: Path, *, device: str, updates: int) -> Mo
         return model(first * 2.0 - 1.0, second * 2.0 - 1.0, num_flow_updates=updates)[-1]
 
     return estimate
+
+
+def _true_log_gain(degraded: torch.Tensor, clean: torch.Tensor) -> torch.Tensor:
+    """乾淨與劣化視窗平均亮度比值的自然對數，加上半個灰階避免除以 0。"""
+
+    half_level = 0.5 / 255.0
+    means = [window.mean(dim=(1, 2, 3, 4)) + half_level for window in (clean, degraded)]
+    return torch.log(means[0] / means[1]).clamp(*LOG_GAIN_LIMITS)
 
 
 class Training:
@@ -165,22 +175,29 @@ class Training:
         # 每段六格切成兩個相鄰的五格視窗，得到相鄰兩格的修復結果。
         windows = torch.cat([degraded[:, :WINDOW_FRAMES], degraded[:, 1:]])
         targets = (clean[:, WINDOW_FRAMES // 2], clean[:, WINDOW_FRAMES // 2 + 1])
+        true_gain = _true_log_gain(windows, torch.cat([clean[:, :WINDOW_FRAMES], clean[:, 1:]]))
         with torch.autocast(self._device, enabled=self._device == "cuda"):
-            restored = self.network(windows)
+            restored = self.network(windows, true_gain)
+            gain_loss = (self.network.log_gain(windows) - true_gain).abs().mean()
         restored = restored.float()
         per_sample = (restored - torch.cat(targets)).abs().mean(dim=(1, 2, 3))
         image_loss = per_sample.mean()
         motion_loss = None
         if self._motion is not None:
             motion_loss = self._motion_loss(restored, targets)
-        loss = image_loss
+        # 倍率只由自己的小分支學，兩個目標沒有共用的參數，所以不需要調權重。
+        loss = image_loss + gain_loss
         if motion_loss is not None:
             loss = loss + config.motion_weight * motion_loss
         self._optimizer.zero_grad(set_to_none=True)
         self._scaler.scale(loss).backward()
         self._scaler.unscale_(self._optimizer)
-        norm = float(nn.utils.clip_grad_norm_(self.network.parameters(), config.gradient_limit))
-        updated = math.isfinite(norm) and bool(torch.isfinite(loss))
+        # 兩個分支各自限制，亮度的梯度才不會壓低細節的更新。
+        gain = list(self.network.gain.parameters())
+        detail = [p for name, p in self.network.named_parameters() if not name.startswith("gain.")]
+        gain_norm = float(nn.utils.clip_grad_norm_(gain, config.gradient_limit))
+        norm = float(nn.utils.clip_grad_norm_(detail, config.gradient_limit))
+        updated = math.isfinite(norm + gain_norm) and bool(torch.isfinite(loss))
         if updated:
             self._scaler.step(self._optimizer)
             self._skipped_in_a_row = 0
@@ -201,6 +218,7 @@ class Training:
                 for kind in kinds.unique().tolist()
             },
             None if motion_loss is None else float(motion_loss.detach()),
+            float(gain_loss.detach()),
             norm,
             updated,
         )

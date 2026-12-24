@@ -207,6 +207,7 @@ def _summary(steps: list[StepLoss], gradient_limit: float) -> dict[str, Any]:
         "image_loss": fmean(one.image for one in used) if used else None,
         "image_loss_by_kind": {kind: fmean(own) for kind, own in sorted(by_kind.items())},
         "motion_loss_px": fmean(motion_px) if motion_px else None,
+        "log_gain_loss": fmean(one.log_gain for one in used) if used else None,
         "gradient_norm": fmean(one.gradient_norm for one in used) if used else None,
         "clipped_frac": fmean(one.gradient_norm > gradient_limit for one in used) if used else None,
     }

@@ -22,6 +22,8 @@ from gait_analysis.restoration_choice import (
     choose_motion_weight,
 )
 
+# 只看細節的畫質：亮度分支不受動作目標影響，它的誤差會蓋過差別。
+QUALITY_METRIC = "brightness_aligned_psnr_db"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -48,12 +50,18 @@ def main(argv: list[str] | None = None) -> int:
     for run in runs:
         change = run["comparisons"]["full_minus_no_motion"]["six_conditions"]
         trials.append(
-            WeightTrial(run["motion_weight"], change[metric]["mean"], change["psnr_db"]["mean"])
+            WeightTrial(
+                run["motion_weight"], change[metric]["mean"], change[QUALITY_METRIC]["mean"]
+            )
         )
     trials.sort(key=lambda trial: trial.motion_weight)
     manifest_path = args.out.with_suffix(".manifest.json")
     manifest = new_run_manifest(
-        config={"metric": metric, "max_psnr_loss_db": MAX_PSNR_LOSS_DB},
+        config={
+            "metric": metric,
+            "quality_metric": QUALITY_METRIC,
+            "max_psnr_loss_db": MAX_PSNR_LOSS_DB,
+        },
         input_paths=args.evaluations,
         seed=0,
         repo_root=args.repo_root,
@@ -66,6 +74,7 @@ def main(argv: list[str] | None = None) -> int:
         "git_dirty": manifest.git_dirty,
         "config_sha256": manifest.config_sha256,
         "metric": metric,
+        "quality_metric": QUALITY_METRIC,
         "training_steps": runs[0]["training_steps"],
         "motion_weight": choose_motion_weight(trials),
         "trials": [asdict(trial) for trial in trials],

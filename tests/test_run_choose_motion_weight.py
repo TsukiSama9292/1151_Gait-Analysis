@@ -11,7 +11,7 @@ from gait_analysis import cli
 
 
 def evaluation(weight: float, motion_px: float, psnr_db: float) -> dict:
-    change = {"dis_all_px": {"mean": motion_px}, "psnr_db": {"mean": psnr_db}}
+    change = {"dis_all_px": {"mean": motion_px}, "brightness_aligned_psnr_db": {"mean": psnr_db}}
     return {
         "git_dirty": False,
         "primary_metric": "dis_all_px",

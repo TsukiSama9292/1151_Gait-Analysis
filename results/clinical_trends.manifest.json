@@ -1,0 +1,67 @@
+{
+  "run_id": "20261224T181001140051Z-99c7a5b7-1af890",
+  "created_at_utc": "2026-12-24T18:10:01.140051+00:00",
+  "finished_at_utc": "2026-12-24T18:10:02.943264+00:00",
+  "git_commit": "eaf3ca57a863bbb5dbce92d96498fc35bba59ef2",
+  "git_dirty": false,
+  "uv_lock_sha256": "1d73452573acf44dd4591bd1c716a64bb6d347357d2a8668bb88b2ffcd6f8659",
+  "config": {
+    "scales": {
+      "poma_gait": "POMA-Gait",
+      "bbs": "BBS",
+      "tug_s": "TUG (s)"
+    },
+    "min_walks": 3,
+    "bootstrap": {
+      "n_resamples": 2000,
+      "confidence": 0.95,
+      "seed": 0
+    }
+  },
+  "config_sha256": "99c7a5b7c95d294c1d0dcaebdff583bfbf0b9b45a691bc14226a7cfa7c3897f7",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0",
+    "openpyxl": "3.1.5"
+  },
+  "inputs": [
+    {
+      "path": "external/flow_validation.json",
+      "sha256": "a98c84ce5c5369ff4c5a950bf0534a4f264cb794ba0bc1face2de7c04a4034af",
+      "bytes": 45812
+    },
+    {
+      "path": "external/Table1.xlsx",
+      "sha256": "5b9d1e4541c045cc25c452eb719e7438f38408d83e1600a582648a62533c6e24",
+      "bytes": 11712
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/clinical_trends.json",
+      "sha256": "a5541beeecece259e6222db053ba19331c62a70a77289c095b39c44a283b450d",
+      "bytes": 2237
+    }
+  ],
+  "notes": {
+    "stage": "clinical_trends",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "results/clinical_trends.json",
+      "results/clinical_trends.manifest.json"
+    ]
+  },
+  "schema_version": 2
+}

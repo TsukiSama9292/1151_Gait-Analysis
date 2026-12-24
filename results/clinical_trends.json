@@ -1,0 +1,81 @@
+{
+  "run_id": "20261224T181001140051Z-99c7a5b7-1af890",
+  "git_commit": "eaf3ca57a863bbb5dbce92d96498fc35bba59ef2",
+  "git_dirty": false,
+  "config_sha256": "99c7a5b7c95d294c1d0dcaebdff583bfbf0b9b45a691bc14226a7cfa7c3897f7",
+  "flow_run_id": "20261224T152431190478Z-18a6e1d1-d5c27a",
+  "units": {
+    "cadence": "steps/min",
+    "tug_s": "s"
+  },
+  "view": "frontal",
+  "frame_rate": "每格的實際時間見 flow_run_id 所用的對時結果",
+  "calibration_status": "not_applicable",
+  "note": "重現檢查：人數很少，沒有校正年齡、性別與身高，沒有做顯著性檢定，不能用於診斷或跌倒預測",
+  "n_participants": 10,
+  "n_people_with_too_few_walks": 1,
+  "n_walks": 86,
+  "n_walks_rejected": 13,
+  "trends": [
+    {
+      "scale": "poma_gait",
+      "n_participants": 10,
+      "flow_rho": 0.34815531191139565,
+      "flow_interval": [
+        -0.3795825730404281,
+        0.8097346924179302
+      ],
+      "reference_rho": 0.43651893485598636,
+      "reference_interval": [
+        -0.29803470577777336,
+        0.8463673923123959
+      ],
+      "difference": -0.08836362294459071,
+      "difference_interval": [
+        -0.4427891928361345,
+        0.0
+      ],
+      "n_resamples_skipped": 193
+    },
+    {
+      "scale": "bbs",
+      "n_participants": 10,
+      "flow_rho": 0.14589733048321551,
+      "flow_interval": [
+        -0.5354697892984774,
+        0.7122197798429748
+      ],
+      "reference_rho": 0.28963414634146345,
+      "reference_interval": [
+        -0.42845789478087865,
+        0.7834879494824533
+      ],
+      "difference": -0.14373681585824793,
+      "difference_interval": [
+        -0.5708971938180372,
+        0.0633114313664655
+      ],
+      "n_resamples_skipped": 0
+    },
+    {
+      "scale": "tug_s",
+      "n_participants": 10,
+      "flow_rho": -0.5227987675648555,
+      "flow_interval": [
+        -0.8786872224495662,
+        0.20659436837519296
+      ],
+      "reference_rho": -0.33841463414634143,
+      "reference_interval": [
+        -0.8054761377127676,
+        0.3879718850871221
+      ],
+      "difference": -0.18438413341851412,
+      "difference_interval": [
+        -0.7116328410556606,
+        0.0
+      ],
+      "n_resamples_skipped": 0
+    }
+  ]
+}

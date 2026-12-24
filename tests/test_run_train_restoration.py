@@ -135,7 +135,7 @@ def test_a_finished_training_is_never_rewritten(reds: Path, repo: Path, tmp_path
 
 def test_one_small_batch_can_be_learned(reds: Path) -> None:
     config = TrainingConfig(
-        steps=60,
+        steps=300,
         motion_weight=0.0,
         warmup_steps=5,
         learning_rate=2e-3,
@@ -147,12 +147,39 @@ def test_one_small_batch_can_be_learned(reds: Path) -> None:
     batch = tuple(one[None] for one in sample)
     training = Training(config, device="cpu", motion=None)
 
-    losses = [loss.image for loss in training.run([batch] * 60)]
+    losses = [loss.image for loss in training.run([batch] * 300)]
 
-    # 一開始等於原樣輸出，所以第一步的誤差就是劣化造成的誤差。
-    unrestored = (sample[0].float() - sample[1].float())[:, 2:4].abs().mean() / 255.0
-    assert losses[0] == pytest.approx(float(unrestored), rel=1e-4)
+    # 訓練細節時亮度已調到正確，所以第一步的誤差是調亮之後剩下的誤差。
+    degraded, clean = sample[0].float(), sample[1].float()
+    errors = []
+    for window, centre in ((slice(0, 5), 2), (slice(1, 6), 3)):
+        gain = clean[:, window].mean(dim=(1, 2, 3, 4)) / degraded[:, window].mean(dim=(1, 2, 3, 4))
+        errors.append((gain[:, None, None, None] * degraded[:, centre] - clean[:, centre]).abs())
+    assert losses[0] == pytest.approx(float(torch.stack(errors).mean()) / 255.0, rel=0.03)
     assert losses[-1] < 0.7 * losses[0]
+
+
+def test_dimmed_video_is_brightened_without_being_told_the_gain(reds: Path) -> None:
+    config = TrainingConfig(
+        steps=200,
+        motion_weight=0.0,
+        warmup_steps=5,
+        learning_rate=5e-3,
+        network=NetworkConfig(width=8),
+        samples=SampleConfig(crop_px=64),
+    )
+    clean = RestorationSamples(RedsVideos(reds), config.samples)[0][1]
+    dimmed = (clean.float() * 0.25).round().byte()
+    # 一半的樣本調暗到四分之一、一半不變，網路必須自己分辨。
+    batch = (torch.cat([dimmed, clean])[None], torch.cat([clean, clean])[None])
+    training = Training(config, device="cpu", motion=None)
+    list(training.run([(*batch, torch.zeros(1, 2 * len(clean), dtype=torch.long))] * 200))
+
+    with torch.inference_mode():
+        restored = training.network.eval()(batch[0][0][:, :5].float() / 255.0) * 255.0
+
+    ratio = restored.mean(dim=(1, 2, 3)) / batch[1][0][:, 2].float().mean(dim=(1, 2, 3))
+    assert ratio.numpy() == pytest.approx(1.0, abs=0.25)
 
 
 def test_training_that_never_becomes_finite_stops(reds: Path) -> None:
@@ -257,6 +284,12 @@ def test_evaluation_separates_the_motion_term_from_the_seed(
     (row,) = result["videos"]
     # 清晰影片和自己比較沒有動作誤差；加了雜訊就有。
     assert row["conditions"]["clean"]["none"]["dis_all_px"] == 0.0
+    # 調暗的影片只要把平均亮度調回來就接近原圖，而且兩格的倍率相同。
+    dark = row["conditions"]["dark-severe"]["none"]
+    assert dark["brightness_aligned_psnr_db"] > dark["psnr_db"] + 5.0
+    assert dark["brightness_step"] < 0.02
+    assert dark["brightness_error"] > 1.0
+    assert row["conditions"]["clean"]["none"]["brightness_step"] == 0.0
     noisy = row["conditions"]["noise-severe"]
     assert noisy["none"]["dis_all_px"] > 0.1
     assert set(noisy) == {
