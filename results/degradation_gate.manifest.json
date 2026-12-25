@@ -1,0 +1,106 @@
+{
+  "run_id": "20261225T092850433236Z-371ffbe3-36b7bb",
+  "created_at_utc": "2026-12-25T09:28:50.433236+00:00",
+  "finished_at_utc": "2026-12-25T09:28:50.477520+00:00",
+  "git_commit": "e2e880082a2b83fcbb4d3a30cb2d1f2e5e99d881",
+  "git_dirty": false,
+  "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
+  "config": {
+    "s1_max_mae_steps_min": 5.0,
+    "s1_max_severe_frac": 0.05,
+    "severe_error_steps_min": 20.0,
+    "rejected_loss_steps_min": 20.0,
+    "severe_loss_steps_min": 40.0,
+    "conditions": [
+      "clean",
+      "noise-moderate",
+      "noise-severe",
+      "dark-moderate",
+      "dark-severe",
+      "blur-moderate",
+      "blur-severe"
+    ],
+    "pose_models": [
+      "rtmpose",
+      "vitpose",
+      "yolov8",
+      "yolo26"
+    ]
+  },
+  "config_sha256": "371ffbe3029dd1c87fee22217ac86eaf85d1f02db5df6a13063054017fdd4d9a",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": [
+    {
+      "path": "external/treated.json",
+      "sha256": "701a61323d65a6fdfd4df51fd77a4fd033b41d949fd31d00da4223979d6bb3bd",
+      "bytes": 1255943
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "a86ee336ac7720531bba825cbdaf37728a6f9f3bd7d8a3b914767af9572418b0",
+      "bytes": 792651
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "9b982380e728b410a53fc53f7ea7c42864ad862cee21acf676aa5cdb4da77f24",
+      "bytes": 1218607
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "e160cb1a2ed408496ea6cd89d28dd752e2e7f9d402109d812b0cf3b77bc700cc",
+      "bytes": 1249146
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "f5f6d37fc0d23795c45b15d89b1a4bca7ed380a5358a95ce34d6d7ce514d62b6",
+      "bytes": 1202119
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "ecd7f36577e4b5d1a64c4f99829b7fb8c9869065d41417cde5972cd25e325c47",
+      "bytes": 1245321
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "083c65764d1f25e57c9d73fdfdb4ffe2ea71dd88e036d53892822cbd83cb617c",
+      "bytes": 1202794
+    },
+    {
+      "path": "results/reliability.json",
+      "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+      "bytes": 262213
+    }
+  ],
+  "outputs": [
+    {
+      "path": "external/degradation_gate.json",
+      "sha256": "a1cee8d5d2b95bae8025b9116c7ffbe9994d553ee2b5a76b897c5f015c9df50b",
+      "bytes": 59642
+    }
+  ],
+  "notes": {
+    "stage": "degradation_gate",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "external/degradation_gate.json",
+      "external/degradation_gate.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "6c01fccf50023b5ca1017426accdd2a63bb9110a4e9c418a6556d3fa654296af"
+}
