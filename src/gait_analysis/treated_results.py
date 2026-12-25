@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import fmean
 from typing import Any
 
-from .conditions import CONDITIONS, NEW_POSE_MODELS, NO_RESTORATION
+from .conditions import CONDITIONS, NETWORK, NEW_POSE_MODELS, NO_RESTORATION
 from .model_comparison import ClipEstimate
 from .pose_cadence import REASON_NOT_ALIGNED
 
@@ -26,6 +26,7 @@ class TreatedRun:
     restoration: str
     restored_as: str | None
     restoration_source: str | None
+    restoration_config: Mapping[str, Any] | None
     run_id: str
     git_dirty: bool
     alignment_run_id: str
@@ -55,6 +56,7 @@ def load_treated_run(path: Path, references: Mapping[str, float]) -> TreatedRun:
         restoration=run.get("restoration", NO_RESTORATION),
         restored_as=run.get("restored_as"),
         restoration_source=run.get("restoration_source"),
+        restoration_config=run.get("restoration_config"),
         run_id=run["run_id"],
         git_dirty=run["git_dirty"],
         alignment_run_id=run["alignment_run_id"],
@@ -83,6 +85,12 @@ def why_incomparable(runs: Sequence[TreatedRun]) -> str | None:
     for run in runs:
         if sources.setdefault(run.restoration, run.restoration_source) != run.restoration_source:
             return f"{run.restoration} 的結果用了不同的修復設定"
+    networks = [run.restoration_config or {} for run in runs if run.restoration.startswith(NETWORK)]
+    # 自有網路之間只能差動作目標與種子；有動作目標的版本，權重也要相同。
+    if len({(own.get("steps"), own.get("other_settings_sha256")) for own in networks}) > 1:
+        return "自有網路的訓練設定不同，不能比較"
+    if len({own.get("motion_weight") for own in networks if own.get("motion_weight")}) > 1:
+        return "自有網路的動作目標權重不同，不能比較"
     return None
 
 

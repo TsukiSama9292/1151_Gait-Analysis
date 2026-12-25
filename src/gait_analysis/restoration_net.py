@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import json
 from collections import deque
 from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
@@ -19,6 +20,7 @@ from torch import nn
 
 from .config_checks import require_positive
 from .errors import StageError
+from .manifest import sha256_file
 
 WINDOW_FRAMES = 5
 # 亮度倍率的自然對數上下限；最暗的訓練樣本只剩原本的 0.1 倍，約需 10 倍。
@@ -119,6 +121,27 @@ def load_network(path: Path, *, device: str) -> RestorationNet:
     except (OSError, KeyError, TypeError, RuntimeError) as exc:
         raise StageError("restoration", f"unreadable network {path.name}: {exc}") from exc
     return network.eval().to(device)
+
+
+def read_training(folder: Path) -> dict[str, Any]:
+    """訓練紀錄；沒有訓練完，或 ``network.pt`` 不是那次訓練的輸出時丟出 ``StageError``。"""
+
+    run = json.loads((folder / "training.manifest.json").read_text(encoding="utf-8"))
+    if run["finished_at_utc"] is None:
+        raise StageError("restoration", f"training in {folder.name} has not finished")
+    recorded = {Path(output["path"]).name: output["sha256"] for output in run["outputs"]}
+    if recorded.get("network.pt") != sha256_file(folder / "network.pt"):
+        raise StageError("restoration", f"the network in {folder.name} is not the trained one")
+    return run
+
+
+def training_settings(run: dict[str, Any], *, without: tuple[str, ...]) -> list[Any]:
+    """除了 ``without`` 以外，所有會影響訓練結果的設定；相同才能公平比較兩個網路。"""
+
+    config = run["config"]
+    training = {k: v for k, v in config["training"].items() if k not in without}
+    training["samples"] = {k: v for k, v in training["samples"].items() if k not in without}
+    return [training, config["videos"], config["device"], run["git_commit"], run["packages"]]
 
 
 def restore_with_network(

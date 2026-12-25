@@ -29,6 +29,7 @@ from gait_analysis.conditions import (
     DEGRADATION_KINDS,
     NEW_POSE_MODELS,
     NO_RESTORATION,
+    network_restoration,
 )
 from gait_analysis.errors import StageError
 from gait_analysis.manifest import (
@@ -55,8 +56,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--flow-choice", type=Path, required=True, help="flow-validate 的結果")
     parser.add_argument("--out-dir", type=Path, required=True, help="輸出資料夾")
-    parser.add_argument(
+    restorer = parser.add_mutually_exclusive_group()
+    restorer.add_argument(
         "--restoration-choice", type=Path, help="choose-restoration 的結果；提供時套用傳統修復"
+    )
+    restorer.add_argument(
+        "--network", type=Path, help="train-restoration 的輸出資料夾；提供時套用自有網路"
     )
     parser.add_argument(
         "--restore-as",
@@ -99,11 +104,39 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("光流設定來自不同的對時結果")
     frozen = choice["frozen_choice"]
     kind = None if args.condition == CLEAN else args.condition.split("-")[0]
-    if args.restoration_choice is None:
-        if args.restore_as is not None:
-            parser.error("--restore-as 需要搭配 --restoration-choice")
-        restore, restoration = None, {"restoration": NO_RESTORATION}
-    else:
+    if args.restoration_choice is None and args.restore_as is not None:
+        parser.error("--restore-as 需要搭配 --restoration-choice")
+    restore, restoration = None, {"restoration": NO_RESTORATION}
+    if args.network is not None:
+        try:
+            from gait_analysis.restoration_net import (
+                load_network,
+                read_training,
+                restore_with_network,
+                training_settings,
+            )
+
+            trained = read_training(args.network)
+            network = load_network(args.network / "network.pt", device=args.device)
+        except ModuleNotFoundError as exc:
+            parser.error(f"缺少套件 {exc.name}；請先執行 uv sync --group vision --group flow")
+        except (StageError, OSError, ValueError) as exc:
+            parser.error(str(exc))
+        if trained["git_dirty"]:
+            parser.error("網路是用尚未提交的程式碼訓練的")
+        training = trained["config"]["training"]
+        restore = partial(restore_with_network, network=network)
+        restoration = {
+            "restoration": network_restoration(training["motion_weight"], training["seed"]),
+            "restoration_config": {
+                **{name: training[name] for name in ("motion_weight", "seed", "steps")},
+                "other_settings_sha256": config_hash(
+                    training_settings(trained, without=("motion_weight", "seed"))
+                ),
+            },
+            "restoration_source": trained["run_id"],
+        }
+    elif args.restoration_choice is not None:
         restored_as = args.restore_as or kind
         if restored_as is None:
             parser.error("修復原始影片時必須指定 --restore-as")
@@ -152,6 +185,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.alignment,
                 args.flow_choice,
                 *([args.restoration_choice] if args.restoration_choice else []),
+                *([args.network / "network.pt"] if args.network else []),
                 *videos.values(),
                 *clean_poses.values(),
             ],

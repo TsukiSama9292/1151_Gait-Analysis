@@ -94,7 +94,7 @@ class YoloConfig:
         require_open_fraction(self, "min_person_score", "max_box_overlap")
 
 
-TOP_DOWN_PACKAGES = ("rtmlib", "onnxruntime-gpu")
+TOP_DOWN_PACKAGES = ("rtmlib", "onnxruntime-gpu", "onnx")
 PoseModelConfig = TopDownConfig | YoloConfig
 
 

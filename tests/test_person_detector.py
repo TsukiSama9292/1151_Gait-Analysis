@@ -72,6 +72,14 @@ def test_overlapping_and_unlikely_boxes_are_removed(model_path: Path) -> None:
     assert boxes == pytest.approx(np.array([[0, 0, 60, 60], [180, 180, 240, 240]]))
 
 
+def test_overlap_step_is_not_part_of_the_first_half(model_path: Path) -> None:
+    detector = PersonDetector(model_path, (64, 64), min_score=0.3, device="cpu")
+
+    # 交給後段的是去除重疊之前的框與分數，不是最後的結果。
+    passed = [output.name for output in detector.session.get_outputs()]
+    assert sorted(passed) == ["boxes", "moving_scores", "tall_scores"]
+
+
 def test_the_same_frame_is_only_searched_once(model_path: Path) -> None:
     detector = PersonDetector(model_path, (64, 64), min_score=0.3, device="cpu")
     frame = picture(1)

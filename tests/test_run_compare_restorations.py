@@ -54,7 +54,7 @@ def treated(
     }
 
 
-def compare(tmp_path: Path, runs: list[dict]) -> dict:
+def compare(tmp_path: Path, runs: list[dict], *extra: str) -> dict:
     paths = []
     for index, run in enumerate(runs):
         paths.append(tmp_path / f"run{index}.json")
@@ -64,7 +64,7 @@ def compare(tmp_path: Path, runs: list[dict]) -> dict:
     references.write_text(json.dumps({"predictions": rows}))
     out = tmp_path / "out.json"
     argv = ["compare-restorations", "--runs", *map(str, paths), "--references", str(references)]
-    assert cli.main([*argv, "--out", str(out)]) == 0
+    assert cli.main([*argv, "--out", str(out), *extra]) == 0
     return json.loads(out.read_text(encoding="utf-8"))
 
 
@@ -167,3 +167,75 @@ def test_two_restorations_are_compared_within_the_same_people(tmp_path: Path) ->
     differences = result["restoration_differences"]
     assert differences["network_minus_classical"]["mean"] == pytest.approx((5 * -1 + 3 - 40) / 6)
     assert differences["classical_minus_network"]["mean"] == pytest.approx((5 + 40 - 3) / 6)
+
+
+def network_runs(name: str, errors: dict[int, float], conditions=CONDITIONS) -> list[dict]:
+    """``errors`` 是每位參與者的誤差。"""
+
+    runs = []
+    for condition in conditions:
+        run = treated(condition, 0.0, restoration=name)
+        for row in run["clips"]:
+            for result in row["pose"].values():
+                result["cadence_steps_min"] = REFERENCE + errors[int(row["clip_key"][4])]
+        runs.append(run)
+    return runs
+
+
+@pytest.mark.parametrize(("no_motion", "passed"), [({1: 3.0, 2: 3.1}, True), ({1: 5, 2: 1}, False)])
+def test_s3_needs_both_intervals_below_zero(
+    tmp_path: Path, no_motion: dict[int, float], passed: bool
+) -> None:
+    classical = [
+        treated(c, 9.0, restoration="classical", restored_as=c.split("-")[0])
+        for c in DEGRADED_CONDITIONS
+    ]
+    classical += [run for run in classical_runs() if run["condition"] == CLEAN]
+    full = network_runs("network-seed-0", {1: 2.0, 2: 2.0})
+    ablation = network_runs("network-no-motion-seed-0", no_motion)
+
+    result = compare(tmp_path, [*untreated_runs(), *classical, *full, *ablation])
+
+    # 和傳統方法相比每人都少 7；和拿掉動作目標的版本相比，每人少 1 與 1.1，或少 3 與多 1。
+    differences = result["s3"]["differences"]
+    assert differences["network-seed-0_minus_classical"]["mean"] == pytest.approx(-7.0)
+    own = differences["network-seed-0_minus_network-no-motion-seed-0"]
+    assert own["mean"] == pytest.approx(-1.05 if passed else -1.0)
+    assert result["s3"]["passed"] is passed
+
+
+@pytest.mark.parametrize("changed", [{"steps": 10}, {"other_settings_sha256": "b"}])
+def test_networks_trained_differently_are_refused(tmp_path: Path, changed: dict) -> None:
+    same = {"steps": 30000, "other_settings_sha256": "a"}
+    full = network_runs("network-seed-0", {1: 2.0, 2: 2.0})
+    ablation = network_runs("network-no-motion-seed-0", {1: 3.0, 2: 3.0})
+    for run in full:
+        run["restoration_config"] = same | {"motion_weight": 0.003}
+    for run in ablation:
+        run["restoration_config"] = same | {"motion_weight": 0.0}
+    assert compare(tmp_path, [*untreated_runs(), *full, *ablation])["restorations"]
+
+    for run in ablation:
+        run["restoration_config"] |= changed
+    with pytest.raises(SystemExit):
+        compare(tmp_path, [*untreated_runs(), *full, *ablation])
+
+
+def test_s3_is_not_judged_without_the_networks(tmp_path: Path) -> None:
+    assert compare(tmp_path, [*untreated_runs(), *classical_runs()])["s3"] is None
+
+
+def test_another_seed_may_cover_only_some_conditions(tmp_path: Path) -> None:
+    runs = [*untreated_runs(), *network_runs("network-seed-0", {1: 4.0, 2: 4.0})]
+    severe = network_runs("network-seed-1", {1: 7.0, 2: 7.0}, ("noise-severe", "blur-severe"))
+    with pytest.raises(SystemExit):
+        compare(tmp_path, [*runs, *severe])
+
+    result = compare(tmp_path, [*runs, *severe], "--allow-partial", "network-seed-1")
+
+    assert list(result["restorations"]) == ["network-seed-0"]
+    own = result["partial_restorations"]["network-seed-1"]
+    assert own["conditions"] == ["blur-severe", "noise-severe"]
+    # 劣化影片的誤差是 10，修復後 7；另一個種子是 4。
+    assert own["loss_change_from_unrestored"]["mean"] == pytest.approx(-3.0)
+    assert own["minus_full_restorations"]["network-seed-0"]["mean"] == pytest.approx(3.0)

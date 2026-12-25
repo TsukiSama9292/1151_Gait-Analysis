@@ -17,7 +17,14 @@ from dataclasses import asdict
 from itertools import permutations
 from pathlib import Path
 
-from gait_analysis.conditions import CLEAN, CONDITIONS, DEGRADED_CONDITIONS, NO_RESTORATION
+from gait_analysis.conditions import (
+    CLASSICAL,
+    CLEAN,
+    CONDITIONS,
+    DEGRADED_CONDITIONS,
+    NO_RESTORATION,
+    network_restoration,
+)
 from gait_analysis.degradation_gate import describe_arm, loss_change
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.model_comparison import (
@@ -39,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, nargs="+", required=True, help="所有結果")
     parser.add_argument("--references", type=Path, required=True, help="含參考步頻的可靠度結果")
+    parser.add_argument("--allow-partial", nargs="+", default=[], help="允許缺少部分條件的修復名稱")
     parser.add_argument("--out", type=Path, required=True, help="比較結果 JSON")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
@@ -64,7 +72,15 @@ def main(argv: list[str] | None = None) -> int:
         }
         for name in restorations
     }
-    for name, own in degraded.items():
+    # 換種子的版本允許只做部分條件，這時只列出各條件的結果，不列入六種劣化的平均。
+    partial = {
+        name
+        for name, own in degraded.items()
+        if name in args.allow_partial and own.keys() != set(DEGRADED_CONDITIONS)
+    }
+    restorations = [name for name in restorations if name not in partial]
+    for name in restorations:
+        own = degraded[name]
         if own.keys() != set(DEGRADED_CONDITIONS):
             parser.error(f"{name} 沒有六種劣化的結果")
         on_clean = {
@@ -93,6 +109,10 @@ def main(argv: list[str] | None = None) -> int:
         pairs = [(before[c].pose, degraded[name][c].pose) for c in DEGRADED_CONDITIONS]
         return asdict(loss_change(pairs, references))
 
+    differences = {
+        f"{first}_minus_{second}": change(first, before=degraded[second])
+        for first, second in permutations(restorations, 2)
+    }
     clean = dict.fromkeys(DEGRADED_CONDITIONS, untreated[CLEAN])
     payload = {
         "run_id": manifest.run_id,
@@ -111,10 +131,21 @@ def main(argv: list[str] | None = None) -> int:
             }
             for name in restorations
         },
-        "restoration_differences": {
-            f"{first}_minus_{second}": change(first, before=degraded[second])
-            for first, second in permutations(restorations, 2)
+        "restoration_differences": differences,
+        "partial_restorations": {
+            name: {
+                "conditions": sorted(degraded[name]),
+                "loss_change_from_unrestored": _same_conditions(
+                    untreated, degraded[name], references
+                ),
+                "minus_full_restorations": {
+                    other: _same_conditions(degraded[other], degraded[name], references)
+                    for other in restorations
+                },
+            }
+            for name in sorted(partial)
         },
+        "s3": _s3_verdict(differences),
         "quality": {run.label: run.quality for run in runs},
         "results": {
             run.label: {
@@ -133,8 +164,35 @@ def main(argv: list[str] | None = None) -> int:
     manifest.record_output(args.out, display_path=display_path(args.out, args.repo_root))
     manifest.mark_finished()
     manifest.write(manifest_path)
-    print(json.dumps(payload["restorations"], indent=2))
+    print(json.dumps({"s3": payload["s3"], **payload["restorations"]}, indent=2))
     return 0
+
+
+def _same_conditions(
+    before: dict[str, TreatedRun], after: dict[str, TreatedRun], references: dict[str, float]
+) -> dict:
+    """只用 ``after`` 有的條件比較損失。"""
+
+    return asdict(loss_change([(before[c].pose, own.pose) for c, own in after.items()], references))
+
+
+def _s3_verdict(differences: dict[str, dict]) -> dict | None:
+    """凍結標準 S3，以種子 0 判定：自有網路的損失要小於傳統方法，也要小於拿掉動作目標的版本。
+
+    兩個 95% 信賴區間的上限都小於 0 才算達標；缺少任何一種修復時不判定，回傳 None。
+    """
+
+    own = network_restoration(1.0, 0)
+    pairs = [f"{own}_minus_{other}" for other in (CLASSICAL, network_restoration(0.0, 0))]
+    if any(pair not in differences for pair in pairs):
+        return None
+    return {
+        "differences": {pair: differences[pair] for pair in pairs},
+        "passed": all(
+            differences[pair]["high"] is not None and differences[pair]["high"] < 0.0
+            for pair in pairs
+        ),
+    }
 
 
 def _arms(before: TreatedRun, after: TreatedRun) -> list[tuple]:

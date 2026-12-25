@@ -33,7 +33,6 @@ from gait_analysis.manifest import (
     display_path,
     new_run_manifest,
     package_versions,
-    sha256_file,
     write_json_atomic,
 )
 from gait_analysis.participant_stats import MeanInterval
@@ -68,14 +67,18 @@ def main(argv: list[str] | None = None) -> int:
             evaluate_video,
             paired_difference,
         )
-        from gait_analysis.restoration_net import load_network, restore_with_network
+        from gait_analysis.restoration_net import (
+            load_network,
+            read_training,
+            restore_with_network,
+        )
     except ModuleNotFoundError as exc:
         parser.error(f"缺少套件 {exc.name}；請先執行 uv sync --group vision --group flow")
 
     try:
         versions = {
-            FULL: [_read_training(folder) for folder in args.full],
-            ABLATION: [_read_training(folder) for folder in args.ablation],
+            FULL: [read_training(folder) for folder in args.full],
+            ABLATION: [read_training(folder) for folder in args.ablation],
         }
         problem = _unfair(versions[FULL], versions[ABLATION])
         if problem:
@@ -217,16 +220,6 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _read_training(folder: Path) -> dict:
-    run = json.loads((folder / "training.manifest.json").read_text(encoding="utf-8"))
-    if run["finished_at_utc"] is None:
-        raise StageError("restoration", f"training in {folder.name} has not finished")
-    recorded = {Path(output["path"]).name: output["sha256"] for output in run["outputs"]}
-    if recorded.get("network.pt") != sha256_file(folder / "network.pt"):
-        raise StageError("restoration", f"the network in {folder.name} is not the trained one")
-    return run
-
-
 def _arm(version: str, run: dict) -> str:
     return f"{version}/seed-{run['config']['training']['seed']}"
 
@@ -234,13 +227,7 @@ def _arm(version: str, run: dict) -> str:
 def _unfair(full: list[dict], ablation: list[dict]) -> str | None:
     """同一個種子的兩個網路只能差動作目標；同一版本的網路只能差種子。"""
 
-    def settings(run: dict, *, without: tuple[str, ...]) -> tuple:
-        """除了 ``without`` 以外，所有會影響訓練結果的設定。"""
-
-        config = run["config"]
-        training = {k: v for k, v in config["training"].items() if k not in without}
-        training["samples"] = {k: v for k, v in training["samples"].items() if k not in without}
-        return training, config["videos"], config["device"], run["git_commit"], run["packages"]
+    from gait_analysis.restoration_net import training_settings
 
     runs = [*full, *ablation]
     if any(run["git_dirty"] for run in runs):
@@ -255,7 +242,8 @@ def _unfair(full: list[dict], ablation: list[dict]) -> str | None:
         return "完整版與對照組的種子必須相同，而且不能重複"
     # 種子與動作目標已經檢查過，其餘設定全部必須相同。
     varied = ("motion_weight", "seed")
-    if any(settings(run, without=varied) != settings(runs[0], without=varied) for run in runs):
+    settings = [training_settings(run, without=varied) for run in runs]
+    if any(own != settings[0] for own in settings):
         return "除了動作目標與種子，還有其他設定不同"
     return None
 

@@ -262,6 +262,98 @@ def test_restoring_clean_video_needs_a_named_method(tmp_path: Path) -> None:
     assert result["clips"][0]["quality"]["full_frame"]["psnr_db"] < 60.0
 
 
+def trained_network(folder: Path, *, motion_weight: float, dirty: bool = False) -> str:
+    """只把畫面調亮 1.25 倍的網路，附上訓練紀錄。"""
+
+    torch = pytest.importorskip("torch", reason="需要光流套件：uv run --group flow pytest")
+    from gait_analysis.restoration_net import NetworkConfig, RestorationNet, save_network
+
+    config = NetworkConfig(width=4)
+    network = RestorationNet(config)
+    with torch.no_grad():
+        network.gain[-1].bias.fill_(float(np.log(1.25)))
+    folder.mkdir()
+    save_network(folder / "network.pt", network, config)
+    digest = hashlib.sha256((folder / "network.pt").read_bytes()).hexdigest()
+    record = {
+        "run_id": folder.name,
+        "git_dirty": dirty,
+        "finished_at_utc": "done",
+        "config": {
+            "training": {
+                "motion_weight": motion_weight,
+                "seed": 1,
+                "steps": 30000,
+                "samples": {"crop_px": 192, "seed": 1},
+            },
+            "videos": {"000": "hash"},
+            "device": "cpu",
+        },
+        "git_commit": "trained-with",
+        "packages": {},
+        "outputs": [{"path": f"{folder.name}/network.pt", "sha256": digest}],
+    }
+    (folder / "training.manifest.json").write_text(json.dumps(record))
+    return str(folder)
+
+
+def test_network_restores_every_frame_before_all_models(tmp_path: Path) -> None:
+    folder = trained_network(tmp_path / "trained", motion_weight=0.003)
+    cpu = ("--device", "cpu")
+    degraded = run(tmp_path, "noise-moderate", *cpu)
+    before = [*StandInModels.seen["vitpose"]]
+    shutil.move(tmp_path / "noise-moderate", tmp_path / "noisy")
+
+    result = run(tmp_path, "noise-moderate", "--network", folder, *cpu)
+
+    assert result["restoration"] == "network-seed-1"
+    assert result["restoration_source"] == "trained"
+    assert result["measurement"] == degraded["measurement"]
+    (clip,) = result["clips"]
+    assert (clip["n_frames"], clip["n_frames_not_restored"]) == (181, 0)
+    assert not set(StandInModels.seen["vitpose"]) & set(before)
+    assert all(seen == StandInModels.seen["vitpose"] for seen in StandInModels.seen.values())
+
+
+def test_version_without_motion_goal_has_its_own_name(tmp_path: Path) -> None:
+    folder = trained_network(tmp_path / "trained", motion_weight=0.0)
+
+    result = run(tmp_path, "clean", "--network", folder, "--device", "cpu")
+
+    assert result["restoration"] == "network-no-motion-seed-1"
+    # 只差動作目標與種子的網路，其他設定的雜湊必須相同才能比較。
+    folder = trained_network(tmp_path / "full", motion_weight=0.003)
+    shutil.rmtree(tmp_path / "clean")
+    full = run(tmp_path, "clean", "--network", folder, "--device", "cpu")
+    settings = [own["restoration_config"] for own in (result, full)]
+    assert settings[0]["other_settings_sha256"] == settings[1]["other_settings_sha256"]
+    assert [own["motion_weight"] for own in settings] == [0.0, 0.003]
+
+
+def test_networks_from_uncommitted_code_or_with_other_methods_are_refused(tmp_path: Path) -> None:
+    cpu = ("--device", "cpu")
+    dirty = trained_network(tmp_path / "dirty", motion_weight=0.0, dirty=True)
+    with pytest.raises(SystemExit):
+        run(tmp_path, "clean", "--network", dirty, *cpu)
+    fine = trained_network(tmp_path / "fine", motion_weight=0.0)
+    with pytest.raises(SystemExit):
+        run(
+            tmp_path,
+            "blur-severe",
+            "--network",
+            fine,
+            "--restoration-choice",
+            choice(tmp_path),
+            *cpu,
+        )
+    (tmp_path / "fine" / "network.pt").write_bytes(b"changed")
+    with pytest.raises(SystemExit):
+        run(tmp_path, "clean", "--network", fine, *cpu)
+    (tmp_path / "fine" / "training.manifest.json").write_text("not json")
+    with pytest.raises(SystemExit):
+        run(tmp_path, "clean", "--network", fine, *cpu)
+
+
 def test_condition_names_match_the_frozen_settings() -> None:
     assert tuple(FROZEN_CONDITIONS) == DEGRADED_CONDITIONS
     assert tuple(CANDIDATES) == DEGRADATION_KINDS
