@@ -32,6 +32,7 @@ vision = [
 
 # 姿態模型專用（需要 NVIDIA 顯示卡）；搭配 vision 使用。
 pose = [
+    "onnx>=1.24",
     "onnxruntime-gpu[cuda,cudnn]>=1.32.0",
     "rtmlib>=0.0.16",
 ]

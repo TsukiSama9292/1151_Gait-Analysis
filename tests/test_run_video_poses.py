@@ -121,18 +121,11 @@ class FakeRtmlib(types.ModuleType):
 
     seen: list[tuple[str, np.ndarray, np.ndarray]] = []
 
-    class YOLOX:
+    class RTMPose:
         session = types.SimpleNamespace(get_providers=lambda: ["CPUExecutionProvider"])
 
         def __init__(self, path, **options) -> None: ...
 
-        def preprocess(self, image):
-            return image, 0.5
-
-        def inference(self, tensor):
-            return [np.array([[[10, 20, 30, 40, 0.31], [1, 2, 3, 4, 0.29]]])]
-
-    class RTMPose(YOLOX):
         def __call__(self, image, boxes):
             FakeRtmlib.seen.append((type(self).__name__, image, boxes))
             return np.zeros((len(boxes), 17, 2)), np.ones((len(boxes), 17))
@@ -140,13 +133,32 @@ class FakeRtmlib(types.ModuleType):
     class ViTPose(RTMPose): ...
 
 
-@pytest.mark.parametrize(("key", "estimator"), [("rtmpose", "RTMPose"), ("vitpose", "ViTPose")])
-def test_pose_model_gets_rgb_and_boxes_in_image_pixels(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key: str, estimator: str
-) -> None:
+class FakeDetector:
+    """代替人物偵測器：每次回報一個人，並記下看過的影像。"""
+
+    session = FakeRtmlib.RTMPose.session
+
+    def __init__(self, path, input_size_px, *, min_score, device) -> None:
+        self.seen: list[np.ndarray] = []
+
+    def boxes(self, image: np.ndarray) -> np.ndarray:
+        self.seen.append(image)
+        return np.array([[20.0, 40.0, 60.0, 80.0]])
+
+
+@pytest.fixture
+def fake_rtmlib(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "rtmlib", FakeRtmlib("rtmlib"))
     monkeypatch.setitem(sys.modules, "onnxruntime", types.ModuleType("onnxruntime"))
+    monkeypatch.setattr(pose_models, "PersonDetector", FakeDetector)
     monkeypatch.setattr(pose_models, "verified_weights", lambda weights, directory: directory)
+
+
+@pytest.mark.usefixtures("fake_rtmlib")
+@pytest.mark.parametrize(("key", "estimator"), [("rtmpose", "RTMPose"), ("vitpose", "ViTPose")])
+def test_pose_model_gets_rgb_and_boxes_in_image_pixels(
+    tmp_path: Path, key: str, estimator: str
+) -> None:
     chosen = pose_models.pose_model(key, device="cpu")
     blue = np.zeros((8, 8, 3), dtype=np.uint8)
     blue[..., 0] = 255
@@ -156,9 +168,22 @@ def test_pose_model_gets_rgb_and_boxes_in_image_pixels(
     name, image, boxes = FakeRtmlib.seen.pop()
     assert name == estimator
     assert image[0, 0].tolist() == [0, 0, 255]
-    # 分數 0.29 的外框不要；座標從模型輸入（一半大小）換回影像。
     assert boxes.tolist() == [[20.0, 40.0, 60.0, 80.0]]
     assert len(points) == 1
+
+
+@pytest.mark.usefixtures("fake_rtmlib")
+def test_models_with_the_same_detector_share_it(tmp_path: Path) -> None:
+    models = [pose_models.pose_model(key, device="cpu") for key in ("rtmpose", "vitpose")]
+    # 分數門檻不同的偵測器會找到不同的人，不能共用。
+    stricter = replace(models[0], config=replace(models[0].config, min_person_score=0.5))
+    runners = [pose_models.PoseRunner(model, tmp_path) for model in (*models, stricter)]
+
+    pose_models.share_detectors(runners)
+
+    detectors = [runner._estimator._detector for runner in runners]
+    assert detectors[0] is detectors[1]
+    assert detectors[2] is not detectors[0]
 
 
 # 代替 YOLO 的獨立行程：第 n 張影像回報 n 個人，座標是影像的寬與高。

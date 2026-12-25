@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Literal, Protocol
@@ -19,6 +19,7 @@ import numpy as np
 from .config_checks import require_open_fraction, require_positive
 from .errors import StageError
 from .manifest import package_versions, sha256_file
+from .person_detector import PersonDetector
 from .video import TimedFrame, read_frames
 from .video_poses import COCO_KEYPOINTS, HALPE26_KEYPOINTS, VideoPoses
 from .weights_files import WeightsFile, fetch_weights
@@ -117,14 +118,15 @@ class TopDownModels:
 
         if config.device == "cuda":
             onnxruntime.preload_dlls()
-        from rtmlib import YOLOX, RTMPose, ViTPose
+        from rtmlib import RTMPose, ViTPose
 
-        self._detector = YOLOX(
-            str(verified_weights(config.detector, weights_dir)),
-            model_input_size=config.detector.input_size_px,
-            backend="onnxruntime",
+        self._detector = PersonDetector(
+            verified_weights(config.detector, weights_dir),
+            config.detector.input_size_px,
+            min_score=config.min_person_score,
             device=config.device,
         )
+        self._shared_as = (config.detector, config.min_person_score, config.device)
         estimator = ViTPose if config.pose.name.startswith("vitpose") else RTMPose
         self._pose = estimator(
             str(verified_weights(config.pose, weights_dir)),
@@ -132,7 +134,6 @@ class TopDownModels:
             backend="onnxruntime",
             device=config.device,
         )
-        self._min_person_score = config.min_person_score
         for tool in (self._detector, self._pose):
             used = tool.session.get_providers()[0]
             if config.device == "cuda" and used != "CUDAExecutionProvider":
@@ -140,14 +141,16 @@ class TopDownModels:
         self.packages = package_versions(TOP_DOWN_PACKAGES)
 
     def people(self, image: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        # 這份偵測權重內建去除重疊外框，輸出已含分數；rtmlib 的分數門檻寫死，所以自己篩選。
-        tensor, ratio = self._detector.preprocess(image)
-        found = self._detector.inference(tensor)[0][0]
-        boxes = found[found[:, 4] >= self._min_person_score, :4] / ratio
+        boxes = self._detector.boxes(image)
         if len(boxes) == 0:
             return np.empty((0, 0, 2)), np.empty((0, 0))
         # 官方設定中，偵測器吃 BGR，姿態模型吃 RGB；rtmlib 不會自己轉換。
         return self._pose(np.ascontiguousarray(image[..., ::-1]), boxes)
+
+    def share_detector(self, detectors: dict[tuple, PersonDetector]) -> None:
+        """設定相同的偵測器只留第一個，同一格影像就不必重複找人。"""
+
+        self._detector = detectors.setdefault(self._shared_as, self._detector)
 
     def close(self) -> None:
         """模型跟著物件釋放，不需要額外處理。"""
@@ -277,6 +280,10 @@ class PoseRunner:
     def close(self) -> None:
         self._estimator.close()
 
+    def share_detector(self, detectors: dict[tuple, PersonDetector]) -> None:
+        if isinstance(self._estimator, TopDownModels):
+            self._estimator.share_detector(detectors)
+
     def run(self, video: str | Path) -> VideoPoses:
         """整支影片的每一格。"""
 
@@ -293,6 +300,14 @@ class PoseRunner:
         """影格由呼叫端逐格提供；用於劣化或修復後的影格。"""
 
         return PoseCollector(self._model, self._estimator)
+
+
+def share_detectors(runners: Iterable[PoseRunner]) -> None:
+    """讓設定相同的模型共用一個人物偵測器；輸出不變，只是不重複計算。"""
+
+    detectors: dict[tuple, PersonDetector] = {}
+    for runner in runners:
+        runner.share_detector(detectors)
 
 
 class PoseCollector:

@@ -70,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         from gait_analysis.flow_cadence import settings_grid
         from gait_analysis.flow_methods import make_flow_method
-        from gait_analysis.pose_models import PoseRunner, pose_model
+        from gait_analysis.pose_models import PoseRunner, pose_model, share_detectors
         from gait_analysis.restoration import RestorationConfig, restore_frames
         from gait_analysis.treatment import (
             MeasurementConfig,
@@ -183,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
             for name, model in models.items():
                 if name not in runners:
                     runners[name] = PoseRunner(model, weights_dir)
+            share_detectors(runners.values())
             measured, poses = measure_treated_video(
                 videos[video_name],
                 [ClipSpan.from_alignment(clip) for clip in clips],
