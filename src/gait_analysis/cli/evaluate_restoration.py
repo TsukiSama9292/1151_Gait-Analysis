@@ -15,11 +15,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from functools import partial
 from itertools import combinations
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from gait_analysis.conditions import (
     CLASSICAL,
@@ -36,6 +39,10 @@ from gait_analysis.manifest import (
     write_json_atomic,
 )
 from gait_analysis.participant_stats import MeanInterval
+
+if TYPE_CHECKING:
+    from gait_analysis.reds import RedsVideos
+    from gait_analysis.restoration_eval import EvaluationConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FULL, ABLATION = "full", "no_motion"
@@ -54,27 +61,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--restoration-choice", type=Path, help="傳統修復的選擇結果")
     parser.add_argument("--out", type=Path, required=True, help="評估結果 JSON")
     parser.add_argument("--pairs-per-video", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=1, help="同時評估幾支影片；不影響結果")
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
 
     try:
         from gait_analysis.reds import RedsVideos
-        from gait_analysis.restoration import RestorationConfig, restore_frames
         from gait_analysis.restoration_eval import (
             PRIMARY_METRIC,
             EvaluationConfig,
-            evaluate_video,
             paired_difference,
         )
-        from gait_analysis.restoration_net import (
-            load_network,
-            read_training,
-            restore_with_network,
-        )
+        from gait_analysis.restoration_net import read_training
     except ModuleNotFoundError as exc:
         parser.error(f"缺少套件 {exc.name}；請先執行 uv sync --group vision --group flow")
 
+    if args.workers < 1:
+        parser.error("--workers 必須大於 0")
     try:
         versions = {
             FULL: [read_training(folder) for folder in args.full],
@@ -93,16 +97,9 @@ def main(argv: list[str] | None = None) -> int:
         seen = {own for run in trained.values() for own in run["config"]["videos"].values()}
         if seen & set(videos.fingerprints.values()):
             parser.error("評估影片和訓練影片重複")
-        networks = {
-            name: partial(
-                restore_with_network, network=load_network(path / "network.pt", device=args.device)
-            )
-            for name, path in folders.items()
-        }
         config = EvaluationConfig(args.pairs_per_video)
     except (StageError, ValueError, OSError) as exc:
         parser.error(str(exc))
-    restorers = {condition: dict(networks) for condition in (CLEAN, *DEGRADED_CONDITIONS)}
     chosen = {}
     if args.restoration_choice is not None:
         if not args.restoration_choice.is_file():
@@ -111,9 +108,8 @@ def main(argv: list[str] | None = None) -> int:
         if choice["git_dirty"]:
             parser.error("修復方法的選擇結果來自尚未提交的程式碼")
         chosen = choice["chosen"]
-        for condition in DEGRADED_CONDITIONS:
-            classical = RestorationConfig(**chosen[condition.split("-")[0]]["config"])
-            restorers[condition][CLASSICAL] = partial(restore_frames, config=classical)
+
+    classical = {kind: own["config"] for kind, own in chosen.items()}
 
     manifest_path = args.out.with_suffix(".manifest.json")
     manifest = new_run_manifest(
@@ -122,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
             "videos": videos.fingerprints,
             "primary_metric": PRIMARY_METRIC,
             "networks": {name: run["config_sha256"] for name, run in trained.items()},
-            "classical": {kind: own["config"] for kind, own in chosen.items()},
+            "classical": classical,
         },
         input_paths=[
             args.reds_zip,
@@ -136,13 +132,28 @@ def main(argv: list[str] | None = None) -> int:
             "stage": "evaluate_restoration",
             "dataset": "REDS, CC BY 4.0",
             "participant_data_used": False,
+            "device": args.device,
+            "workers": args.workers,
         },
     )
     manifest.packages.update(package_versions(("torch", "torchvision", "opencv-python-headless")))
+    evaluate = partial(
+        _evaluate_video,
+        videos=videos,
+        networks={name: folder / "network.pt" for name, folder in folders.items()},
+        classical=classical,
+        config=config,
+        device=args.device,
+    )
     rows = []
-    for name in videos.names:
-        rows.append(evaluate_video(videos, name, restorers, config))
-        print(json.dumps({"video": name, "done": len(rows)}), flush=True)
+    context = multiprocessing.get_context("spawn")
+    try:
+        with ProcessPoolExecutor(args.workers, mp_context=context) as pool:
+            for row in pool.map(evaluate, videos.names):
+                rows.append(row)
+                print(json.dumps({"video": row["video"], "done": len(rows)}), flush=True)
+    except StageError as exc:
+        parser.error(str(exc))
 
     metrics = list(rows[0]["conditions"][CLEAN][NO_RESTORATION])
     seeds = sorted(run["config"]["training"]["seed"] for run in versions[FULL])
@@ -218,6 +229,33 @@ def main(argv: list[str] | None = None) -> int:
     manifest.write(manifest_path)
     print(json.dumps(s2, indent=2))
     return 0
+
+
+def _evaluate_video(
+    name: str,
+    *,
+    videos: RedsVideos,
+    networks: dict[str, Path],
+    classical: dict[str, dict[str, Any]],
+    config: EvaluationConfig,
+    device: str,
+) -> dict[str, Any]:
+    """一支影片的結果。在自己的行程中載入網路，所以可以同時處理多支影片。"""
+
+    from gait_analysis.restoration import RestorationConfig, restore_frames
+    from gait_analysis.restoration_eval import evaluate_video
+    from gait_analysis.restoration_net import load_network, restore_with_network
+
+    loaded = {
+        arm: partial(restore_with_network, network=load_network(path, device=device))
+        for arm, path in networks.items()
+    }
+    restorers = {condition: dict(loaded) for condition in (CLEAN, *DEGRADED_CONDITIONS)}
+    if classical:
+        for condition in DEGRADED_CONDITIONS:
+            own = RestorationConfig(**classical[condition.split("-")[0]])
+            restorers[condition][CLASSICAL] = partial(restore_frames, config=own)
+    return evaluate_video(videos, name, restorers, config)
 
 
 def _arm(version: str, run: dict) -> str:

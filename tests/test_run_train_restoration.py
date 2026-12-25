@@ -17,6 +17,7 @@ import cv2  # noqa: E402
 
 from gait_analysis import cli, restoration_training  # noqa: E402
 from gait_analysis.errors import StageError  # noqa: E402
+from gait_analysis.manifest import sha256_file  # noqa: E402
 from gait_analysis.reds import RedsVideos  # noqa: E402
 from gait_analysis.restoration_data import (  # noqa: E402
     SAMPLE_KINDS,
@@ -261,12 +262,52 @@ def test_an_untrained_network_returns_its_input_in_order() -> None:
     assert all(np.array_equal(a, b) for a, b in zip(video, result, strict=True))
 
 
-def evaluate(reds: Path, repo: Path, out: Path, full: list[Path], ablation: list[Path]) -> dict:
+def evaluate(
+    reds: Path, repo: Path, out: Path, full: list[Path], ablation: list[Path], *extra: str
+) -> dict:
     argv = ["evaluate-restoration", "--reds-zip", str(reds), "--videos", "002"]
     argv += ["--full", *map(str, full), "--ablation", *map(str, ablation)]
     argv += ["--out", str(out), "--device", "cpu", "--pairs-per-video", "2"]
-    assert cli.main([*argv, "--repo-root", str(repo)]) == 0
+    assert cli.main([*argv, "--repo-root", str(repo), *extra]) == 0
     return json.loads(out.read_text(encoding="utf-8"))
+
+
+def make_visible(folder: Path, seed: int) -> None:
+    """只練幾步的網路幾乎不改變影像；換成會改變影像的權重，並更新紀錄的雜湊。"""
+
+    path, record = folder / "network.pt", folder / "training.manifest.json"
+    network = load_network(path, device="cpu")
+    torch.manual_seed(seed)
+    with torch.no_grad():
+        network.leave[-1].weight.normal_(0.0, 0.1)
+    before = sha256_file(path)
+    save_network(path, network, NetworkConfig())
+    text = record.read_text(encoding="utf-8")
+    assert before in text
+    record.write_text(text.replace(before, sha256_file(path)), encoding="utf-8")
+
+
+def test_evaluating_videos_at_the_same_time_changes_nothing(
+    reds: Path, repo: Path, tmp_path: Path
+) -> None:
+    full = train(reds, repo, tmp_path / "full", "--videos", "000")
+    ablation = train(reds, repo, tmp_path / "ablation", "--videos", "000", weight=0.0)
+    for seed, folder in enumerate((full, ablation)):
+        make_visible(folder, seed)
+    videos = ("--videos", "001", "002")
+
+    one, two = (
+        evaluate(
+            reds, repo, tmp_path / f"{n}.json", [full], [ablation], *videos, "--workers", str(n)
+        )
+        for n in (1, 2)
+    )
+
+    assert [row["video"] for row in two["videos"]] == ["001", "002"]
+    noisy = two["videos"][0]["conditions"]["noise-severe"]
+    assert len({own["psnr_db"] for own in noisy.values()}) == 3  # 三種做法的結果都不同
+    assert one.pop("run_id") != two.pop("run_id")
+    assert one == two
 
 
 def test_evaluation_separates_the_motion_term_from_the_seed(
@@ -326,6 +367,26 @@ def test_evaluation_refuses_videos_seen_in_training(reds: Path, repo: Path, tmp_
                 target.writestr(name.replace("/000/", "/002/"), source.read(name))
     with pytest.raises(SystemExit):
         evaluate(renamed, repo, tmp_path / "out.json", [full], [ablation])
+
+
+def test_a_failed_evaluation_names_the_cause(
+    reds: Path, repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    full = train(reds, repo, tmp_path / "full")
+    ablation = train(reds, repo, tmp_path / "ablation", weight=0.0)
+    damaged = tmp_path / "damaged.zip"
+    with zipfile.ZipFile(reds) as source, zipfile.ZipFile(damaged, "w") as target:
+        for name in source.namelist():
+            broken = name.endswith("002/00000000.png")
+            target.writestr(name, b"not an image" if broken else source.read(name))
+
+    for video_file, workers, cause in ((damaged, "2", "[decode]"), (reds, "0", "--workers")):
+        capsys.readouterr()
+        with pytest.raises(SystemExit):
+            evaluate(
+                video_file, repo, tmp_path / "o.json", [full], [ablation], "--workers", workers
+            )
+        assert cause in capsys.readouterr().err.splitlines()[-1]
 
 
 def test_the_gain_from_more_training_is_measured_fairly(
