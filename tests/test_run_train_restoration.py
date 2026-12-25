@@ -324,3 +324,46 @@ def test_evaluation_refuses_videos_seen_in_training(reds: Path, repo: Path, tmp_
                 target.writestr(name.replace("/000/", "/002/"), source.read(name))
     with pytest.raises(SystemExit):
         evaluate(renamed, repo, tmp_path / "out.json", [full], [ablation])
+
+
+def test_the_gain_from_more_training_is_measured_fairly(
+    reds: Path, repo: Path, tmp_path: Path
+) -> None:
+    short = train(reds, repo, tmp_path / "short", weight=0.0)
+    long = train(reds, repo, tmp_path / "long", "--steps", "6", weight=0.0)
+    out = tmp_path / "steps.json"
+
+    def choose(first: Path, second: Path, video: str = "002") -> dict:
+        argv = ["choose-training-steps", "--reds-zip", str(reds), "--videos", video]
+        argv += ["--short", str(first), "--long", str(second), "--out", str(out)]
+        argv += ["--device", "cpu", "--pairs-per-video", "1", "--repo-root", str(repo)]
+        assert cli.main(argv) == 0
+        return json.loads(out.read_text(encoding="utf-8"))
+
+    result = choose(short, long)
+
+    assert result["compared_steps"] == [4, 6]
+    (row,) = result["videos"]
+    conditions = [own for name, own in row["conditions"].items() if name != "clean"]
+    metric = "brightness_aligned_psnr_db"
+    by_hand = [own["long"][metric] - own["short"][metric] for own in conditions]
+    assert result["psnr_gain_db"]["mean"] == pytest.approx(sum(by_hand) / 6)
+    noisy = result["psnr_gain_db_by_condition"]["noise-severe"]["mean"]
+    own = row["conditions"]["noise-severe"]
+    assert noisy == pytest.approx(own["long"][metric] - own["short"][metric])
+    # 規則只寫了 10,000 步對 30,000 步，其他步數不能選出答案。
+    assert result["training_steps"] is None
+
+    with pytest.raises(SystemExit):  # 順序相反
+        choose(long, short)
+    with pytest.raises(SystemExit):  # 訓練時看過的影片
+        choose(short, long, "000")
+    other_seed = train(reds, repo, tmp_path / "seed", "--steps", "6", "--seed", "1", weight=0.0)
+    with pytest.raises(SystemExit):  # 不只差步數
+        choose(short, other_seed)
+    with_motion = [
+        train(reds, repo, tmp_path / name, "--steps", steps)
+        for name, steps in (("a", "4"), ("b", "6"))
+    ]
+    with pytest.raises(SystemExit):  # 規則只看沒有動作目標的網路
+        choose(*with_motion)

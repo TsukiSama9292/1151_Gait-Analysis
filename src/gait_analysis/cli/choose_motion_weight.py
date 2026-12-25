@@ -18,12 +18,11 @@ from pathlib import Path
 from gait_analysis.manifest import display_path, new_run_manifest, write_json_atomic
 from gait_analysis.restoration_choice import (
     MAX_PSNR_LOSS_DB,
+    QUALITY_METRIC,
     WeightTrial,
     choose_motion_weight,
 )
 
-# 只看細節的畫質：亮度分支不受動作目標影響，它的誤差會蓋過差別。
-QUALITY_METRIC = "brightness_aligned_psnr_db"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 

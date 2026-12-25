@@ -7,6 +7,9 @@
 
 動作目標權重（規格 D6）的規則：和沒有動作目標的網路相比，PSNR 最多下降 0.2 dB 的權重中，動作誤差
 最小的當選；全部都下降更多時，取最小的權重。
+
+訓練步數（規格 D6）的規則：沒有動作目標的網路多訓練到 30,000 步後，PSNR 比 10,000 步高 0.2 dB 以上，
+正式訓練就用 100,000 步；否則用 30,000 步。
 """
 
 from __future__ import annotations
@@ -38,6 +41,11 @@ def choose_by_rank(scores: Mapping[str, QualityScore]) -> str:
 
 
 MAX_PSNR_LOSS_DB = 0.2
+WORTHWHILE_PSNR_GAIN_DB = 0.2
+SHORT_PILOT_STEPS, LONG_PILOT_STEPS = 10_000, 30_000
+EXTENDED_STEPS = 100_000
+# 只看細節的畫質：亮度分支不受動作目標影響，它的誤差會蓋過差別。
+QUALITY_METRIC = "brightness_aligned_psnr_db"
 
 
 @dataclass(frozen=True)
@@ -58,3 +66,11 @@ def choose_motion_weight(trials: Sequence[WeightTrial]) -> float:
     # 動作誤差相同時取較小的權重。
     best = min(allowed, key=lambda trial: (trial.motion_error_change_px, trial.motion_weight))
     return best.motion_weight
+
+
+def choose_training_steps(psnr_gain_db: float) -> int:
+    """``psnr_gain_db`` 是 30,000 步減 10,000 步。"""
+
+    if psnr_gain_db >= WORTHWHILE_PSNR_GAIN_DB:
+        return EXTENDED_STEPS
+    return LONG_PILOT_STEPS

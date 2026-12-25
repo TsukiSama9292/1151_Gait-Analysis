@@ -1,4 +1,4 @@
-"""動作目標權重：由指令進入點檢查選擇規則與可比較性。"""
+"""動作目標權重與訓練步數：檢查選擇規則與可比較性。"""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from gait_analysis import cli
+from gait_analysis.restoration_choice import choose_training_steps
 
 
 def evaluation(weight: float, motion_px: float, psnr_db: float) -> dict:
@@ -64,3 +65,8 @@ def test_evaluations_that_differ_in_other_ways_are_refused(
     runs = [evaluation(0.01, -0.05, 0.0), evaluation(0.03, -0.06, 0.0) | {field: value}]
     with pytest.raises(SystemExit):
         choose(tmp_path, runs)
+
+
+@pytest.mark.parametrize(("gain_db", "steps"), [(0.19, 30_000), (0.2, 100_000), (-1.0, 30_000)])
+def test_more_training_only_when_the_picture_clearly_improves(gain_db: float, steps: int) -> None:
+    assert choose_training_steps(gain_db) == steps

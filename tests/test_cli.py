@@ -19,6 +19,7 @@ EXPECTED_COMMANDS = {
     "train-restoration",
     "evaluate-restoration",
     "choose-motion-weight",
+    "choose-training-steps",
     "treated-clips",
     "cross-check",
     "compare-restorations",

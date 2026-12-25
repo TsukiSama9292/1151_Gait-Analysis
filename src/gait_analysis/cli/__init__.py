@@ -152,6 +152,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.choose_motion_weight",
         "由小規模試跑的評估結果選定動作目標的權重",
     ),
+    "choose-training-steps": CommandInfo(
+        "gait_analysis.cli.choose_training_steps",
+        "比較兩種步數的試跑網路，選定正式訓練的步數",
+    ),
     "treated-clips": CommandInfo(
         "gait_analysis.cli.treated_clips",
         "對走路影片套用一種劣化，交給所有姿態模型與選定的光流",
