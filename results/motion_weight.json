@@ -1,0 +1,33 @@
+{
+  "run_id": "20261225T022336342006Z-9dd9d0f9-185634",
+  "git_commit": "653c85b5df83e374d238fd983f35e93ea76696f3",
+  "git_dirty": false,
+  "config_sha256": "9dd9d0f9b74492e2b67102f01e4333b0ec3228ed1025ead7077f19fe085c298e",
+  "metric": "dis_all_px",
+  "quality_metric": "brightness_aligned_psnr_db",
+  "training_steps": 10000,
+  "motion_weight": 0.003,
+  "trials": [
+    {
+      "motion_weight": 0.003,
+      "motion_error_change_px": -0.0429888166176776,
+      "psnr_change_db": -0.3008691324497748
+    },
+    {
+      "motion_weight": 0.01,
+      "motion_error_change_px": -0.1578669754322618,
+      "psnr_change_db": -0.7750148905498906
+    },
+    {
+      "motion_weight": 0.03,
+      "motion_error_change_px": -0.2944193772661189,
+      "psnr_change_db": -1.5535034369759244
+    },
+    {
+      "motion_weight": 0.1,
+      "motion_error_change_px": -0.38069901543979845,
+      "psnr_change_db": -7.857204106927472
+    }
+  ],
+  "full_result_sha256": "3d7cf7f450fb33f97edcbf0caea3d86d2d6d29f7642e7f087ead3f230b022419"
+}

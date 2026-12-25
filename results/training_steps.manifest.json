@@ -1,0 +1,96 @@
+{
+  "run_id": "20261225T043033756826Z-951fa8e1-83c0cd",
+  "created_at_utc": "2026-12-25T04:30:33.756826+00:00",
+  "finished_at_utc": "2026-12-25T05:40:44.676003+00:00",
+  "git_commit": "a788af4f884357c9cd9fc1996ede9ddd4a04c364",
+  "git_dirty": false,
+  "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
+  "config": {
+    "evaluation": {
+      "pairs_per_video": 8
+    },
+    "videos": {
+      "220": "eaf2f6c95d169411",
+      "221": "cfc8f8b1e5e8863c",
+      "222": "9433e7b714c889a6",
+      "223": "942ba58ff4912157",
+      "224": "b5c8e80074ac9d0c",
+      "225": "1052139eab558d54",
+      "226": "749187b1e92fe128",
+      "227": "c1ae2f6f528a8d0b",
+      "228": "72581598d5e8a150",
+      "229": "ecdc175045ba203b",
+      "230": "26c8caf36d2b53f6",
+      "231": "25f40c9ae5c8624e",
+      "232": "6d9d735a8a6ca52e",
+      "233": "e32fdda205eb3a3d",
+      "234": "21e7e3da5d515b0a",
+      "235": "423486eca5272fae",
+      "236": "c82b8f8fa2d036b1",
+      "237": "bf52563a5684b878",
+      "238": "1d3dba0b9514e4d3",
+      "239": "833e6492445f0584"
+    },
+    "quality_metric": "brightness_aligned_psnr_db",
+    "worthwhile_psnr_gain_db": 0.2,
+    "networks": {
+      "short": "83b351ddefe153c6e56d13d92aa8d7d0218c505ce401e3ae231396d4a8b3f156",
+      "long": "abb8beb6df1a41fe4033dbe9b282f77b67c866f4d9bf1a5b680c5a953621677d"
+    }
+  },
+  "config_sha256": "951fa8e1e2a693d0201fb25dbbbdee80f7387ac3764d616dc4b47a0defa55bdb",
+  "seed": 20261224,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0",
+    "torch": "2.16.0",
+    "torchvision": "0.29.2",
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "inputs": [
+    {
+      "path": "external/train_sharp.zip",
+      "sha256": "620294c1c3f23ed26c5ea228633770469c0b28e57d31eb41dc77deb401c6681b",
+      "bytes": 34261573976
+    },
+    {
+      "path": "external/network.pt",
+      "sha256": "d1f66034d43da25d9cbca46c67f9854cb971ba8e387be6fd146e41cd1767c3bd",
+      "bytes": 5040043
+    },
+    {
+      "path": "external/network.pt",
+      "sha256": "445c34f6f5446053d9c55a9d64b1581ca19c360bf99b8e53a553974de3a8d50c",
+      "bytes": 5040043
+    }
+  ],
+  "outputs": [
+    {
+      "path": "external/training_steps.json",
+      "sha256": "a91008518a9f37ca63099537858243f65236e73b77840c813677507cdc36f329",
+      "bytes": 208376
+    }
+  ],
+  "notes": {
+    "stage": "choose_training_steps",
+    "dataset": "REDS, CC BY 4.0",
+    "participant_data_used": false,
+    "dirty_check_ignored_paths": [
+      "external/training_steps.json",
+      "external/training_steps.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "47487dfb6d51df7e60bf43d9c2f15d42344fcf1ba103ce76e3d00f07ff07f9b0"
+}
