@@ -1,0 +1,69 @@
+{
+  "run_id": "20261225T022336342006Z-9dd9d0f9-185634",
+  "created_at_utc": "2026-12-25T02:23:36.342006+00:00",
+  "finished_at_utc": "2026-12-25T02:23:36.353879+00:00",
+  "git_commit": "653c85b5df83e374d238fd983f35e93ea76696f3",
+  "git_dirty": false,
+  "uv_lock_sha256": "1d73452573acf44dd4591bd1c716a64bb6d347357d2a8668bb88b2ffcd6f8659",
+  "config": {
+    "metric": "dis_all_px",
+    "quality_metric": "brightness_aligned_psnr_db",
+    "max_psnr_loss_db": 0.2
+  },
+  "config_sha256": "9dd9d0f9b74492e2b67102f01e4333b0ec3228ed1025ead7077f19fe085c298e",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": [
+    {
+      "path": "external/w0.003-10000.json",
+      "sha256": "4d68fcf78b3fb37572d9cca13cfb6f3c04eef5b97a3fe85c065e051ace058167",
+      "bytes": 283457
+    },
+    {
+      "path": "external/w0.01-10000.json",
+      "sha256": "fd85bf17cb39c1933538b3aadeea8633cc19c07dc3d28c6f6205384c206b8db2",
+      "bytes": 283257
+    },
+    {
+      "path": "external/w0.03-10000.json",
+      "sha256": "909f6a71c203f9b7471ccf3174b25afc477094f5d5a3837e6209caa2f2b2c356",
+      "bytes": 283215
+    },
+    {
+      "path": "external/w0.1-10000.json",
+      "sha256": "d0456e31bcf2346cd836ee91bc4472d15668f46fc2e27a70d05d75408521b2f5",
+      "bytes": 283210
+    }
+  ],
+  "outputs": [
+    {
+      "path": "external/motion_weight.json",
+      "sha256": "3d7cf7f450fb33f97edcbf0caea3d86d2d6d29f7642e7f087ead3f230b022419",
+      "bytes": 929
+    }
+  ],
+  "notes": {
+    "stage": "choose_motion_weight",
+    "participant_data_used": false,
+    "dirty_check_ignored_paths": [
+      "external/motion_weight.json",
+      "external/motion_weight.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "9fbb660ce14f1e9ce32b4ada5046a2369ec822c94fe7cc6d532ce86c1f6645a5"
+}

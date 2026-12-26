@@ -4,6 +4,12 @@ from typing import Literal
 
 StageName = Literal[
     "ingest",
+    "decode",
+    "flow",
+    "pose",
+    "track",
+    "quality",
+    "restoration",
     "preprocess",
     "events",
     "reliability",
@@ -34,6 +40,11 @@ class StageError(Exception):
         super().__init__(f"[{stage}] {reason}")
         self.stage = stage
         self.reason = reason
+
+    def __reduce__(self) -> tuple[object, ...]:
+        """讓平行行程能把錯誤原樣傳回；預設做法會因為參數數目不同而失敗。"""
+
+        return type(self).__new__, (type(self), *self.args), self.__dict__
 
 
 class PoseValidationError(StageError):

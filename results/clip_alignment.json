@@ -1,0 +1,40 @@
+{
+  "run_id": "20261224T144514700632Z-f3f5b6ed-7352ae",
+  "git_commit": "b1d3b95ec36165eee000e1f4e900d4af5657bc39",
+  "git_dirty": false,
+  "config_sha256": "f3f5b6ed46a2226f3ad3dd40eb661873a444d68fbd717f02bd52f30b1d4a5027",
+  "all_trials": {
+    "n_clips": 134,
+    "n_aligned": 133,
+    "rejected": {
+      "capture_rate_unclear": 1
+    },
+    "models_not_aligned": {
+      "Alphapose: clip_clock_differs_from_video": 1,
+      "Alphapose: no_matching_position": 1,
+      "OpenPose: clip_clock_differs_from_video": 9,
+      "OpenPose: no_matching_position": 2,
+      "OpenPose: several_matching_positions": 9
+    }
+  },
+  "report_analysis": {
+    "n_clips": 100,
+    "n_aligned": 99,
+    "rejected": {
+      "capture_rate_unclear": 1
+    },
+    "models_not_aligned": {
+      "Alphapose: clip_clock_differs_from_video": 1,
+      "Alphapose: no_matching_position": 1,
+      "OpenPose: clip_clock_differs_from_video": 6,
+      "OpenPose: no_matching_position": 2,
+      "OpenPose: several_matching_positions": 9
+    }
+  },
+  "unreadable_files": [],
+  "clips": {
+    "withheld_rows": 134,
+    "sha256": "c817bbf1e155a61886b1cdac39f3683be96a70266bc195c442190df233b3fadb"
+  },
+  "full_result_sha256": "1fa6e03e2b43b96645b3d8ef85c01099ddae618895184dca8710c455059f8d38"
+}

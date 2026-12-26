@@ -1,0 +1,79 @@
+{
+  "run_id": "20261224T190608508681Z-b6d8dad0-2e269c",
+  "git_commit": "8099a2b01bbe0b56fb7533acd7b8fd85d84cd120",
+  "git_dirty": false,
+  "config_sha256": "b6d8dad056aefeb5445cc7f8e82a48cf136c912215546637825b940a8a5c2de9",
+  "people": "train",
+  "plan_run_id": "20261224T170158660630Z-2ebbb4ad-a11cd8",
+  "flow_run_id": "20261224T170200007127Z-bd9eb407-7f056f",
+  "split_sha256": "f7be7b309bbb5b09c032d2d70f715e1bca4d060b960ab322bec30219e03a0f85",
+  "view": "sagittal",
+  "frame_rate_hz": 30.0,
+  "calibration_status": "not_applicable",
+  "label_note": "標籤來自不同次走路的參考步頻，每人每種速度只有一個，因此帶有雜訊",
+  "groups": {
+    "train": {
+      "n_participants": 195,
+      "n_clips": 905,
+      "n_anomalous": 207
+    }
+  },
+  "comparison_config": {
+    "epochs": [
+      10,
+      20,
+      40,
+      80,
+      160
+    ],
+    "n_folds": 5,
+    "n_seeds": 5,
+    "max_false_alarm_rate": 0.05,
+    "n_neurons": 64,
+    "decay": 0.9,
+    "learning_rate": 0.001,
+    "gradient_limit": 1.0,
+    "batch_size": 64,
+    "surrogate_slope": 5.0
+  },
+  "choices": {
+    "threshold": {
+      "auc": 0.843836081004388,
+      "threshold": 19.75,
+      "epochs": null,
+      "auc_by_epochs": null
+    },
+    "skeleton_cadence_only": {
+      "auc": 0.7214020735572997,
+      "threshold": 163.63636363636365,
+      "epochs": null,
+      "auc_by_epochs": null
+    },
+    "ordinary_network": {
+      "auc": 0.7726561743006243,
+      "threshold": 0.7351842522621155,
+      "epochs": 160,
+      "auc_by_epochs": {
+        "10": 0.7052240355466965,
+        "20": 0.7213709286712899,
+        "40": 0.7516368367869551,
+        "80": 0.758149578505876,
+        "160": 0.7726561743006243
+      }
+    },
+    "spiking_network": {
+      "auc": 0.7364312113284333,
+      "threshold": 0.11805044114589691,
+      "epochs": 80,
+      "auc_by_epochs": {
+        "10": 0.6312168653018285,
+        "20": 0.6884888501308085,
+        "40": 0.7199659482579627,
+        "80": 0.7364312113284333,
+        "160": 0.7302852871558491
+      }
+    }
+  },
+  "trained_adequately": true,
+  "full_result_sha256": "cd69647da50b9816e60034dd3ff0882d30dc89189cd64af1be1e6a4c27aad646"
+}

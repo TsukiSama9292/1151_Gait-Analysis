@@ -107,6 +107,16 @@ def sha256_file(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def joint_sha256(paths: Sequence[Path]) -> str:
+    """很多小檔案合成一個雜湊，包含檔名與順序。"""
+
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def config_hash(config: Any) -> str:
     payload = json.dumps(
         _jsonable(config),

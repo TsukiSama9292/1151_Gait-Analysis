@@ -1,0 +1,102 @@
+{
+  "run_id": "20261225T124239698866Z-2b64c505-ff9783",
+  "created_at_utc": "2026-12-25T12:42:39.698866+00:00",
+  "finished_at_utc": "2026-12-25T12:42:39.743878+00:00",
+  "git_commit": "ea4dc147c1cf8370de7257536542110923ee32c8",
+  "git_dirty": false,
+  "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
+  "config": {
+    "severe_error_steps_min": 20.0,
+    "rejected_loss_steps_min": 20.0,
+    "severe_loss_steps_min": 40.0,
+    "max_claim_p": 0.05,
+    "primary_false_alarm_rate": 0.1,
+    "false_alarm_rates": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "pose_models": [
+      "rtmpose",
+      "vitpose",
+      "yolov8",
+      "yolo26"
+    ]
+  },
+  "config_sha256": "2b64c505e699087469cd4046a0b72479db39861bbd2bc26296b817fae16c5c41",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": [
+    {
+      "path": "data/derived/treated/blur-moderate/treated.json",
+      "sha256": "701a61323d65a6fdfd4df51fd77a4fd033b41d949fd31d00da4223979d6bb3bd",
+      "bytes": 1255943
+    },
+    {
+      "path": "data/derived/treated/blur-severe/treated.json",
+      "sha256": "a86ee336ac7720531bba825cbdaf37728a6f9f3bd7d8a3b914767af9572418b0",
+      "bytes": 792651
+    },
+    {
+      "path": "data/derived/treated/clean/treated.json",
+      "sha256": "9b982380e728b410a53fc53f7ea7c42864ad862cee21acf676aa5cdb4da77f24",
+      "bytes": 1218607
+    },
+    {
+      "path": "data/derived/treated/dark-moderate/treated.json",
+      "sha256": "e160cb1a2ed408496ea6cd89d28dd752e2e7f9d402109d812b0cf3b77bc700cc",
+      "bytes": 1249146
+    },
+    {
+      "path": "data/derived/treated/dark-severe/treated.json",
+      "sha256": "f5f6d37fc0d23795c45b15d89b1a4bca7ed380a5358a95ce34d6d7ce514d62b6",
+      "bytes": 1202119
+    },
+    {
+      "path": "data/derived/treated/noise-moderate/treated.json",
+      "sha256": "ecd7f36577e4b5d1a64c4f99829b7fb8c9869065d41417cde5972cd25e325c47",
+      "bytes": 1245321
+    },
+    {
+      "path": "data/derived/treated/noise-severe/treated.json",
+      "sha256": "083c65764d1f25e57c9d73fdfdb4ffe2ea71dd88e036d53892822cbd83cb617c",
+      "bytes": 1202794
+    },
+    {
+      "path": "results/reliability.json",
+      "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
+      "bytes": 262213
+    }
+  ],
+  "outputs": [
+    {
+      "path": "data/derived/runs/cross_check.json",
+      "sha256": "8f33448b45cab53a54d377222794c89f45dfa33243c23dbf7db6da09c5e6c67c",
+      "bytes": 400425
+    }
+  ],
+  "notes": {
+    "stage": "cross_check",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "data/derived/runs/cross_check.json",
+      "data/derived/runs/cross_check.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "e3982f70c4d55514cff2a2b17882f1a50e2616361b9fa0f9a2399b4b674f54d8"
+}

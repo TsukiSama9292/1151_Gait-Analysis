@@ -84,6 +84,102 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.health_gait_appendix",
         "Health&Gait 單模型可攜帶性檢查附錄",
     ),
+    "health-gait-plan": CommandInfo(
+        "gait_analysis.cli.health_gait_plan",
+        "看到光流結果之前，固定 Health&Gait 的排除名單與分組",
+    ),
+    "health-gait-flow": CommandInfo(
+        "gait_analysis.cli.health_gait_flow",
+        "用 Health&Gait 的光流圖量步頻；沒看過的人只測一次",
+    ),
+    "publish-results": CommandInfo(
+        "gait_analysis.cli.publish_results",
+        "移除參與者與逐段資料，產生可以公開的彙總結果",
+    ),
+    "compare-frame-sizes": CommandInfo(
+        "gait_analysis.cli.compare_frame_sizes",
+        "檢查把影格縮小有沒有改變步頻",
+    ),
+    "clinical-trends": CommandInfo(
+        "gait_analysis.cli.clinical_trends",
+        "看步頻特徵和臨床量表有沒有同方向的趨勢（探索）",
+    ),
+    "repair-labels": CommandInfo(
+        "gait_analysis.cli.repair_labels",
+        "用光流修正骨架的左右腳標反，比較修正前後的步頻誤差",
+    ),
+    "compare-anomaly-networks": CommandInfo(
+        "gait_analysis.cli.compare_anomaly_networks",
+        "比較脈衝網路、一般網路與簡單門檻抓骨架步頻異常的能力",
+    ),
+    "align-clips": CommandInfo(
+        "gait_analysis.cli.align_clips",
+        "找出資料集每趟走路在原始影片中的起點",
+    ),
+    "compare-models": CommandInfo(
+        "gait_analysis.cli.compare_models",
+        "比較新舊姿態模型在相同走路、相同區間的步頻誤差",
+    ),
+    "pose-cadence": CommandInfo(
+        "gait_analysis.cli.pose_cadence",
+        "用影片姿態檔算步頻，演算法與期末報告相同",
+    ),
+    "video-poses": CommandInfo(
+        "gait_analysis.cli.video_poses",
+        "用 RTMPose 找出影片每格所有人的關節點",
+    ),
+    "degrade": CommandInfo(
+        "gait_analysis.cli.degrade",
+        "把來源影片變成有雜訊、太暗或動態模糊的版本（參數固定）",
+    ),
+    "flow-clips": CommandInfo(
+        "gait_analysis.cli.flow_clips",
+        "對已對上影片的每趟走路算光流步頻，每種參數組合各一筆",
+    ),
+    "flow-validate": CommandInfo(
+        "gait_analysis.cli.flow_validate",
+        "依事先寫下的規則選光流方法，並判定成功標準 S1",
+    ),
+    "choose-restoration": CommandInfo(
+        "gait_analysis.cli.choose_restoration",
+        "用公開影片替每種劣化選一種傳統修復方法",
+    ),
+    "train-restoration": CommandInfo(
+        "gait_analysis.cli.train_restoration",
+        "用公開影片訓練自有的影片修復網路",
+    ),
+    "evaluate-restoration": CommandInfo(
+        "gait_analysis.cli.evaluate_restoration",
+        "在沒訓練過的公開影片上比較修復網路",
+    ),
+    "choose-motion-weight": CommandInfo(
+        "gait_analysis.cli.choose_motion_weight",
+        "由小規模試跑的評估結果選定動作目標的權重",
+    ),
+    "choose-training-steps": CommandInfo(
+        "gait_analysis.cli.choose_training_steps",
+        "比較兩種步數的試跑網路，選定正式訓練的步數",
+    ),
+    "treated-clips": CommandInfo(
+        "gait_analysis.cli.treated_clips",
+        "對走路影片套用一種劣化，交給所有姿態模型與選定的光流",
+    ),
+    "cross-check": CommandInfo(
+        "gait_analysis.cli.cross_check",
+        "比較光流與第二個骨架能不能抓到嚴重算錯的步頻",
+    ),
+    "compare-restorations": CommandInfo(
+        "gait_analysis.cli.compare_restorations",
+        "比較修復前後的步頻誤差與影像品質",
+    ),
+    "degradation-gate": CommandInfo(
+        "gait_analysis.cli.degradation_gate",
+        "判定劣化是否影響步頻（規格 D3）",
+    ),
+    "flow-cadence": CommandInfo(
+        "gait_analysis.cli.flow_cadence",
+        "由來源影片的腿部光流量測步頻（不使用關節點）",
+    ),
     "report": CommandInfo(
         "gait_analysis.cli.report_data",
         "彙整研究結果產物為型別化報告數字",
@@ -103,6 +199,14 @@ COMMANDS: dict[str, CommandInfo] = {
     "paper": CommandInfo(
         "gait_analysis.cli.paper",
         "由 canonical 報告與視覺資料生成五頁中文論文",
+    ),
+    "research-figures": CommandInfo(
+        "gait_analysis.cli.research_figures",
+        "產生影片修復研究的論文與簡報圖",
+    ),
+    "research-paper": CommandInfo(
+        "gait_analysis.cli.research_paper",
+        "由稿件、結果檔與書目檔產生影片修復研究的中文論文",
     ),
     "canonical": CommandInfo(
         "gait_analysis.cli.orchestrate",

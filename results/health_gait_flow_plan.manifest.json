@@ -1,0 +1,68 @@
+{
+  "run_id": "20261224T170158660630Z-2ebbb4ad-a11cd8",
+  "created_at_utc": "2026-12-24T17:01:58.660630+00:00",
+  "finished_at_utc": "2026-12-24T17:01:58.723108+00:00",
+  "git_commit": "02e3099ee7d80e7d9f96a5458d5e090a7dfe0721",
+  "git_dirty": false,
+  "uv_lock_sha256": "1daf62c90e7516f3408de2770054f1deeb46e398be0a8935166058a7e3468d6d",
+  "config": {
+    "max_reference_mismatch_frac": 0.1,
+    "split": {
+      "seed": "health-gait-flow-2026-12-25",
+      "train": 221,
+      "test": 148
+    },
+    "older_age_years": 60
+  },
+  "config_sha256": "2ebbb4ada4e9e9f0a18b8145ad519c6bc8ee9c676af20baed668cc405d84ea5d",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": [
+    {
+      "path": "external/gait_parameters.csv",
+      "sha256": "ec2c70dc9db52a2e3af1a9a2b562612253f63d774e926743d799aff970c58e51",
+      "bytes": 28819
+    },
+    {
+      "path": "external/patients_measures.csv",
+      "sha256": "6beffdaafd5531561e95d54e598a4dc4fa025d940e3d18c778155b5918c5e633",
+      "bytes": 33341
+    },
+    {
+      "path": "results/health_gait_appendix.participant_speed.csv",
+      "sha256": "8f61ed1550b1317bc0c035732470db5a873b77ad8f6ce198f10da6b6f6933bf4",
+      "bytes": 10412
+    }
+  ],
+  "outputs": [
+    {
+      "path": "external/health_gait_flow_plan.json",
+      "sha256": "0e44e4305fcb62754b95f4038fe3f0818f54d9bfaff310a5be40e7fe71b6481b",
+      "bytes": 154602
+    }
+  ],
+  "notes": {
+    "stage": "health_gait_plan",
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "external/health_gait_flow_plan.json",
+      "external/health_gait_flow_plan.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "db171e70d9c97baf471f0caad614a1f00f00df45f70b9dbad30f4733c28134f9"
+}

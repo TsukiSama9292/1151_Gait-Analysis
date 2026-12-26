@@ -1,0 +1,85 @@
+{
+  "run_id": "20261226T134352734398Z-2edd1643-38057b",
+  "created_at_utc": "2026-12-26T13:43:52.734398+00:00",
+  "finished_at_utc": "2026-12-26T13:44:11.648951+00:00",
+  "git_commit": "bc252fe514ff0153cafe770f760ead0d00701ebb",
+  "git_dirty": false,
+  "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
+  "config": {
+    "crop_px": [
+      640,
+      360
+    ],
+    "seed": 20261224
+  },
+  "config_sha256": "2edd164383b9b9a2bb7b39b419e29b25a080b0fe004eea273ab033850f257597",
+  "seed": 20261224,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0",
+    "torch": "2.16.0",
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "inputs": [
+    {
+      "path": "results/restoration_comparison.json",
+      "sha256": "4142eb179dc8d4efb078f38643b6906a934524527a1b29ebea4624a29af2cf36",
+      "bytes": 227600
+    },
+    {
+      "path": "results/restoration_choice.json",
+      "sha256": "cb807ceb4074cffd7f64923040475dc29ac289ba29c1aa04f51b5e7d55fcd417",
+      "bytes": 17760
+    },
+    {
+      "path": "data/derived/restoration/full-0/network.pt",
+      "sha256": "8423cd571cfb8712e6e044363c94f0e666a18c5d7bd4ba1874a1db94dc932e8e",
+      "bytes": 5040043
+    },
+    {
+      "path": "data/external/reds/val_sharp.zip",
+      "sha256": "53f6ce4791ed3cfca747ff8982ba29b6e8b7cc1927eed742458f45ed93a1a279",
+      "bytes": 4273865704
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/figures/loss-changes.png",
+      "sha256": "c2d326f4dc2dacc0d4e94654b376c1b1f6958a7384afa31e90e0cb25f6e5e228",
+      "bytes": 134633
+    },
+    {
+      "path": "results/figures/measurement-flow.png",
+      "sha256": "5faa730598307780a18d168de5d7ac0d19db5c5b61221ce7059f22842e628ef4",
+      "bytes": 116359
+    },
+    {
+      "path": "results/figures/restoration-example.png",
+      "sha256": "10c474d089cddb6e4864ba21fb327053b88047ccb8bfa486b211e30996e5c621",
+      "bytes": 906177
+    }
+  ],
+  "notes": {
+    "stage": "research_figures",
+    "example_source": "REDS, CC BY 4.0",
+    "dirty_check_ignored_paths": [
+      "results/figures"
+    ],
+    "example": {
+      "video": "000",
+      "frame": 49
+    }
+  },
+  "schema_version": 2
+}

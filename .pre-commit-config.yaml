@@ -34,7 +34,7 @@ repos:
 
       - id: pytest
         name: pytest
-        entry: uv run pytest
+        entry: uv run --group vision pytest -n 6
         language: system
         files: ^(src/|tests/|pyproject\.toml|uv\.lock$)
         pass_filenames: false
