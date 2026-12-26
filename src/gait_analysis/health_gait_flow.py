@@ -247,7 +247,7 @@ def paired_difference(
 def summarize_agreement(
     clips: Sequence[tuple[str, float | None, float | None]],
 ) -> MethodAgreement:
-    """每段一筆：參與者、光流步頻、骨架步頻。"""
+    """每段一筆：參與者、光流步頻、骨架步頻；也可以是任何兩種量法，差距是前者減後者。"""
 
     pairs = [
         (person, flow, skeleton)

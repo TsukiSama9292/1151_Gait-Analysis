@@ -44,6 +44,7 @@ EXPECTED_COMMANDS = {
     "compare-anomaly-networks",
     "repair-labels",
     "clinical-trends",
+    "compare-frame-sizes",
     "publish-results",
     "health-gait-plan",
     "health-gait-flow",

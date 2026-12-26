@@ -45,6 +45,29 @@ def test_rows_about_people_are_replaced_by_a_count_and_a_hash(tmp_path: Path) ->
     assert manifest["seed"] == 0
 
 
+def test_a_number_that_comes_from_one_person_is_withheld(tmp_path: Path) -> None:
+    interval = {"mean": 1.1, "low": None, "n_participants": 1, "confidence": 0.95}
+    everyone = {"mean": 14.6, "n_participants": 11, "confidence": 0.95}
+    arm = {
+        "n_measured": 1,
+        "n_participants": 1,
+        "mae_steps_min": 1.1,
+        "participant_mae_interval": interval,
+        "loss_change": everyone,
+        "cadence_shift": {"n_measured_both": 1, "median_abs_shift_steps_min": 0.4},
+    }
+
+    public, _ = publish(tmp_path, {"flow": arm, "rtmpose": {**arm, "n_participants": 2}})
+
+    assert public["flow"]["mae_steps_min"] is None
+    assert public["flow"]["withheld_reason"] == "only_one_participant"
+    assert public["flow"]["n_measured"] == 1
+    assert public["flow"]["participant_mae_interval"]["mean"] is None
+    assert public["flow"]["cadence_shift"]["median_abs_shift_steps_min"] is None
+    assert public["flow"]["loss_change"] == everyone
+    assert public["rtmpose"]["mae_steps_min"] == 1.1
+
+
 def test_the_public_copy_names_the_full_result_it_came_from(tmp_path: Path) -> None:
     public, _ = publish(tmp_path, {"clips": [{"participant_id": "PA001"}], "mae": 1.0})
 

@@ -96,6 +96,10 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.publish_results",
         "移除參與者與逐段資料，產生可以公開的彙總結果",
     ),
+    "compare-frame-sizes": CommandInfo(
+        "gait_analysis.cli.compare_frame_sizes",
+        "檢查把影格縮小有沒有改變步頻",
+    ),
     "clinical-trends": CommandInfo(
         "gait_analysis.cli.clinical_trends",
         "看步頻特徵和臨床量表有沒有同方向的趨勢（探索）",

@@ -264,9 +264,12 @@ POSE_MODELS = {
 }
 
 
-def pose_model(key: str, *, device: str) -> PoseModel:
+def pose_model(key: str, *, device: str, frame_height_px: int | None = None) -> PoseModel:
+    """``frame_height_px`` 不指定時，用所有模型共同的高度。"""
+
     chosen = POSE_MODELS[key]
-    return replace(chosen, config=replace(chosen.config, device=device))
+    height_px = chosen.config.frame_height_px if frame_height_px is None else frame_height_px
+    return replace(chosen, config=replace(chosen.config, device=device, frame_height_px=height_px))
 
 
 class PoseRunner:

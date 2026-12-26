@@ -22,7 +22,7 @@ YOLO 的套件是 AGPL-3.0，由 `scripts/yolo_pose_worker.py` 自動在獨立�
 |---|---|---|---|
 | TOAGA 走路影片與骨架 | 量步頻；參考值來自慣性感測器 | CC0 | 本機，不進版控 |
 | REDS（`train_sharp`、`val_sharp`） | 訓練修復網路、挑選傳統方法 | CC BY 4.0 | 本機，不進版控 |
-| Health&Gait | 檢查光流方法能不能用在另一個資料集 | 依原資料集條款 | 本機，不進版控 |
+| Health&Gait | 檢查光流能不能用在另一個資料集；用資料集附的光流圖，讀法為側面影片另外設計 | 依原資料集條款 | 本機，不進版控 |
 
 高齡者影片、影格、骨架檔與網路權重都只留在本機。公開的 `results/` 只有彙總數字，由
 `publish-results` 移除參與者與逐段資料後產生。
@@ -36,14 +36,17 @@ YOLO 的套件是 AGPL-3.0，由 `scripts/yolo_pose_worker.py` 自動在獨立�
 | 1. 找出每趟走路在影片中的位置 | `video-poses`、`align-clips` | `clip_alignment.json` |
 | 2. 用光流量步頻，選定設定（S1） | `flow-clips`、`flow-validate` | `flow_validation.json` |
 | 3. 比較姿態模型 | `video-poses`、`pose-cadence`、`compare-models` | `model_comparison.json` |
+| 3a. 檢查縮小影格有沒有改變步頻 | `video-poses --frame-height-px`、`pose-cadence`、`compare-frame-sizes` | `frame_size_check.json` |
 | 4. 六種劣化的影響 | `treated-clips`、`degradation-gate` | `degradation_gate.json` |
 | 5. 替每種劣化選一種傳統修復 | `choose-restoration` | `restoration_choice.json` |
 | 6. 選動作目標的權重與步數 | `train-restoration`、`evaluate-restoration`、`choose-motion-weight`、`choose-training-steps` | `motion_weight.json`、`training_steps.json` |
 | 7. 正式訓練，在一般影片上比較（S2） | `train-restoration`、`evaluate-restoration` | `restoration_reds.json` |
 | 8. 修復後重新量步頻（S3） | `treated-clips`、`compare-restorations` | `restoration_comparison.json` |
 | 9. 光流能不能抓出量錯（S4） | `cross-check` | `cross_check.json` |
-| 10. 延伸檢查 | `health-gait-plan`、`health-gait-flow`、`compare-anomaly-networks`、`repair-labels`、`clinical-trends` | 同名的 `.json` |
+| 10. 延伸檢查 | `health-gait-plan`、`health-gait-flow`、`compare-anomaly-networks`、`repair-labels`、`clinical-trends` | 依序為 `health_gait_flow_plan.json`、`health_gait_flow.json`、`anomaly_networks.json`、`label_repair.json`、`clinical_trends.json` |
 | 11. 圖與論文 | `research-figures`、`research-paper` | `figures/figures.manifest.json`；圖檔、DOCX 與 PDF 不進版控 |
+
+`flow-cadence`（量單一影片）與 `degrade`（只產生變差的影片）是單獨試用的工具，不在正式流程裡。
 
 第 4、8 步最花時間：每一輪要用四個姿態模型加上光流，重新處理 100 趟走路。
 `treated-clips` 中斷後再執行一次，會跳過已完成的影片。
@@ -63,7 +66,7 @@ YOLO 的套件是 AGPL-3.0，由 `scripts/yolo_pose_worker.py` 自動在獨立�
 
 ## 使用結果時要記得
 
-- 只有 11 位參與者，都是正面或背面視角，每秒 30 格。
+- 只有 11 位參與者，都是正面或背面視角，影格率每秒 24 到 30 格。
 - 劣化是用程式加的，不等於真實的昏暗或晃動。
 - 100 趟裡有量不出來的走路。誤差只算量得出來的，所以要和量得出的趟數一起看。
 - 步頻損失把量不出來算 20、誤差超過 20 步算 40，是人為的設定，不是實際誤差。

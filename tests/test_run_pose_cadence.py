@@ -98,7 +98,9 @@ def measure(
     argv = ["pose-cadence", "--poses-dir", str(tmp_path / "poses")]
     assert cli.main([*argv, "--alignment", str(alignment), "--out", str(out)]) == 0
     assert out.with_suffix(".manifest.json").is_file()
-    rows = json.loads(out.read_text(encoding="utf-8"))["clips"]
+    result = json.loads(out.read_text(encoding="utf-8"))
+    assert result["frame_height_px"] == 960
+    rows = result["clips"]
     assert [row["reason"] for row in rows if row["clip_key"] == skipped["clip_key"]] == [
         "clip_not_aligned_to_video"
     ]

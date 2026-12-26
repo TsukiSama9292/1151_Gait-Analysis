@@ -36,6 +36,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--model", choices=("rtmpose", "vitpose", "yolov8", "yolo26"), default="rtmpose"
     )
+    parser.add_argument(
+        "--frame-height-px", type=int, default=None, help="影格高度；只有檢查縮小的影響時才需要指定"
+    )
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
@@ -52,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"找不到影片：{video}")
     if len({video.stem for video in args.video}) != len(args.video):
         parser.error("影片檔名重複，姿態檔會互相覆寫")
-    model = pose_model(args.model, device=args.device)
+    model = pose_model(args.model, device=args.device, frame_height_px=args.frame_height_px)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     jobs = []
     for video in args.video:

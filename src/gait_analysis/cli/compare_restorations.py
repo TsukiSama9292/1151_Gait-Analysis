@@ -97,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
             "severe_error_steps_min": SEVERE_ERROR_STEPS_MIN,
             "rejected_loss_steps_min": REJECTED_LOSS_STEPS_MIN,
             "severe_loss_steps_min": SEVERE_LOSS_STEPS_MIN,
+            "partial_restorations": sorted(partial),
         },
         input_paths=[*args.runs, args.references],
         seed=0,

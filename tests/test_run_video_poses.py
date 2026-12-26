@@ -73,6 +73,20 @@ def test_many_videos_load_the_models_once_and_record_their_source(
     assert len(manifest["config"]["pose"]["sha256"]) == 64
 
 
+def test_frame_height_can_be_chosen_and_is_recorded(
+    tmp_path: Path, stand_in: type[StandInModels]
+) -> None:
+    video = write_walking_video(tmp_path / "a.mp4", 100.0, duration_s=0.5)
+    out = tmp_path / "poses"
+    argv = ["video-poses", "--video", str(video), "--out-dir", str(out)]
+
+    assert cli.main([*argv, "--frame-height-px", str(HEIGHT_PX // 2)]) == 0
+
+    manifest = json.loads((out / "a.manifest.json").read_text(encoding="utf-8"))
+    assert load_video_poses(out / "a.npz").frame_height_px == HEIGHT_PX // 2
+    assert manifest["config"]["frame_height_px"] == HEIGHT_PX // 2
+
+
 def test_rerun_skips_finished_videos_but_redoes_changed_or_damaged_ones(
     tmp_path: Path, stand_in: type[StandInModels]
 ) -> None:

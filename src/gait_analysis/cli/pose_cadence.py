@@ -62,11 +62,12 @@ def main(argv: list[str] | None = None) -> int:
         },
     )
 
-    rows, models = [], set()
+    rows, models, heights_px = [], set(), set()
     for name, path in sorted(paths.items()):
         try:
             poses: VideoPoses | StageError = load_video_poses(path)
             models.add(poses.model)
+            heights_px.add(poses.frame_height_px)
         except StageError as exc:
             poses = exc
         for clip in clips:
@@ -76,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(
             f"一個資料夾只能放一個模型的姿態檔，找到：{sorted(models) or '沒有可讀的檔案'}"
         )
+    if len(heights_px) != 1:
+        parser.error(f"姿態檔的影格高度不同：{sorted(heights_px)}")
     model = models.pop()
     rows = [{"model": model, **row} for row in rows]
     primary = [row for row in rows if row["signal"] == PRIMARY_SIGNAL]
@@ -86,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
         "git_dirty": manifest.git_dirty,
         "config_sha256": manifest.config_sha256,
         "pose_model": model,
+        "frame_height_px": heights_px.pop(),
         "alignment_run_id": alignment["run_id"],
         "primary_signal": PRIMARY_SIGNAL,
         "all_trials": _summary(primary),

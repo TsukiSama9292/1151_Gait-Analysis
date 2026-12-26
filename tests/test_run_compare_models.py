@@ -50,6 +50,7 @@ def compare(
     unplaced: tuple = (),
     flagged: tuple = (),
     alignment_run_id: str = "one",
+    git_dirty: bool = False,
 ) -> dict:
     """``legacy``、``new``：(模型, 走路) 或模型對應的步頻；None 表示拒絕。"""
 
@@ -90,7 +91,11 @@ def compare(
     ]
     files = {
         "alignment": {"run_id": "one", "clips": clips},
-        "cadence": {"alignment_run_id": alignment_run_id, "clips": rows},
+        "cadence": {
+            "alignment_run_id": alignment_run_id,
+            "git_dirty": git_dirty,
+            "clips": rows,
+        },
         "references": {
             "predictions": [
                 {"clip_key": key, "reference_cadence_steps_min": value}
@@ -166,6 +171,14 @@ def test_foot_joints_and_constant_guess_are_kept_apart(tmp_path: Path) -> None:
 def test_results_from_another_alignment_are_refused(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         compare(tmp_path, legacy={}, new={}, alignment_run_id="two")
+
+
+def test_results_of_uncommitted_code_are_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit):
+        compare(tmp_path, legacy={}, new={}, git_dirty=True)
+    assert "尚未提交" in capsys.readouterr().err
 
 
 def test_warnings_stay_visible_in_the_comparison(tmp_path: Path) -> None:

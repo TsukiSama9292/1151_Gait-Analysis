@@ -94,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
         cadence = _read(path)
         if cadence["alignment_run_id"] != alignment["run_id"]:
             parser.error(f"{path.name} 用的是另一份對時結果，區間不同，不能比較")
+        if cadence["git_dirty"]:
+            parser.error(f"{path.name} 來自尚未提交的程式")
         primary, other = _new_estimates(cadence["clips"], set(clips))
         new += primary
         feet += other
