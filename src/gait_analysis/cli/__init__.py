@@ -196,6 +196,14 @@ COMMANDS: dict[str, CommandInfo] = {
         "gait_analysis.cli.paper",
         "由 canonical 報告與視覺資料生成五頁中文論文",
     ),
+    "research-figures": CommandInfo(
+        "gait_analysis.cli.research_figures",
+        "產生影片修復研究的論文與簡報圖",
+    ),
+    "research-paper": CommandInfo(
+        "gait_analysis.cli.research_paper",
+        "由稿件、結果檔與書目檔產生影片修復研究的中文論文",
+    ),
     "canonical": CommandInfo(
         "gait_analysis.cli.orchestrate",
         "依依賴順序執行完整 canonical 主鏈（含簡報與論文）",

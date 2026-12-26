@@ -52,6 +52,8 @@ EXPECTED_COMMANDS = {
     "speaker-script",
     "deck",
     "paper",
+    "research-figures",
+    "research-paper",
     "canonical",
     "all",
 }

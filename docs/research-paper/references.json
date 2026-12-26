@@ -1,0 +1,435 @@
+{
+  "benabdelkader2002": {
+    "zotero_key": "RDKW2VFQ",
+    "kind": "conference",
+    "authors": [
+      "C. BenAbdelkader",
+      "R. Cutler",
+      "L. Davis"
+    ],
+    "title": "Stride and cadence as a biometric in automatic person identification and verification",
+    "year": 2002,
+    "venue": "Proc. IEEE Int. Conf. Automatic Face and Gesture Recognition (FG)",
+    "pages": "372–377",
+    "doi": "10.1109/AFGR.2002.1004182"
+  },
+  "buades2005": {
+    "zotero_key": "8FKYYMFR",
+    "kind": "conference",
+    "authors": [
+      "A. Buades",
+      "B. Coll",
+      "J.-M. Morel"
+    ],
+    "title": "A Non-Local Algorithm for Image Denoising",
+    "year": 2005,
+    "venue": "Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)",
+    "volume": "2",
+    "pages": "60–65",
+    "doi": "10.1109/CVPR.2005.38"
+  },
+  "cao2021": {
+    "zotero_key": "YY2FG8HS",
+    "kind": "journal",
+    "authors": [
+      "Z. Cao",
+      "G. Hidalgo",
+      "T. Simon",
+      "S.-E. Wei",
+      "Y. Sheikh"
+    ],
+    "title": "OpenPose: Realtime Multi-Person 2D Pose Estimation Using Part Affinity Fields",
+    "year": 2021,
+    "venue": "IEEE Trans. Pattern Anal. Mach. Intell.",
+    "volume": "43",
+    "issue": "1",
+    "pages": "172–186",
+    "doi": "10.1109/TPAMI.2019.2929257"
+  },
+  "chu2020": {
+    "zotero_key": "RVDKUVEP",
+    "kind": "journal",
+    "authors": [
+      "M. Chu",
+      "Y. Xie",
+      "J. Mayer",
+      "L. Leal-Taixé",
+      "N. Thuerey"
+    ],
+    "title": "Learning temporal coherence via self-supervision for GAN-based video generation",
+    "year": 2020,
+    "venue": "ACM Trans. Graph.",
+    "volume": "39",
+    "issue": "4",
+    "article_number": "75",
+    "doi": "10.1145/3386569.3392457"
+  },
+  "cramer2022": {
+    "zotero_key": "KKI3KAM5",
+    "kind": "journal",
+    "authors": [
+      "B. Cramer",
+      "Y. Stradmann",
+      "J. Schemmel",
+      "F. Zenke"
+    ],
+    "title": "The Heidelberg Spiking Data Sets for the Systematic Evaluation of Spiking Neural Networks",
+    "year": 2022,
+    "venue": "IEEE Trans. Neural Netw. Learn. Syst.",
+    "volume": "33",
+    "issue": "7",
+    "pages": "2744–2757",
+    "doi": "10.1109/TNNLS.2020.3044364"
+  },
+  "dunn2023": {
+    "zotero_key": "ZDUHUJH7",
+    "kind": "journal",
+    "authors": [
+      "M. Dunn",
+      "A. Kennerley",
+      "Z. Murrell-Smith",
+      "K. Webster",
+      "K. Middleton",
+      "J. Wheat"
+    ],
+    "title": "Application of video frame interpolation to markerless, single-camera gait analysis",
+    "year": 2023,
+    "venue": "Sports Eng.",
+    "volume": "26",
+    "issue": "1",
+    "article_number": "22",
+    "doi": "10.1007/s12283-023-00419-3"
+  },
+  "fang2023": {
+    "zotero_key": "B38PXFGI",
+    "kind": "journal",
+    "authors": [
+      "H.-S. Fang",
+      "J. Li",
+      "H. Tang",
+      "C. Xu",
+      "H. Zhu",
+      "Y. Xiu",
+      "Y.-L. Li",
+      "C. Lu"
+    ],
+    "title": "AlphaPose: Whole-Body Regional Multi-Person Pose Estimation and Tracking in Real-Time",
+    "year": 2023,
+    "venue": "IEEE Trans. Pattern Anal. Mach. Intell.",
+    "volume": "45",
+    "issue": "6",
+    "pages": "7157–7173",
+    "doi": "10.1109/TPAMI.2022.3222784"
+  },
+  "feijoo2025": {
+    "zotero_key": "US73DNDR",
+    "kind": "conference",
+    "authors": [
+      "D. Feijoo",
+      "J. C. Benito",
+      "A. Garcia",
+      "M. V. Conde"
+    ],
+    "title": "DarkIR: Robust Low-Light Image Restoration",
+    "year": 2025,
+    "venue": "Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)",
+    "pages": "10879–10889",
+    "doi": "10.1109/CVPR52734.2025.01016"
+  },
+  "jiang2023": {
+    "zotero_key": "TBNFX8MS",
+    "kind": "preprint",
+    "authors": [
+      "T. Jiang",
+      "P. Lu",
+      "L. Zhang",
+      "N. Ma",
+      "R. Han",
+      "C. Lyu",
+      "Y. Li",
+      "K. Chen"
+    ],
+    "title": "RTMPose: Real-Time Multi-Person Pose Estimation based on MMPose",
+    "year": 2023,
+    "arxiv": "2303.07399",
+    "url": "https://arxiv.org/abs/2303.07399"
+  },
+  "jocher2023": {
+    "zotero_key": "9GE2DVVI",
+    "kind": "software",
+    "authors": [
+      "G. Jocher",
+      "J. Qiu",
+      "A. Chaurasia"
+    ],
+    "title": "Ultralytics YOLO",
+    "year": 2023,
+    "url": "https://github.com/ultralytics/ultralytics"
+  },
+  "kroeger2016": {
+    "zotero_key": "LK6K7Z6D",
+    "kind": "conference",
+    "authors": [
+      "T. Kroeger",
+      "R. Timofte",
+      "D. Dai",
+      "L. Van Gool"
+    ],
+    "title": "Fast Optical Flow Using Dense Inverse Search",
+    "year": 2016,
+    "venue": "Proc. Eur. Conf. Computer Vision (ECCV)",
+    "volume": "9908",
+    "pages": "471–488",
+    "doi": "10.1007/978-3-319-46493-0_29"
+  },
+  "lee2023": {
+    "zotero_key": "ETRJ3AV4",
+    "kind": "conference",
+    "authors": [
+      "S. Lee",
+      "J. Rim",
+      "B. Jeong",
+      "G. Kim",
+      "B. Woo",
+      "H. Lee",
+      "S. Cho",
+      "S. Kwak"
+    ],
+    "title": "Human Pose Estimation in Extremely Low-Light Conditions",
+    "year": 2023,
+    "venue": "Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)",
+    "pages": "704–714",
+    "doi": "10.1109/CVPR52729.2023.00075"
+  },
+  "liu2020": {
+    "zotero_key": "L7VDXGT5",
+    "kind": "journal",
+    "authors": [
+      "D. Liu",
+      "B. Wen",
+      "J. Jiao",
+      "X. Liu",
+      "Z. Wang",
+      "T. S. Huang"
+    ],
+    "title": "Connecting Image Denoising and High-Level Vision Tasks via Deep Learning",
+    "year": 2020,
+    "venue": "IEEE Trans. Image Process.",
+    "volume": "29",
+    "pages": "3695–3706",
+    "doi": "10.1109/TIP.2020.2964518"
+  },
+  "mehdizadeh2021": {
+    "zotero_key": "EP6SM3DV",
+    "kind": "journal",
+    "authors": [
+      "S. Mehdizadeh",
+      "H. Nabavi",
+      "A. Sabo",
+      "T. Arora",
+      "A. Iaboni",
+      "B. Taati"
+    ],
+    "title": "Concurrent validity of human pose tracking in video for measuring gait parameters in older adults: a preliminary analysis with multiple trackers, viewing angles, and walking directions",
+    "year": 2021,
+    "venue": "J. NeuroEng. Rehabil.",
+    "volume": "18",
+    "issue": "1",
+    "article_number": "139",
+    "doi": "10.1186/s12984-021-00933-0"
+  },
+  "mehdizadeh2022": {
+    "zotero_key": "JJHULVKP",
+    "kind": "journal",
+    "authors": [
+      "S. Mehdizadeh",
+      "H. Nabavi",
+      "A. Sabo",
+      "T. Arora",
+      "A. Iaboni",
+      "B. Taati"
+    ],
+    "title": "The Toronto older adults gait archive: video and 3D inertial motion capture data of older adults’ walking",
+    "year": 2022,
+    "venue": "Sci. Data",
+    "volume": "9",
+    "issue": "1",
+    "article_number": "398",
+    "doi": "10.1038/s41597-022-01495-z"
+  },
+  "merugu2025": {
+    "zotero_key": "F6IAJPFT",
+    "kind": "conference",
+    "authors": [
+      "R. Merugu",
+      "M. S. Suhail",
+      "A. P. Sarashetti",
+      "V. B. Reddy Reddem",
+      "P. K. Bajpai",
+      "A. S. Unde"
+    ],
+    "title": "JFFRA: Joint Flow and Feature Refinement Using Attention for Video Restoration",
+    "year": 2025,
+    "venue": "Proc. IEEE/CVF Int. Conf. Computer Vision Workshops (ICCVW)",
+    "pages": "5589–5599",
+    "doi": "10.1109/ICCVW69036.2025.00585"
+  },
+  "nah2019": {
+    "zotero_key": "YUYUF77P",
+    "kind": "conference",
+    "authors": [
+      "S. Nah",
+      "S. Baik",
+      "S. Hong",
+      "G. Moon",
+      "S. Son",
+      "R. Timofte",
+      "K. M. Lee"
+    ],
+    "title": "NTIRE 2019 Challenge on Video Deblurring and Super-Resolution: Dataset and Study",
+    "year": 2019,
+    "venue": "Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition Workshops (CVPRW)",
+    "pages": "1996–2005",
+    "doi": "10.1109/CVPRW.2019.00251"
+  },
+  "niculae2024": {
+    "zotero_key": "HRE9BHSR",
+    "kind": "conference",
+    "authors": [
+      "A. Niculae",
+      "A. Catruna",
+      "A. Cosma",
+      "D. Rosner",
+      "E. Radoi"
+    ],
+    "title": "Gait Recognition from Highly Compressed Videos",
+    "year": 2024,
+    "venue": "Proc. IEEE Int. Conf. Automatic Face and Gesture Recognition (FG)",
+    "pages": "1–7",
+    "doi": "10.1109/FG59268.2024.10581961"
+  },
+  "sugiyama2023": {
+    "zotero_key": "LMPBYMMX",
+    "kind": "journal",
+    "authors": [
+      "Y. Sugiyama",
+      "K. Uno",
+      "Y. Matsui"
+    ],
+    "title": "Types of anomalies in two-dimensional video-based gait analysis in uncontrolled environments",
+    "year": 2023,
+    "venue": "PLOS Comput. Biol.",
+    "volume": "19",
+    "issue": "1",
+    "article_number": "e1009989",
+    "doi": "10.1371/journal.pcbi.1009989"
+  },
+  "tassano2020": {
+    "zotero_key": "WDAS8B3I",
+    "kind": "conference",
+    "authors": [
+      "M. Tassano",
+      "J. Delon",
+      "T. Veit"
+    ],
+    "title": "FastDVDnet: Towards Real-Time Deep Video Denoising Without Flow Estimation",
+    "year": 2020,
+    "venue": "Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)",
+    "pages": "1351–1360",
+    "doi": "10.1109/CVPR42600.2020.00143"
+  },
+  "teed2020": {
+    "zotero_key": "MUT6TUK2",
+    "kind": "conference",
+    "authors": [
+      "Z. Teed",
+      "J. Deng"
+    ],
+    "title": "RAFT: Recurrent All-Pairs Field Transforms for Optical Flow",
+    "year": 2020,
+    "venue": "Proc. Eur. Conf. Computer Vision (ECCV)",
+    "volume": "12347",
+    "pages": "402–419",
+    "doi": "10.1007/978-3-030-58536-5_24"
+  },
+  "viswakumar2022": {
+    "zotero_key": "QJGPEXGU",
+    "kind": "journal",
+    "authors": [
+      "A. Viswakumar",
+      "V. Rajagopalan",
+      "T. Ray",
+      "P. Gottipati",
+      "C. Parimi"
+    ],
+    "title": "Development of a Robust, Simple, and Affordable Human Gait Analysis System Using Bottom-Up Pose Estimation With a Smartphone Camera",
+    "year": 2022,
+    "venue": "Front. Physiol.",
+    "volume": "12",
+    "article_number": "784865",
+    "doi": "10.3389/fphys.2021.784865"
+  },
+  "wu2019": {
+    "zotero_key": "K4XDBJ6I",
+    "kind": "software",
+    "authors": [
+      "Y. Wu",
+      "A. Kirillov",
+      "F. Massa",
+      "W.-Y. Lo",
+      "R. Girshick"
+    ],
+    "title": "Detectron2",
+    "year": 2019,
+    "url": "https://github.com/facebookresearch/detectron2"
+  },
+  "xu2022": {
+    "zotero_key": "G4BIFJLP",
+    "kind": "conference",
+    "authors": [
+      "Y. Xu",
+      "J. Zhang",
+      "Q. Zhang",
+      "D. Tao"
+    ],
+    "title": "ViTPose: Simple Vision Transformer Baselines for Human Pose Estimation",
+    "year": 2022,
+    "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+    "pages": "38571–38584",
+    "doi": "10.52202/068431-2795"
+  },
+  "zafra2025": {
+    "zotero_key": "8ILKGWWB",
+    "kind": "journal",
+    "authors": [
+      "J. Zafra-Palma",
+      "N. Marín-Jiménez",
+      "J. Castro-Piñero",
+      "M. Cuenca-García",
+      "R. Muñoz-Salinas",
+      "M. J. Marín-Jiménez"
+    ],
+    "title": "Health & Gait: a dataset for gait-based analysis",
+    "year": 2025,
+    "venue": "Sci. Data",
+    "volume": "12",
+    "issue": "1",
+    "article_number": "44",
+    "doi": "10.1038/s41597-024-04327-4"
+  },
+  "zhang2021": {
+    "zotero_key": "72GZ8I5X",
+    "kind": "conference",
+    "authors": [
+      "F. Zhang",
+      "Y. Li",
+      "S. You",
+      "Y. Fu"
+    ],
+    "title": "Learning Temporal Consistency for Low Light Video Enhancement from Single Images",
+    "year": 2021,
+    "venue": "Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)",
+    "pages": "4965–4974",
+    "doi": "10.1109/CVPR46437.2021.00493"
+  }
+}

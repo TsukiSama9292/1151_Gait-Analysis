@@ -228,7 +228,7 @@ class _Numbers:
         return text
 
 
-def _set_run_font(run: Any, *, name: str, size: float, bold: bool = False) -> None:
+def set_run_font(run: Any, *, name: str, size: float, bold: bool = False) -> None:
     run.font.name = name
     run.font.size = Pt(size)
     run.font.bold = bold
@@ -298,7 +298,7 @@ def _add_paragraph(
     if first_line_indent is not None:
         fmt.first_line_indent = Cm(first_line_indent)
     run = paragraph.add_run(text)
-    _set_run_font(run, name=font, size=size, bold=bold)
+    set_run_font(run, name=font, size=size, bold=bold)
     return paragraph
 
 
@@ -358,7 +358,7 @@ def _add_figure(doc: Document, asset: VisualAsset, figure_number: int, repo_root
     detail.paragraph_format.left_indent = Cm(0.3)
 
 
-def _set_booktabs_borders(table: Any) -> None:
+def set_booktabs_borders(table: Any) -> None:
     """三線表：頂線與底線粗、表頭下線細，其餘無框線。"""
 
     def _border(name: str, val: str, sz: str) -> Any:
@@ -419,7 +419,7 @@ def _add_table(
     )
     note.paragraph_format.left_indent = Cm(0.3)
     table = doc.add_table(rows=1 + len(rows), cols=len(header))
-    _set_booktabs_borders(table)
+    set_booktabs_borders(table)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
     all_rows = [tuple(header), *(tuple(row) for row in rows)]
@@ -433,7 +433,7 @@ def _add_table(
             paragraph.paragraph_format.space_after = Pt(1)
             paragraph.paragraph_format.line_spacing = 1.0
             run = paragraph.add_run(value)
-            _set_run_font(
+            set_run_font(
                 run,
                 name=HEADING_FONT if row_index == 0 else BODY_FONT,
                 size=SMALL_PT,
@@ -764,7 +764,7 @@ def _write_document(
     return references
 
 
-def _convert_to_pdf(docx_path: Path, out_dir: Path) -> Path:
+def convert_to_pdf(docx_path: Path, out_dir: Path) -> Path:
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if soffice is None:
         raise StageError("paper", "LibreOffice (soffice) is required to render the paper PDF")
@@ -1308,7 +1308,7 @@ def build_paper(
             doc = Document()
             references = _write_document(doc, report, registry, Path(repo_root), n)
             doc.save(str(staging_docx))
-            staging_pdf = _convert_to_pdf(staging_docx, staging)
+            staging_pdf = convert_to_pdf(staging_docx, staging)
             page_count = read_pdf_page_count(staging_pdf)
             if page_count > PAPER_MAX_PAGES:
                 raise StageError(
