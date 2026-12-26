@@ -85,3 +85,6 @@ node_modules/
 results/*.tmp
 results/*.failed.json
 results/*.failed.manifest.json
+
+# 研究圖由 gait research-figures 重畫；只提交執行清單
+results/figures/*.png

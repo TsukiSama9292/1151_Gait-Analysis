@@ -43,7 +43,7 @@ YOLO 的套件是 AGPL-3.0，由 `scripts/yolo_pose_worker.py` 自動在獨立�
 | 8. 修復後重新量步頻（S3） | `treated-clips`、`compare-restorations` | `restoration_comparison.json` |
 | 9. 光流能不能抓出量錯（S4） | `cross-check` | `cross_check.json` |
 | 10. 延伸檢查 | `health-gait-plan`、`health-gait-flow`、`compare-anomaly-networks`、`repair-labels`、`clinical-trends` | 同名的 `.json` |
-| 11. 圖與論文 | `research-figures`、`research-paper` | `figures/`；DOCX 與 PDF 不進版控 |
+| 11. 圖與論文 | `research-figures`、`research-paper` | `figures/figures.manifest.json`；圖檔、DOCX 與 PDF 不進版控 |
 
 第 4、8 步最花時間：每一輪要用四個姿態模型加上光流，重新處理 100 趟走路。
 `treated-clips` 中斷後再執行一次，會跳過已完成的影片。
