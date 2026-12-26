@@ -308,6 +308,38 @@
     "pages": "1–7",
     "doi": "10.1109/FG59268.2024.10581961"
   },
+  "ranjan2025": {
+    "zotero_key": "TL4GPH3P",
+    "kind": "journal",
+    "authors": [
+      "R. Ranjan",
+      "D. Ahmedt-Aristizabal",
+      "M. A. Armin",
+      "J. Kim"
+    ],
+    "title": "Computer Vision for Clinical Gait Analysis: A Gait Abnormality Video Dataset",
+    "year": 2025,
+    "venue": "IEEE Access",
+    "volume": "13",
+    "pages": "45321–45339",
+    "doi": "10.1109/ACCESS.2025.3545787"
+  },
+  "sayera2026": {
+    "zotero_key": "UTESWTBG",
+    "kind": "conference",
+    "authors": [
+      "R. Sayera",
+      "A. Kumar",
+      "S. Mitra",
+      "P. Kamtam",
+      "Y. S. Rawat"
+    ],
+    "title": "RobustGait: Robustness Analysis for Appearance Based Gait Recognition",
+    "year": 2026,
+    "venue": "Proc. IEEE/CVF Winter Conf. Applications of Computer Vision (WACV)",
+    "pages": "2541–2552",
+    "doi": "10.1109/WACV61042.2026.00250"
+  },
   "sugiyama2023": {
     "zotero_key": "LMPBYMMX",
     "kind": "journal",
@@ -352,6 +384,19 @@
     "pages": "402–419",
     "doi": "10.1007/978-3-030-58536-5_24"
   },
+  "usman2026": {
+    "zotero_key": "GPU9QC49",
+    "kind": "conference",
+    "authors": [
+      "S. B. Usman",
+      "N. A. N. B. Brahim"
+    ],
+    "title": "Silhouette-Based Gait Parameters Estimation for Human Gait Analysis",
+    "year": 2026,
+    "venue": "Proc. Int. Conf. Smart Sensors and Applications (ICSSA)",
+    "pages": "203–207",
+    "doi": "10.1109/ICSSA70263.2026.11765658"
+  },
   "viswakumar2022": {
     "zotero_key": "QJGPEXGU",
     "kind": "journal",
@@ -368,6 +413,20 @@
     "volume": "12",
     "article_number": "784865",
     "doi": "10.3389/fphys.2021.784865"
+  },
+  "wang2026": {
+    "zotero_key": "IMJ6A89Z",
+    "kind": "journal",
+    "authors": [
+      "S. Wang",
+      "T. Bhatt"
+    ],
+    "title": "AI-Driven Correction of Video-Derived Gait Kinematics in Healthy Older Adults",
+    "year": 2026,
+    "venue": "IEEE Trans. Neural Syst. Rehabil. Eng.",
+    "volume": "34",
+    "pages": "4486–4493",
+    "doi": "10.1109/TNSRE.2026.3743712"
   },
   "wu2019": {
     "zotero_key": "K4XDBJ6I",

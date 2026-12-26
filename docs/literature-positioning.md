@@ -214,6 +214,8 @@
 - 前 64 筆的標題、作者人數、年份、刊登處與識別碼，已和 Crossref 或 DataCite 的登記資料逐筆比對，沒有重複。3 筆沒有 DOI：SelectiveNet、Detectron2 與 Holland 的書，沿用 `references-verification.md` 的核對紀錄。
 - 論文撰寫時再加入 3 筆：非局部平均去雜訊（CVPR 2005）、RTMPose（arXiv，沒有找到正式刊登版本）與 Ultralytics YOLO（軟體），共 67 筆。
 - 已由 IEEE 刊登的論文都使用 IEEE 的書目。
+- 2026-12-27 論文緒論新增引用 4 篇近兩年的步態研究：RobustGait、Wang 與 Bhatt、剪影式步態參數、GAVD。剪影式步態參數只讀到摘要，論文裡也這樣寫。
+- RobustGait 在 Crossref 登記的頁碼是 2451–2552，共 102 頁，明顯有誤。同一論文集的前一篇到 2540 頁、後一篇從 2553 頁開始，所以論文採用 2541–2552。
 - Dunn 等（2023）、Sugiyama 等（2023）、Viswakumar 等（2022）與 EVGS 品質檢查（2025）不是 IEEE 論文，但直接限制本研究能主張什麼，因此收錄並引用。
 - 沒有附上全文的項目，除第 4 節所列，還有期末報告引用的書籍與較早的統計論文。
 - 本文引用的關鍵數字（Niculae 表 I、Lee 表 2、Dai 表 2、JFFRA 表 6、Liu 表 IV、TecoGAN 式 2、Dunn 表 1）已對照論文原文抽查。
