@@ -1,16 +1,20 @@
 {
-  "run_id": "20261226T065516271142Z-22667dfd-95e94e",
-  "created_at_utc": "2026-12-26T06:55:16.271142+00:00",
-  "finished_at_utc": "2026-12-26T06:55:16.409305+00:00",
-  "git_commit": "ea4dc147c1cf8370de7257536542110923ee32c8",
+  "run_id": "20261226T133155931768Z-88603e55-91bf85",
+  "created_at_utc": "2026-12-26T13:31:55.931768+00:00",
+  "finished_at_utc": "2026-12-26T13:31:56.130009+00:00",
+  "git_commit": "b092ba39bf4f7e12d3f53b5a1f83dd112a7d7e07",
   "git_dirty": false,
   "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
   "config": {
     "severe_error_steps_min": 20.0,
     "rejected_loss_steps_min": 20.0,
-    "severe_loss_steps_min": 40.0
+    "severe_loss_steps_min": 40.0,
+    "partial_restorations": [
+      "network-no-motion-seed-1",
+      "network-seed-1"
+    ]
   },
-  "config_sha256": "22667dfd11ca2fd81cb611008a31201a173edc4c52c1281f80672cd15f232e10",
+  "config_sha256": "88603e5564aff21b5773399712dac13b38e11d263ba124598f97f63b8765bf08",
   "seed": 0,
   "python_version": "3.12.3",
   "machine": {
@@ -29,154 +33,184 @@
   },
   "inputs": [
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated/blur-moderate/treated.json",
       "sha256": "701a61323d65a6fdfd4df51fd77a4fd033b41d949fd31d00da4223979d6bb3bd",
       "bytes": 1255943
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated/blur-severe/treated.json",
       "sha256": "a86ee336ac7720531bba825cbdaf37728a6f9f3bd7d8a3b914767af9572418b0",
       "bytes": 792651
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated/clean/treated.json",
       "sha256": "9b982380e728b410a53fc53f7ea7c42864ad862cee21acf676aa5cdb4da77f24",
       "bytes": 1218607
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated/dark-moderate/treated.json",
       "sha256": "e160cb1a2ed408496ea6cd89d28dd752e2e7f9d402109d812b0cf3b77bc700cc",
       "bytes": 1249146
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated/dark-severe/treated.json",
       "sha256": "f5f6d37fc0d23795c45b15d89b1a4bca7ed380a5358a95ce34d6d7ce514d62b6",
       "bytes": 1202119
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated/noise-moderate/treated.json",
       "sha256": "ecd7f36577e4b5d1a64c4f99829b7fb8c9869065d41417cde5972cd25e325c47",
       "bytes": 1245321
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated/noise-severe/treated.json",
       "sha256": "083c65764d1f25e57c9d73fdfdb4ffe2ea71dd88e036d53892822cbd83cb617c",
       "bytes": 1202794
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/blur-moderate/treated.json",
       "sha256": "8257b0144580bdfb0dc917a80bc84156d4805711855d6509b07ec59e3c38120a",
       "bytes": 1240605
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/blur-severe/treated.json",
       "sha256": "53a5b824b0563353076ec8190958d1015877337bd7c88df5bf01b28fdd1b4dce",
       "bytes": 977309
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/clean-blur/treated.json",
       "sha256": "8ea213c563b54154384b1b3adb65c56ef54a620e440d0d6810ba9cb208ec1cfa",
       "bytes": 1218963
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/clean-dark/treated.json",
       "sha256": "06b9ef6e554324755603a99e490285c37513ee3cfac6cd0e6f32344cac4bb6d3",
       "bytes": 1220093
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/clean-noise/treated.json",
       "sha256": "19555600b473e891a34baa530e65901dd045d39b56749283451a80d333cb1f7c",
       "bytes": 1220093
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/dark-moderate/treated.json",
       "sha256": "ac647a4f5411e09a55aecf8b0e6649e4ad52a31a2117e9a61eb91c0c9b85a958",
       "bytes": 1236564
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/dark-severe/treated.json",
       "sha256": "c6eba2ed8eb974226532b95c6add74f6252f131c6ad32d9ba88c66e87afdafd0",
       "bytes": 1213051
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/noise-moderate/treated.json",
       "sha256": "ad9a7370ca15beef092d2842999ec71d9f16986aad4a86bff5f13472a8f74265",
       "bytes": 1252252
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_classical/noise-severe/treated.json",
       "sha256": "0eb2403ab14c9b9273986b44b133e72d3f2d74bc565851afecc745e126dad441",
       "bytes": 1257657
     },
     {
-      "path": "external/treated.json",
-      "sha256": "8b812499eac9eb63db2bda2aa8dab33c172202a7c744c07fcef6eda0f2947564",
-      "bytes": 1250090
-    },
-    {
-      "path": "external/treated.json",
-      "sha256": "06d6abad9d7c9f7f962513620134a388cf03aa38e38438b0fc988ca23944f6a7",
-      "bytes": 1249194
-    },
-    {
-      "path": "external/treated.json",
-      "sha256": "8d7934e5a87abf0f06d48cd6006cc25c23a491149a2eb1071b6b7c3f48bbc2ec",
-      "bytes": 1259841
-    },
-    {
-      "path": "external/treated.json",
-      "sha256": "47b58a497e4da7d672b9b9a87955e52c25faabc7ca34ad52b4766c8c564e1fdd",
-      "bytes": 1249485
-    },
-    {
-      "path": "external/treated.json",
-      "sha256": "1c189cc9083d994e6ca7164837636be595ff71f46820493b716cec6f614557a9",
-      "bytes": 1231177
-    },
-    {
-      "path": "external/treated.json",
-      "sha256": "3a274c2b588260a696e594c5e18b3efac7a7c7fa1d7f0d51e768c997389f7ad5",
-      "bytes": 1223687
-    },
-    {
-      "path": "external/treated.json",
-      "sha256": "a87d78beb48e2b53384ff0783de194dd8326948600b8b9da20863e9025829ab9",
-      "bytes": 1243784
-    },
-    {
-      "path": "external/treated.json",
-      "sha256": "86f96ef63349fe2663c7ba994a84bc8251101fe48259230a4f3c90d8d603c684",
-      "bytes": 1258327
-    },
-    {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_network/blur-moderate-full-0/treated.json",
       "sha256": "56c304337b7c68534d849b6eeae35b5fbec84f7b81b04fc5229f57b04a92163a",
       "bytes": 1268512
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_network/blur-moderate-no-motion-0/treated.json",
       "sha256": "95736f176a00f5f67f2be266095acfec2c8d7a47d2dc14013f5618a40897b78a",
       "bytes": 1263853
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_network/blur-severe-full-0/treated.json",
       "sha256": "c005e1c4067305ef83db61bb16344b23f61f6331a126695b0d1c8be322ac8c9f",
       "bytes": 1204062
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_network/blur-severe-full-1/treated.json",
+      "sha256": "523918933e9d8037423a382752d96bb8a2b3a953934bdb3f140993de85ef6298",
+      "bytes": 1229004
+    },
+    {
+      "path": "data/derived/treated_network/blur-severe-no-motion-0/treated.json",
       "sha256": "74f01639eac872310574abf04536fb594e5477235c5b4ecf8b40972f9d77895c",
       "bytes": 1220114
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_network/blur-severe-no-motion-1/treated.json",
+      "sha256": "7641ecf081975808e59fea3b312bb90a529925c8786d5e756bb33ec3e4ea71c5",
+      "bytes": 1243352
+    },
+    {
+      "path": "data/derived/treated_network/clean-full-0/treated.json",
       "sha256": "23226308dc572dc06d9ee25159b572135885cccb3d185ea60cb3f9debf79d4a3",
       "bytes": 1224279
     },
     {
-      "path": "external/treated.json",
+      "path": "data/derived/treated_network/clean-no-motion-0/treated.json",
       "sha256": "52e874c249b0fcb5be4d7d2d6096d084855ca31ed19cc349134fc1e1b6025c49",
       "bytes": 1224328
+    },
+    {
+      "path": "data/derived/treated_network/dark-moderate-full-0/treated.json",
+      "sha256": "1c189cc9083d994e6ca7164837636be595ff71f46820493b716cec6f614557a9",
+      "bytes": 1231177
+    },
+    {
+      "path": "data/derived/treated_network/dark-moderate-no-motion-0/treated.json",
+      "sha256": "3a274c2b588260a696e594c5e18b3efac7a7c7fa1d7f0d51e768c997389f7ad5",
+      "bytes": 1223687
+    },
+    {
+      "path": "data/derived/treated_network/dark-severe-full-0/treated.json",
+      "sha256": "a87d78beb48e2b53384ff0783de194dd8326948600b8b9da20863e9025829ab9",
+      "bytes": 1243784
+    },
+    {
+      "path": "data/derived/treated_network/dark-severe-full-1/treated.json",
+      "sha256": "f12ea92ae55136e4cada382f80b30e0a361f38321dfb6f7609a856c13bb0a601",
+      "bytes": 1255131
+    },
+    {
+      "path": "data/derived/treated_network/dark-severe-no-motion-0/treated.json",
+      "sha256": "86f96ef63349fe2663c7ba994a84bc8251101fe48259230a4f3c90d8d603c684",
+      "bytes": 1258327
+    },
+    {
+      "path": "data/derived/treated_network/dark-severe-no-motion-1/treated.json",
+      "sha256": "087ae0de6a83a8298719a482eb15286f2594294d2e883a64172172c317613aea",
+      "bytes": 1259940
+    },
+    {
+      "path": "data/derived/treated_network/noise-moderate-full-0/treated.json",
+      "sha256": "8b812499eac9eb63db2bda2aa8dab33c172202a7c744c07fcef6eda0f2947564",
+      "bytes": 1250090
+    },
+    {
+      "path": "data/derived/treated_network/noise-moderate-no-motion-0/treated.json",
+      "sha256": "06d6abad9d7c9f7f962513620134a388cf03aa38e38438b0fc988ca23944f6a7",
+      "bytes": 1249194
+    },
+    {
+      "path": "data/derived/treated_network/noise-severe-full-0/treated.json",
+      "sha256": "8d7934e5a87abf0f06d48cd6006cc25c23a491149a2eb1071b6b7c3f48bbc2ec",
+      "bytes": 1259841
+    },
+    {
+      "path": "data/derived/treated_network/noise-severe-full-1/treated.json",
+      "sha256": "b3f4177adbf48ccd5f8314eaaa2f6ae9b306ab17aca4ee2db2279337f44ea0c3",
+      "bytes": 1253890
+    },
+    {
+      "path": "data/derived/treated_network/noise-severe-no-motion-0/treated.json",
+      "sha256": "47b58a497e4da7d672b9b9a87955e52c25faabc7ca34ad52b4766c8c564e1fdd",
+      "bytes": 1249485
+    },
+    {
+      "path": "data/derived/treated_network/noise-severe-no-motion-1/treated.json",
+      "sha256": "c20ea2df158efc74ec81424dd615ebf2e95391b38ba6bcb4cf86e700d954ec17",
+      "bytes": 1256000
     },
     {
       "path": "results/reliability.json",
@@ -186,19 +220,19 @@
   ],
   "outputs": [
     {
-      "path": "external/restoration_comparison.json",
-      "sha256": "b54141c9758fe0c6b79aa22652497d51cabc2006392ece6f25a3a3c0ca5158b6",
-      "bytes": 179174
+      "path": "data/derived/runs/restoration_comparison.json",
+      "sha256": "411fd9080bd4d7ce19b07d3515e0b7c2d337fcafa3d78c5b3a658ccbcc564a46",
+      "bytes": 227286
     }
   ],
   "notes": {
     "stage": "compare_restorations",
     "calibration_status": "not_applicable",
     "dirty_check_ignored_paths": [
-      "external/restoration_comparison.json",
-      "external/restoration_comparison.manifest.json"
+      "data/derived/runs/restoration_comparison.json",
+      "data/derived/runs/restoration_comparison.manifest.json"
     ]
   },
   "schema_version": 2,
-  "full_result_sha256": "a78e4e8975305f8e3828c8c57f1dc4a980477519b8e4697d73a9282c954c92f2"
+  "full_result_sha256": "327dcc3481ce38d9c522e563a4df8b23a27e894cc99169597fc2f829a5bb60c4"
 }

@@ -1560,16 +1560,17 @@
           "n_severe": 0,
           "n_severe_or_rejected": 99,
           "n_participants": 1,
-          "mae_steps_min": 1.1071428571428612,
-          "participant_mae_steps_min": 1.1071428571428612,
+          "mae_steps_min": null,
+          "participant_mae_steps_min": null,
           "participant_mae_interval": {
-            "mean": 1.1071428571428612,
+            "mean": null,
             "low": null,
             "high": null,
             "n_participants": 1,
-            "confidence": 0.95
+            "confidence": 0.95,
+            "withheld_reason": "only_one_participant"
           },
-          "median_signed_error_steps_min": 1.1071428571428612,
+          "median_signed_error_steps_min": null,
           "rejected": {
             "clip_not_aligned_to_video": 1,
             "no_periodicity": 98
@@ -1589,8 +1590,10 @@
             "n_measured_both": 1,
             "n_newly_rejected": 86,
             "n_newly_measured": 0,
-            "median_abs_shift_steps_min": 0.0
-          }
+            "median_abs_shift_steps_min": null,
+            "withheld_reason": "only_one_participant"
+          },
+          "withheld_reason": "only_one_participant"
         }
       },
       "severe_in_two_or_more_pose_models": {

@@ -123,6 +123,8 @@
 
 拿掉動作目標的網路，和不修復相比減少 {{restoration_comparison:restorations:network-no-motion-seed-0:loss_change_from_unrestored:mean|drop .2f}} [{{restoration_comparison:restorations:network-no-motion-seed-0:loss_change_from_unrestored:high|drop .2f}}, {{restoration_comparison:restorations:network-no-motion-seed-0:loss_change_from_unrestored:low|drop .2f}}]，和傳統方法的差距是 {{restoration_comparison:restoration_differences:network-no-motion-seed-0_minus_classical:mean|+.2f}} [{{restoration_comparison:restoration_differences:network-no-motion-seed-0_minus_classical:low|+.2f}}, {{restoration_comparison:restoration_differences:network-no-motion-seed-0_minus_classical:high|+.2f}}]。這項比較不是事先訂的標準，只能當成值得再驗證的線索。
 
+換一組隨機種子重新訓練後，只量三種重度劣化，結論相同：自有網路和不修復相比是 {{restoration_comparison:partial_restorations:network-seed-1:loss_change_from_unrestored:mean|+.2f}} [{{restoration_comparison:partial_restorations:network-seed-1:loss_change_from_unrestored:low|+.2f}}, {{restoration_comparison:partial_restorations:network-seed-1:loss_change_from_unrestored:high|+.2f}}]，和傳統方法相比是 {{restoration_comparison:partial_restorations:network-seed-1:minus_full_restorations:classical:mean|+.2f}} [{{restoration_comparison:partial_restorations:network-seed-1:minus_full_restorations:classical:low|+.2f}}, {{restoration_comparison:partial_restorations:network-seed-1:minus_full_restorations:classical:high|+.2f}}]，和拿掉動作目標相比是 {{restoration_comparison:partial_restorations:network-seed-1:minus_partial_restorations:network-no-motion-seed-1:mean|+.2f}} [{{restoration_comparison:partial_restorations:network-seed-1:minus_partial_restorations:network-no-motion-seed-1:low|+.2f}}, {{restoration_comparison:partial_restorations:network-seed-1:minus_partial_restorations:network-no-motion-seed-1:high|+.2f}}]。後兩個區間都包含 0。
+
 ![步頻損失的配對差距，線段為 95% 信賴區間，負值表示變好。最上面兩列是 S3 的判定依據；其餘為和不修復比較。網路為種子 0。](figure:loss-changes)
 
 ### E. 抓出量錯的步頻
@@ -133,17 +135,17 @@
 
 ### F. 延伸檢查
 
-（1）**另一個資料集。** 把光流方法用在 Health&Gait [@zafra2025] 的光流圖，對 {{health_gait_flow:agreement_with_ankle_distance:all:flow:n_participants|d}} 位沒看過的人，和同一段影片的骨架腳踝距離平均相差 {{health_gait_flow:agreement_with_ankle_distance:all:flow:mean_absolute_difference_steps_min|.1f}} 步/分；和地面感測器的參考步頻則平均相差 {{health_gait_flow:against_references:primary:all:methods:flow:participant_mae:mean|.1f}} 步/分（{{health_gait_flow:against_references:primary:all:methods:flow:n_participants|d}} 人），但參考值來自不同次的走路，兩者的差距包含每次走路的變化。（2）**脈衝神經網路。** 同一個資料集沒有劣化的側面影片中，判斷骨架步頻有沒有量錯時，「骨架與光流相差多少」這個簡單門檻的 AUC 是 {{anomaly_networks:methods:threshold:auc|mean .3f}}，高於脈衝網路 {{anomaly_networks:methods:spiking_network:auc|mean .3f}} 與一般循環網路 {{anomaly_networks:methods:ordinary_network:auc|mean .3f}}。在語音資料上，循環式脈衝網路也不如一般的 LSTM [@cramer2022]。（3）**左右腳修正。** 用光流修正左右腳標記，損失變化最大的 YOLO26 是 {{label_repair:models:YOLO26:flow:loss_change:mean|+.2f}}（{{label_repair:models:YOLO26:flow:loss_change:low|+.2f}} 到 {{label_repair:models:YOLO26:flow:loss_change:high|+.2f}}），四個模型的信賴區間都包含 0，沒有證實有用。（4）**和臨床量表的關係。** 只有 {{clinical_trends:n_participants|d}} 人資料足夠，所有區間都包含 0，不能下結論。
+（1）**另一個資料集。** Health&Gait [@zafra2025] 是側面影片，光流圖由資料集提供，所以讀法另外設計。對 {{health_gait_flow:agreement_with_ankle_distance:all:flow:n_participants|d}} 位沒看過的人，和同一段影片的骨架腳踝距離平均相差 {{health_gait_flow:agreement_with_ankle_distance:all:flow:mean_absolute_difference_steps_min|.1f}} 步/分（只看動作、不看腿部寬度時是 {{health_gait_flow:agreement_with_ankle_distance:all:motion_only:mean_absolute_difference_steps_min|.1f}}）；和地面感測器的參考步頻則平均相差 {{health_gait_flow:against_references:primary:all:methods:flow:participant_mae:mean|.1f}} 步/分（{{health_gait_flow:against_references:primary:all:methods:flow:n_participants|d}} 人），但參考值來自不同次的走路，兩者的差距包含每次走路的變化。（2）**脈衝神經網路。** 同一個資料集沒有劣化的側面影片中，判斷骨架步頻有沒有量錯時，「骨架與光流相差多少」這個簡單門檻的 AUC 是 {{anomaly_networks:methods:threshold:auc|mean .3f}}，高於脈衝網路 {{anomaly_networks:methods:spiking_network:auc|mean .3f}} 與一般循環網路 {{anomaly_networks:methods:ordinary_network:auc|mean .3f}}。在語音資料上，循環式脈衝網路也不如一般的 LSTM [@cramer2022]。（3）**左右腳修正。** 用光流修正左右腳標記，損失變化最大的 YOLO26 是 {{label_repair:models:YOLO26:flow:loss_change:mean|+.2f}}（{{label_repair:models:YOLO26:flow:loss_change:low|+.2f}} 到 {{label_repair:models:YOLO26:flow:loss_change:high|+.2f}}），四個模型的信賴區間都包含 0，沒有證實有用。（4）**和臨床量表的關係。** 只有 {{clinical_trends:n_participants|d}} 人資料足夠，所有區間都包含 0，不能下結論。
 
 ## 四、討論與限制
 
-本研究最重要的發現是：**畫質分數不能代替量測檢查。**傳統修復讓六種劣化的 PSNR 都上升，但多數劣化沒有證據顯示步頻變準；它主要是讓更多走路量得出來，嚴重錯誤只略為減少。若只看畫質，會以為問題已經解決。
+本研究最重要的發現是：**畫質分數不能代替量測檢查。**傳統修復讓六種劣化的 PSNR 都上升，但多數劣化沒有證據顯示步頻變準；量得出來的走路變多，嚴重錯誤只略為減少。若只看畫質，會以為問題已經解決。
 
 自有網路不知道是哪一種劣化，仍然比不修復準，值得繼續研究；但 11 人的資料沒有證實它勝過傳統方法。動作目標在一般影片上只在 DIS 評分中有很小的好處，到了走路影片也沒有讓步頻更準。可能的原因是動作目標平均整個畫面，而步頻只看腿部；這個解釋還沒有驗證。
 
 光流不適合單獨取代骨架，但它的失敗方式比較安全：看不清楚時多半拒絕，而不是給出錯的數字。實際使用時，也許可以先用合理範圍擋下離譜的步頻，再看不同骨架是否一致，影片太差就重拍；這個組合流程還沒有測試過。
 
-限制如下。（1）只有 {{degradation_gate:primary_loss_change:n_participants|d}} 位參與者，同一人的多趟走路不能當成更多人；每人只有一個參考步頻，誤差也包含每趟走路的變化。這批影片在先前的研究已經看過，所以 S1 不是獨立驗證。（2）劣化是用程式加入的，實際的昏暗與模糊更複雜；維納濾波使用的直線模糊模型和劣化相同，條件對它有利。（3）傳統方法知道劣化種類，網路不知道；另一方面，傳統方法是用 REDS 驗證影片挑選的，在這些影片上較占便宜；S2 只比較兩個網路，不受影響。（4）以每秒 30 格、每分鐘 110 步計算，一個步態週期（兩步）差一格，步頻就差約 3 步/分；多趟平均可以看出更小的差別，但單趟很難。（5）網路只試一種小型結構；走路影片的主要結果只來自種子 0。（6）沒有用步頻誤差直接訓練，因為 11 人不足以同時訓練與測試。
+限制如下。（1）只有 {{degradation_gate:primary_loss_change:n_participants|d}} 位參與者，同一人的多趟走路不能當成更多人；每人只有一個參考步頻，誤差也包含每趟走路的變化。這批影片在先前的研究已經看過，所以 S1 不是獨立驗證。（2）劣化是用程式加入的，實際的昏暗與模糊更複雜；維納濾波使用的直線模糊模型和劣化相同，條件對它有利。（3）傳統方法知道劣化種類，網路不知道；另一方面，傳統方法是用 REDS 驗證影片挑選的，在這些影片上較占便宜；S2 只比較兩個網路，不受影響。（4）以每秒 30 格、每分鐘 110 步計算，一個步態週期（兩步）差一格，步頻就差約 3 步/分；多趟平均可以看出更小的差別，但單趟很難。（5）網路只試一種小型結構；走路影片只有種子 0 量完六種劣化，種子 1 只量重度。（6）沒有用步頻誤差直接訓練，因為 11 人不足以同時訓練與測試。
 
 本研究只做量測與決策支援，不能用來診斷、預測跌倒或判斷治療效果。
 
