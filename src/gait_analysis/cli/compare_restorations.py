@@ -143,6 +143,11 @@ def main(argv: list[str] | None = None) -> int:
                     other: _same_conditions(degraded[other], degraded[name], references)
                     for other in restorations
                 },
+                "minus_partial_restorations": {
+                    other: _same_conditions(degraded[other], degraded[name], references)
+                    for other in sorted(partial - {name})
+                    if degraded[other].keys() == degraded[name].keys()
+                },
             }
             for name in sorted(partial)
         },

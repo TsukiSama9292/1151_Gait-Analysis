@@ -239,3 +239,24 @@ def test_another_seed_may_cover_only_some_conditions(tmp_path: Path) -> None:
     # 劣化影片的誤差是 10，修復後 7；另一個種子是 4。
     assert own["loss_change_from_unrestored"]["mean"] == pytest.approx(-3.0)
     assert own["minus_full_restorations"]["network-seed-0"]["mean"] == pytest.approx(3.0)
+
+
+def test_two_networks_of_the_other_seed_are_compared_on_the_same_conditions(
+    tmp_path: Path,
+) -> None:
+    severe = ("noise-severe", "blur-severe")
+    runs = [
+        *untreated_runs(),
+        *network_runs("network-seed-0", {1: 4.0, 2: 4.0}),
+        *network_runs("network-seed-1", {1: 7.0, 2: 7.0}, severe),
+        *network_runs("network-no-motion-seed-1", {1: 5.0, 2: 6.0}, severe),
+        *network_runs("network-seed-2", {1: 5.0, 2: 6.0}, severe[:1]),
+    ]
+    names = ["network-seed-1", "network-no-motion-seed-1", "network-seed-2"]
+
+    result = compare(tmp_path, runs, "--allow-partial", *names)
+
+    # 條件不同的 seed-2 不能拿來比。
+    differences = result["partial_restorations"]["network-seed-1"]["minus_partial_restorations"]
+    assert list(differences) == ["network-no-motion-seed-1"]
+    assert differences["network-no-motion-seed-1"]["mean"] == pytest.approx(1.5)
