@@ -1,6 +1,6 @@
 {
-  "run_id": "20261225T164228935799Z-22667dfd-4de325",
-  "git_commit": "e2e880082a2b83fcbb4d3a30cb2d1f2e5e99d881",
+  "run_id": "20261226T065516271142Z-22667dfd-95e94e",
+  "git_commit": "ea4dc147c1cf8370de7257536542110923ee32c8",
   "git_dirty": false,
   "config_sha256": "22667dfd11ca2fd81cb611008a31201a173edc4c52c1281f80672cd15f232e10",
   "alignment_run_id": "20261224T144514700632Z-f3f5b6ed-7352ae",
@@ -20,7 +20,21 @@
     "dark-moderate/classical/dark": "20261225T164207299361Z-4105a115-9dd5f0",
     "dark-severe/classical/dark": "20261225T111627720737Z-02417e68-4ba4fd",
     "noise-moderate/classical/noise": "20261225T145258549725Z-21782a0f-ad9f39",
-    "noise-severe/classical/noise": "20261225T092853649325Z-8a17e3da-230de4"
+    "noise-severe/classical/noise": "20261225T092853649325Z-8a17e3da-230de4",
+    "noise-moderate/network-seed-0": "20261225T131110271152Z-5ed5cd3e-c2578b",
+    "noise-moderate/network-no-motion-seed-0": "20261225T152033297104Z-d2e4b34c-514199",
+    "noise-severe/network-seed-0": "20261225T164240660809Z-a2d971b9-cb0f64",
+    "noise-severe/network-no-motion-seed-0": "20261225T173032731434Z-0c883b91-382d7b",
+    "dark-moderate/network-seed-0": "20261225T185346742127Z-35e82f2a-3be048",
+    "dark-moderate/network-no-motion-seed-0": "20261225T194032200354Z-874dd985-6150fc",
+    "dark-severe/network-seed-0": "20261225T211252406325Z-2534119e-8fbb30",
+    "dark-severe/network-no-motion-seed-0": "20261225T215915503524Z-8c236275-e73e1c",
+    "blur-moderate/network-seed-0": "20261225T233137565402Z-cd01a0cf-467ccb",
+    "blur-moderate/network-no-motion-seed-0": "20261226T001834645039Z-40208ef9-437414",
+    "blur-severe/network-seed-0": "20261226T014440717484Z-34189b18-7f6c48",
+    "blur-severe/network-no-motion-seed-0": "20261226T023244865387Z-072b719c-b67a90",
+    "clean/network-seed-0": "20261226T035512905376Z-f747e749-6191a1",
+    "clean/network-no-motion-seed-0": "20261226T044417927892Z-afffd11a-2750d7"
   },
   "units": "steps/min",
   "view": "frontal",
@@ -41,9 +55,104 @@
         "n_participants": 11,
         "confidence": 0.95
       }
+    },
+    "network-no-motion-seed-0": {
+      "loss_change_from_unrestored": {
+        "mean": -2.909133025890554,
+        "low": -4.685451147578866,
+        "high": -1.1328149042022417,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "loss_change_from_clean": {
+        "mean": 4.967698857015522,
+        "low": 2.780293762952872,
+        "high": 7.155103951078172,
+        "n_participants": 11,
+        "confidence": 0.95
+      }
+    },
+    "network-seed-0": {
+      "loss_change_from_unrestored": {
+        "mean": -2.4908313530981343,
+        "low": -4.430052584359251,
+        "high": -0.5516101218370175,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "loss_change_from_clean": {
+        "mean": 5.386000529807941,
+        "low": 3.2005734561793746,
+        "high": 7.571427603436507,
+        "n_participants": 11,
+        "confidence": 0.95
+      }
     }
   },
-  "restoration_differences": {},
+  "restoration_differences": {
+    "classical_minus_network-no-motion-seed-0": {
+      "mean": 1.7892056821732296,
+      "low": 0.2874257182615578,
+      "high": 3.290985646084901,
+      "n_participants": 11,
+      "confidence": 0.95
+    },
+    "classical_minus_network-seed-0": {
+      "mean": 1.370904009380811,
+      "low": -0.21765004024380663,
+      "high": 2.9594580590054287,
+      "n_participants": 11,
+      "confidence": 0.95
+    },
+    "network-no-motion-seed-0_minus_classical": {
+      "mean": -1.7892056821732296,
+      "low": -3.290985646084901,
+      "high": -0.2874257182615578,
+      "n_participants": 11,
+      "confidence": 0.95
+    },
+    "network-no-motion-seed-0_minus_network-seed-0": {
+      "mean": -0.41830167279241853,
+      "low": -0.8258698630743027,
+      "high": -0.010733482510534353,
+      "n_participants": 11,
+      "confidence": 0.95
+    },
+    "network-seed-0_minus_classical": {
+      "mean": -1.370904009380811,
+      "low": -2.9594580590054287,
+      "high": 0.21765004024380663,
+      "n_participants": 11,
+      "confidence": 0.95
+    },
+    "network-seed-0_minus_network-no-motion-seed-0": {
+      "mean": 0.41830167279241853,
+      "low": 0.010733482510534353,
+      "high": 0.8258698630743027,
+      "n_participants": 11,
+      "confidence": 0.95
+    }
+  },
+  "partial_restorations": {},
+  "s3": {
+    "differences": {
+      "network-seed-0_minus_classical": {
+        "mean": -1.370904009380811,
+        "low": -2.9594580590054287,
+        "high": 0.21765004024380663,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "network-seed-0_minus_network-no-motion-seed-0": {
+        "mean": 0.41830167279241853,
+        "low": 0.010733482510534353,
+        "high": 0.8258698630743027,
+        "n_participants": 11,
+        "confidence": 0.95
+      }
+    },
+    "passed": false
+  },
   "quality": {
     "blur-moderate/none": {
       "full_frame_psnr_db": 30.227987655331848,
@@ -217,6 +326,160 @@
       "full_frame_identical_frac": 0.0,
       "legs_psnr_db": 23.97573043534413,
       "legs_ssim": 0.695998392383957,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "noise-moderate/network-seed-0": {
+      "full_frame_psnr_db": 34.82192935823434,
+      "full_frame_ssim": 0.9098624246093334,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 31.548571846678566,
+      "legs_ssim": 0.9228976396913708,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "noise-moderate/network-no-motion-seed-0": {
+      "full_frame_psnr_db": 34.946366519625236,
+      "full_frame_ssim": 0.9119033368102756,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 31.635790068568365,
+      "legs_ssim": 0.9248065175007706,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "noise-severe/network-seed-0": {
+      "full_frame_psnr_db": 32.150434832448624,
+      "full_frame_ssim": 0.8654954069947836,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 27.955504419731195,
+      "legs_ssim": 0.8465379198991204,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "noise-severe/network-no-motion-seed-0": {
+      "full_frame_psnr_db": 32.502074974705,
+      "full_frame_ssim": 0.8735005291823983,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 28.157620177763626,
+      "legs_ssim": 0.8551045579359012,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "dark-moderate/network-seed-0": {
+      "full_frame_psnr_db": 24.905144052595553,
+      "full_frame_ssim": 0.9485700837965753,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 27.7941491700241,
+      "legs_ssim": 0.9477986282889921,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "dark-moderate/network-no-motion-seed-0": {
+      "full_frame_psnr_db": 24.8678562261045,
+      "full_frame_ssim": 0.9493328179657434,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 27.742597337833576,
+      "legs_ssim": 0.9485180546284897,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "dark-severe/network-seed-0": {
+      "full_frame_psnr_db": 28.899477707536946,
+      "full_frame_ssim": 0.8843625297621424,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 26.91757294388815,
+      "legs_ssim": 0.8496875793365049,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "dark-severe/network-no-motion-seed-0": {
+      "full_frame_psnr_db": 29.08347250043069,
+      "full_frame_ssim": 0.8895370425673799,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 27.074968444974278,
+      "legs_ssim": 0.8551746310461901,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "blur-moderate/network-seed-0": {
+      "full_frame_psnr_db": 32.46400818261226,
+      "full_frame_ssim": 0.9007182029865043,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 26.862217744898896,
+      "legs_ssim": 0.8389867341882784,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "blur-moderate/network-no-motion-seed-0": {
+      "full_frame_psnr_db": 32.86379173994089,
+      "full_frame_ssim": 0.9081805987179898,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 27.521764857035667,
+      "legs_ssim": 0.8599161457067603,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "blur-severe/network-seed-0": {
+      "full_frame_psnr_db": 30.947149360945225,
+      "full_frame_ssim": 0.8684015226064824,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 24.19093483893814,
+      "legs_ssim": 0.726669073382605,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "blur-severe/network-no-motion-seed-0": {
+      "full_frame_psnr_db": 31.332105931797916,
+      "full_frame_ssim": 0.8768383169841324,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 24.84189133266745,
+      "legs_ssim": 0.7566885196119921,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "clean/network-seed-0": {
+      "full_frame_psnr_db": 45.88333247290826,
+      "full_frame_ssim": 0.9995138867575425,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 48.43340784990472,
+      "legs_ssim": 0.9984860495985513,
+      "legs_n_clips": 99,
+      "legs_identical_frac": 0.0,
+      "not_restored_frac": 0.0
+    },
+    "clean/network-no-motion-seed-0": {
+      "full_frame_psnr_db": 45.9225406815728,
+      "full_frame_ssim": 0.9995018189993273,
+      "full_frame_n_clips": 99,
+      "full_frame_identical_frac": 0.0,
+      "legs_psnr_db": 48.48850672028977,
+      "legs_ssim": 0.99869346865086,
       "legs_n_clips": 99,
       "legs_identical_frac": 0.0,
       "not_restored_frac": 0.0
@@ -2167,7 +2430,3020 @@
           }
         }
       }
+    },
+    "noise-moderate/network-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -0.715858228383425,
+        "low": -3.325881197963927,
+        "high": 1.894164741197077,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 8,
+          "n_severe_or_rejected": 10,
+          "n_participants": 11,
+          "mae_steps_min": 5.845609412903407,
+          "participant_mae_steps_min": 7.6723821539839925,
+          "participant_mae_interval": {
+            "mean": 7.6723821539839925,
+            "low": -0.007047412915936135,
+            "high": 15.351811720883921,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.6337603111796497,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 14,
+            "another_person_close": 29,
+            "low_confidence_joints": 11,
+            "walker_partly_missing": 66
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -4.686182537278821,
+            "low": -10.138841869771916,
+            "high": 0.7664767952142748,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 96,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 2,
+            "median_abs_shift_steps_min": 1.8145161290322491
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 13,
+          "n_severe_or_rejected": 15,
+          "n_participants": 11,
+          "mae_steps_min": 8.412777104213648,
+          "participant_mae_steps_min": 10.37239811350032,
+          "participant_mae_interval": {
+            "mean": 10.37239811350032,
+            "low": 2.7013345664462607,
+            "high": 18.04346166055438,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.9828009828009812,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 14,
+            "another_person_close": 31,
+            "low_confidence_joints": 12,
+            "walker_partly_missing": 66
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 1.0867808089903874,
+            "low": -2.4612188145824234,
+            "high": 4.634780432563198,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 94,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 4,
+            "median_abs_shift_steps_min": 1.7857142857142918
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 95,
+          "n_severe": 32,
+          "n_severe_or_rejected": 37,
+          "n_participants": 11,
+          "mae_steps_min": 17.698245101184654,
+          "participant_mae_steps_min": 18.874715080040925,
+          "participant_mae_interval": {
+            "mean": 18.874715080040925,
+            "low": 9.35866210655787,
+            "high": 28.390768053523978,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 8.753315649867375,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 4
+          },
+          "flags": {
+            "ambiguous_walker": 19,
+            "another_person_close": 4,
+            "low_confidence_joints": 6,
+            "walker_partly_missing": 39
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 1.9007822882275889,
+            "low": -2.1528263728840242,
+            "high": 5.954390949339202,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 93,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 2,
+            "median_abs_shift_steps_min": 6.233766233766232
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 95,
+          "n_severe": 28,
+          "n_severe_or_rejected": 33,
+          "n_participants": 11,
+          "mae_steps_min": 14.735522839896422,
+          "participant_mae_steps_min": 16.20958634424963,
+          "participant_mae_interval": {
+            "mean": 16.20958634424963,
+            "low": 6.012901341653723,
+            "high": 26.406271346845536,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 3.683589138134579,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 4
+          },
+          "flags": {
+            "ambiguous_walker": 15,
+            "another_person_close": 4,
+            "low_confidence_joints": 6,
+            "walker_partly_missing": 60
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.1648134734728564,
+            "low": -6.025890774489644,
+            "high": 3.696263827543932,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 86,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 9,
+            "median_abs_shift_steps_min": 4.899609097370309
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 75,
+          "n_severe": 0,
+          "n_severe_or_rejected": 25,
+          "n_participants": 10,
+          "mae_steps_min": 1.7473785248237566,
+          "participant_mae_steps_min": 1.840352242123896,
+          "participant_mae_interval": {
+            "mean": 1.840352242123896,
+            "low": 1.3210010840281219,
+            "high": 2.3597034002196704,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.6590909090909207,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 24
+          },
+          "flags": {
+            "multiple_moving_regions": 22,
+            "person_partly_missing": 27
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -4.333245470696455,
+            "low": -6.647714461044948,
+            "high": -2.018776480347962,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 47,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 28,
+            "median_abs_shift_steps_min": 0.75
+          }
+        }
+      }
+    },
+    "noise-moderate/network-no-motion-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -0.9397505042165583,
+        "low": -3.321471115764138,
+        "high": 1.4419701073310214,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 97,
+          "n_severe": 7,
+          "n_severe_or_rejected": 10,
+          "n_participants": 11,
+          "mae_steps_min": 6.182405630697888,
+          "participant_mae_steps_min": 8.17872942452813,
+          "participant_mae_interval": {
+            "mean": 8.17872942452813,
+            "low": 0.038562665570058385,
+            "high": 16.318896183486203,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.7444168734491114,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 29,
+            "low_confidence_joints": 11,
+            "walker_partly_missing": 61
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -5.004313237528702,
+            "low": -9.736139585403162,
+            "high": -0.2724868896542425,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 95,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 2,
+            "median_abs_shift_steps_min": 1.7857142857142776
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 10,
+          "n_severe_or_rejected": 12,
+          "n_participants": 11,
+          "mae_steps_min": 7.513497424758263,
+          "participant_mae_steps_min": 9.405306192533212,
+          "participant_mae_interval": {
+            "mean": 9.405306192533212,
+            "low": 1.6711728598286975,
+            "high": 17.139439525237727,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 1.9480519480519405,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 13,
+            "another_person_close": 32,
+            "low_confidence_joints": 12,
+            "walker_partly_missing": 62
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.37006902098007627,
+            "low": -3.5196130895986006,
+            "high": 2.779475047638448,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 94,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 4,
+            "median_abs_shift_steps_min": 1.8433179723502207
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 37,
+          "n_severe_or_rejected": 41,
+          "n_participants": 11,
+          "mae_steps_min": 19.547294315823645,
+          "participant_mae_steps_min": 20.757547504706874,
+          "participant_mae_interval": {
+            "mean": 20.757547504706874,
+            "low": 11.042552329002833,
+            "high": 30.472542680410918,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 10.927771918483991,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 5,
+            "low_confidence_joints": 5,
+            "walker_partly_missing": 37
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 3.2124105751590064,
+            "low": -1.6844350552667557,
+            "high": 8.109256205584769,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 94,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 2,
+            "median_abs_shift_steps_min": 7.2690615835777095
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 27,
+          "n_severe_or_rejected": 29,
+          "n_participants": 11,
+          "mae_steps_min": 14.52142764308453,
+          "participant_mae_steps_min": 16.26489470042038,
+          "participant_mae_interval": {
+            "mean": 16.26489470042038,
+            "low": 6.557888031236272,
+            "high": 25.97190136960449,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 3.0736457699330373,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 17,
+            "another_person_close": 4,
+            "low_confidence_joints": 6,
+            "walker_partly_missing": 65
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.5970303335164608,
+            "low": -6.379709609561071,
+            "high": 3.1856489425281493,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 87,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 11,
+            "median_abs_shift_steps_min": 7.038123167155419
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 76,
+          "n_severe": 0,
+          "n_severe_or_rejected": 24,
+          "n_participants": 10,
+          "mae_steps_min": 1.901570060155945,
+          "participant_mae_steps_min": 1.9578496042255065,
+          "participant_mae_interval": {
+            "mean": 1.9578496042255065,
+            "low": 1.3798401605449695,
+            "high": 2.5358590479060434,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.839693728731163,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 23
+          },
+          "flags": {
+            "multiple_moving_regions": 21,
+            "person_partly_missing": 22
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -4.392834696261421,
+            "low": -6.467203034433186,
+            "high": -2.3184663580896556,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 46,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 30,
+            "median_abs_shift_steps_min": 0.75
+          }
+        }
+      }
+    },
+    "noise-severe/network-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -4.750152673369588,
+        "low": -8.512560703991975,
+        "high": -0.9877446427472001,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 94,
+          "n_severe": 11,
+          "n_severe_or_rejected": 17,
+          "n_participants": 11,
+          "mae_steps_min": 9.071796316593462,
+          "participant_mae_steps_min": 11.262634819397762,
+          "participant_mae_interval": {
+            "mean": 11.262634819397762,
+            "low": 2.5842676143599945,
+            "high": 19.94100202443553,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 1.0304840493519691,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 4,
+            "nobody_present_long_enough": 1
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 45,
+            "low_confidence_joints": 20,
+            "walker_partly_missing": 80
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -6.121609653940996,
+            "low": -11.267346031138947,
+            "high": -0.9758732767430445,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 76,
+            "n_newly_rejected": 4,
+            "n_newly_measured": 18,
+            "median_abs_shift_steps_min": 3.6880524287980663
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 94,
+          "n_severe": 25,
+          "n_severe_or_rejected": 31,
+          "n_participants": 11,
+          "mae_steps_min": 14.377224468231606,
+          "participant_mae_steps_min": 16.013324693211207,
+          "participant_mae_interval": {
+            "mean": 16.013324693211207,
+            "low": 8.172537772723675,
+            "high": 23.854111613698738,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 5.010022455119895,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2,
+            "nobody_present_long_enough": 2,
+            "nobody_walking": 1
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 40,
+            "low_confidence_joints": 19,
+            "walker_partly_missing": 78
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.43781913226010977,
+            "low": -5.000262763180524,
+            "high": 4.124624498660305,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 82,
+            "n_newly_rejected": 5,
+            "n_newly_measured": 12,
+            "median_abs_shift_steps_min": 6.817595459236323
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 89,
+          "n_severe": 27,
+          "n_severe_or_rejected": 38,
+          "n_participants": 11,
+          "mae_steps_min": 20.035173039687603,
+          "participant_mae_steps_min": 22.157488023989274,
+          "participant_mae_interval": {
+            "mean": 22.157488023989274,
+            "low": 11.06248698744209,
+            "high": 33.252489060536455,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 10.930383864671441,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 10
+          },
+          "flags": {
+            "ambiguous_walker": 10,
+            "another_person_close": 9,
+            "low_confidence_joints": 10,
+            "walker_partly_missing": 64
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -6.099513035364433,
+            "low": -11.29180093336597,
+            "high": -0.9072251373628957,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 70,
+            "n_newly_rejected": 5,
+            "n_newly_measured": 19,
+            "median_abs_shift_steps_min": 11.659833854784758
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 95,
+          "n_severe": 23,
+          "n_severe_or_rejected": 28,
+          "n_participants": 11,
+          "mae_steps_min": 13.823423327821073,
+          "participant_mae_steps_min": 16.098371609855178,
+          "participant_mae_interval": {
+            "mean": 16.098371609855178,
+            "low": 5.7156438863963945,
+            "high": 26.481099333313963,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 4.615384615384613,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 4
+          },
+          "flags": {
+            "ambiguous_walker": 13,
+            "another_person_close": 5,
+            "low_confidence_joints": 13,
+            "walker_partly_missing": 86
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -6.341668871912811,
+            "low": -12.390222826327246,
+            "high": -0.29311491749837426,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 78,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 17,
+            "median_abs_shift_steps_min": 8.547025853690151
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 39,
+          "n_severe": 0,
+          "n_severe_or_rejected": 61,
+          "n_participants": 10,
+          "mae_steps_min": 1.8613186969000977,
+          "participant_mae_steps_min": 2.0699151818064614,
+          "participant_mae_interval": {
+            "mean": 2.0699151818064614,
+            "low": 1.3103478238204782,
+            "high": 2.8294825397924446,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": -0.3581081081080981,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 60
+          },
+          "flags": {
+            "multiple_moving_regions": 8,
+            "person_partly_missing": 25
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -4.083002686205649,
+            "low": -7.262283171471214,
+            "high": -0.9037222009400847,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 7,
+            "n_newly_rejected": 11,
+            "n_newly_measured": 32,
+            "median_abs_shift_steps_min": 1.5
+          }
+        }
+      }
+    },
+    "noise-severe/network-no-motion-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -5.406061574018671,
+        "low": -8.783153578322501,
+        "high": -2.02896956971484,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 95,
+          "n_severe": 12,
+          "n_severe_or_rejected": 17,
+          "n_participants": 11,
+          "mae_steps_min": 8.837609961762615,
+          "participant_mae_steps_min": 11.21825109506776,
+          "participant_mae_interval": {
+            "mean": 11.21825109506776,
+            "low": 1.1710445229392388,
+            "high": 21.26545766719628,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 1.078167115902957,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2,
+            "nobody_present_long_enough": 2
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 45,
+            "low_confidence_joints": 23,
+            "walker_partly_missing": 84
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -6.38294875406572,
+            "low": -12.041736638449603,
+            "high": -0.724160869681838,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 77,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 18,
+            "median_abs_shift_steps_min": 3.4090909090909207
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 89,
+          "n_severe": 19,
+          "n_severe_or_rejected": 30,
+          "n_participants": 11,
+          "mae_steps_min": 14.985553277016034,
+          "participant_mae_steps_min": 17.063103768271432,
+          "participant_mae_interval": {
+            "mean": 17.063103768271432,
+            "low": 8.735476159262264,
+            "high": 25.390731377280602,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 3.683589138134579,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 4,
+            "nobody_present_long_enough": 5,
+            "nobody_walking": 1
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 35,
+            "low_confidence_joints": 16,
+            "walker_partly_missing": 80
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.7954625846870484,
+            "low": -7.112362466701767,
+            "high": 3.5214372973276697,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 78,
+            "n_newly_rejected": 9,
+            "n_newly_measured": 11,
+            "median_abs_shift_steps_min": 7.500000000000014
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 94,
+          "n_severe": 33,
+          "n_severe_or_rejected": 39,
+          "n_participants": 11,
+          "mae_steps_min": 22.461186997720276,
+          "participant_mae_steps_min": 23.782096522741384,
+          "participant_mae_interval": {
+            "mean": 23.782096522741384,
+            "low": 12.054853470584549,
+            "high": 35.50933957489822,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 12.316715542521976,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 5
+          },
+          "flags": {
+            "ambiguous_walker": 9,
+            "another_person_close": 4,
+            "low_confidence_joints": 7,
+            "walker_partly_missing": 65
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -5.2043253949453065,
+            "low": -11.343650763075848,
+            "high": 0.934999973185235,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 71,
+            "n_newly_rejected": 4,
+            "n_newly_measured": 23,
+            "median_abs_shift_steps_min": 18.06020066889633
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 94,
+          "n_severe": 16,
+          "n_severe_or_rejected": 22,
+          "n_participants": 11,
+          "mae_steps_min": 12.894976205012707,
+          "participant_mae_steps_min": 15.40583993578512,
+          "participant_mae_interval": {
+            "mean": 15.40583993578512,
+            "low": 3.90123786744358,
+            "high": 26.91044200412666,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 3.9004914004914113,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 5
+          },
+          "flags": {
+            "ambiguous_walker": 11,
+            "another_person_close": 5,
+            "low_confidence_joints": 12,
+            "walker_partly_missing": 83
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -8.241509562376605,
+            "low": -14.340966836985888,
+            "high": -2.14205228776732,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 76,
+            "n_newly_rejected": 4,
+            "n_newly_measured": 18,
+            "median_abs_shift_steps_min": 9.292367468596993
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 46,
+          "n_severe": 0,
+          "n_severe_or_rejected": 54,
+          "n_participants": 10,
+          "mae_steps_min": 2.025893492742966,
+          "participant_mae_steps_min": 2.117021851802283,
+          "participant_mae_interval": {
+            "mean": 2.117021851802283,
+            "low": 1.352709896554646,
+            "high": 2.8813338070499204,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.3653846153846132,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 53
+          },
+          "flags": {
+            "multiple_moving_regions": 12,
+            "person_partly_missing": 26
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -5.172338799237675,
+            "low": -8.487746867668324,
+            "high": -1.8569307308070266,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 9,
+            "n_newly_rejected": 9,
+            "n_newly_measured": 37,
+            "median_abs_shift_steps_min": 2.5
+          }
+        }
+      }
+    },
+    "dark-moderate/network-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -1.3254330450050438,
+        "low": -2.965352198931118,
+        "high": 0.31448610892103024,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 6,
+          "n_severe_or_rejected": 8,
+          "n_participants": 11,
+          "mae_steps_min": 5.052950228118759,
+          "participant_mae_steps_min": 6.528895765875668,
+          "participant_mae_interval": {
+            "mean": 6.528895765875668,
+            "low": 0.8708923176278809,
+            "high": 12.186899214123455,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.0,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 14,
+            "another_person_close": 22,
+            "low_confidence_joints": 9,
+            "walker_partly_missing": 42
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.3870818567469632,
+            "low": -4.78759701995819,
+            "high": 2.013433306464263,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 98,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 1.491609503568725
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 99,
+          "n_severe": 11,
+          "n_severe_or_rejected": 12,
+          "n_participants": 11,
+          "mae_steps_min": 7.552281918973626,
+          "participant_mae_steps_min": 9.031568623117847,
+          "participant_mae_interval": {
+            "mean": 9.031568623117847,
+            "low": 2.4735242652266187,
+            "high": 15.589612981009076,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.7444168734491114,
+          "rejected": {
+            "clip_not_aligned_to_video": 1
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 23,
+            "low_confidence_joints": 9,
+            "walker_partly_missing": 45
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.770802451214061,
+            "low": -3.3634843025766465,
+            "high": 1.8218794001485246,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 99,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 1.6282225237449097
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 97,
+          "n_severe": 31,
+          "n_severe_or_rejected": 34,
+          "n_participants": 11,
+          "mae_steps_min": 17.45484481665351,
+          "participant_mae_steps_min": 18.876642543341394,
+          "participant_mae_interval": {
+            "mean": 18.876642543341394,
+            "low": 10.17824382961789,
+            "high": 27.575041257064896,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 5.194805194805198,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2
+          },
+          "flags": {
+            "ambiguous_walker": 21,
+            "another_person_close": 4,
+            "low_confidence_joints": 4,
+            "walker_partly_missing": 27
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.5289453217875087,
+            "low": -3.3270104244926166,
+            "high": 2.269119780917599,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 95,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 2,
+            "median_abs_shift_steps_min": 4.886877828054281
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 97,
+          "n_severe": 16,
+          "n_severe_or_rejected": 19,
+          "n_participants": 11,
+          "mae_steps_min": 10.606278604284782,
+          "participant_mae_steps_min": 12.035569630052754,
+          "participant_mae_interval": {
+            "mean": 12.035569630052754,
+            "low": 4.137048616577119,
+            "high": 19.93409064352839,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.8264462809917319,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 5,
+            "low_confidence_joints": 6,
+            "walker_partly_missing": 31
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -2.6149025502716423,
+            "low": -5.5371195056338145,
+            "high": 0.30731440509052943,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 91,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 6,
+            "median_abs_shift_steps_min": 2.857142857142847
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 88,
+          "n_severe": 1,
+          "n_severe_or_rejected": 13,
+          "n_participants": 11,
+          "mae_steps_min": 2.094445093902149,
+          "participant_mae_steps_min": 2.057079330226168,
+          "participant_mae_interval": {
+            "mean": 2.057079330226168,
+            "low": 0.7915182525715965,
+            "high": 3.3226404078807397,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.538223140495866,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 11
+          },
+          "flags": {
+            "multiple_moving_regions": 28,
+            "person_partly_missing": 17
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -1.2113169194593463,
+            "low": -3.3008434629923977,
+            "high": 0.878209624073705,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 79,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 9,
+            "median_abs_shift_steps_min": 0.75
+          }
+        }
+      }
+    },
+    "dark-moderate/network-no-motion-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -1.2839037989612423,
+        "low": -2.9117192879221485,
+        "high": 0.3439116899996639,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 6,
+          "n_severe_or_rejected": 10,
+          "n_participants": 11,
+          "mae_steps_min": 5.105192842068019,
+          "participant_mae_steps_min": 6.443718724176811,
+          "participant_mae_interval": {
+            "mean": 6.443718724176811,
+            "low": 1.2132017144966705,
+            "high": 11.67423573385695,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.0,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2,
+            "nobody_present_long_enough": 1
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 20,
+            "low_confidence_joints": 8,
+            "walker_partly_missing": 39
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.8080068066638436,
+            "low": -3.840343114748805,
+            "high": 2.224329501421118,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 96,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 1.4285714285714235
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 10,
+          "n_severe_or_rejected": 12,
+          "n_participants": 11,
+          "mae_steps_min": 6.547179502953994,
+          "participant_mae_steps_min": 7.974235417901112,
+          "participant_mae_interval": {
+            "mean": 7.974235417901112,
+            "low": 2.0787463354025233,
+            "high": 13.869724500399702,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.6337603111796497,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "nobody_present_long_enough": 1
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 19,
+            "low_confidence_joints": 7,
+            "walker_partly_missing": 40
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.175119004190455,
+            "low": -2.8698331894286935,
+            "high": 0.5195951810477837,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 98,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 1.7045454545454604
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 28,
+          "n_severe_or_rejected": 32,
+          "n_participants": 11,
+          "mae_steps_min": 16.833610369264253,
+          "participant_mae_steps_min": 18.808498857000153,
+          "participant_mae_interval": {
+            "mean": 18.808498857000153,
+            "low": 10.356243891422109,
+            "high": 27.260753822578195,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 4.615384615384613,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3
+          },
+          "flags": {
+            "ambiguous_walker": 21,
+            "another_person_close": 5,
+            "low_confidence_joints": 3,
+            "walker_partly_missing": 25
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.9377297583417831,
+            "low": -3.8702499049180776,
+            "high": 1.9947903882345113,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 95,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 1,
+            "median_abs_shift_steps_min": 3.6290322580644983
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 17,
+          "n_severe_or_rejected": 21,
+          "n_participants": 11,
+          "mae_steps_min": 9.681510395457597,
+          "participant_mae_steps_min": 11.135972307365266,
+          "participant_mae_interval": {
+            "mean": 11.135972307365266,
+            "low": 3.897705069585374,
+            "high": 18.37423954514516,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 1.3782443971123186,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 5,
+            "low_confidence_joints": 5,
+            "walker_partly_missing": 27
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -2.214759626648888,
+            "low": -4.857624725284632,
+            "high": 0.4281054719868562,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 90,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 6,
+            "median_abs_shift_steps_min": 1.8447344564478456
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 88,
+          "n_severe": 1,
+          "n_severe_or_rejected": 13,
+          "n_participants": 11,
+          "mae_steps_min": 2.12383698287839,
+          "participant_mae_steps_min": 2.0288405979041335,
+          "participant_mae_interval": {
+            "mean": 2.0288405979041335,
+            "low": 0.6076146008598695,
+            "high": 3.4500665949483977,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.45454545454546036,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 11
+          },
+          "flags": {
+            "multiple_moving_regions": 28,
+            "person_partly_missing": 17
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -1.150729390613087,
+            "low": -3.025833393093813,
+            "high": 0.7243746118676386,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 80,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 8,
+            "median_abs_shift_steps_min": 1.0
+          }
+        }
+      }
+    },
+    "dark-severe/network-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -1.7261156840122356,
+        "low": -4.727162121831151,
+        "high": 1.2749307538066799,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 94,
+          "n_severe": 13,
+          "n_severe_or_rejected": 19,
+          "n_participants": 11,
+          "mae_steps_min": 9.34008642316026,
+          "participant_mae_steps_min": 12.210876933751273,
+          "participant_mae_interval": {
+            "mean": 12.210876933751273,
+            "low": 1.1794681232151891,
+            "high": 23.242285744287358,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 2.1504965622612673,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2,
+            "nobody_present_long_enough": 3
+          },
+          "flags": {
+            "ambiguous_walker": 13,
+            "another_person_close": 38,
+            "low_confidence_joints": 14,
+            "walker_partly_missing": 80
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -7.946699190453271,
+            "low": -12.30795213629867,
+            "high": -3.585446244607871,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 80,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 14,
+            "median_abs_shift_steps_min": 4.968944099378874
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 94,
+          "n_severe": 30,
+          "n_severe_or_rejected": 36,
+          "n_participants": 11,
+          "mae_steps_min": 19.062900076817094,
+          "participant_mae_steps_min": 20.781358917576235,
+          "participant_mae_interval": {
+            "mean": 20.781358917576235,
+            "low": 11.250073354910604,
+            "high": 30.312644480241865,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 5.882352941176478,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "nobody_present_long_enough": 4,
+            "nobody_walking": 1
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 36,
+            "low_confidence_joints": 10,
+            "walker_partly_missing": 78
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 2.14279390582934,
+            "low": -5.102574862402225,
+            "high": 9.388162674060904,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 80,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 14,
+            "median_abs_shift_steps_min": 8.957219251336902
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 90,
+          "n_severe": 39,
+          "n_severe_or_rejected": 49,
+          "n_participants": 11,
+          "mae_steps_min": 24.979543642559115,
+          "participant_mae_steps_min": 25.670124049725004,
+          "participant_mae_interval": {
+            "mean": 25.670124049725004,
+            "low": 15.631899349749364,
+            "high": 35.70834874970065,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 10.846800258564954,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 9
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 12,
+            "low_confidence_joints": 9,
+            "walker_partly_missing": 57
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.43959088857363154,
+            "low": -3.6218700599012807,
+            "high": 2.7426882827540178,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 82,
+            "n_newly_rejected": 7,
+            "n_newly_measured": 8,
+            "median_abs_shift_steps_min": 9.708125623130606
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 94,
+          "n_severe": 22,
+          "n_severe_or_rejected": 28,
+          "n_participants": 11,
+          "mae_steps_min": 14.288935821286994,
+          "participant_mae_steps_min": 16.008189638980753,
+          "participant_mae_interval": {
+            "mean": 16.008189638980753,
+            "low": 6.944495496995463,
+            "high": 25.07188378096604,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 4.389365686723615,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 5
+          },
+          "flags": {
+            "ambiguous_walker": 8,
+            "another_person_close": 5,
+            "low_confidence_joints": 10,
+            "walker_partly_missing": 80
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.6609665628513807,
+            "low": -4.820567187141668,
+            "high": 3.4986340614389064,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 81,
+            "n_newly_rejected": 4,
+            "n_newly_measured": 13,
+            "median_abs_shift_steps_min": 5.538461538461547
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 73,
+          "n_severe": 0,
+          "n_severe_or_rejected": 27,
+          "n_participants": 10,
+          "mae_steps_min": 1.9367434214373453,
+          "participant_mae_steps_min": 1.9663762126535373,
+          "participant_mae_interval": {
+            "mean": 1.9663762126535373,
+            "low": 1.442880023494917,
+            "high": 2.489872401812158,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.10294117647059409,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 26
+          },
+          "flags": {
+            "multiple_moving_regions": 22,
+            "person_partly_missing": 20
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -12.382218724632793,
+            "low": -15.794919782308023,
+            "high": -8.969517666957563,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 0,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 73,
+            "median_abs_shift_steps_min": null
+          }
+        }
+      }
+    },
+    "dark-severe/network-no-motion-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -2.327812782894915,
+        "low": -4.459183458944099,
+        "high": -0.1964421068457307,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 97,
+          "n_severe": 11,
+          "n_severe_or_rejected": 14,
+          "n_participants": 11,
+          "mae_steps_min": 9.365034430699085,
+          "participant_mae_steps_min": 12.321882457643708,
+          "participant_mae_interval": {
+            "mean": 12.321882457643708,
+            "low": 0.9005052803058149,
+            "high": 23.7432596349816,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.9828009828009812,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1,
+            "nobody_present_long_enough": 1
+          },
+          "flags": {
+            "ambiguous_walker": 12,
+            "another_person_close": 44,
+            "low_confidence_joints": 15,
+            "walker_partly_missing": 81
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -9.211772706257397,
+            "low": -13.109673118349335,
+            "high": -5.31387229416546,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 81,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 16,
+            "median_abs_shift_steps_min": 4.137931034482762
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 95,
+          "n_severe": 25,
+          "n_severe_or_rejected": 30,
+          "n_participants": 11,
+          "mae_steps_min": 16.461455494852462,
+          "participant_mae_steps_min": 18.45594425157465,
+          "participant_mae_interval": {
+            "mean": 18.45594425157465,
+            "low": 9.161138126834308,
+            "high": 27.75075037631499,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 4.615384615384613,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2,
+            "nobody_present_long_enough": 1,
+            "nobody_walking": 1
+          },
+          "flags": {
+            "ambiguous_walker": 10,
+            "another_person_close": 41,
+            "low_confidence_joints": 17,
+            "walker_partly_missing": 83
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 0.3482244164754309,
+            "low": -5.055794660469294,
+            "high": 5.752243493420156,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 80,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 15,
+            "median_abs_shift_steps_min": 5.488721804511279
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 91,
+          "n_severe": 43,
+          "n_severe_or_rejected": 52,
+          "n_participants": 11,
+          "mae_steps_min": 26.887122256336195,
+          "participant_mae_steps_min": 27.096432629022637,
+          "participant_mae_interval": {
+            "mean": 27.096432629022637,
+            "low": 15.06204006547961,
+            "high": 39.130825192565666,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 18.032786885245912,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 8
+          },
+          "flags": {
+            "ambiguous_walker": 10,
+            "another_person_close": 9,
+            "low_confidence_joints": 5,
+            "walker_partly_missing": 57
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 0.5601021885512787,
+            "low": -3.7294707012659347,
+            "high": 4.849675078368492,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 82,
+            "n_newly_rejected": 7,
+            "n_newly_measured": 9,
+            "median_abs_shift_steps_min": 11.40156453715776
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 95,
+          "n_severe": 22,
+          "n_severe_or_rejected": 27,
+          "n_participants": 11,
+          "mae_steps_min": 14.982736875676688,
+          "participant_mae_steps_min": 16.572303523890078,
+          "participant_mae_interval": {
+            "mean": 16.572303523890078,
+            "low": 5.430663834318112,
+            "high": 27.713943213462045,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 4.34782608695653,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 4
+          },
+          "flags": {
+            "ambiguous_walker": 8,
+            "another_person_close": 5,
+            "low_confidence_joints": 7,
+            "walker_partly_missing": 80
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.007805030348971,
+            "low": -4.560883209297627,
+            "high": 2.5452731485996845,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 83,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 12,
+            "median_abs_shift_steps_min": 4.137931034482762
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 72,
+          "n_severe": 0,
+          "n_severe_or_rejected": 28,
+          "n_participants": 10,
+          "mae_steps_min": 1.8463804409701723,
+          "participant_mae_steps_min": 1.8066924345344884,
+          "participant_mae_interval": {
+            "mean": 1.8066924345344884,
+            "low": 1.2592594807336916,
+            "high": 2.354125388335285,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": -0.36276223776223304,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 27
+          },
+          "flags": {
+            "multiple_moving_regions": 20,
+            "person_partly_missing": 12
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -12.27438619779674,
+            "low": -15.76979697804422,
+            "high": -8.778975417549262,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 0,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 72,
+            "median_abs_shift_steps_min": null
+          }
+        }
+      }
+    },
+    "blur-moderate/network-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -2.077266822374995,
+        "low": -4.729538722339141,
+        "high": 0.5750050775891511,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 6,
+          "n_severe_or_rejected": 10,
+          "n_participants": 11,
+          "mae_steps_min": 6.2548030903322385,
+          "participant_mae_steps_min": 8.06094172454438,
+          "participant_mae_interval": {
+            "mean": 8.06094172454438,
+            "low": 0.5499532384885324,
+            "high": 15.571930210600227,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.8264462809917319,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 62,
+            "low_confidence_joints": 18,
+            "walker_partly_missing": 84
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -2.4141429856941268,
+            "low": -4.789964510486273,
+            "high": -0.038321460901979965,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 92,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 4,
+            "median_abs_shift_steps_min": 2.298675050527727
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 9,
+          "n_severe_or_rejected": 11,
+          "n_participants": 11,
+          "mae_steps_min": 7.0758547494646455,
+          "participant_mae_steps_min": 9.089155418056734,
+          "participant_mae_interval": {
+            "mean": 9.089155418056734,
+            "low": 1.1357034462426583,
+            "high": 17.04260738987081,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 2.0914744666345086,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 14,
+            "another_person_close": 49,
+            "low_confidence_joints": 17,
+            "walker_partly_missing": 79
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.8009626015972413,
+            "low": -5.170498017422565,
+            "high": 1.5685728142280821,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 93,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 5,
+            "median_abs_shift_steps_min": 1.9037546271814136
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 95,
+          "n_severe": 32,
+          "n_severe_or_rejected": 37,
+          "n_participants": 11,
+          "mae_steps_min": 21.864277493253933,
+          "participant_mae_steps_min": 22.924365193963695,
+          "participant_mae_interval": {
+            "mean": 22.924365193963695,
+            "low": 11.397254546582646,
+            "high": 34.451475841344745,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 6.7924528301886795,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 4
+          },
+          "flags": {
+            "ambiguous_walker": 13,
+            "another_person_close": 3,
+            "low_confidence_joints": 10,
+            "walker_partly_missing": 69
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -2.4999118364666186,
+            "low": -7.540103711734806,
+            "high": 2.540280038801569,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 93,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 2,
+            "median_abs_shift_steps_min": 7.79220779220779
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 23,
+          "n_severe_or_rejected": 27,
+          "n_participants": 11,
+          "mae_steps_min": 12.406887164209337,
+          "participant_mae_steps_min": 13.533201475336169,
+          "participant_mae_interval": {
+            "mean": 13.533201475336169,
+            "low": 6.831713620795584,
+            "high": 20.23468932987675,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 4.03774051501324,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3
+          },
+          "flags": {
+            "ambiguous_walker": 6,
+            "another_person_close": 6,
+            "low_confidence_joints": 8,
+            "walker_partly_missing": 85
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.5940498657419946,
+            "low": -4.879118425819954,
+            "high": 1.6910186943359644,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 91,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 5,
+            "median_abs_shift_steps_min": 3.8709677419355017
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 87,
+          "n_severe": 1,
+          "n_severe_or_rejected": 14,
+          "n_participants": 11,
+          "mae_steps_min": 1.9188830139480322,
+          "participant_mae_steps_min": 2.076486437684979,
+          "participant_mae_interval": {
+            "mean": 2.076486437684979,
+            "low": 0.864728709684145,
+            "high": 3.2882441656858132,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.5764462809917319,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 12
+          },
+          "flags": {
+            "multiple_moving_regions": 29,
+            "person_partly_missing": 25
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -2.099353842760657,
+            "low": -3.527083621706951,
+            "high": -0.6716240638143633,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 75,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 12,
+            "median_abs_shift_steps_min": 0.5
+          }
+        }
+      }
+    },
+    "blur-moderate/network-no-motion-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -2.499210472547138,
+        "low": -5.4909491725028765,
+        "high": 0.4925282274086009,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 8,
+          "n_severe_or_rejected": 12,
+          "n_participants": 11,
+          "mae_steps_min": 6.5549694816645525,
+          "participant_mae_steps_min": 8.536065123264232,
+          "participant_mae_interval": {
+            "mean": 8.536065123264232,
+            "low": -0.46192108022730594,
+            "high": 17.53405132675577,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.7444168734491114,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3
+          },
+          "flags": {
+            "ambiguous_walker": 14,
+            "another_person_close": 47,
+            "low_confidence_joints": 14,
+            "walker_partly_missing": 79
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.3090254918416524,
+            "low": -4.302904725426867,
+            "high": 1.6848537417435616,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 91,
+            "n_newly_rejected": 3,
+            "n_newly_measured": 5,
+            "median_abs_shift_steps_min": 1.7857142857142776
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 97,
+          "n_severe": 8,
+          "n_severe_or_rejected": 11,
+          "n_participants": 11,
+          "mae_steps_min": 5.848087422987003,
+          "participant_mae_steps_min": 7.656914862359591,
+          "participant_mae_interval": {
+            "mean": 7.656914862359591,
+            "low": 0.40719784281805627,
+            "high": 14.906631881901127,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 1.078167115902957,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2
+          },
+          "flags": {
+            "ambiguous_walker": 15,
+            "another_person_close": 43,
+            "low_confidence_joints": 13,
+            "walker_partly_missing": 78
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -2.722503454621752,
+            "low": -6.149450911191574,
+            "high": 0.7044440019480693,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 93,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 4,
+            "median_abs_shift_steps_min": 1.967213114754088
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 97,
+          "n_severe": 28,
+          "n_severe_or_rejected": 31,
+          "n_participants": 11,
+          "mae_steps_min": 18.682072578368487,
+          "participant_mae_steps_min": 20.251631242888806,
+          "participant_mae_interval": {
+            "mean": 20.251631242888806,
+            "low": 9.715335003627905,
+            "high": 30.787927482149705,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 8.289132848155901,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2
+          },
+          "flags": {
+            "ambiguous_walker": 17,
+            "another_person_close": 6,
+            "low_confidence_joints": 9,
+            "walker_partly_missing": 62
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -3.2981420245450335,
+            "low": -7.329037521451333,
+            "high": 0.7327534723612668,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 94,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 3,
+            "median_abs_shift_steps_min": 7.250404867159794
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 96,
+          "n_severe": 18,
+          "n_severe_or_rejected": 22,
+          "n_participants": 11,
+          "mae_steps_min": 10.359273633320539,
+          "participant_mae_steps_min": 12.11114976333111,
+          "participant_mae_interval": {
+            "mean": 12.11114976333111,
+            "low": 3.9759374814438235,
+            "high": 20.246362045218397,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 3.54634002361275,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3
+          },
+          "flags": {
+            "ambiguous_walker": 11,
+            "another_person_close": 4,
+            "low_confidence_joints": 11,
+            "walker_partly_missing": 77
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -2.6671709191801147,
+            "low": -7.951758907051494,
+            "high": 2.617417068691265,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 91,
+            "n_newly_rejected": 2,
+            "n_newly_measured": 5,
+            "median_abs_shift_steps_min": 4.761904761904788
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 86,
+          "n_severe": 1,
+          "n_severe_or_rejected": 15,
+          "n_participants": 10,
+          "mae_steps_min": 1.9847246976129809,
+          "participant_mae_steps_min": 2.0922035303002273,
+          "participant_mae_interval": {
+            "mean": 2.0922035303002273,
+            "low": 0.8126035949191903,
+            "high": 3.371803465681264,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.6153846153846132,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 13
+          },
+          "flags": {
+            "multiple_moving_regions": 28,
+            "person_partly_missing": 22
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -1.3930026610664221,
+            "low": -3.1802623236411938,
+            "high": 0.3942570015083493,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 74,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 12,
+            "median_abs_shift_steps_min": 0.5
+          }
+        }
+      }
+    },
+    "blur-severe/network-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -4.350161665443519,
+        "low": -9.191745162500638,
+        "high": 0.491421831613601,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 87,
+          "n_severe": 18,
+          "n_severe_or_rejected": 31,
+          "n_participants": 11,
+          "mae_steps_min": 13.99159347725216,
+          "participant_mae_steps_min": 15.812442290783144,
+          "participant_mae_interval": {
+            "mean": 15.812442290783144,
+            "low": 3.9355895308856557,
+            "high": 27.689295050680634,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 3.225806451612897,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 3,
+            "nobody_present_long_enough": 8,
+            "nobody_walking": 1
+          },
+          "flags": {
+            "ambiguous_walker": 10,
+            "another_person_close": 52,
+            "low_confidence_joints": 46,
+            "walker_partly_missing": 87
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -7.946603112232651,
+            "low": -14.552421354126729,
+            "high": -1.3407848703385739,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 34,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 53,
+            "median_abs_shift_steps_min": 19.738185311955803
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 86,
+          "n_severe": 26,
+          "n_severe_or_rejected": 40,
+          "n_participants": 11,
+          "mae_steps_min": 18.035978675870307,
+          "participant_mae_steps_min": 20.12341607177492,
+          "participant_mae_interval": {
+            "mean": 20.12341607177492,
+            "low": 8.009130279197443,
+            "high": 32.237701864352395,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 6.599835716560783,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 6,
+            "nobody_present_long_enough": 6,
+            "nobody_walking": 1
+          },
+          "flags": {
+            "ambiguous_walker": 9,
+            "another_person_close": 50,
+            "low_confidence_joints": 37,
+            "walker_partly_missing": 86
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -1.5952543554501661,
+            "low": -6.934403318428413,
+            "high": 3.7438946075280812,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 40,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 46,
+            "median_abs_shift_steps_min": 8.723310587717364
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 82,
+          "n_severe": 36,
+          "n_severe_or_rejected": 54,
+          "n_participants": 11,
+          "mae_steps_min": 28.980900695458402,
+          "participant_mae_steps_min": 31.377860733822505,
+          "participant_mae_interval": {
+            "mean": 31.377860733822505,
+            "low": 17.01257639355681,
+            "high": 45.743145074088204,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 17.038875103391227,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 15,
+            "nobody_present_long_enough": 1,
+            "nobody_walking": 1
+          },
+          "flags": {
+            "ambiguous_walker": 4,
+            "another_person_close": 23,
+            "low_confidence_joints": 21,
+            "walker_partly_missing": 79
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -4.559926235857206,
+            "low": -11.868905202171945,
+            "high": 2.7490527304575343,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 47,
+            "n_newly_rejected": 6,
+            "n_newly_measured": 35,
+            "median_abs_shift_steps_min": 12.145748987854233
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 77,
+          "n_severe": 25,
+          "n_severe_or_rejected": 48,
+          "n_participants": 11,
+          "mae_steps_min": 20.706868092329866,
+          "participant_mae_steps_min": 22.301920688495052,
+          "participant_mae_interval": {
+            "mean": 22.301920688495052,
+            "low": 10.119018816127825,
+            "high": 34.48482256086228,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 8.753315649867375,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 9,
+            "nobody_present_long_enough": 13
+          },
+          "flags": {
+            "ambiguous_walker": 2,
+            "another_person_close": 3,
+            "low_confidence_joints": 42,
+            "walker_partly_missing": 77
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -3.298862958234054,
+            "low": -7.500667099158294,
+            "high": 0.9029411826901854,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 31,
+            "n_newly_rejected": 4,
+            "n_newly_measured": 46,
+            "median_abs_shift_steps_min": 13.636363636363654
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 57,
+          "n_severe": 0,
+          "n_severe_or_rejected": 43,
+          "n_participants": 10,
+          "mae_steps_min": 1.6897017848387,
+          "participant_mae_steps_min": 1.6490690474119414,
+          "participant_mae_interval": {
+            "mean": 1.6490690474119414,
+            "low": 1.0518268390346808,
+            "high": 2.2463112557892018,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.2258064516128968,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 42
+          },
+          "flags": {
+            "multiple_moving_regions": 16,
+            "person_partly_missing": 12
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -9.556249651373797,
+            "low": -12.927100785851351,
+            "high": -6.185398516896243,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 1,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 56,
+            "median_abs_shift_steps_min": 2.0
+          }
+        }
+      }
+    },
+    "blur-severe/network-no-motion-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -4.998059022704793,
+        "low": -9.70415255777236,
+        "high": -0.2919654876372251,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 88,
+          "n_severe": 19,
+          "n_severe_or_rejected": 31,
+          "n_participants": 11,
+          "mae_steps_min": 12.477338933614766,
+          "participant_mae_steps_min": 13.475874856214693,
+          "participant_mae_interval": {
+            "mean": 13.475874856214693,
+            "low": 5.597365863889966,
+            "high": 21.35438384853942,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 3.4090909090909207,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1,
+            "nobody_present_long_enough": 10
+          },
+          "flags": {
+            "ambiguous_walker": 11,
+            "another_person_close": 53,
+            "low_confidence_joints": 39,
+            "walker_partly_missing": 87
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -8.069023139842228,
+            "low": -13.31435370360346,
+            "high": -2.8236925760809957,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 34,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 54,
+            "median_abs_shift_steps_min": 15.537082044483725
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 85,
+          "n_severe": 22,
+          "n_severe_or_rejected": 37,
+          "n_participants": 11,
+          "mae_steps_min": 17.31065238925191,
+          "participant_mae_steps_min": 18.480162052607373,
+          "participant_mae_interval": {
+            "mean": 18.480162052607373,
+            "low": 8.50160647223073,
+            "high": 28.458717632984015,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 6.1776061776061795,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 5,
+            "nobody_present_long_enough": 9
+          },
+          "flags": {
+            "ambiguous_walker": 11,
+            "another_person_close": 49,
+            "low_confidence_joints": 25,
+            "walker_partly_missing": 84
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -2.7099358835167235,
+            "low": -8.190609399472102,
+            "high": 2.7707376324386557,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 41,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 44,
+            "median_abs_shift_steps_min": 5.538461538461547
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 83,
+          "n_severe": 38,
+          "n_severe_or_rejected": 55,
+          "n_participants": 11,
+          "mae_steps_min": 27.033059747626357,
+          "participant_mae_steps_min": 28.563933124474396,
+          "participant_mae_interval": {
+            "mean": 28.563933124474396,
+            "low": 15.52782357387699,
+            "high": 41.600042675071805,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 13.995037220843656,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 16
+          },
+          "flags": {
+            "ambiguous_walker": 7,
+            "another_person_close": 20,
+            "low_confidence_joints": 19,
+            "walker_partly_missing": 80
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -5.321033667486661,
+            "low": -14.310058729409471,
+            "high": 3.6679913944361484,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 46,
+            "n_newly_rejected": 7,
+            "n_newly_measured": 37,
+            "median_abs_shift_steps_min": 27.117915855012832
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 86,
+          "n_severe": 28,
+          "n_severe_or_rejected": 42,
+          "n_participants": 11,
+          "mae_steps_min": 19.32924636760391,
+          "participant_mae_steps_min": 20.890487731186223,
+          "participant_mae_interval": {
+            "mean": 20.890487731186223,
+            "low": 9.3568109230438,
+            "high": 32.42416453932864,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 6.915287998672049,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 8,
+            "nobody_present_long_enough": 5
+          },
+          "flags": {
+            "ambiguous_walker": 4,
+            "another_person_close": 4,
+            "low_confidence_joints": 36,
+            "walker_partly_missing": 86
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -3.8922433999735655,
+            "low": -8.824197276415392,
+            "high": 1.0397104764682603,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 31,
+            "n_newly_rejected": 4,
+            "n_newly_measured": 55,
+            "median_abs_shift_steps_min": 8.585055643879187
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 65,
+          "n_severe": 0,
+          "n_severe_or_rejected": 35,
+          "n_participants": 10,
+          "mae_steps_min": 1.6665451682157697,
+          "participant_mae_steps_min": 1.706866512887423,
+          "participant_mae_interval": {
+            "mean": 1.706866512887423,
+            "low": 1.3171816502617364,
+            "high": 2.0965513755131093,
+            "n_participants": 10,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.25,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 34
+          },
+          "flags": {
+            "multiple_moving_regions": 17,
+            "person_partly_missing": 13
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -10.889667003550079,
+            "low": -14.393160313494253,
+            "high": -7.3861736936059055,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 1,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 64,
+            "median_abs_shift_steps_min": 0.5
+          }
+        }
+      }
+    },
+    "clean/network-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": 0.07744173668015203,
+        "low": -0.6910777808862016,
+        "high": 0.8459612542465058,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 99,
+          "n_severe": 5,
+          "n_severe_or_rejected": 6,
+          "n_participants": 11,
+          "mae_steps_min": 3.9339591460023566,
+          "participant_mae_steps_min": 4.960280301219242,
+          "participant_mae_interval": {
+            "mean": 4.960280301219242,
+            "low": 0.6015944665130633,
+            "high": 9.31896613592542,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.0,
+          "rejected": {
+            "clip_not_aligned_to_video": 1
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 22,
+            "low_confidence_joints": 6,
+            "walker_partly_missing": 37
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 0.35652374251625907,
+            "low": -0.32432568514457816,
+            "high": 1.0373731701770963,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 99,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 99,
+          "n_severe": 5,
+          "n_severe_or_rejected": 6,
+          "n_participants": 11,
+          "mae_steps_min": 4.298259210347452,
+          "participant_mae_steps_min": 5.298162516305474,
+          "participant_mae_interval": {
+            "mean": 5.298162516305474,
+            "low": 0.8809718804409892,
+            "high": 9.71535315216996,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.0,
+          "rejected": {
+            "clip_not_aligned_to_video": 1
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 24,
+            "low_confidence_joints": 6,
+            "walker_partly_missing": 37
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.01691013263548494,
+            "low": -1.5320889500840698,
+            "high": 1.4982686848130997,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 99,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 97,
+          "n_severe": 20,
+          "n_severe_or_rejected": 23,
+          "n_participants": 11,
+          "mae_steps_min": 12.939869702388286,
+          "participant_mae_steps_min": 14.674160325218406,
+          "participant_mae_interval": {
+            "mean": 14.674160325218406,
+            "low": 6.330173382781593,
+            "high": 23.018147267655216,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 2.857142857142847,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 2
+          },
+          "flags": {
+            "ambiguous_walker": 20,
+            "another_person_close": 6,
+            "low_confidence_joints": 3,
+            "walker_partly_missing": 16
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.06514098770764466,
+            "low": -1.162240401365009,
+            "high": 1.0319584259497194,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 97,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 15,
+          "n_severe_or_rejected": 17,
+          "n_participants": 11,
+          "mae_steps_min": 8.557775887352008,
+          "participant_mae_steps_min": 10.048959674098253,
+          "participant_mae_interval": {
+            "mean": 10.048959674098253,
+            "low": 3.102470745759537,
+            "high": 16.99544860243697,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.8264462809917319,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 17,
+            "another_person_close": 6,
+            "low_confidence_joints": 4,
+            "walker_partly_missing": 19
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 0.0352943245474788,
+            "low": -0.818001041193979,
+            "high": 0.8885896902889366,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 98,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 86,
+          "n_severe": 1,
+          "n_severe_or_rejected": 15,
+          "n_participants": 11,
+          "mae_steps_min": 2.0833557759544905,
+          "participant_mae_steps_min": 2.3732649435181474,
+          "participant_mae_interval": {
+            "mean": 2.3732649435181474,
+            "low": 1.1136238423905547,
+            "high": 3.63290604464574,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.6029411764705941,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 13
+          },
+          "flags": {
+            "multiple_moving_regions": 28,
+            "person_partly_missing": 19
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": 0.20573070888761186,
+            "low": -0.2906556477720079,
+            "high": 0.7021170655472316,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 86,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        }
+      }
+    },
+    "clean/network-no-motion-seed-0": {
+      "loss_change_over_pose_models": {
+        "mean": -0.2356493056301537,
+        "low": -0.6640865800747463,
+        "high": 0.19278796881443885,
+        "n_participants": 11,
+        "confidence": 0.95
+      },
+      "arms": {
+        "rtmpose": {
+          "n_clips": 100,
+          "n_measured": 99,
+          "n_severe": 4,
+          "n_severe_or_rejected": 5,
+          "n_participants": 11,
+          "mae_steps_min": 3.6832587217333703,
+          "participant_mae_steps_min": 4.776030959575558,
+          "participant_mae_interval": {
+            "mean": 4.776030959575558,
+            "low": 0.21707620576858755,
+            "high": 9.33498571338253,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.0,
+          "rejected": {
+            "clip_not_aligned_to_video": 1
+          },
+          "flags": {
+            "ambiguous_walker": 17,
+            "another_person_close": 21,
+            "low_confidence_joints": 6,
+            "walker_partly_missing": 36
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": -0.00592266411694167,
+            "low": -0.3034867438578957,
+            "high": 0.2916414156240124,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 99,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "vitpose": {
+          "n_clips": 100,
+          "n_measured": 99,
+          "n_severe": 3,
+          "n_severe_or_rejected": 4,
+          "n_participants": 11,
+          "mae_steps_min": 3.7435420850035888,
+          "participant_mae_steps_min": 4.702845356417243,
+          "participant_mae_interval": {
+            "mean": 4.702845356417243,
+            "low": 0.6120296536930807,
+            "high": 8.793661059141407,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.0,
+          "rejected": {
+            "clip_not_aligned_to_video": 1
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 23,
+            "low_confidence_joints": 7,
+            "walker_partly_missing": 37
+          },
+          "s1_thresholds": "passed",
+          "loss_change": {
+            "mean": -0.6951714432616029,
+            "low": -1.694282249780759,
+            "high": 0.30393936325755333,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 99,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "yolov8": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 22,
+          "n_severe_or_rejected": 24,
+          "n_participants": 11,
+          "mae_steps_min": 12.581599961872149,
+          "participant_mae_steps_min": 14.324280196923866,
+          "participant_mae_interval": {
+            "mean": 14.324280196923866,
+            "low": 6.0068407131748724,
+            "high": 22.641719680672857,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 2.857142857142847,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 20,
+            "another_person_close": 7,
+            "low_confidence_joints": 3,
+            "walker_partly_missing": 17
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": 0.05592616337206199,
+            "low": -0.39041199404867877,
+            "high": 0.5022643207928027,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 98,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "yolo26": {
+          "n_clips": 100,
+          "n_measured": 98,
+          "n_severe": 15,
+          "n_severe_or_rejected": 17,
+          "n_participants": 11,
+          "mae_steps_min": 9.10647607271578,
+          "participant_mae_steps_min": 10.659056715108767,
+          "participant_mae_interval": {
+            "mean": 10.659056715108767,
+            "low": 3.5550809318244427,
+            "high": 17.76303249839309,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.8264462809917319,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 1
+          },
+          "flags": {
+            "ambiguous_walker": 18,
+            "another_person_close": 6,
+            "low_confidence_joints": 5,
+            "walker_partly_missing": 19
+          },
+          "s1_thresholds": "failed",
+          "loss_change": {
+            "mean": -0.29742927851413226,
+            "low": -1.8075995259108741,
+            "high": 1.2127409688826098,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 98,
+            "n_newly_rejected": 0,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        },
+        "flow": {
+          "n_clips": 100,
+          "n_measured": 86,
+          "n_severe": 1,
+          "n_severe_or_rejected": 15,
+          "n_participants": 11,
+          "mae_steps_min": 2.101590448258931,
+          "participant_mae_steps_min": 2.386724211522871,
+          "participant_mae_interval": {
+            "mean": 2.386724211522871,
+            "low": 1.1206898391729865,
+            "high": 3.652758583872755,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "median_signed_error_steps_min": 0.6029411764705941,
+          "rejected": {
+            "clip_not_aligned_to_video": 1,
+            "no_periodicity": 13
+          },
+          "flags": {
+            "multiple_moving_regions": 28,
+            "person_partly_missing": 19
+          },
+          "s1_thresholds": "depends_on_rejected_walks",
+          "loss_change": {
+            "mean": 0.21752478602259828,
+            "low": -0.25562542664018273,
+            "high": 0.6906749986853793,
+            "n_participants": 11,
+            "confidence": 0.95
+          },
+          "cadence_shift": {
+            "n_measured_both": 86,
+            "n_newly_rejected": 1,
+            "n_newly_measured": 0,
+            "median_abs_shift_steps_min": 0.0
+          }
+        }
+      }
     }
   },
-  "full_result_sha256": "d77a5ca489363d70cbf916f54bc3e75a9a00e951a3fd3fdd92947031ec4cfcca"
+  "full_result_sha256": "b54141c9758fe0c6b79aa22652497d51cabc2006392ece6f25a3a3c0ca5158b6"
 }

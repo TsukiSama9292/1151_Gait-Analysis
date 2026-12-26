@@ -1,6 +1,6 @@
 # 影片變差時的步頻量測：修復、光流與量測異常的檢查
 
-摘要：用一般影片量高齡者的步頻很方便，但影片常有雜訊、太暗或模糊。本研究以 {{degradation_gate:primary_loss_change:n_participants|d}} 位高齡者、{{degradation_gate:conditions:clean:arms:rtmpose:n_clips|d}} 趟正面與背面走路影片，檢查影片變差會讓步頻錯多少、修復能救回多少，以及能不能用光流找出量錯的步頻。參考值來自慣性感測器。步頻損失是誤差加上罰分：量不出來算 20，誤差超過 20 步/分算 40。我們比較四個姿態模型、一種不用關節點的光流方法，以及不修復、傳統方法、自有網路、拿掉動作目標的同一網路四種處理。看結果前先凍結四項標準。影片變差使步頻損失增加 {{degradation_gate:primary_loss_change:mean|.2f}}（95% 信賴區間 {{degradation_gate:primary_loss_change:low|.2f}} 到 {{degradation_gate:primary_loss_change:high|.2f}}）；傳統修復只減少 {{restoration_comparison:restorations:classical:loss_change_from_unrestored:mean|drop .2f}}。【S3 摘要】影片變差時光流常量不出步頻，因此抓到的嚴重錯誤少於多跑一個骨架模型。畫質變好不等於步頻變準，評估修復方法時應該直接檢查量測值。
+摘要：用一般影片量高齡者的步頻很方便，但影片常有雜訊、太暗或模糊。本研究以 {{degradation_gate:primary_loss_change:n_participants|d}} 位高齡者、{{degradation_gate:conditions:clean:arms:rtmpose:n_clips|d}} 趟正面與背面走路影片，檢查影片變差會讓步頻錯多少、修復能救回多少，以及能不能用光流找出量錯的步頻。參考值來自慣性感測器。步頻損失是誤差加上罰分：量不出來算 20，誤差超過 20 步/分算 40。我們比較四個姿態模型、一種不用關節點的光流方法，以及不修復、傳統方法、自有網路、拿掉動作目標的同一網路四種處理。看結果前先凍結四項標準。影片變差使步頻損失增加 {{degradation_gate:primary_loss_change:mean|.2f}}（95% 信賴區間 {{degradation_gate:primary_loss_change:low|.2f}} 到 {{degradation_gate:primary_loss_change:high|.2f}}）；傳統修復只減少 {{restoration_comparison:restorations:classical:loss_change_from_unrestored:mean|drop .2f}}。自有網路平均減少 {{restoration_comparison:restorations:network-seed-0:loss_change_from_unrestored:mean|drop .2f}}，但沒有證實比傳統方法好，加入動作目標也沒有比較準。影片變差時光流常量不出步頻，因此抓到的嚴重錯誤少於多跑一個骨架模型。畫質變好不等於步頻變準，評估修復方法時應該直接檢查量測值。
 
 關鍵詞：步頻、影片修復、光流、姿態估計、高齡者、量測可靠度
 
@@ -58,7 +58,7 @@
 |----|-----------|--------|
 | S1 光流步頻 | 誤差 5 步/分以內，嚴重錯誤不到 5% | 不算通過：取決於被拒絕的走路怎麼算 |
 | S2 一般影片 | 動作誤差小於拿掉動作目標的網路 | 達標，但效果很小 |
-| S3 走路影片 | 步頻損失小於傳統方法，也小於拿掉動作目標的網路 | 【S3 結果】 |
+| S3 走路影片 | 步頻損失小於傳統方法，也小於拿掉動作目標的網路 | 沒有達標 |
 | S4 抓量測異常 | 誤報率相同時，抓到的嚴重錯誤比第二個骨架多 | 沒有達標 |
 
 ## 三、結果
@@ -111,7 +111,7 @@
 表：修復前後的畫質與量測，每格依序為不修復 / 傳統方法 / 自有網路（PSNR 單位 dB；嚴重錯誤與量得出為四個姿態模型合計，各 400 次；光流為 100 趟中量得出的趟數）
 
 | 劣化 | PSNR | 嚴重錯誤 | 量得出 | 光流 |
-|--------------------------|--------------------------|-------------------------------|-----------------------------------|--------------------------|
+|--------------------------|-------------------------|----------------------------------|-----------------------------------|-------------------------|
 | 雜訊・中 | {{restoration_comparison:quality:noise-moderate/none:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:noise-moderate/classical/noise:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:noise-moderate/network-seed-0:full_frame_psnr_db|.0f}} | {{degradation_gate:conditions:noise-moderate:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:noise-moderate/classical/noise:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:noise-moderate/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}} | {{degradation_gate:conditions:noise-moderate:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:noise-moderate/classical/noise:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:noise-moderate/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}} | {{degradation_gate:conditions:noise-moderate:arms:flow:n_measured|d}}/{{restoration_comparison:results:noise-moderate/classical/noise:arms:flow:n_measured|d}}/{{restoration_comparison:results:noise-moderate/network-seed-0:arms:flow:n_measured|d}} |
 | 雜訊・重 | {{restoration_comparison:quality:noise-severe/none:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:noise-severe/classical/noise:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:noise-severe/network-seed-0:full_frame_psnr_db|.0f}} | {{degradation_gate:conditions:noise-severe:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:noise-severe/classical/noise:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:noise-severe/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}} | {{degradation_gate:conditions:noise-severe:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:noise-severe/classical/noise:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:noise-severe/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}} | {{degradation_gate:conditions:noise-severe:arms:flow:n_measured|d}}/{{restoration_comparison:results:noise-severe/classical/noise:arms:flow:n_measured|d}}/{{restoration_comparison:results:noise-severe/network-seed-0:arms:flow:n_measured|d}} |
 | 變暗・中 | {{restoration_comparison:quality:dark-moderate/none:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:dark-moderate/classical/dark:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:dark-moderate/network-seed-0:full_frame_psnr_db|.0f}} | {{degradation_gate:conditions:dark-moderate:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:dark-moderate/classical/dark:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:dark-moderate/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}} | {{degradation_gate:conditions:dark-moderate:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:dark-moderate/classical/dark:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:dark-moderate/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}} | {{degradation_gate:conditions:dark-moderate:arms:flow:n_measured|d}}/{{restoration_comparison:results:dark-moderate/classical/dark:arms:flow:n_measured|d}}/{{restoration_comparison:results:dark-moderate/network-seed-0:arms:flow:n_measured|d}} |
@@ -119,7 +119,9 @@
 | 模糊・中 | {{restoration_comparison:quality:blur-moderate/none:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:blur-moderate/classical/blur:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:blur-moderate/network-seed-0:full_frame_psnr_db|.0f}} | {{degradation_gate:conditions:blur-moderate:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:blur-moderate/classical/blur:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:blur-moderate/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}} | {{degradation_gate:conditions:blur-moderate:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:blur-moderate/classical/blur:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:blur-moderate/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}} | {{degradation_gate:conditions:blur-moderate:arms:flow:n_measured|d}}/{{restoration_comparison:results:blur-moderate/classical/blur:arms:flow:n_measured|d}}/{{restoration_comparison:results:blur-moderate/network-seed-0:arms:flow:n_measured|d}} |
 | 模糊・重 | {{restoration_comparison:quality:blur-severe/none:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:blur-severe/classical/blur:full_frame_psnr_db|.0f}}/{{restoration_comparison:quality:blur-severe/network-seed-0:full_frame_psnr_db|.0f}} | {{degradation_gate:conditions:blur-severe:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:blur-severe/classical/blur:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}}/{{restoration_comparison:results:blur-severe/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_severe|sum d}} | {{degradation_gate:conditions:blur-severe:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:blur-severe/classical/blur:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}}/{{restoration_comparison:results:blur-severe/network-seed-0:arms:rtmpose,vitpose,yolov8,yolo26:n_measured|sum d}} | {{degradation_gate:conditions:blur-severe:arms:flow:n_measured|d}}/{{restoration_comparison:results:blur-severe/classical/blur:arms:flow:n_measured|d}}/{{restoration_comparison:results:blur-severe/network-seed-0:arms:flow:n_measured|d}} |
 
-【S3 段落】
+自有網路和不修復相比，步頻損失平均減少 {{restoration_comparison:restorations:network-seed-0:loss_change_from_unrestored:mean|drop .2f}} [{{restoration_comparison:restorations:network-seed-0:loss_change_from_unrestored:high|drop .2f}}, {{restoration_comparison:restorations:network-seed-0:loss_change_from_unrestored:low|drop .2f}}]，但 S3 沒有達標，兩項比較都沒有通過（圖 3）。和傳統方法的差距是 {{restoration_comparison:s3:differences:network-seed-0_minus_classical:mean|+.2f}} [{{restoration_comparison:s3:differences:network-seed-0_minus_classical:low|+.2f}}, {{restoration_comparison:s3:differences:network-seed-0_minus_classical:high|+.2f}}]，區間包含 0；和拿掉動作目標的網路相比是 {{restoration_comparison:s3:differences:network-seed-0_minus_network-no-motion-seed-0:mean|+.2f}} [{{restoration_comparison:s3:differences:network-seed-0_minus_network-no-motion-seed-0:low|+.2f}}, {{restoration_comparison:s3:differences:network-seed-0_minus_network-no-motion-seed-0:high|+.2f}}]，加入動作目標反而略差。修復後仍比原始影片多 {{restoration_comparison:restorations:network-seed-0:loss_change_from_clean:mean|.2f}}。
+
+拿掉動作目標的網路，和不修復相比減少 {{restoration_comparison:restorations:network-no-motion-seed-0:loss_change_from_unrestored:mean|drop .2f}} [{{restoration_comparison:restorations:network-no-motion-seed-0:loss_change_from_unrestored:high|drop .2f}}, {{restoration_comparison:restorations:network-no-motion-seed-0:loss_change_from_unrestored:low|drop .2f}}]，和傳統方法的差距是 {{restoration_comparison:restoration_differences:network-no-motion-seed-0_minus_classical:mean|+.2f}} [{{restoration_comparison:restoration_differences:network-no-motion-seed-0_minus_classical:low|+.2f}}, {{restoration_comparison:restoration_differences:network-no-motion-seed-0_minus_classical:high|+.2f}}]。這項比較不是事先訂的標準，只能當成值得再驗證的線索。
 
 ![步頻損失的配對差距，線段為 95% 信賴區間，負值表示變好。最上面兩列是 S3 的判定依據；其餘為和不修復比較。網路為種子 0。](figure:loss-changes)
 
@@ -137,7 +139,7 @@
 
 本研究最重要的發現是：**畫質分數不能代替量測檢查。**傳統修復讓六種劣化的 PSNR 都上升，但多數劣化沒有證據顯示步頻變準；它主要是讓更多走路量得出來，嚴重錯誤只略為減少。若只看畫質，會以為問題已經解決。
 
-【S3 討論】
+自有網路不知道是哪一種劣化，仍然比不修復準，值得繼續研究；但 11 人的資料沒有證實它勝過傳統方法。動作目標在一般影片上只帶來很小的好處，到了走路影片也沒有讓步頻更準。可能的原因是動作目標平均整個畫面，而步頻只看腿部；這個解釋還沒有驗證。
 
 光流不適合單獨取代骨架，但它的失敗方式比較安全：看不清楚時多半拒絕，而不是給出錯的數字。實際使用時，也許可以先用合理範圍擋下離譜的步頻，再看不同骨架是否一致，影片太差就重拍；這個組合流程還沒有測試過。
 
@@ -147,7 +149,7 @@
 
 ## 五、結論
 
-影片變差會讓步頻明顯變不準。傳統修復有幫助，但只救回一小部分。【S3 結論】光流可以在不用關節點的情況下量步頻，但影片變差時常量不出來，因此漏掉多數嚴重錯誤。建議評估影片修復時，除了畫質，也直接回報後續量測的誤差、拒絕比例與嚴重錯誤。
+影片變差會讓步頻明顯變不準。傳統方法與自有網路都只救回一部分；自有網路沒有證實勝過傳統方法，動作目標也沒有讓步頻更準。光流可以在不用關節點的情況下量步頻，但影片變差時常量不出來，因此漏掉多數嚴重錯誤。建議評估影片修復時，除了畫質，也直接回報後續量測的誤差、拒絕比例與嚴重錯誤。
 
 未來可以用物理模擬產生有正確步頻的走路影片，擴充訓練與測試資料；也可以把步頻誤差放進訓練目標，並在真實的昏暗與晃動影片上驗證。
 

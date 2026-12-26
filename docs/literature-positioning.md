@@ -1,6 +1,6 @@
 # 文獻定位：影片修復、光流一致性與步頻量測
 
-查詢日期：2026-12-24。書目都放在 Zotero 的「Gait-Analysis」資料夾，共 64 筆；本文不含 PDF。
+查詢日期：2026-12-24。書目都放在 Zotero 的「Gait-Analysis」資料夾，共 67 筆；本文不含 PDF。
 
 閱讀程度的寫法：
 
@@ -211,7 +211,8 @@
 
 ## 5. 書目核對
 
-- 64 筆的標題、作者人數、年份、刊登處與識別碼，已和 Crossref 或 DataCite 的登記資料逐筆比對，沒有重複。3 筆沒有 DOI：SelectiveNet、Detectron2 與 Holland 的書，沿用 `references-verification.md` 的核對紀錄。
+- 前 64 筆的標題、作者人數、年份、刊登處與識別碼，已和 Crossref 或 DataCite 的登記資料逐筆比對，沒有重複。3 筆沒有 DOI：SelectiveNet、Detectron2 與 Holland 的書，沿用 `references-verification.md` 的核對紀錄。
+- 論文撰寫時再加入 3 筆：非局部平均去雜訊（CVPR 2005）、RTMPose（arXiv，沒有找到正式刊登版本）與 Ultralytics YOLO（軟體），共 67 筆。
 - 已由 IEEE 刊登的論文都使用 IEEE 的書目。
 - Dunn 等（2023）、Sugiyama 等（2023）、Viswakumar 等（2022）與 EVGS 品質檢查（2025）不是 IEEE 論文，但直接限制本研究能主張什麼，因此收錄並引用。
 - 沒有附上全文的項目，除第 4 節所列，還有期末報告引用的書籍與較早的統計論文。

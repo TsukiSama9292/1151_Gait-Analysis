@@ -96,6 +96,33 @@ diagnose, predict falls, or prescribe treatment.
   for the deck, speaker script, and paper; every spoken/printed measurement is
   rendered through the report's `number_text`, never hand-typed.
 
+## Image-robustness terms
+
+- **Degradation** — noise, darkening, or motion blur added to a recording's
+  frames by code, each at a moderate and a severe strength. A stand-in for poor
+  recordings, not a sample of real ones.
+- **Restoration** — turning degraded frames back toward clean ones before
+  measuring. Either **classical** (one chosen image-processing method per
+  degradation, told which degradation it faces) or the **restoration network**
+  (one network for all degradations, not told which).
+- **Motion objective** — the training term that makes the restored motion match
+  the clean motion. The **no-motion network** is the same network trained
+  without it.
+- **Skeleton cadence** — cadence from ankle keypoints of a pose model.
+- **Flow cadence** — cadence from optical flow in the leg region, without
+  keypoints.
+- **Rejected walk** — a walk for which a method returns no cadence, with a
+  reason. Not the same as a wrong cadence.
+- **Severe error** — a cadence more than 20 steps/min from the reference.
+- **Cadence loss** — absolute error in steps/min, with 20 for a rejected walk
+  and 40 for a severe error. A penalty score, not a measured error.
+- **Second judge** — a second measurement compared with a skeleton cadence to
+  warn that it may be wrong: flow cadence, another pose model, or a constant
+  guess.
+- **S1–S4** — the four success criteria frozen on 2026-12-24 before any result:
+  flow accuracy, the motion objective on general video, cadence after
+  restoration, and catching severe errors.
+
 Operational definitions and gates live in `docs/external-transport-protocol.md`.
 
 ## Vocabulary rules

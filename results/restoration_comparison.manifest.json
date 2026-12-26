@@ -1,8 +1,8 @@
 {
-  "run_id": "20261225T164228935799Z-22667dfd-4de325",
-  "created_at_utc": "2026-12-25T16:42:28.935799+00:00",
-  "finished_at_utc": "2026-12-25T16:42:28.993245+00:00",
-  "git_commit": "e2e880082a2b83fcbb4d3a30cb2d1f2e5e99d881",
+  "run_id": "20261226T065516271142Z-22667dfd-95e94e",
+  "created_at_utc": "2026-12-26T06:55:16.271142+00:00",
+  "finished_at_utc": "2026-12-26T06:55:16.409305+00:00",
+  "git_commit": "ea4dc147c1cf8370de7257536542110923ee32c8",
   "git_dirty": false,
   "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
   "config": {
@@ -109,6 +109,76 @@
       "bytes": 1257657
     },
     {
+      "path": "external/treated.json",
+      "sha256": "8b812499eac9eb63db2bda2aa8dab33c172202a7c744c07fcef6eda0f2947564",
+      "bytes": 1250090
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "06d6abad9d7c9f7f962513620134a388cf03aa38e38438b0fc988ca23944f6a7",
+      "bytes": 1249194
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "8d7934e5a87abf0f06d48cd6006cc25c23a491149a2eb1071b6b7c3f48bbc2ec",
+      "bytes": 1259841
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "47b58a497e4da7d672b9b9a87955e52c25faabc7ca34ad52b4766c8c564e1fdd",
+      "bytes": 1249485
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "1c189cc9083d994e6ca7164837636be595ff71f46820493b716cec6f614557a9",
+      "bytes": 1231177
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "3a274c2b588260a696e594c5e18b3efac7a7c7fa1d7f0d51e768c997389f7ad5",
+      "bytes": 1223687
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "a87d78beb48e2b53384ff0783de194dd8326948600b8b9da20863e9025829ab9",
+      "bytes": 1243784
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "86f96ef63349fe2663c7ba994a84bc8251101fe48259230a4f3c90d8d603c684",
+      "bytes": 1258327
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "56c304337b7c68534d849b6eeae35b5fbec84f7b81b04fc5229f57b04a92163a",
+      "bytes": 1268512
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "95736f176a00f5f67f2be266095acfec2c8d7a47d2dc14013f5618a40897b78a",
+      "bytes": 1263853
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "c005e1c4067305ef83db61bb16344b23f61f6331a126695b0d1c8be322ac8c9f",
+      "bytes": 1204062
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "74f01639eac872310574abf04536fb594e5477235c5b4ecf8b40972f9d77895c",
+      "bytes": 1220114
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "23226308dc572dc06d9ee25159b572135885cccb3d185ea60cb3f9debf79d4a3",
+      "bytes": 1224279
+    },
+    {
+      "path": "external/treated.json",
+      "sha256": "52e874c249b0fcb5be4d7d2d6096d084855ca31ed19cc349134fc1e1b6025c49",
+      "bytes": 1224328
+    },
+    {
       "path": "results/reliability.json",
       "sha256": "bd9484235cc15b8260364ed6771f9c51daf266f15bf6e0664c7f179c8a43fe52",
       "bytes": 262213
@@ -117,8 +187,8 @@
   "outputs": [
     {
       "path": "external/restoration_comparison.json",
-      "sha256": "d77a5ca489363d70cbf916f54bc3e75a9a00e951a3fd3fdd92947031ec4cfcca",
-      "bytes": 71411
+      "sha256": "b54141c9758fe0c6b79aa22652497d51cabc2006392ece6f25a3a3c0ca5158b6",
+      "bytes": 179174
     }
   ],
   "notes": {
@@ -130,5 +200,5 @@
     ]
   },
   "schema_version": 2,
-  "full_result_sha256": "4827ceeae08ae8b1dc9eb972e92b559f63f5460b30c7c068823d3da38f739575"
+  "full_result_sha256": "a78e4e8975305f8e3828c8c57f1dc4a980477519b8e4697d73a9282c954c92f2"
 }
