@@ -14,7 +14,15 @@
 
 用步態時間評估影片處理並不是新想法。Dunn 等人 [@dunn2023] 用插幀改善步時的精密度，但處理的是影格太少，不是雜訊、變暗或模糊。不靠關節點量步頻 [@benabdelkader2002] 與偵測骨架錯誤 [@sugiyama2023] 也都有人做過。在我們查過的範圍內，沒有找到以步頻誤差比較這三種劣化的修復方法，也沒有找到用光流與骨架的步頻差距標示量測異常的研究。
 
-本研究的貢獻有三項：一是用同一批影片、同一套步頻算法，直接比較四種處理對步頻的影響；二是用只差一個訓練目標的兩個網路，檢查「保留動作」有沒有幫助；三是把標準先寫定，沒有達標的結果也完整列出。
+本研究的貢獻有三項：
+
+（1）**直接用步頻評估影片修復。**我們用同一批高齡者影片與同一套步頻算法，比較不修復、傳統方法與兩個自行訓練的深度學習網路。結果顯示，傳統方法與自有網路讓六種劣化的畫質都變好，但逐項看，兩者各只有一種劣化的步頻明確變準。
+
+（2）**檢查「保留動作」的訓練目標有沒有用。**我們訓練兩個只差這個目標的修復網路。它在一般影片上只有很小的好處，也沒有讓走路影片的步頻更準。
+
+（3）**比較光流與骨架失敗的方式。**影片嚴重變差時，光流大多拒絕輸出，骨架則仍會給出嚴重錯誤的步頻。我們也量出用光流檢查骨架能抓到多少錯誤，並說明它為什麼不夠。
+
+我們沒有提出新的網路架構、損失函數或評分指標。四項判定標準都在看到結果前寫定，沒有達標的也完整列出。
 
 ## 二、資料與方法
 
@@ -40,7 +48,7 @@
 
 傳統方法知道是哪一種劣化，但不知道強度。候選方法只用 REDS [@nah2019] 的畫質排名挑選，選出的是：雜訊用非局部平均 [@buades2005]；變暗用線性增亮後再去雜訊；模糊用維納濾波。
 
-自有網路是小型的編碼解碼網路，一次看連續五格，輸出中間那格；它不知道是哪一種劣化。輸入五格的做法來自 FastDVDnet [@tassano2020]。訓練有兩個目標：畫面接近清晰影片，以及相鄰影格的光流接近清晰影片。這種光流目標已有人使用 [@zhang2021; @merugu2025]，我們檢查的是它對步頻有沒有幫助。對照組的結構、資料、步數與種子都相同，只拿掉動作目標。
+自有網路是自行訓練的小型深度學習網路，採編碼解碼架構，一次看連續五格，輸出中間那格；它不知道是哪一種劣化。輸入五格的做法來自 FastDVDnet [@tassano2020]。訓練有兩個目標：畫面接近清晰影片，以及相鄰影格的光流接近清晰影片。這種光流目標已有人使用 [@zhang2021; @merugu2025]，我們檢查的是它對步頻有沒有幫助。對照組的結構、資料、步數與種子都相同，只拿掉動作目標。
 
 網路只用 REDS 的一般影片訓練 {{restoration_reds:training_steps|,d}} 步，沒有看過任何高齡者影片。動作目標的權重由小規模試跑決定；所有試過的權重，畫質損失都超過事先訂的上限，所以依規則取最小的 {{restoration_reds:motion_weight|.3f}}，它不是「最佳」權重。
 
@@ -93,7 +101,7 @@
 
 動作誤差是修復後與清晰影片的光流差距，由 Chu 等人 [@chu2020] 提出。原版使用 Farneback 光流；我們在訓練前發現它量大幅移動時不準，所以改以 DIS 為主、Farneback 為對照。兩者都和訓練用的 RAFT 不同，避免自己替自己打分數。種子 0 在 {{restoration_reds:s2:difference:n_videos|d}} 支沒訓練過的影片上，動作目標使誤差減少 {{restoration_reds:s2:difference:mean|drop .3f}} 像素，信賴區間不含 0，S2 達標。
 
-但是效果很小，也不穩固（表 3）。改用 Farneback 光流評分，方向相反；PSNR 也降低約 {{restoration_reds:comparisons:full_minus_no_motion:six_conditions:psnr_db:mean|drop .2f}} dB。和完全不修復相比，自有網路的 DIS 動作誤差也沒有減少（差距 {{restoration_reds:comparisons:full_minus_none:six_conditions:dis_all_px:mean|+.3f}} 像素，區間 {{restoration_reds:comparisons:full_minus_none:six_conditions:dis_all_px:low|+.3f}} 到 {{restoration_reds:comparisons:full_minus_none:six_conditions:dis_all_px:high|+.3f}}）。因此我們只說 S2 依凍結標準達標，不說動作目標確實有效。
+但是效果很小，也不穩固（表 3）。改用 Farneback 光流評分，方向相反；兩個種子平均，PSNR 也降低約 {{restoration_reds:comparisons:full_minus_no_motion:six_conditions:psnr_db:mean|drop .2f}} dB。和完全不修復相比，自有網路的 DIS 動作誤差也沒有減少（兩個種子平均，差距 {{restoration_reds:comparisons:full_minus_none:six_conditions:dis_all_px:mean|+.3f}} 像素，區間 {{restoration_reds:comparisons:full_minus_none:six_conditions:dis_all_px:low|+.3f}} 到 {{restoration_reds:comparisons:full_minus_none:six_conditions:dis_all_px:high|+.3f}}）。因此我們只說 S2 依凍結標準達標，不說動作目標確實有效。
 
 表：動作目標的效果（有動作目標減沒有，單位像素，括號為以影片為單位的 95% 信賴區間；負值表示變好）
 
@@ -151,7 +159,9 @@
 
 ## 五、結論
 
-影片變差會讓步頻明顯變不準。傳統方法與自有網路都只救回一部分；自有網路沒有證實勝過傳統方法，動作目標也沒有讓步頻更準。光流可以在不用關節點的情況下量步頻，但影片變差時常量不出來，因此漏掉多數嚴重錯誤。建議評估影片修復時，除了畫質，也直接回報後續量測的誤差、拒絕比例與嚴重錯誤。
+回到緒論的三個問題。（1）影片變差會讓步頻明顯變不準，損失平均增加 {{degradation_gate:primary_loss_change:mean|.2f}}。（2）先修復有幫助，但只救回一部分：傳統方法減少 {{restoration_comparison:restorations:classical:loss_change_from_unrestored:mean|drop .2f}}，自有網路減少 {{restoration_comparison:restorations:network-seed-0:loss_change_from_unrestored:mean|drop .2f}}；自有網路沒有證實勝過傳統方法，動作目標也沒有讓步頻更準。（3）光流不足以提醒步頻量錯了：影片變差時它常量不出來，{{cross_check:degraded_video:0.1:flow:n_severe|d}} 個嚴重錯誤只抓到 {{cross_check:s4:caught:flow|d}} 個。
+
+因此，畫質變好不能當成量測變準的證據。建議評估影片修復時，除了畫質，也直接回報後續量測的誤差、拒絕比例與嚴重錯誤。
 
 未來可以用物理模擬產生有正確步頻的走路影片，擴充訓練與測試資料；也可以把步頻誤差放進訓練目標，並在真實的昏暗與晃動影片上驗證。
 
