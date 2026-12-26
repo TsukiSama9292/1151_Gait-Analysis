@@ -1,8 +1,8 @@
 {
-  "run_id": "20261226T070323731126Z-2edd1643-8ee2f4",
-  "created_at_utc": "2026-12-26T07:03:23.731126+00:00",
-  "finished_at_utc": "2026-12-26T07:03:46.743195+00:00",
-  "git_commit": "ae2f0f90730c99354b427f49c37cc48a5a3ed87d",
+  "run_id": "20261226T134352734398Z-2edd1643-38057b",
+  "created_at_utc": "2026-12-26T13:43:52.734398+00:00",
+  "finished_at_utc": "2026-12-26T13:44:11.648951+00:00",
+  "git_commit": "bc252fe514ff0153cafe770f760ead0d00701ebb",
   "git_dirty": false,
   "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
   "config": {
@@ -34,8 +34,8 @@
   "inputs": [
     {
       "path": "results/restoration_comparison.json",
-      "sha256": "b131a67a20a4574662b1f3c03504ec6ec32703c7a5f92baf44f9eded41208b49",
-      "bytes": 179266
+      "sha256": "4142eb179dc8d4efb078f38643b6906a934524527a1b29ebea4624a29af2cf36",
+      "bytes": 227600
     },
     {
       "path": "results/restoration_choice.json",

@@ -4,7 +4,7 @@
 
 **Blocked by:** 09（傳統修復）、12（正式訓練自有網路）
 
-**Status:** ready-for-agent
+**Status:** completed
 
 **優先順序：** 一定完成
 

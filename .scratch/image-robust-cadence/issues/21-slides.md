@@ -4,7 +4,7 @@
 
 **Blocked by:** 20（中文論文）
 
-**Status:** ready-for-agent
+**Status:** completed
 
 **優先順序：** 一定完成
 

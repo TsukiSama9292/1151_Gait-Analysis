@@ -1,0 +1,36 @@
+{
+  "run_id": "20261226T135810540738Z-2a027662-ab77d3",
+  "git_commit": "bc252fe514ff0153cafe770f760ead0d00701ebb",
+  "git_dirty": false,
+  "config_sha256": "2a027662f5c0d96a86f28d2231a5cc031a7b8a6c9e8bbfdbe8d505ab42b218e4",
+  "pose_model": "RTMPose",
+  "frame_height_px": {
+    "small": 960,
+    "original": 1920
+  },
+  "small_minus_original": {
+    "n_clips": 100,
+    "n_measured_by_both": 98,
+    "n_participants": 11,
+    "mean_absolute_difference_steps_min": 2.5604183067535744,
+    "median_signed_difference_steps_min": 0.0,
+    "limits_of_agreement_steps_min": [
+      -13.002815918871683,
+      13.563904939055245
+    ],
+    "n_differ_over_10_steps_min": 6,
+    "n_half_or_double": 0,
+    "participant_mean_absolute_difference": {
+      "mean": 3.295382517978192,
+      "low": -0.09429543523698625,
+      "high": 6.6850604711933705,
+      "n_participants": 11,
+      "confidence": 0.95
+    }
+  },
+  "n_measured_only_at": {
+    "small": 1,
+    "original": 0
+  },
+  "full_result_sha256": "8188cc825a15ff576c0d5d7f57b591d2d90d8342de6ec7df960a2d9079ce1817"
+}

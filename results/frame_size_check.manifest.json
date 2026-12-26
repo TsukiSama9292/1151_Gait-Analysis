@@ -1,0 +1,59 @@
+{
+  "run_id": "20261226T135810540738Z-2a027662-ab77d3",
+  "created_at_utc": "2026-12-26T13:58:10.540738+00:00",
+  "finished_at_utc": "2026-12-26T13:58:10.554388+00:00",
+  "git_commit": "bc252fe514ff0153cafe770f760ead0d00701ebb",
+  "git_dirty": false,
+  "uv_lock_sha256": "d6ae75bb26844adf6e9aea99c5f78767bad8dc248d6db785e7da816a4807539c",
+  "config": {
+    "signal": "ankle",
+    "walks": "report_analysis"
+  },
+  "config_sha256": "2a027662f5c0d96a86f28d2231a5cc031a7b8a6c9e8bbfdbe8d505ab42b218e4",
+  "seed": 0,
+  "python_version": "3.12.3",
+  "machine": {
+    "system": "Linux",
+    "release": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "python-pptx": "1.0.2",
+    "python-docx": "1.2.0"
+  },
+  "inputs": [
+    {
+      "path": "external/cadence_rtmpose_960.json",
+      "sha256": "16e5d2ea031a76894d1315a223630c6c0d5ddb42a4f0dbf39bdd6fe53bf74164",
+      "bytes": 1086275
+    },
+    {
+      "path": "external/cadence_rtmpose_1920.json",
+      "sha256": "80dc048175fa488d22a3e4c271b848b940a331dd4232c6ca8fcc53ac642d3c03",
+      "bytes": 1089959
+    }
+  ],
+  "outputs": [
+    {
+      "path": "external/frame_size_check.json",
+      "sha256": "8188cc825a15ff576c0d5d7f57b591d2d90d8342de6ec7df960a2d9079ce1817",
+      "bytes": 972
+    }
+  ],
+  "notes": {
+    "stage": "compare_frame_sizes",
+    "reference_cadence_used": false,
+    "calibration_status": "not_applicable",
+    "dirty_check_ignored_paths": [
+      "external/frame_size_check.json",
+      "external/frame_size_check.manifest.json"
+    ]
+  },
+  "schema_version": 2,
+  "full_result_sha256": "2c882f0a51b30b5d25218eb2efc139d1e004cfe8fbad6caa16ab87bbecbd7fc9"
+}
